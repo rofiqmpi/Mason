@@ -1,0 +1,110 @@
+# Mason apps — Web (WebAssembly) build check.
+#
+# Manual only (workflow_dispatch): pick one app id, a comma-separated
+# list (e.g. "vectormason,photomason"), or "all". Builds each app's
+# browser version with trunk (wasm32-unknown-unknown) via its own
+# packaging/web/package.sh, which zips a self-contained static site
+# that works from any URL path (GitHub Pages sub-path included).
+#
+# Artifact-free: no artifact-upload action (storage exhausted). The
+# zip is listed + hashed, then discarded, unless release_tag is
+# given, in which case it is uploaded straight to that Release.
+# Publishing the sites themselves (GitHub Pages) is a later step.
+# Public repo => Actions minutes are free.
+name: Build apps (Web)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id, comma-separated ids, or 'all'"
+        required: true
+        default: "vectormason"
+        type: string
+      release_tag:
+        description: "Optional: existing release tag to upload web zips to (empty = build check only)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write # only used when release_tag is given (gh release upload)
+
+concurrency:
+  group: build-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect selected apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.detect.outputs.matrix }}
+      any: ${{ steps.detect.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: detect
+        shell: bash
+        env:
+          APP_INPUT: ${{ inputs.app }}
+        run: |
+          python3 .github/scripts/detect_changed.py \
+            --base "" --head "${{ github.sha }}" --app "$APP_INPUT"
+
+  build:
+    name: Build ${{ matrix.name }} (Web)
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust (stable, wasm target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      # Prebuilt trunk binary; `cargo install trunk` would compile
+      # for many minutes on every cold run.
+      - name: Install trunk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: trunk
+
+      # Cache is per-app so 17 apps do not evict each other.
+      # NOTE: if the app folder contains rust-toolchain.toml, rustup
+      # honours that channel when cargo runs inside the folder.
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+          shared-key: mason-${{ matrix.id }}-web
+          cache-on-failure: true
+
+      - name: Package web zip (trunk build --release)
+        shell: bash
+        env:
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIST"
+          bash "${{ matrix.dir }}/packaging/web/package.sh"
+          ls -lh "$DIST"
+          (cd "$DIST" && sha256sum ./* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload to release (only if release_tag given)
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          for f in "$DIST"/*.zip; do
+            [ -e "$f" ] && gh release upload "${{ inputs.release_tag }}" "$f" --clobber
+          done
