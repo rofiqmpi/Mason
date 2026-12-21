@@ -71,10 +71,10 @@ fn the_recent_file_list_row_stands_below_the_boxes_and_photocraft_rows_follow() 
     let recent = h.get_by_role_and_label(Role::SpinButton, "Recent File List Contains").rect();
     assert!(recent.top() >= compatibility.bottom(), "the row is below the boxes: {recent:?} vs {compatibility:?}");
     let more = h.get_by_role_and_label(Role::Group, "More Options");
-    assert!(more.rect().top() >= recent.bottom(), "PhotoCraft's own rows come after the reference rows");
+    assert!(more.rect().top() >= recent.bottom(), "PhotoMason's own rows come after the reference rows");
     let own: Vec<String> = rows_in(&more).into_iter().map(|(name, _)| name).collect();
     for name in ["Open color-less EXR as ACEScg", "Save Full-Size Composite in .pcraft Files"] {
-        assert!(own.contains(&name.to_string()), "{name} is in PhotoCraft's group: {own:?}");
+        assert!(own.contains(&name.to_string()), "{name} is in PhotoMason's group: {own:?}");
     }
 }
 
@@ -88,7 +88,7 @@ fn the_scripts_folder_field_is_in_photocrafts_group_not_above_the_boxes() {
     let field = more
         .query_all_by_role(Role::TextInput)
         .find(|node| label(node).to_lowercase().contains("scripts"))
-        .expect("the Scripts Folder field is in PhotoCraft's group");
+        .expect("the Scripts Folder field is in PhotoMason's group");
     assert!(field.rect().top() >= saving.bottom(), "the field is below File Saving Options: {:?} vs {saving:?}", field.rect());
 }
 

@@ -228,10 +228,10 @@ const KEY: &str = "layer.smartObjects.editSvg";
 
 /// Each choice with its id in the dialog's `editor` field and its label.
 const CHOICES: [(Editor, &str, &str); 4] = [
-    (Editor::VectorCraft, "vectorCraft", "VectorCraft"),
+    (Editor::VectorCraft, "vectorCraft", "VectorMason"),
     (Editor::Illustrator, "illustrator", "Adobe Illustrator"),
     (Editor::Program, "program", "Other application"),
-    (Editor::Internal, "internal", "PhotoCraft (internal editor)"),
+    (Editor::Internal, "internal", "PhotoMason (internal editor)"),
 ];
 
 fn editor_id(editor: Editor) -> &'static str {
@@ -266,9 +266,9 @@ fn params(svg: bool) -> Vec<Param> {
         Param::new("program", Label::from(tr("Executable")), ParamKind::text("")).browse(PathKind::open_file(extensions)).visible_when("editor", "program"),
     );
     let saved = tr(if svg {
-        "Save to the opened SVG file. Each saved change becomes one undo step in PhotoCraft."
+        "Save to the opened SVG file. Each saved change becomes one undo step in PhotoMason."
     } else {
-        "Save to the opened original-format file. Each saved change becomes one undo step in PhotoCraft."
+        "Save to the opened original-format file. Each saved change becomes one undo step in PhotoMason."
     });
     rows.push(Param::read_only_text("savedNote", Label::Empty, Label::from(saved)).full_width());
     rows.push(

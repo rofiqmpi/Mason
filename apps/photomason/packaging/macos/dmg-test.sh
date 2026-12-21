@@ -44,7 +44,7 @@ echo "test licence" >"$CRAFT_FONTS_DIR/fonts/test-sans/OFL.txt"
 "$HERE/package.sh" --arch "$ARCH" --skip-build || fail "package.sh failed"
 "$HERE/verify.sh" --arch "$ARCH" || fail "verify.sh failed"
 DMG="$DIST/photocraft-$VERSION-macos-$ARCH.dmg"
-check_dmg_app "$DMG" PhotoCraft.app || fail "the app in $(basename "$DMG") fails codesign --strict"
+check_dmg_app "$DMG" PhotoMason.app || fail "the app in $(basename "$DMG") fails codesign --strict"
 
 # Interrupted while the image is mounted (SIGTERM, as a cancelled job gets it: a stand-in codesign
 # sends it to the check), the check still detaches the image and removes its scratch directory.
@@ -57,7 +57,7 @@ chmod +x "$TMP/stub/codesign"
 if (
   PATH="$TMP/stub:$PATH"
   export RUNNER_TEMP="$TMP/interrupted"
-  check_dmg_app "$DMG" PhotoCraft.app
+  check_dmg_app "$DMG" PhotoMason.app
 ) >/dev/null 2>&1; then
   fail "check_dmg_app passed though it was interrupted"
 fi
@@ -69,8 +69,8 @@ fi
 
 # The check must catch the defect it guards against: the same staged files, imaged the old way.
 OLD="$TMP/makehybrid.dmg"
-hdiutil makehybrid -quiet -hfs -hfs-volume-name PhotoCraft -o "$OLD" "$CARGO_TARGET_DIR/macos-package/dmg"
-if out="$(check_dmg_app "$OLD" PhotoCraft.app 2>&1)"; then
+hdiutil makehybrid -quiet -hfs -hfs-volume-name PhotoMason -o "$OLD" "$CARGO_TARGET_DIR/macos-package/dmg"
+if out="$(check_dmg_app "$OLD" PhotoMason.app 2>&1)"; then
   fail "check_dmg_app accepted a makehybrid image"
 fi
 case "$out" in
@@ -88,7 +88,7 @@ if out="$("$HERE/verify.sh" --arch "$ARCH" 2>&1)"; then
   fail "verify.sh accepted a DMG whose app fails codesign --strict"
 fi
 case "$out" in
-  *"PhotoCraft.app in $(basename "$DMG") fails codesign --verify --strict --deep"*) ;;
+  *"PhotoMason.app in $(basename "$DMG") fails codesign --verify --strict --deep"*) ;;
   *) fail "verify.sh rejected the makehybrid image for another reason: $out" ;;
 esac
 

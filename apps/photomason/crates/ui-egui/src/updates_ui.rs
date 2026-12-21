@@ -55,7 +55,7 @@ impl Default for Runtime {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, _params: Value) -> Result<Value, String> {
     let updater = app.updates_rt.updater.as_mut().ok_or_else(|| {
-        if crate::os_window::stable_services_allowed() { "Update checks are not available here" } else { "Nightly updates are managed by ArtCraft Launcher" }
+        if crate::os_window::stable_services_allowed() { "Update checks are not available here" } else { "Nightly updates are managed by Mason Launcher" }
     })?;
     updater.check_now();
     app.ui.updates_open = true;
@@ -179,7 +179,7 @@ pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
     updater.offer(craft::update::Release {
         tag: format!("v{version}"),
         version: craft::update::parse_version(version),
-        name: format!("PhotoCraft {version}"),
+        name: format!("PhotoMason {version}"),
         html_url: url.into(),
         ..Default::default()
     });

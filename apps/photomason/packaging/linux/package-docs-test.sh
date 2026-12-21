@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix="photocraft-package-docs-") as temporary
         else:
             shutil.copy2(source, destination)
 
-    binary = "#!/usr/bin/env bash\nprintf 'PhotoCraft packaging fixture\\n'\n"
+    binary = "#!/usr/bin/env bash\nprintf 'PhotoMason packaging fixture\\n'\n"
     target = fixture / "target"
     for name in ("photocraft", "photocraft-cli"):
         path = target / "release" / name
@@ -77,7 +77,7 @@ verify_appimagetool_override() { return 1; }
     package = ["bash", "packaging/linux/package.sh", "--skip-build", "--formats"]
     run([*package, "tar appimage"], fixture, env)
     assert_docs(target / "linux-package/root/usr/share/doc/photocraft")
-    assert_docs(target / "linux-package/PhotoCraft.AppDir/usr/share/doc/photocraft")
+    assert_docs(target / "linux-package/PhotoMason.AppDir/usr/share/doc/photocraft")
     archives = list((temp / "dist").glob("*.tar.gz"))
     assert len(archives) == 1, f"expected one tarball, found {archives}"
     unpacked = temp / "unpacked"
@@ -94,7 +94,7 @@ verify_appimagetool_override() { return 1; }
     env.pop("PHOTOCRAFT_CONFIG_DIR", None)
     env["XDG_DATA_HOME"] = str(temp / "nightly settings")
     run([*package, "appimage"], fixture, dict(env, PHOTOCRAFT_BUILD_CHANNEL="nightly-v1"))
-    launcher = target / "linux-package/PhotoCraft.AppDir/AppRun"
+    launcher = target / "linux-package/PhotoMason.AppDir/AppRun"
     sibling = launcher.parent / "usr/bin/photocraft"
     assert sibling.is_symlink() and sibling.resolve() == launcher.resolve(), sibling
     assert sibling.with_name("photocraft-nightly-bin").read_text() == binary
@@ -117,7 +117,7 @@ for index, arg in enumerate(args[:-1]):
     if arg == "-p":
         path = Path("target/release") / args[index + 1]
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("#!/usr/bin/env bash\\nprintf 'PhotoCraft packaging fixture\\\\n'\\n")
+        path.write_text("#!/usr/bin/env bash\\nprintf 'PhotoMason packaging fixture\\\\n'\\n")
         path.chmod(0o755)
 ''')
     cargo.chmod(0o755)
@@ -157,7 +157,7 @@ for index, arg in enumerate(args[:-1]):
         "PHOTOCRAFT_VERSION": "0.24.0-nightly.20260101.1.1.gaaaaaaaaaaaa",
     }
     run(["bash", "packaging/linux/package.sh", "--skip-build", "--formats", "tar appimage"], fixture, nightly_env)
-    nightly_appdir = target / "linux-package/PhotoCraft.AppDir"
+    nightly_appdir = target / "linux-package/PhotoMason.AppDir"
     assert (nightly_appdir / "ai.storyteller.photocraft.nightly-v1.desktop").is_file()
     assert not (nightly_appdir / "ai.storyteller.photocraft.desktop").exists()
     assert "StartupWMClass=ai.storyteller.photocraft.nightly-v1\n" in (nightly_appdir / "ai.storyteller.photocraft.nightly-v1.desktop").read_text()

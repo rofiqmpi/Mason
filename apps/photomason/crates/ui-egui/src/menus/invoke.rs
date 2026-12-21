@@ -222,7 +222,7 @@ fn frame_convert_dialog(app: &mut PhotocraftApp, id: &str) -> EngineResult<Value
     let rows = frame_convert_rows(&Env::of_root(app.ctx()).units(), (w, h), ppi);
     let (key, title) = (id.to_owned(), Label::from(tl!("Add Frame to Layer")));
     let dialog = crate::dialogs::params::open_param_unsaved(app, id, fields, Value::Null, move |fields| {
-        ParamDialog::command(key.clone(), title.clone(), rows.clone()).values(Bind::bound(fields)).layout(ParamLayout::Stacked).alert_title(tl!("PhotoCraft"))
+        ParamDialog::command(key.clone(), title.clone(), rows.clone()).values(Bind::bound(fields)).layout(ParamLayout::Stacked).alert_title(tl!("PhotoMason"))
     });
     Ok(dialog_reply(dialog))
 }
@@ -516,7 +516,7 @@ fn invoke_file_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, 
                             let name = crate::file_open::display_name(&path);
                             let title = crate::i18n::fmt(tl!("{name} can't keep everything in this document"), &[("name", name.as_str())]);
                             let mut lines = losses;
-                            lines.push(tl!("Choose a format that keeps it, such as PhotoCraft (.pcraft), or save a copy.").to_string());
+                            lines.push(tl!("Choose a format that keeps it, such as PhotoMason (.pcraft), or save a copy.").to_string());
                             crate::notices::post(app, title, lines, craft::theme::variant::Tone::Neutral, None);
                             app.save_dialog_flow(None, choices, false, true)
                         }
@@ -599,7 +599,7 @@ pub(crate) fn wia_no_device_text(result: &Value) -> Option<(&'static str, &'stat
         Some((tl!("No WIA-compatible device was found."), tl!("Check that the device is connected to the computer and switched on.")))
     } else {
         Some((
-            tl!("PhotoCraft cannot search for WIA devices yet."),
+            tl!("PhotoMason cannot search for WIA devices yet."),
             tl!("A connected scanner or camera is not found either; importing through WIA is not available in this version."),
         ))
     }
@@ -1379,7 +1379,7 @@ fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -
             Ok(Value::Null)
         }
         // The menu greys the row; a script that runs it hears why.
-        Some(ThemeChoice::Import) => Err("PhotoCraft can't import theme files yet".into()),
+        Some(ThemeChoice::Import) => Err("PhotoMason can't import theme files yet".into()),
         Some(ThemeChoice::Settings) => {
             crate::prefs_ui::invoke(app, ctx, "edit.preferences.interface", &json!({})).unwrap_or_else(|| Err("no Interface preferences".into()))
         }

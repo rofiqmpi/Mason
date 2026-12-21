@@ -526,7 +526,7 @@ fn theme_star_saves_favorite_and_menu_groups_it() {
         .filter(|choice| matches!(choice, ThemeChoice::Theme { .. }))
         .collect();
     let light_gray = ThemeChoice::theme(ThemeId::parse("craft.pro-light-gray").unwrap(), false);
-    assert_eq!(listed, vec![light_gray], "the one favourite, in the one mode PhotoCraft offers it in");
+    assert_eq!(listed, vec![light_gray], "the one favourite, in the one mode PhotoMason offers it in");
 }
 
 /// #17096: Comfortable picked in the Appearance page's Size row stays picked, is saved and goes to the suite; before,

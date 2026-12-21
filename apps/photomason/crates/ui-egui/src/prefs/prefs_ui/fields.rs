@@ -814,7 +814,7 @@ const TOOLS_HELP: [(&str, &str); 21] = [
     ("enableGestures", "Lets touch gestures on a touch screen or trackpad pan and zoom the document."),
     (
         "useWinTab",
-        "Reads the pen through the tablet driver's WinTab instead of Windows Ink; turn off Windows Ink in the tablet's utility first. Takes effect after PhotoCraft restarts.",
+        "Reads the pen through the tablet driver's WinTab instead of Windows Ink; turn off Windows Ink in the tablet's utility first. Takes effect after PhotoMason restarts.",
     ),
     ("showTooltips", "Shows a short explanation when the pointer rests on a control."),
     ("useShiftKeyForToolSwitch", "Pressing a tool's shortcut again moves to the next tool of its group only while Shift is held."),
@@ -875,7 +875,7 @@ const INTERFACE_HELP: [(&str, &str); 17] = [
     ("showMenuColors", "Shows the colours given to menu items with Edit › Menus."),
     ("clipThumbnailsToLayerBounds", "Layer thumbnails frame the layer's own pixels instead of the whole canvas."),
     ("showBoundingBoxWhenDraggingLayer", "While dragging a layer with the Move tool, shows only its outline until you let go."),
-    ("systemTitleBar", "Uses the system's title bar and window buttons instead of PhotoCraft's own."),
+    ("systemTitleBar", "Uses the system's title bar and window buttons instead of PhotoMason's own."),
     ("showFileNameInTitle", "Shows the active document's file name in the window title."),
     ("notificationAutoHide", "Notices in the corner of the window close by themselves unless the pointer rests on them."),
     ("notificationDurationSeconds", "How long a notice stays on screen before it closes by itself."),
@@ -998,7 +998,7 @@ pub(super) fn choice_label(v: &str) -> String {
         // General › Color Picker (#25920): the system's picker under the system's name on Windows (elsewhere not
         // measured, so it keeps "System"), and our own picker under ours.
         "system" if cfg!(target_os = "windows") => "Windows".into(),
-        "adobe" => "PhotoCraft".into(),
+        "adobe" => "PhotoMason".into(),
         "winTab" => "WinTab".into(),
         "exr" => "EXR".into(),
         // Export › Quick Export Format, as the reference application lists them (#13783).

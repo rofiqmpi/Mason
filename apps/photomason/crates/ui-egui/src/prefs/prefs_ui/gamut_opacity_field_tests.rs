@@ -25,7 +25,7 @@ fn window() -> H {
     PhotocraftApp::setup_context(&ctx, Default::default());
     let (i18n, _) = I18n::new(&[], &["en"]);
     i18n.set_format(Format::from_tag("en"));
-    let host = Host::builder(AppInfo { id: "photocraft", name: "PhotoCraft", version: "test" }).i18n(Arc::new(i18n)).build();
+    let host = Host::builder(AppInfo { id: "photocraft", name: "PhotoMason", version: "test" }).i18n(Arc::new(i18n)).build();
     set_input(&ctx, FrameInput::new(RootEnv::default()).host(Arc::new(host)));
     open_preferences(&mut app, "transparencyAndGamut");
     let mut h = Harness::builder()

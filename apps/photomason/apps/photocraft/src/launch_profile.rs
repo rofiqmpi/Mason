@@ -7,7 +7,7 @@ use std::path::PathBuf;
 pub use craft_nightly::Profile;
 
 const APP_ID: &str = "photocraft";
-const STABLE_DIR_NAMES: &[&str] = &["photocraft", "Photocraft", "PhotoCraft"];
+const STABLE_DIR_NAMES: &[&str] = &["photocraft", "PhotoMason", "PhotoMason"];
 const FORBIDDEN_ENV_VARS: &[&str] = &["PHOTOCRAFT_CONFIG_DIR"];
 pub(crate) const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "AgentFiles", "Presets", "logs"];
 const LEADING_FLAGS: &[&str] = &["--safe-gpu"];
@@ -34,11 +34,11 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     #[cfg(windows)]
     {
         if let Some(local) = absolute("LOCALAPPDATA") {
-            roots.push(local.join("Programs/ArtCraft/PhotoCraft"));
+            roots.push(local.join("Programs/Mason/PhotoMason"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = absolute(key) {
-                roots.push(base.join("ArtCraft/PhotoCraft"));
+                roots.push(base.join("Mason/PhotoMason"));
             }
         }
     }
@@ -51,9 +51,9 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     }
     #[cfg(target_os = "macos")]
     {
-        roots.push(PathBuf::from("/Applications/PhotoCraft.app"));
+        roots.push(PathBuf::from("/Applications/PhotoMason.app"));
         if let Some(home) = absolute("HOME") {
-            roots.push(home.join("Applications/PhotoCraft.app"));
+            roots.push(home.join("Applications/PhotoMason.app"));
             roots.push(home.join("Library/Preferences/ai.storyteller.photocraft.plist"));
             roots.push(home.join("Library/Saved Application State/ai.storyteller.photocraft.savedState"));
         }
@@ -64,7 +64,7 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
 pub fn profile_spec_with_extra(extra_forbidden_roots: Vec<PathBuf>) -> craft_nightly::AppProfileSpec {
     craft_nightly::AppProfileSpec {
         app_id: APP_ID,
-        display_name: "PhotoCraft",
+        display_name: "PhotoMason",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: "ai.storyteller.photocraft",
         nightly_package_id: "ai.storyteller.photocraft.nightly",
@@ -106,8 +106,8 @@ mod tests {
         let roots = extra_install_roots(|_| Some(base.clone().into_os_string()));
         #[cfg(windows)]
         {
-            assert!(roots.contains(&base.join("Programs/ArtCraft/PhotoCraft")));
-            assert!(roots.contains(&base.join("ArtCraft/PhotoCraft")));
+            assert!(roots.contains(&base.join("Programs/Mason/PhotoMason")));
+            assert!(roots.contains(&base.join("Mason/PhotoMason")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
@@ -116,7 +116,7 @@ mod tests {
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&PathBuf::from("/Applications/PhotoCraft.app")));
+            assert!(roots.contains(&PathBuf::from("/Applications/PhotoMason.app")));
             assert!(roots.contains(&base.join("Library/Preferences/ai.storyteller.photocraft.plist")));
             assert!(roots.contains(&base.join("Library/Saved Application State/ai.storyteller.photocraft.savedState")));
         }
@@ -218,7 +218,7 @@ mod tests {
         let agent = PathBuf::from(absolute()).join("stable-agent");
         let spec = profile_spec_with_extra(vec![agent.clone()]);
         assert_eq!(spec.app_id, "photocraft");
-        assert_eq!(spec.stable_dir_names, &["photocraft", "Photocraft", "PhotoCraft"]);
+        assert_eq!(spec.stable_dir_names, &["photocraft", "PhotoMason", "PhotoMason"]);
         assert_eq!(spec.forbidden_env_vars, &["PHOTOCRAFT_CONFIG_DIR"]);
         assert_eq!(spec.portable_markers, &photocraft_automation::app_dirs::PORTABLE_MARKERS);
         assert_eq!(spec.folder_only_entries, &["Recovery", "AgentFiles", "Presets", "logs"]);

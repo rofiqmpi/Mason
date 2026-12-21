@@ -976,7 +976,7 @@ fn export_styles(app: &mut PhotocraftApp, selected: Option<&PresetKey>) -> Optio
 
 /// Runs a Styles file request: Load… imports the picked style library, Save… writes the export (`count` styles) where
 /// the user picks.
-fn style_file(app: &mut PhotocraftApp, request: PresetFileRequest, count: u64) -> Result<Value, String> {
+fn style_file(app: &mut PhotoMasonApp, request: PresetFileRequest, count: u64) -> Result<Value, String> {
     match request {
         PresetFileRequest::Open { extensions, .. } => {
             let extensions: Vec<&str> = extensions.iter().map(String::as_str).collect();
@@ -1136,7 +1136,7 @@ pub(crate) fn shape_at(groups: &[photocraft_engine::presets::Group<ShapePreset>]
 }
 
 /// The shape the Custom Shape tool draws: the one the Shapes panel or the picker chose last ([`shape_at`]).
-pub(crate) fn chosen_shape(app: &PhotocraftApp) -> Option<ShapePreset> {
+pub(crate) fn chosen_shape(app: &PhotoMasonApp) -> Option<ShapePreset> {
     let mut groups = photocraft_engine::presets::shapes::all_groups(&app.session);
     let (gi, ii) = shape_at(&groups, app.ui.presets_ui.shape())?;
     let group = groups.get_mut(gi)?;
@@ -1185,7 +1185,7 @@ fn shape_thumb(inputs: &PanelInputs<Vec<Swatch>>, cx: &ContentPainterCx, rect: R
 
 /// Window › Shapes: a click picks the shape for the Custom Shape tool, a double click places it, and a drop on the
 /// canvas places it where it lands.
-pub fn shapes_panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+pub fn shapes_panel(app: &mut PhotoMasonApp, ui: &mut egui::Ui) {
     let (folders, top, swatches) = shapes_panel_data(&app.session);
     let names = names_of(&folders);
     let source = panel_source(PanelInputs::new(&app.ui.presets_ui, SHAPES, folders, swatches).top(top), shape_thumb);
@@ -1219,14 +1219,14 @@ fn shapes_panel_data(session: &photocraft_engine::Session) -> (Vec<Folder>, Vec<
 }
 
 /// The tool's own fill as an RGBA array, alpha included, as the Shape tool sends it (`vector_ui`, #6695).
-fn shape_fill(app: &PhotocraftApp) -> Value {
+fn shape_fill(app: &PhotoMasonApp) -> Value {
     let o = &app.ui.tool_options;
     if o.shape_fill { json!(o.shape_fill_color) } else { Value::Null }
 }
 
 /// The `shape.presets.place` params of `key`: at its default place, or in a square centred on the document point under
 /// the drop at `at`.
-fn shape_place(app: &PhotocraftApp, key: &str, at: Option<Pos2>) -> Value {
+fn shape_place(app: &PhotoMasonApp, key: &str, at: Option<Pos2>) -> Value {
     let mut params = merged(shape_ref(key, true), json!({"fill": shape_fill(app), "useAlignedRendering": app.ui.tool_options.align_edges}));
     if let Some(pos) = at
         && let (Some(c), Some(d)) = (crate::canvas::document_display::doc_point_at(app, pos), app.session.active())
@@ -1258,7 +1258,7 @@ fn keep_picker_state(presets: &mut PresetUi, id: &str, state: PresetState<String
 }
 
 /// Options-bar shape picker for the Custom Shape tool.
-pub fn shape_picker(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+pub fn shape_picker(app: &mut PhotoMasonApp, ui: &mut egui::Ui) {
     show_shape_picker(app, ui, None);
 }
 
@@ -1267,7 +1267,7 @@ const SHAPE_PICKER: &str = "shapePicker";
 
 /// The Shape picker: the options bar's field, or with `at` the popover a right-click on the canvas opens there with no
 /// field (#13463). A pick sets the Custom Shape tool's shape. Returns whether the popover is still open.
-fn show_shape_picker(app: &mut PhotocraftApp, ui: &mut egui::Ui, at: Option<Pos2>) -> bool {
+fn show_shape_picker(app: &mut PhotoMasonApp, ui: &mut egui::Ui, at: Option<Pos2>) -> bool {
     let source = PresetSource::new(shape_picker_data(&app.session), PresetFns::new(shape_rows));
     let mut value = Some(app.ui.presets_ui.shape().to_string());
     let before = value.clone();
@@ -1295,17 +1295,17 @@ fn shape_popover_id() -> egui::Id {
 }
 
 /// Opens the Shape picker at screen point `at`, as a right-click on the canvas with the Custom Shape tool does (#13463).
-pub(crate) fn open_shape_popover(app: &PhotocraftApp, at: [f32; 2]) {
+pub(crate) fn open_shape_popover(app: &PhotoMasonApp, at: [f32; 2]) {
     app.ctx().data_mut(|d| d.insert_temp(shape_popover_id(), at));
 }
 
 /// Where the canvas Shape picker is open; `None` while it is closed.
-pub(crate) fn shape_popover_at(app: &PhotocraftApp) -> Option<[f32; 2]> {
+pub(crate) fn shape_popover_at(app: &PhotoMasonApp) -> Option<[f32; 2]> {
     app.ctx().data(|d| d.get_temp(shape_popover_id()))
 }
 
 /// The canvas Shape picker while it is open; it closes on an outside press, Escape, a pick, or another tool.
-pub(crate) fn show_shape_popover(ui: &mut egui::Ui, app: &mut PhotocraftApp) {
+pub(crate) fn show_shape_popover(ui: &mut egui::Ui, app: &mut PhotoMasonApp) {
     let Some(at) = shape_popover_at(app) else { return };
     let still = app.ui.tool == crate::state::Tool::CustomShape && show_shape_picker(app, ui, Some(pos2(at[0], at[1])));
     if !still {
@@ -1353,7 +1353,7 @@ fn shape_rows((groups, top): &(Vec<(String, Vec<Swatch>)>, Vec<Swatch>), _: &Env
 /// new layer: the tool's `fill` and `stroke` are then not sent, and no placement is recorded (a
 /// join into the layer just placed retires its record).
 pub fn finish_custom_shape(
-    app: &mut PhotocraftApp,
+    app: &mut PhotoMasonApp,
     rect: [f64; 4],
     keep: bool,
     fill: Value,
@@ -1924,7 +1924,7 @@ fn check_tool_preset_name(app: &mut PhotocraftApp, result: &craft::ui::patterns:
     }
     let message = tl!(TOOL_PRESET_NAME_ALERT).to_owned();
     let alert = StandardPrompt::custom(message.clone())
-        .title(tl!("PhotoCraft").to_owned())
+        .title(tl!("PhotoMason").to_owned())
         .icon(IconId::new("info"))
         .button(PromptChoice::Proceed, tl!("OK").to_owned())
         .tag(ToolPresetNameAlert);
@@ -2896,7 +2896,7 @@ fn export_selected_gradient(app: &mut PhotocraftApp, name: &str) {
 /// history state, and the panel's selection follows). For a gradient fill layer's task bar (`GradientPickerFor::Fill`)
 /// the picked preset's name is returned for the caller to apply, the picker rings it apart from the panel's selection,
 /// and New makes a preset of the layer's gradient. Returns the name picked in this pass.
-pub(crate) fn gradient_picker_at(app: &mut PhotocraftApp, ui: &mut egui::Ui, at: Pos2, open: &mut bool, target: &GradientPickerFor) -> Option<String> {
+pub(crate) fn gradient_picker_at(app: &mut PhotoMasonApp, ui: &mut egui::Ui, at: Pos2, open: &mut bool, target: &GradientPickerFor) -> Option<String> {
     let fill = match target {
         GradientPickerFor::Tool => None,
         GradientPickerFor::Fill(fill) => Some(fill),
@@ -2904,11 +2904,11 @@ pub(crate) fn gradient_picker_at(app: &mut PhotocraftApp, ui: &mut egui::Ui, at:
     let key = if fill.is_some() { GRADIENT_FILL_PICKER } else { GRADIENT_PICKER };
     let browser = gradient_picker_browser(key);
     let ring = fill.map(|fill| fill_ring_id(fill.layer));
-    let current = |app: &PhotocraftApp, ui: &egui::Ui| match ring {
+    let current = |app: &PhotoMasonApp, ui: &egui::Ui| match ring {
         Some(ring) => ui.data(|data| data.get_temp::<String>(ring)).map(PresetKey::Item),
         None => app.ui.presets_ui.selected.get(GRADIENTS.id).cloned().map(PresetKey::Item),
     };
-    let set_current = |app: &mut PhotocraftApp, ui: &egui::Ui, name: String| match ring {
+    let set_current = |app: &mut PhotoMasonApp, ui: &egui::Ui, name: String| match ring {
         Some(ring) => {
             ui.data_mut(|data| data.insert_temp(ring, name));
         }

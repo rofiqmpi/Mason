@@ -39,7 +39,7 @@ fn every_workspace_checkbox_has_its_own_tooltip_respecting_the_preference() {
         let mut h = page(show_tooltips);
         let controls: Vec<_> = h.query_all_by_role(Role::CheckBox).filter_map(|node| node.accesskit_node().label()).collect();
         assert!(controls.len() >= 6, "the Workspace checkboxes: {controls:?}");
-        assert!(controls.iter().any(|label| label.eq_ignore_ascii_case("Remember workspace changes")), "the PhotoCraft setting is present");
+        assert!(controls.iter().any(|label| label.eq_ignore_ascii_case("Remember workspace changes")), "the PhotoMason setting is present");
         let mut seen: Vec<String> = Vec::new();
         for label in controls {
             h.hover_at(egui::pos2(5.0, 995.0));

@@ -116,7 +116,7 @@ pub fn load_actions_file(path: &Path, name: Option<&str>) -> Result<(Steps, Vec<
         .unsupported
         .iter()
         .filter(|u| u.action == action.name)
-        .map(|u| format!("`{}` step {}: Photoshop's \"{}\" ({}) has no PhotoCraft equivalent yet", u.action, u.step + 1, u.name, u.event))
+        .map(|u| format!("`{}` step {}: Photoshop's \"{}\" ({}) has no PhotoMason equivalent yet", u.action, u.step + 1, u.name, u.event))
         .chain(imp.warnings.iter().cloned())
         .collect();
     let play = vec![("actions.play".to_string(), json!({"action": action.name}))];
@@ -138,7 +138,7 @@ mod tests {
             .with("params", D::Text(UnicodeString::new_nul(r#"{"name":"x","data":"AAAA"}"#)));
         let item = AtnItem {
             event: AtnEvent::name("photocraftCommand"),
-            dictionary: b"PhotoCraft Command".to_vec(),
+            dictionary: b"PhotoMason Command".to_vec(),
             descriptor: Some(descriptor),
             ..Default::default()
         };

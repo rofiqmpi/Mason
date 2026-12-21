@@ -83,7 +83,7 @@ fn hover(h: &mut H, center: egui::Pos2) -> Vec<String> {
 fn the_reference_rows_come_first_in_their_order_inside_type_options() {
     let h = page();
     let expected: Vec<&str> = CHECKBOXES.iter().copied().chain([SPELLING]).collect();
-    assert_eq!(checkboxes(&h), expected, "the page's check boxes, with nothing PhotoCraft does not implement yet");
+    assert_eq!(checkboxes(&h), expected, "the page's check boxes, with nothing PhotoMason does not implement yet");
     let options = h.get_by_role_and_label(Role::Group, "Type Options");
     let inside: Vec<String> = options.query_all_by_role(Role::CheckBox).map(|node| label(&node)).collect();
     assert_eq!(inside.len(), CHECKBOXES.len(), "every check box is inside Type Options: {inside:?}");
@@ -93,7 +93,7 @@ fn the_reference_rows_come_first_in_their_order_inside_type_options() {
     assert!(recent.top() >= last_box.bottom(), "the recent fonts field ends Type Options");
 
     let font_menu = h.get_by_role_and_label(Role::Group, "Font Menu");
-    assert!(font_menu.rect().top() >= options.rect().bottom(), "PhotoCraft's own rows come after the reference rows");
+    assert!(font_menu.rect().top() >= options.rect().bottom(), "PhotoMason's own rows come after the reference rows");
     font_menu.get_by_role_and_label(Role::ComboBox, "Font preview");
     let spelling = h.get_by_role_and_label(Role::Group, "Spelling");
     assert!(spelling.rect().top() >= font_menu.rect().bottom(), "the spelling row comes after the font menu rows");
@@ -123,7 +123,7 @@ fn the_text_engine_note_is_display_only() {
     let h = page();
     let note = h.get_by_role_and_label(Role::Group, "Text Engine");
     note.get_by_role_and_label(Role::Image, "Text Engine");
-    assert!(note.query_all_by_role(Role::Label).any(|node| label(&node).contains("text engine")), "the note describes PhotoCraft's text engine");
+    assert!(note.query_all_by_role(Role::Label).any(|node| label(&node).contains("text engine")), "the note describes PhotoMason's text engine");
     for role in [Role::Button, Role::Link, Role::CheckBox, Role::TextInput, Role::SpinButton, Role::ComboBox] {
         assert!(note.query_all_by_role(role).next().is_none(), "the note holds no {role:?}");
     }

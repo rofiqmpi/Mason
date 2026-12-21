@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage the PhotoCraft Nightly-only handoff for the Arch packager.
+# Stage the PhotoMason Nightly-only handoff for the Arch packager.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"

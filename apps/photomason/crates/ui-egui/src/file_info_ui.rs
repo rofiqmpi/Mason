@@ -508,7 +508,7 @@ fn command_params(fields: &DialogFields) -> Value {
 }
 
 /// Opens on the last page shown, keeping Basic's values from this document, not a previous form.
-pub(crate) fn open(app: &mut PhotocraftApp) -> Result<DialogId, String> {
+pub(crate) fn open(app: &mut PhotoMasonApp) -> Result<DialogId, String> {
     let document = app.active_doc_id()?;
     let title = Label::from(crate::dialogs::file_info_title(app));
     let info = app.session.execute(COMMAND, json!({})).map_err(|error| error.to_string())?;
