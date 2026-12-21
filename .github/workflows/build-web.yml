@@ -69,6 +69,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
+      - name: Add wasm target to pinned toolchain
+        shell: bash
+        working-directory: ${{ matrix.dir }}
+        run: rustup target add wasm32-unknown-unknown
+
       # Prebuilt trunk binary; `cargo install trunk` would compile
       # for many minutes on every cold run.
       - name: Install trunk
