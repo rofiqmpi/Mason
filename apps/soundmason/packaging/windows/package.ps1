@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package SoundCraft for Windows.
+  Build, sign and package SoundMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -60,7 +60,7 @@ if (-not $Nightly) {
   if (-not $env:SOUNDCRAFT_BUILD_DATE) { $env:SOUNDCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "SoundCraft $Version for Windows $Arch ($Target)"
+Write-Output "SoundMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   # The Nightly flavor is built and staged by its own script: no MSI, CLI, associations or
@@ -98,8 +98,8 @@ foreach ($check in @(@('soundcraft.exe', 2), @('soundcraft-cli.exe', 3))) {
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-# A Nightly executable carries ProductName "SoundCraft Nightly": never publish it as stable.
-if ((Get-Item -LiteralPath (Join-Path $Bin 'soundcraft.exe')).VersionInfo.ProductName -eq 'SoundCraft Nightly') {
+# A Nightly executable carries ProductName "SoundMason Nightly": never publish it as stable.
+if ((Get-Item -LiteralPath (Join-Path $Bin 'soundcraft.exe')).VersionInfo.ProductName -eq 'SoundMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -132,7 +132,7 @@ Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
 # The ZIP is portable by default; keep the marker out of the MSI staging directory.
-Set-Content -LiteralPath (Join-Path $Portable 'portable.txt') -Encoding Ascii -Value 'SoundCraft portable mode: settings and logs are stored in SoundCraftData beside the executable.'
+Set-Content -LiteralPath (Join-Path $Portable 'portable.txt') -Encoding Ascii -Value 'SoundMason portable mode: settings and logs are stored in SoundMasonData beside the executable.'
 foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md') {
   $p = Join-Path $Root $f
   if (Test-Path $p) { Copy-Item $p $Portable }

@@ -13,8 +13,8 @@ use craft_nightly::{AppProfileSpec, Launch, Profile, ProfileError, StartupOption
 use crate::build_flavor;
 
 const APP_ID: &str = "soundcraft";
-const DISPLAY_NAME: &str = "SoundCraft";
-const STABLE_DIR_NAMES: &[&str] = &["soundcraft", "SoundCraft"];
+const DISPLAY_NAME: &str = "SoundMason";
+const STABLE_DIR_NAMES: &[&str] = &["soundcraft", "SoundMason"];
 const STABLE_PACKAGE_ID: &str = "ai.storyteller.soundcraft";
 const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.soundcraft.nightly";
 const FORBIDDEN_ENV_VARS: &[&str] = &[crate::env::CONFIG_DIR];
@@ -43,14 +43,14 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
     {
         // The MSI's default per-user and per-machine folders (install-policy.wxi).
         if let Some(local) = non_empty_abs_env(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("SoundCraft"));
+            roots.push(local.join("Programs").join("Mason").join("SoundMason"));
         }
         if let Some(profile) = non_empty_abs_env(&env, "USERPROFILE") {
-            roots.push(profile.join("AppData").join("Local").join("Programs").join("ArtCraft").join("SoundCraft"));
+            roots.push(profile.join("AppData").join("Local").join("Programs").join("Mason").join("SoundMason"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(&env, key) {
-                roots.push(base.join("ArtCraft").join("SoundCraft"));
+                roots.push(base.join("Mason").join("SoundMason"));
             }
         }
     }
@@ -66,12 +66,12 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
 
     #[cfg(target_os = "macos")]
     {
-        roots.push(PathBuf::from("/Applications/SoundCraft.app"));
+        roots.push(PathBuf::from("/Applications/SoundMason.app"));
         if let Some(home) = non_empty_abs_env(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.soundcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.soundcraft.savedState"));
-            roots.push(home.join("Applications/SoundCraft.app"));
+            roots.push(home.join("Applications/SoundMason.app"));
         }
     }
 
@@ -150,8 +150,8 @@ mod tests {
     fn soundcraft_spec_preserves_stable_fences_and_folder_entries() {
         let spec = spec();
         assert_eq!(spec.app_id, "soundcraft");
-        assert_eq!(spec.display_name, "SoundCraft");
-        assert_eq!(spec.stable_dir_names, &["soundcraft", "SoundCraft"]);
+        assert_eq!(spec.display_name, "SoundMason");
+        assert_eq!(spec.stable_dir_names, &["soundcraft", "SoundMason"]);
         assert_eq!(spec.stable_package_id, "ai.storyteller.soundcraft");
         assert_eq!(spec.nightly_package_id, "ai.storyteller.soundcraft.nightly");
         assert_eq!(spec.profile_root_env, None);
@@ -271,8 +271,8 @@ mod tests {
         });
         #[cfg(target_os = "windows")]
         {
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(local).join("Programs").join("ArtCraft").join("SoundCraft")));
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(program_files).join("ArtCraft").join("SoundCraft")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(local).join("Programs").join("Mason").join("SoundMason")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(program_files).join("Mason").join("SoundMason")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
@@ -281,7 +281,7 @@ mod tests {
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/SoundCraft.app")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/SoundMason.app")));
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join("Library/Preferences/ai.storyteller.soundcraft.plist")));
         }
         let _ = (home, local, program_files, &spec);

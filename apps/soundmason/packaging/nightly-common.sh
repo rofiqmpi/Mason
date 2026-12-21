@@ -49,8 +49,8 @@ nightly_build_gui() {
   nightly_compile_gui
   local actual launcher
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
-  # Exactly what build.rs embeds from the prepared identity: `SoundCraft <version> (nightly-v1)`.
-  [[ "$actual" == "SoundCraft $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
+  # Exactly what build.rs embeds from the prepared identity: `SoundMason <version> (nightly-v1)`.
+  [[ "$actual" == "SoundMason $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
   # The Launcher's form must answer identically and touch no root, so the Launcher and the
   # tarball's own launcher get the same line the plain query prints.
   launcher="$("$NIGHTLY_GUI" --launch-profile nightly-v1 --profile-root "$NIGHTLY_WORK/version-profile" --version)" \

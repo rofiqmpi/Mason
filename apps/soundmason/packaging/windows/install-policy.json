@@ -1,7 +1,7 @@
 {
   "id": "soundcraft",
-  "name": "SoundCraft",
-  "upgradeCode": "EE53D3E5-D0AE-40F9-808D-9417FDEBF61A",
+  "name": "SoundMason",
+  "upgradeCode": "29FD6CDC-4BCB-5B70-97F9-BDBE35D9E782",
   "sources": [
     "soundcraft.wxs"
   ],
@@ -18,69 +18,69 @@
   "registry": [
     [
       "-1",
-      "Software\\Classes\\SoundCraft.Audio\\shell\\open\\command",
+      "Software\\Classes\\SoundMason.Audio\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#SoundMasonExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\SoundCraft.Midi\\shell\\open\\command",
+      "Software\\Classes\\SoundMason.Midi\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#SoundMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.wav\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "SoundMason.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.aif\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "SoundMason.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.aiff\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "SoundMason.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.flac\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "SoundMason.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.mp3\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "SoundMason.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.mid\\OpenWithProgids",
-      "SoundCraft.Midi",
+      "SoundMason.Midi",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.midi\\OpenWithProgids",
-      "SoundCraft.Midi",
+      "SoundMason.Midi",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\soundcraft.exe",
       "FriendlyAppName",
-      "SoundCraft"
+      "SoundMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\soundcraft.exe\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#SoundMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -134,7 +134,7 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\soundcraft.exe",
       "",
-      "[#SoundcraftExe]"
+      "[#SoundMasonExe]"
     ]
   ],
   "mode": "dualScope"

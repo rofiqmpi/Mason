@@ -42,9 +42,9 @@ class NightlyMetadata(unittest.TestCase):
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
         self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.soundcraft.nightly")
-        self.assertEqual(rendered["CFBundleExecutable"], "SoundCraft")
-        self.assertEqual(rendered["SoundCraftVersion"], VERSION)
-        self.assertEqual(rendered["SoundCraftBuildCommit"], COMMIT)
+        self.assertEqual(rendered["CFBundleExecutable"], "SoundMason")
+        self.assertEqual(rendered["SoundMasonVersion"], VERSION)
+        self.assertEqual(rendered["SoundMasonBuildCommit"], COMMIT)
         self.assertTrue(VERSION.startswith(rendered["CFBundleVersion"] + "-nightly."))
         for key in ("LSMinimumSystemVersion", "NSHighResolutionCapable", "NSSupportsAutomaticGraphicsSwitching", "NSHumanReadableCopyright"):
             self.assertEqual(rendered[key], stable[key])
@@ -69,8 +69,8 @@ class NightlyMetadata(unittest.TestCase):
         with mock.patch.object(sys, "argv", argv):
             runpy.run_path(str(helper), run_name="__main__")
         result = plistlib.loads(self.output.read_bytes())
-        self.assertEqual(result["SoundCraftVersion"], VERSION)
-        self.assertEqual(result["SoundCraftBuildCommit"], COMMIT)
+        self.assertEqual(result["SoundMasonVersion"], VERSION)
+        self.assertEqual(result["SoundMasonBuildCommit"], COMMIT)
         self.assertEqual(self.template.read_bytes(), self.original)
 
     def test_template_alias_or_nonfile_refuses_before_output(self):
@@ -195,7 +195,7 @@ class NightlyMetadata(unittest.TestCase):
             with mock.patch.object(POLICY.OwnedBuildRoot, "_parent", swap_after_parent_open):
                 POLICY.write_plist(self.template, destination, VERSION, COMMIT)
             self.assertFalse((Path(external) / "Info.plist").exists())
-            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["SoundCraftVersion"], VERSION)
+            self.assertEqual(plistlib.loads((retained / "Info.plist").read_bytes())["SoundMasonVersion"], VERSION)
 
 
 if __name__ == "__main__":

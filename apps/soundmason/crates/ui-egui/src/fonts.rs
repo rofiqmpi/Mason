@@ -80,7 +80,7 @@ const MAX_FONT_BYTES: u64 = 64 << 20;
 /// and `ATTRIBUTION.md`. Native builds never embed it: the include is compiled out of them
 /// (`test` keeps it available to the glyph-coverage tests).
 #[cfg(any(target_arch = "wasm32", test))]
-const BUNDLED_HAN: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts/NotoSansSC-SoundCraftSubset.ttf"));
+const BUNDLED_HAN: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts/NotoSansSC-SoundMasonSubset.ttf"));
 
 /// Asks fontconfig for the desktop's font matching `pattern`. Only TrueType/OpenType results are
 /// used: egui cannot read Type 1 or bitmap fonts, which `fc-match` may return on minimal systems.

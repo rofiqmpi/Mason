@@ -267,7 +267,7 @@ impl SoundApp {
         if let Some(dir) = &self.fallback_take_dir {
             return Ok(dir.clone());
         }
-        let dir = soundcraft_engine::autosave::create_unique_folder(&std::env::temp_dir(), "SoundCraft")
+        let dir = soundcraft_engine::autosave::create_unique_folder(&std::env::temp_dir(), "SoundMason")
             .map_err(|e| format!("temporary take folder: {e}"))?;
         self.fallback_take_dir = Some(dir.clone());
         Ok(dir)

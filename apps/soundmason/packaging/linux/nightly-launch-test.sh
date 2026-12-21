@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The launcher inside the plain Nightly tarball (packaging/linux/nightly-launch.sh): craft-common-actions'
-# template rendered for SoundCraft. Every argument follows the profile tokens, the profile root is the
+# template rendered for SoundMason. Every argument follows the profile tokens, the profile root is the
 # package identity under the XDG data home (or HOME), and a version query is asked in the Launcher's
 # own form so the GUI answers before any profile is read.
 set -euo pipefail
@@ -66,7 +66,7 @@ expect_query "$XDG_DATA_HOME/$identity"
 unset XDG_DATA_HOME
 expect_query "$HOME/.local/share/$identity"
 
-# The ArtCraft Launcher names its own profile and per-install root: the argv goes through unchanged.
+# The Mason Launcher names its own profile and per-install root: the argv goes through unchanged.
 actual=$("$work/tree/soundcraft" --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- file.doc)
 [[ "$actual" == "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- file.doc)" ]] || {
   printf 'expected the Launcher argv unchanged\nactual:\n%s\n' "$actual" >&2

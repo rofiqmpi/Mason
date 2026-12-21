@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a SoundCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a SoundMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/soundcraft-<version>-linux-<arch>.flatpak
 #
@@ -51,7 +51,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> SoundCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> SoundMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 # The packaged app unpacks to tens of MB; an archive that lists far more would fill the build
 # host's disk before anything here could check it.
@@ -86,13 +86,13 @@ exec "$bin" --launch-profile nightly-v1 --profile-root "$profile" -- "$@"
 WRAPPER
   chmod 755 "$WORK/stage/bin/soundcraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=SoundCraft$|Name=SoundCraft Nightly|" \
+      -e "s|^Name=SoundMason$|Name=SoundMason Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.soundcraft.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>SoundCraft</name>|<name>SoundCraft Nightly</name>|g" \
+      -e "s|<name>SoundMason</name>|<name>SoundMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e '/<mediatype>/d' \

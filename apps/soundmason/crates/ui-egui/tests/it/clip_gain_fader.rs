@@ -237,7 +237,7 @@ fn the_clip_gain_slider_uses_the_translated_name_and_keeps_its_db_unit() {
             // Keep the app's initialized fonts and use its bundled Han face when the test host has none.
             let mut fonts = h.ctx.fonts(|fonts| fonts.definitions().clone());
             let name = "clip-gain-test-han";
-            let han = egui::FontData::from_static(include_bytes!("../../../../assets/fonts/NotoSansSC-SoundCraftSubset.ttf"));
+            let han = egui::FontData::from_static(include_bytes!("../../../../assets/fonts/NotoSansSC-SoundMasonSubset.ttf"));
             fonts.font_data.insert(name.into(), han.into());
             for chain in fonts.families.values_mut() {
                 chain.push(name.into());

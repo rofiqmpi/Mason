@@ -6,7 +6,7 @@
 //! into an error (for release builds).
 //!
 //! `SOUNDCRAFT_BUILD_CHANNEL=nightly-v1` compiles the isolated Nightly flavor: `cfg(soundcraft_nightly_v1)`,
-//! the Nightly icon, `ProductName "SoundCraft Nightly"` and the exact feed version as
+//! the Nightly icon, `ProductName "SoundMason Nightly"` and the exact feed version as
 //! `ProductVersion` (the Launcher checks that field, not FileVersion). An unset, empty or `stable`
 //! channel is the stable build; anything else is a build error.
 
@@ -55,10 +55,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "SoundCraft Nightly" } else { "SoundCraft" })
-        .set("FileDescription", if nightly { "SoundCraft Nightly digital audio workstation" } else { "SoundCraft digital audio workstation" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the SoundCraft authors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "SoundMason Nightly" } else { "SoundMason" })
+        .set("FileDescription", if nightly { "SoundMason Nightly digital audio workstation" } else { "SoundMason digital audio workstation" })
+        .set("CompanyName", "Mason")
+        .set("LegalCopyright", "Copyright (c) the SoundMason authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "soundcraft.exe")
         .set("InternalName", "soundcraft");
     if nightly {

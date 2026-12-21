@@ -1,5 +1,5 @@
 #!/bin/sh
-# The SoundCraft Nightly launcher for the Arch handoff (packaging/linux/nightly-arch-tar.sh): the
+# The SoundMason Nightly launcher for the Arch handoff (packaging/linux/nightly-arch-tar.sh): the
 # real GUI stays in .soundcraft-nightly/, and this starts it with the Launcher's private profile,
 # as every other Nightly package does.
 set -eu

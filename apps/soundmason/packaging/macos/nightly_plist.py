@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="SoundCraft Nightly",
-        CFBundleName="SoundCraft Nightly",
+        CFBundleDisplayName="SoundMason Nightly",
+        CFBundleName="SoundMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="SoundCraft",
+        CFBundleExecutable="SoundMason",
         CFBundleIconFile="soundcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        SoundCraftVersion=version,
-        SoundCraftBuildCommit=commit,
+        SoundMasonVersion=version,
+        SoundMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

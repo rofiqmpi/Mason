@@ -121,11 +121,11 @@ impl SoundApp {
         let saved = self.engine.is_dirty() && self.write_autosave();
         self.ui.status = if saved {
             crate::localization::text(
-                "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft.",
+                "SoundMason hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundMason.",
             )
             .into()
         } else {
-            crate::localization::text("SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe.").into()
+            crate::localization::text("SoundMason hit an internal error (see the log). Restart SoundMason to be safe.").into()
         };
     }
 

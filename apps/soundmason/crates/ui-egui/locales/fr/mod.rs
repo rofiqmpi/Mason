@@ -51,7 +51,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "a clip on the timeline, which is removed too." => "un clip de la timeline, qui est aussi retiré.",
         "Ableton Link" => "Ableton Link",
         "About" => "À propos",
-        "About SoundCraft" => "À propos de SoundCraft",
+        "About SoundMason" => "À propos de SoundMason",
         "Activate HEAT" => "Activer HEAT",
         "Active audio end time is unknown (invalid session sample rate)" => {
             "La fin de l'audio actif est inconnue (fréquence d'échantillonnage de session invalide)"
@@ -78,7 +78,7 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Amp Decay" => "Déclin ampli",
         "Amp Release" => "Relâchement ampli",
         "Amp Sustain" => "Maintien ampli",
-        "An open-source digital audio workstation from the ArtCraft team." => "Une station audionumérique open source de l'équipe ArtCraft.",
+        "An open-source digital audio workstation from the Mason team." => "Une station audionumérique open source de l'équipe Mason.",
         "Analyses the edit selection on the selected tracks." => "Analyse la sélection d'édition sur les pistes sélectionnées.",
         "Analyze" => "Analyser",
         "Appearance" => "Apparence",
@@ -1177,14 +1177,14 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Solo Safe" => "Solo protégé",
         "Sort" => "Trier",
         "Soundbase" => "Soundbase",
-        "SoundCraft" => "SoundCraft",
-        "SoundCraft hit an internal error (see the log). Restart SoundCraft to be safe." => {
-            "SoundCraft a rencontré une erreur interne (voir le journal). Redémarrez SoundCraft par précaution."
+        "SoundMason" => "SoundMason",
+        "SoundMason hit an internal error (see the log). Restart SoundMason to be safe." => {
+            "SoundMason a rencontré une erreur interne (voir le journal). Redémarrez SoundMason par précaution."
         }
-        "SoundCraft hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundCraft." => {
-            "SoundCraft a rencontré une erreur interne (voir le journal). Vos modifications ont été enregistrées automatiquement : enregistrez-les, puis redémarrez SoundCraft."
+        "SoundMason hit an internal error (see the log). Your changes were autosaved: save them, then restart SoundMason." => {
+            "SoundMason a rencontré une erreur interne (voir le journal). Vos modifications ont été enregistrées automatiquement : enregistrez-les, puis redémarrez SoundMason."
         }
-        "SoundCraft Session" => "Session SoundCraft",
+        "SoundMason Session" => "Session SoundMason",
         "SoundFlow" => "SoundFlow",
         "Space Clips…" => "Espacer les clips…",
         "Spanish" => "Espagnol",
@@ -1352,8 +1352,8 @@ pub(super) fn translate(source: &str) -> Option<&'static str> {
         "Upper Gain" => "Gain supérieur",
         "Upper Solo" => "Solo supérieur",
         "Use" => "Utiliser",
-        "Use Reconnect audio device in Setup › Playback Engine, or restart SoundCraft." => {
-            "Utilisez Reconnecter le périphérique audio dans Configuration › Moteur de lecture, ou redémarrez SoundCraft."
+        "Use Reconnect audio device in Setup › Playback Engine, or restart SoundMason." => {
+            "Utilisez Reconnecter le périphérique audio dans Configuration › Moteur de lecture, ou redémarrez SoundMason."
         }
         "Use Reconnect audio device in Setup › Playback Engine." => {
             "Utilisez Reconnecter le périphérique audio dans Configuration › Moteur de lecture."

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package SoundCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package SoundMason for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
 #   $DIST/soundcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/soundcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -48,7 +48,7 @@ case "$ARCH" in
   riscv64) DEB_ARCH=riscv64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export SOUNDCRAFT_MAINTAINER="${SOUNDCRAFT_MAINTAINER:-SoundCraft maintainers <soundcraft@storyteller.ai>}"
+export SOUNDCRAFT_MAINTAINER="${SOUNDCRAFT_MAINTAINER:-SoundMason maintainers <soundcraft@storyteller.ai>}"
 IS_NIGHTLY=0
 if [[ "${SOUNDCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -66,7 +66,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> SoundCraft $VERSION for Linux $ARCH ($FORMATS, channel=${SOUNDCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> SoundMason $VERSION for Linux $ARCH ($FORMATS, channel=${SOUNDCRAFT_BUILD_CHANNEL:-stable})"
 
 # The man-and-completions example is built with the binaries: it writes soundcraft-cli's man pages
 # and shell completions below.
@@ -186,7 +186,7 @@ if has deb || has rpm; then
     install -Dm755 "$NFPM_STAGE/usr/bin/soundcraft" "$NFPM_STAGE/usr/lib/soundcraft-nightly/soundcraft"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
-# SoundCraft Nightly: the GUI runs with the Launcher's private profile, which holds ui.json,
+# SoundMason Nightly: the GUI runs with the Launcher's private profile, which holds ui.json,
 # Autosave/, Presets/ and logs/ away from stable's settings folder.
 set -eu
 profile="${XDG_CONFIG_HOME:-${HOME:-}/.config}/soundcraft-nightly"
@@ -204,12 +204,12 @@ WRAPPER
     sed -e "s#^Exec=soundcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=soundcraft$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=SoundCraft$|Name=SoundCraft Nightly|" \
+        -e "s|^Name=SoundMason$|Name=SoundMason Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>SoundCraft</name>|<name>SoundCraft Nightly</name>|g" \
+        -e "s|<name>SoundMason</name>|<name>SoundMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>soundcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -282,12 +282,12 @@ if has appimage; then
     echo "no pinned AppImage runtime for $ARCH; build the AppImage on x86_64 or aarch64" >&2
     exit 2
   fi
-  APPDIR="$WORK/SoundCraft.AppDir"
+  APPDIR="$WORK/SoundMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     cat >"$APPDIR/AppRun" <<'APPRUN'
 #!/bin/sh
-# SoundCraft Nightly: the GUI runs with the Launcher's private profile, which holds ui.json,
+# SoundMason Nightly: the GUI runs with the Launcher's private profile, which holds ui.json,
 # Autosave/, Presets/ and logs/ away from stable's settings folder.
 set -eu
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -302,7 +302,7 @@ APPRUN
     chmod 755 "$APPDIR/AppRun"
     APPIMAGE_ID="$APP_ID.nightly-v1"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=SoundCraft$|Name=SoundCraft Nightly|" \
+        -e "s|^Name=SoundMason$|Name=SoundMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"

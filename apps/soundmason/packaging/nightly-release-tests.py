@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression checks for SoundCraft nightly workflow and policy contracts."""
+"""Local regression checks for SoundMason nightly workflow and policy contracts."""
 import copy
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for SoundCraft.
+# The pinned shared registry enables Windows, Linux and macOS for SoundMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -810,7 +810,7 @@ class NightlySignerBranchTrustClosure(unittest.TestCase):
         self.assertTrue(dispatch_path.exists(), "scheduled nightly requires the reviewed automatic transport")
         dispatch = dispatch_path.read_text()
         producer_name = re.findall(r"(?m)^name: (.+)$", (ROOT / ".github/workflows/nightly.yml").read_text())
-        self.assertEqual(producer_name, ["SoundCraft unsigned nightly"])
+        self.assertEqual(producer_name, ["SoundMason unsigned nightly"])
         self.assertIn(f"workflows: [{producer_name[0]}]", dispatch)
         self.assertIn("branches: [main]", dispatch)
         self.assertIn("\npermissions: {}\n", dispatch)
