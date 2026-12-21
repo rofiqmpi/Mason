@@ -748,6 +748,11 @@ def verify() -> int:
                             break
             if "vendor" not in path.relative_to(app_root).parts:
                 for line, target, _arg in include_targets(path, app_root, text, segments):
+                    # xtask fixtures may reference the app's own upstream
+                    # .github/workflows/ci.yml, which is not imported into
+                    # the suite repo and is not a branding asset.
+                    if target is not None and ".github" in target.parts:
+                        continue
                     if target is not None and not target.exists():
                         try:
                             shown = target.relative_to(ROOT).as_posix()
