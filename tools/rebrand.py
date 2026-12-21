@@ -148,13 +148,98 @@ def in_ui_scope(path: Path, app_root: Path) -> bool:
     return False
 
 
+_CHAR_RE = re.compile(r"'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\])'")
+_TOKEN_RE = re.compile(r'//|/\*|"|(?:br|r)(#*)"|\b[bc]"|\'')
+
+
+def _rust_segments(text: str):
+    """Yield (kind, segment) with kind in {code, comment, string}.
+
+    A real lexer, not a quote-pairing regex: quotes inside comments and
+    char literals (e.g. '"') must not start a fake string spanning code.
+    That bug renamed identifiers such as VectorcraftApp -> VectorMasonApp
+    in code between two quotes, breaking compilation (2026-12-21).
+    """
+    i, n, start = 0, len(text), 0
+    while i < n:
+        m = _TOKEN_RE.search(text, i)
+        if not m:
+            break
+        tok, j = m.group(0), m.start()
+        if tok == "//":
+            k = text.find("\n", j)
+            kind, end = "comment", (n if k < 0 else k)
+        elif tok == "/*":
+            depth, k = 1, j + 2
+            while k < n and depth:
+                if text.startswith("/*", k):
+                    depth, k = depth + 1, k + 2
+                elif text.startswith("*/", k):
+                    depth, k = depth - 1, k + 2
+                else:
+                    k += 1
+            kind, end = "comment", k
+        elif tok == "'":
+            cm = _CHAR_RE.match(text, j)
+            i = cm.end() if cm else j + 1  # char literal or lifetime: code
+            continue
+        elif tok.endswith('"') and ("r" in tok):
+            close = '"' + m.group(1)
+            k = text.find(close, m.end())
+            kind, end = "string", (n if k < 0 else k + len(close))
+        else:  # plain, byte or C string
+            k = m.end()
+            while k < n:
+                if text[k] == "\\":
+                    k += 2
+                    continue
+                if text[k] == '"':
+                    k += 1
+                    break
+                k += 1
+            kind, end = "string", min(k, n)
+        if start < j:
+            yield "code", text[start:j]
+        yield kind, text[j:end]
+        i = start = end
+    if start < n:
+        yield "code", text[start:]
+
+
 def rebrand_rust_strings(text: str) -> str:
-    def fix(m: re.Match) -> str:
-        lit = m.group(0)
-        if "://" in lit or _ST in lit or "ai.storyteller" in lit:
-            return lit
-        return replace_names(lit)
-    return STRING_RE.sub(fix, text)
+    out = []
+    for kind, seg in _rust_segments(text):
+        if kind == "string" and "://" not in seg and _ST not in seg \
+                and "ai.storyteller" not in seg:
+            seg = replace_names(seg)
+        out.append(seg)
+    return "".join(out)
+
+
+# Identifiers damaged by the old quote-pairing bug, mapped back to the
+# real type names (verified against each app's struct definition).
+# Applied to code segments only, never to strings/comments, so
+# user-visible Mason branding in strings is untouched. This also repairs
+# already-damaged trees when branding is re-run.
+IDENTIFIER_REPAIRS = {
+    "VectorMasonApp": "VectorcraftApp",
+    "PhotoMasonApp": "PhotocraftApp",
+    "FilmMasonApp": "FilmcraftApp",
+    "LightMasonApp": "LightcraftApp",
+    "EffectMasonApp": "EffectcraftApp",
+    "PdfMasonApp": "PdfCraftApp",
+    "PdfMasonSettings": "PdfCraftSettings",
+    "TextureMasonApp": "TextureCraftApp",
+    "MaterialMasonApp": "MaterialCraftApp",
+}
+_REPAIR_RE = re.compile(r"\b(" + "|".join(IDENTIFIER_REPAIRS) + r")\b")
+
+
+def repair_rust_identifiers(text: str) -> str:
+    return "".join(
+        _REPAIR_RE.sub(lambda m: IDENTIFIER_REPAIRS[m.group(1)], seg)
+        if kind == "code" else seg
+        for kind, seg in _rust_segments(text))
 
 
 def process_file(path: Path, app_root: Path, mason_name: str) -> bool:
@@ -167,6 +252,7 @@ def process_file(path: Path, app_root: Path, mason_name: str) -> bool:
     original = text
 
     if path.suffix == ".rs":
+        text = repair_rust_identifiers(text)
         if in_ui_scope(path, app_root):
             text = rebrand_rust_strings(text)
     elif path.name == "Cargo.toml":
@@ -386,6 +472,20 @@ def verify() -> int:
         app_root = ROOT / f"apps/{folder}"
         if not app_root.is_dir():
             continue
+        # No renamed identifiers may remain in Rust code (strings and
+        # comments may say Mason; code must use the real type names).
+        for path in sorted(app_root.rglob("*.rs")):
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            for kind, seg in _rust_segments(text):
+                if kind == "code":
+                    for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", seg):
+                        if ident in IDENTIFIER_REPAIRS:
+                            bad.append(f"apps/{folder}/{path.relative_to(app_root).as_posix()}: "
+                                       f"damaged identifier {ident}")
+                            break
         for path in sorted(app_root.rglob("*")):
             if not path.is_file() or path.name.endswith(".attribution"):
                 continue
