@@ -39,9 +39,9 @@ pub fn start() {
             match result {
                 Ok(()) => el.remove(),
                 Err(e) => {
-                    log::error!("TextureCraft failed to start: {e}");
+                    log::error!("TextureMason failed to start: {e}");
                     el.set_text_content(Some(&format!(
-                        "TextureCraft failed to start: {e}. It needs a browser with WebGPU (current Chrome, Edge or Safari) or at least WebGL2."
+                        "TextureMason failed to start: {e}. It needs a browser with WebGPU (current Chrome, Edge or Safari) or at least WebGL2."
                     )));
                 }
             }
@@ -79,7 +79,7 @@ async fn run(canvas: web_sys::HtmlCanvasElement) -> Result<(), String> {
                 let mut app = TextureCraftApp::new(cc, session);
                 if let Some(rs) = &cc.wgpu_render_state {
                     let backend = rs.adapter.get_info().backend;
-                    log::info!("TextureCraft: wgpu backend {backend:?}");
+                    log::info!("TextureMason: wgpu backend {backend:?}");
                     if backend == eframe::wgpu::Backend::Gl {
                         app.banner = Some(texturecraft_ui_egui::Banner::WebGl);
                     }
@@ -130,12 +130,12 @@ fn page_request(control: Sender<ControlRequest>, ctx: eframe::egui::Context) -> 
         Box::pin(async move {
             let _abandon = abandon;
             if !sent {
-                return json!({"ok": false, "error": "TextureCraft is no longer running"});
+                return json!({"ok": false, "error": "TextureMason is no longer running"});
             }
             loop {
                 match reply.try_recv() {
                     Ok(answer) => return answer,
-                    Err(TryRecvError::Disconnected) => return json!({"ok": false, "error": "TextureCraft dropped the request without an answer"}),
+                    Err(TryRecvError::Disconnected) => return json!({"ok": false, "error": "TextureMason dropped the request without an answer"}),
                     Err(TryRecvError::Empty) => wait(REPLY_POLL_MS).await,
                 }
             }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive TextureCraft's Nightly icons from the committed stable renders.
+"""Derive TextureMason's Nightly icons from the committed stable renders.
 
 The Nightly icon is the same artwork on a deeper background — no badge, crescent or letter. Each
 pixel is fitted as a blend of the tile's background and one of the two engraved foregrounds (ink,
@@ -250,7 +250,7 @@ def provenance(assets):
     inputs += [ICONS / "hicolor" / f"{size}x{size}" / "apps" / f"{STABLE_ID}.png" for size in NIGHTLY_SIZES]
     digest = lambda data: hashlib.sha256(data).hexdigest()
     return {
-        "title": "TextureCraft nightly deep-background icons",
+        "title": "TextureMason nightly deep-background icons",
         "license": "MIT OR Apache-2.0",
         "generator": "packaging/nightly-icons.py",
         "generator_sha256": digest(Path(__file__).read_bytes()),

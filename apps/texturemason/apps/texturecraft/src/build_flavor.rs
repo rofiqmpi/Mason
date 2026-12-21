@@ -27,8 +27,8 @@ pub fn version_query(args: &[OsString]) -> bool {
 /// Launcher and the release smoke test read it.
 pub fn version(flavor: BuildFlavor) -> String {
     match flavor {
-        BuildFlavor::Stable => format!("TextureCraft {BUILT_VERSION}"),
-        BuildFlavor::NightlyV1 => format!("TextureCraft {BUILT_VERSION} (nightly-v1)"),
+        BuildFlavor::Stable => format!("TextureMason {BUILT_VERSION}"),
+        BuildFlavor::NightlyV1 => format!("TextureMason {BUILT_VERSION} (nightly-v1)"),
     }
 }
 
@@ -47,10 +47,10 @@ mod tests {
     #[test]
     fn the_nightly_version_line_is_exact_and_says_its_channel() {
         let nightly = version(BuildFlavor::NightlyV1);
-        assert!(nightly.starts_with("TextureCraft "), "{nightly}");
+        assert!(nightly.starts_with("TextureMason "), "{nightly}");
         assert!(nightly.ends_with(" (nightly-v1)"), "{nightly}");
-        assert_eq!(nightly, format!("TextureCraft {} (nightly-v1)", BUILT_VERSION));
-        assert_eq!(version(BuildFlavor::Stable), format!("TextureCraft {BUILT_VERSION}"));
+        assert_eq!(nightly, format!("TextureMason {} (nightly-v1)", BUILT_VERSION));
+        assert_eq!(version(BuildFlavor::Stable), format!("TextureMason {BUILT_VERSION}"));
     }
 
     #[test]

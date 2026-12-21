@@ -6,20 +6,20 @@
   <id>ai.storyteller.texturecraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>TextureCraft</name>
+  <name>TextureMason</name>
   <summary>Paint PBR textures directly on 3D meshes</summary>
   <summary xml:lang="ru">Рисование PBR-текстур прямо на 3D-моделях</summary>
   <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+    <name>Mason</name>
   </developer>
   <description>
     <p>
-      TextureCraft is an open-source, native 3D texture painter that works the way texture artists
+      TextureMason is an open-source, native 3D texture painter that works the way texture artists
       expect: familiar menus, shortcuts, panels and tools, with texture sets,
       layers, masks, fills and effects painted straight onto the model.
     </p>
     <p xml:lang="ru">
-      TextureCraft — открытая нативная программа для рисования 3D-текстур, устроенная так,
+      TextureMason — открытая нативная программа для рисования 3D-текстур, устроенная так,
       как привыкли художники по текстурам: знакомые меню, сочетания клавиш, панели и
       инструменты, а наборы текстур, слои, маски, заливки и эффекты наносятся прямо на
       модель.
@@ -38,10 +38,10 @@
   <launchable type="desktop-id">ai.storyteller.texturecraft.desktop</launchable>
   <icon type="stock">ai.storyteller.texturecraft</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://getartcraft.com/apps/texturecraft</url>
+  <url type="homepage">https://github.com/rofiqmpi
   <url type="bugtracker">https://github.com/storytold/texturecraft/issues</url>
   <url type="help">https://github.com/storytold/texturecraft</url>
-  <url type="contact">https://discord.gg/artcraft</url>
+  <url type="contact">https://github.com/rofiqmpi
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>

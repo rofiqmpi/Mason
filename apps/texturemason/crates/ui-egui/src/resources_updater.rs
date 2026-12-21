@@ -273,7 +273,7 @@ pub(crate) fn show(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
                 let detail = row
                     .error
                     .as_deref()
-                    .or_else(|| material.then(|| tr("This MaterialCraft package is stored in the project. Its cooked maps are separate image resources.")));
+                    .or_else(|| material.then(|| tr("This MaterialMason package is stored in the project. Its cooked maps are separate image resources.")));
                 let mut status = CellStatus::new(if outdated { Tone::Bad } else { Tone::Neutral }, tr(row.status.label()).to_string());
                 if let Some(detail) = detail {
                     status = status.tip(detail.to_string());

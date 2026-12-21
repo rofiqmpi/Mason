@@ -176,7 +176,7 @@ pub(crate) fn popover(app: &mut TextureCraftApp, ui: &mut Ui, opener: &Response,
         Section::fixed(tr("Advanced settings")).show(ui, |ui, _| {
             Field::new(tr(SKIP_MISMATCH))
                 .help(Help::Text(
-                    tr("For assets with parameters: an update whose parameters were renamed or removed would change your texturing, so it is skipped. TextureCraft doesn't update assets with parameters from their files yet, so there is nothing to skip.").into(),
+                    tr("For assets with parameters: an update whose parameters were renamed or removed would change your texturing, so it is skipped. TextureMason doesn't update assets with parameters from their files yet, so there is nothing to skip.").into(),
                 ))
                 .show(ui, |ui, _| {
                     Switch::new(Bind::given(false)).enabled(false).description(tr(NOT_AVAILABLE)).show(ui);

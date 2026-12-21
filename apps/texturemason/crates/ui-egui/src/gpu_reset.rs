@@ -47,7 +47,7 @@ const RELAUNCHED_ENV: &str = "TEXTURECRAFT_RESTARTED_AFTER_GPU_RESET";
 /// memory opening the same project), and restarts must not repeat without end
 pub fn relaunch(arguments: &[std::ffi::OsString]) -> Result<(), String> {
     if std::env::var_os(RELAUNCHED_ENV).is_some() {
-        return Err(tr("TextureCraft already restarted once after the graphics driver reset the GPU").to_owned());
+        return Err(tr("TextureMason already restarted once after the graphics driver reset the GPU").to_owned());
     }
 
     let program = match std::env::var_os("APPIMAGE").filter(|image| !image.is_empty()) {
@@ -93,14 +93,14 @@ fn recover(app: &mut TextureCraftApp, folder: &Path) -> GpuReset {
 
 fn recover_project(app: &mut TextureCraftApp, folder: &Path) -> GpuReset {
     if !app.session.project_open {
-        return GpuReset { message: tr("The graphics driver reset the GPU. TextureCraft will restart.").to_owned(), reopen: None };
+        return GpuReset { message: tr("The graphics driver reset the GPU. TextureMason will restart.").to_owned(), reopen: None };
     }
 
     // Even a clean session cannot establish what its old path will open after relaunch
     match save_copy(app, folder) {
         Ok((copy, warning)) => {
             let mut message =
-                trf("The graphics driver reset the GPU. The project was saved to {file}. TextureCraft will restart and open it.", &[("file", &copy.display())]);
+                trf("The graphics driver reset the GPU. The project was saved to {file}. TextureMason will restart and open it.", &[("file", &copy.display())]);
             if let Some(warning) = warning {
                 message = format!("{message} {warning}");
             }
@@ -110,11 +110,11 @@ fn recover_project(app: &mut TextureCraftApp, folder: &Path) -> GpuReset {
         Err(error) => {
             let message = match app.session.path.as_deref() {
                 Some(file) => trf(
-                    "The graphics driver reset the GPU, and the recovery copy could not be saved: {error}. TextureCraft will restart without the project. Check the previous project path at {file}.",
+                    "The graphics driver reset the GPU, and the recovery copy could not be saved: {error}. TextureMason will restart without the project. Check the previous project path at {file}.",
                     &[("error", &error), ("file", &file)],
                 ),
                 None => trf(
-                    "The graphics driver reset the GPU, and the project could not be saved: {error}. TextureCraft will restart without it.",
+                    "The graphics driver reset the GPU, and the project could not be saved: {error}. TextureMason will restart without it.",
                     &[("error", &error)],
                 ),
             };

@@ -16,8 +16,8 @@ release: 1
 section: graphics
 priority: optional
 maintainer: ${TEXTURECRAFT_MAINTAINER}
-vendor: Learning Machines LLC
-homepage: https://getartcraft.com/apps/texturecraft
+vendor: Mason
+homepage: https://github.com/rofiqmpi
 license: MIT OR Apache-2.0
 description: |-
   Open-source, native 3D texture painter that works the way texture artists

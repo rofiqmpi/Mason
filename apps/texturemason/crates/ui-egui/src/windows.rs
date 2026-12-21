@@ -85,12 +85,12 @@ pub(crate) fn open_about(app: &mut TextureCraftApp, ctx: &egui::Context) {
         tr("Free and open source (MIT OR Apache-2.0), written in Rust.")
     );
     // PLAN: HostedAbout titles the dialog from `app_name` with the framework's own words, so the app's translated
-    // "About TextureCraft" title (and a Nightly window's "About {app}") has no place to go; the framework's About title
+    // "About TextureMason" title (and a Nightly window's "About {app}") has no place to go; the framework's About title
     // names the app the same way.
     let info = AboutInfo::new(name.to_string(), blurb, version)
-        .community(AboutLink::new(tr("Join the ArtCraft community on Discord").to_owned(), "https://discord.gg/artcraft"))
+        .community(AboutLink::new(tr("Join the Mason community on Discord").to_owned(), "https://discord.gg/artcraft"))
         .links([AboutLink::new("getartcraft.com/apps/texturecraft".to_owned(), "https://getartcraft.com/apps/texturecraft")])
-        .built_with(tr("Made by the ArtCraft team and community.").to_owned());
+        .built_with(tr("Made by the Mason team and community.").to_owned());
     let _ = app.framework_dialogs.open_unless_open_in(ctx, HostedAbout::new(info, Credits::default()).layout(AboutLayout::Column));
 }
 
@@ -487,13 +487,13 @@ pub(crate) fn import_materialx(app: &mut TextureCraftApp, path: &str) -> bool {
 pub fn file_action(app: &mut TextureCraftApp, ctx: &egui::Context, id: &str) -> bool {
     match id {
         "file.open" => {
-            let request = PickRequest::open("project").filter(tr("TextureCraft project or mesh"), crate::web_files::OPEN_EXTS);
+            let request = PickRequest::open("project").filter(tr("TextureMason project or mesh"), crate::web_files::OPEN_EXTS);
             app.ask_file(request, Bound::App, open_picked);
             true
         }
         "project.sample" => {
             let request =
-                PickRequest::open("project").title(tr("Open Sample Project")).filter(tr("TextureCraft project"), &[texturecraft_engine::core::PROJECT_EXT]);
+                PickRequest::open("project").title(tr("Open Sample Project")).filter(tr("TextureMason project"), &[texturecraft_engine::core::PROJECT_EXT]);
             let request = match crate::sample_project::install(&app.samples_folder) {
                 Ok(()) => request.directory(app.samples_folder.clone()),
                 Err(error) => {
@@ -599,7 +599,7 @@ fn open_picked(app: &mut TextureCraftApp, paths: Vec<std::path::PathBuf>) {
 #[track_caller]
 fn ask_save_project(app: &mut TextureCraftApp, cmd: &'static str) {
     let name = crate::web_files::project_file_name(app);
-    let request = PickRequest::save("project").filter(tr("TextureCraft project"), &[texturecraft_engine::core::PROJECT_EXT]).file_name(name);
+    let request = PickRequest::save("project").filter(tr("TextureMason project"), &[texturecraft_engine::core::PROJECT_EXT]).file_name(name);
 
     // Saving a copy cannot satisfy the unsaved-changes prompt
     let for_prompt = app.saving_for_prompt && cmd == "file.saveAs";

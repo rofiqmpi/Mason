@@ -547,7 +547,7 @@ fn update_status(app: &mut TextureCraftApp, ctx: &egui::Context, params: &Value)
         "available" => Ok(Some(craft::update::Release {
             tag: format!("v{version}"),
             version: craft::update::parse_version(&version),
-            name: format!("TextureCraft {version}"),
+            name: format!("TextureMason {version}"),
             html_url: format!("https://github.com/{}/releases/tag/v{version}", crate::UPDATE_APP.repo),
             ..Default::default()
         })),

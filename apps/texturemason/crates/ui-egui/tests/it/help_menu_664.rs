@@ -42,14 +42,14 @@ fn export_log_writes_every_line_with_time_and_level() {
 
     let text = std::fs::read_to_string(&file).expect("the log file was written");
     let lines: Vec<&str> = text.lines().collect();
-    assert!(lines[0].starts_with("TextureCraft log, exported "));
+    assert!(lines[0].starts_with("TextureMason log, exported "));
     let logged = h.state().session.log.entries();
     assert!(logged.len() >= 2);
     for (written, entry) in lines[1..].iter().zip(logged) {
         let expected = format!("[{}] {:5} {}", entry.time.format("%Y-%m-%dT%H:%M:%S%.6fZ"), entry.level.as_str(), entry.line());
         assert_eq!(*written, expected);
     }
-    assert!(text.contains("] WARN  [TextureCraft] second line"));
+    assert!(text.contains("] WARN  [TextureMason] second line"));
     assert_eq!(lines.len(), logged.len() + 1);
     let _ = std::fs::remove_dir_all(&dir);
 }

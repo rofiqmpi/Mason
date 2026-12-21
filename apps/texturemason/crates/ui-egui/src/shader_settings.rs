@@ -209,7 +209,7 @@ fn shader_parameters(app: &mut TextureCraftApp, ui: &mut Ui) {
 
 /// TextureCraft's two material models, with what each reads and how it lights
 fn shader_model(app: &mut TextureCraftApp, ui: &mut Ui, display: &DisplaySettings) {
-    let model_name = |spec_gloss: bool| if spec_gloss { tr("TextureCraft PBR - Specular Glossiness") } else { tr("TextureCraft PBR - Metallic Roughness") };
+    let model_name = |spec_gloss: bool| if spec_gloss { tr("TextureMason PBR - Specular Glossiness") } else { tr("TextureMason PBR - Metallic Roughness") };
     let channels = if display.spec_gloss {
         tr("Base color is the diffuse color, Specular the F0 color and Glossiness 1 - roughness (add these channels in the texture set settings).")
     } else {

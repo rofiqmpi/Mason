@@ -182,8 +182,8 @@ fn copy_with_a_log_line_selected_puts_its_text_on_the_clipboard() {
     h.state_mut().session.log.push("a line to copy".into());
     h.run_steps(4);
     crate::show_rail_panel(&mut h, "ui.view.log", Panel::Log);
-    let line = crate::log_rows(&h, "[TextureCraft] a line to copy")[0].rect();
-    crate::log_rows(&h, "[TextureCraft] a line to copy")[0].click();
+    let line = crate::log_rows(&h, "[TextureMason] a line to copy")[0].rect();
+    crate::log_rows(&h, "[TextureMason] a line to copy")[0].click();
     h.run_steps(2);
     h.hover_at(line.center());
     h.step();
@@ -193,7 +193,7 @@ fn copy_with_a_log_line_selected_puts_its_text_on_the_clipboard() {
         OutputCommand::CopyText(text) => Some(text.clone()),
         _ => None,
     });
-    assert_eq!(last_copied.as_deref(), Some("[TextureCraft] a line to copy"), "the selected line is the last text copied");
+    assert_eq!(last_copied.as_deref(), Some("[TextureMason] a line to copy"), "the selected line is the last text copied");
 }
 
 #[test]

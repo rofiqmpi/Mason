@@ -1,18 +1,10 @@
-<p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.png">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.png" width="200">
-    </picture>
-  </a>
-</p>
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png" width="128" height="128" alt="TextureCraft icon: an engraved zebra on a copper tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png" width="128" height="128" alt="TextureMason icon: an engraved zebra on a copper tile">
 </p>
 
-<h1 align="center">TextureCraft</h1>
+<h1 align="center">TextureMason</h1>
 
 <p align="center">
   <b>3D texture painting; an open-source, modern texture painting application, built in pure Rust.</b>
@@ -22,7 +14,7 @@
   A fast, open-source 3D texture painting workflow: paint PBR materials straight onto your models in
   layers with masks, bake mesh maps, drive smart materials from them and export textures for any
   engine. It runs natively on macOS, Windows, Linux and FreeBSD, and in the browser via WebAssembly.
-  Built by the ArtCraft team.
+  Built by the Mason team.
 </p>
 
 <p align="center">
@@ -32,40 +24,35 @@
   <img alt="MCP server for agents" src="https://img.shields.io/badge/agents-MCP%20server-555555?style=flat-square">
   <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555?style=flat-square">
   <br>
-  <a href="https://sonarcloud.io/project/overview?id=storytold_texturecraft"><img alt="Scanned by SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&logo=sonarqubecloud&logoColor=white"></a>
-  <a href="https://coderabbit.ai"><img alt="Reviewed by CodeRabbit" src="https://img.shields.io/coderabbit/prs/github/storytold/texturecraft?style=flat-square&label=Reviewed%20by%20CodeRabbit&logo=coderabbit"></a>
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="https://getartcraft.com/apps/texturecraft"><b>TextureCraft on getartcraft.com</b></a> ·
-  <a href="https://getartcraft.com/">ArtCraft</a> ·
-  <a href="https://getartcraft.com/apps">All Crafting Apps</a>
 </p>
 
 <br>
 
 <p align="center">
-  <img src="docs/images/texturecraft-workspace.png" alt="The TextureCraft workspace: the material library on the left; the 3D viewport and the 2D UV view of a 1970s portable TV in aged cream plastic with a hand-drawn crayon flower; and the texture set list, the layer stack with its Crayon doodle and Wear and dirt folders, and the fill layer properties on the right" width="100%">
+  <img src="docs/images/texturecraft-workspace.png" alt="The TextureMason workspace: the material library on the left; the 3D viewport and the 2D UV view of a 1970s portable TV in aged cream plastic with a hand-drawn crayon flower; and the texture set list, the layer stack with its Crayon doodle and Wear and dirt folders, and the fill layer properties on the right" width="100%">
   <br><sub><b>The workspace</b>: asset shelf, 3D viewport, 2D UV view, texture sets, layer stack and properties</sub>
 </p>
 
 > [!NOTE]
-> **ArtCraft is a community of artists from all walks of life.** Painters, sculptors, game
+> **Mason is a community of artists from all walks of life.** Painters, sculptors, game
 > artists, photographers, filmmakers, illustrators, designers, hobbyists, and people who picked up
-> a stylus last week. If you make things, you belong here. **[Come say hi on Discord](https://discord.gg/artcraft).**
+> a stylus last week. If you make things, you belong here. **[Come say hi on Discord](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#a-look-around">A look around</a> ·
-  <a href="#made-in-texturecraft">Made in TextureCraft</a> ·
-  <a href="#why-texturecraft">Why TextureCraft</a> ·
+  <a href="#made-in-texturecraft">Made in TextureMason</a> ·
+  <a href="#why-texturecraft">Why TextureMason</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#status">Status</a> ·
   <a href="#downloads">Downloads</a> ·
-  <a href="#the-crafting-apps">The Crafting Apps</a> ·
+  <a href="#the-crafting-apps">The Mason apps</a> ·
   <a href="#license-and-credits">License</a>
 </p>
 
@@ -88,15 +75,15 @@
   <p align="center"><sub><b>Rendering mode</b> (F10): your textures path traced on the GPU, with a denoiser</sub></p>
 </td>
 <td width="50%" valign="top">
-  <img src="docs/images/texturecraft-light.png" alt="TextureCraft in the light brightness level with the blue accent: the same panels as tiles on a light background around the dark 3D viewport" width="100%">
+  <img src="docs/images/texturecraft-light.png" alt="TextureMason in the light brightness level with the blue accent: the same panels as tiles on a light background around the dark 3D viewport" width="100%">
   <p align="center"><sub><b>Light theme</b>: four brightness levels and seven accent colours</sub></p>
 </td>
 </tr>
 </table>
 
-## Made in TextureCraft
+## Made in TextureMason
 
-Two original props, modelled procedurally by contributors, textured layer by layer with TextureCraft's
+Two original props, modelled procedurally by contributors, textured layer by layer with TextureMason's
 own materials, masks and mesh-map generators (no textures or models from anywhere else) and path
 traced on the GPU by `texturecraft-cli render`.
 
@@ -113,7 +100,7 @@ traced on the GPU by `texturecraft-cli render`.
 </tr>
 </table>
 
-## Why TextureCraft
+## Why TextureMason
 
 - **Familiar.** The layout, tools, menus, panels and shortcuts texture artists already know: texture
   sets, a layer stack with per-channel blending, masks and generators, smart materials, the tool
@@ -128,8 +115,7 @@ traced on the GPU by `texturecraft-cli render`.
 - **Open.** glTF/GLB, FBX, COLLADA, USD, Alembic, OBJ, PLY and STL in; PNG, JPEG, TGA, TIFF, BMP,
   WEBP, EXR and HDR textures out at 8, 16 or 32 bits, with UDIM tiles; textured OBJ, GLB and USD
   mesh export. Every material, environment, brush alpha and built-in mesh is procedural.
-- **Works with MaterialCraft.** Node-based materials from
-  [MaterialCraft](https://github.com/storytold/materialcraft) (`.mcmat`, sent straight to the
+- **Works with MaterialMason.** Node-based materials from
   shelf) paint and fill like any material, and their graph inputs stay sliders, colors and
   presets here: each change re-cooks the material at the texture set's resolution, with this
   mesh's baked maps feeding the graph.
@@ -143,7 +129,6 @@ The full list of what's in it is in [`docs/features.md`](docs/features.md).
 ## Quick start
 
 ```sh
-git clone https://github.com/storytold/texturecraft
 cd texturecraft
 
 cargo run --release -p texturecraft                          # desktop app (starts with no project)
@@ -158,21 +143,20 @@ cargo xtask ci                                               # fmt, clippy, test
 ```
 
 You need Rust 1.95 or newer. The app opens with no project (**File ▸ Open sample project** loads a baked one, and **File ▸ Close** returns to the empty state).
-**File ▸ New project** starts from your own mesh file and a project template. TextureCraft generates UVs if the mesh has none.
+**File ▸ New project** starts from your own mesh file and a project template. TextureMason generates UVs if the mesh has none.
 
 Japanese, Chinese, Korean and Arabic interface text uses the fonts of
-[storytold/craft-fonts](https://github.com/storytold/craft-fonts) where it has them, an optional
 build input (releases always use it): `CRAFT_FONTS_DIR="$PWD/../craft-fonts" cargo run --release -p texturecraft`
 (an absolute path). Without it, the desktop app uses the installed system fonts.
 
 If the app cannot start (no usable GPU, say) or has to close, it says why in a message box and
-appends the details to `errors.log` beside its settings (`%APPDATA%\TextureCraft\data` on Windows,
-`~/Library/Application Support/TextureCraft` on macOS, `~/.local/share/texturecraft` on Linux).
+appends the details to `errors.log` beside its settings (`%APPDATA%\TextureMason\data` on Windows,
+`~/Library/Application Support/TextureMason` on macOS, `~/.local/share/texturecraft` on Linux).
 On a machine with several GPUs, `--gpu <part of the name>` or `--power-pref high` picks one.
 
 ### Use it from Claude Code and other agents
 
-TextureCraft's MCP server is `texturecraft-cli mcp`: you register the command, and the MCP client
+TextureMason's MCP server is `texturecraft-cli mcp`: you register the command, and the MCP client
 starts it and speaks MCP with it on stdin/stdout. Install the CLI from the root of a checkout with
 `cargo install --path apps/texturecraft-cli --locked`, or build it with
 `cargo build --release -p texturecraft-cli` and use `target/release/texturecraft-cli` from there.
@@ -185,20 +169,20 @@ paths of folders that exist. It refuses to start without both, and reaches no fi
 claude mcp add texturecraft -- /abs/path/to/texturecraft-cli mcp --headless --read-root /work/project --write-root /work/project
 ```
 
-**In the open window**: turn agents on in TextureCraft, under **Edit ▸ Settings ▸ AI Agents**: tick
+**In the open window**: turn agents on in TextureMason, under **Edit ▸ Settings ▸ AI Agents**: tick
 **Let AI agents use this window** (off by default, also when an earlier version saved a Control
 Port; **Allow Agent Control** off still refuses agents). With the suite's `AI-MCP` flag, the *AI
-agents* switch in the ArtCraft settings decides instead, and the page also sets the agent folders and
-what happens while TextureCraft is closed. Then register plain `texturecraft-cli mcp` (no
+agents* switch in the Mason settings decides instead, and the page also sets the agent folders and
+what happens while TextureMason is closed. Then register plain `texturecraft-cli mcp` (no
 `--headless`, no roots): tool calls go to the open window, which `mcp` finds by itself through the
 connection file the window publishes in its settings folder (no port or token in the client's
-configuration). A window started with `--control` doesn't publish it, so start TextureCraft
+configuration). A window started with `--control` doesn't publish it, so start TextureMason
 without `--control` for this setup (or use `mcp --bridge` for that run: there the path tools are
 unavailable, and `project_save` without a path is File ▸ Save, outside the agent folders). In the
 open window its files are opened and saved in the agent folders, by default
-`Documents/ArtCraft/Agents/TextureCraft` (folders saved on that page win, also after the flag is
-gone). A session that went without a window (TextureCraft closed, or agents off) stays so until
-the MCP client restarts it: restart it after opening TextureCraft or turning agents on. While agents
+`Documents/Mason/Agents/TextureMason` (folders saved on that page win, also after the flag is
+gone). A session that went without a window (TextureMason closed, or agents off) stays so until
+the MCP client restarts it: restart it after opening TextureMason or turning agents on. While agents
 are off when it starts, plain `mcp` works without a window and needs both roots, as above; with the
 `AI-MCP` flag it starts without them, and while the switch keeps agents out it then reaches files
 only below roots given to it (none without them). **Allow Agent Control** and the consent govern this agent link only: `texturecraft
@@ -213,7 +197,7 @@ The details are in [`docs/control-protocol.md`](docs/control-protocol.md).
 
 ## Status
 
-TextureCraft is under active development. [**ROADMAP.md**](ROADMAP.md) has the parity estimate by
+TextureMason is under active development. [**ROADMAP.md**](ROADMAP.md) has the parity estimate by
 area, the remaining work and what's next.
 
 **Where we are (2026-11-01):** we estimate about 93% of a texture artist's daily workflow works end
@@ -247,9 +231,7 @@ are built, signed and published. Every bundled asset is listed with its licence 
 
 ## Downloads
 
-**New to TextureCraft?** Download it from the [TextureCraft page on getartcraft.com](https://getartcraft.com/apps/texturecraft). That's the easiest way to install it.
 
-**Want a specific build or format?** On GitHub, the [latest release](https://github.com/storytold/texturecraft/releases/latest) has every build listed below, and [all releases](https://github.com/storytold/texturecraft/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
 
 ### Windows
 
@@ -266,7 +248,7 @@ Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename u
 | Build | File | Notes |
 |---|---|---|
 | App, Apple silicon or Intel | `texturecraft-<ver>-macos-<arch>.dmg` | Signed and notarized |
-| Command-line tool, Apple silicon or Intel | `texturecraft-cli-<ver>-macos-<arch>.zip` | Signed and notarized; the app also carries it as `TextureCraft.app/Contents/MacOS/texturecraft-cli` |
+| Command-line tool, Apple silicon or Intel | `texturecraft-cli-<ver>-macos-<arch>.zip` | Signed and notarized; the app also carries it as `TextureMason.app/Contents/MacOS/texturecraft-cli` |
 
 ### Linux
 
@@ -293,44 +275,19 @@ Prebuilt FreeBSD release archives target FreeBSD 15.1 or newer; FreeBSD 14.x is 
 |---|---|---|
 | Static site | `texturecraft-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
 
-## The Crafting Apps
+## The Mason apps
 
-TextureCraft is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://getartcraft.com/) team, each written from scratch in Rust and each able to
+TextureMason is one of the **Mason apps**: free, open-source creative tools, each able to
 stand on its own.
 
 | | App | What it's for | Code | Learn more |
 |:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://getartcraft.com/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://getartcraft.com/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://getartcraft.com/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://getartcraft.com/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://getartcraft.com/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://getartcraft.com/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://getartcraft.com/apps/designcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://getartcraft.com/apps/figcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://getartcraft.com/apps/wordcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://getartcraft.com/apps/soundcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://getartcraft.com/apps/deckcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://getartcraft.com/apps/cadcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://getartcraft.com/apps/gridcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://getartcraft.com/apps/texturecraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://getartcraft.com/apps/craft-anything) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
-| <img src="https://raw.githubusercontent.com/storytold/anicraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.anicraft.png" alt="" width="32" height="32"> | **AniCraft** | 2D vector animation | [GitHub: AniCraft](https://github.com/storytold/anicraft) | [Website](https://getartcraft.com/apps/anicraft) |
-|  | **ArtCraft** | AI-assisted image and video creation | [GitHub: ArtCraft](https://github.com/storytold/artcraft) | [Website](https://getartcraft.com/) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-launcher/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.artcraft-launcher.png" alt="" width="32" height="32"> | **ArtCraft Launcher** | Discover and install Craft apps | [GitHub: ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [Releases](https://github.com/storytold/craft-launcher/releases) |
-| <img src="https://raw.githubusercontent.com/storytold/fontcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.fontcraft.png" alt="" width="32" height="32"> | **FontCraft** | Browse, compare and manage fonts | [GitHub: FontCraft](https://github.com/storytold/fontcraft) |  |
-| <img src="https://raw.githubusercontent.com/storytold/loopcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.loopcraft.png" alt="" width="32" height="32"> | **LoopCraft** | Beats, patterns and songs | [GitHub: LoopCraft](https://github.com/storytold/loopcraft) |  |
-| <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Procedural materials | [GitHub: MaterialCraft](https://github.com/storytold/materialcraft) | [Website](https://getartcraft.com/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/stencilcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.stencilcraft.png" alt="" width="32" height="32"> | **StencilCraft** | Stencil design and cutting preparation | [GitHub: StencilCraft](https://github.com/storytold/stencilcraft) |  |
 
-And [**ArtCraft**](https://getartcraft.com/) itself, our AI image and video studio for artists who want real control.
 
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
@@ -343,38 +300,29 @@ And [**ArtCraft**](https://getartcraft.com/) itself, our AI image and video stud
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
-  <a href="https://getartcraft.com/">getartcraft.com</a> ·
-  <a href="https://getartcraft.com/apps">The Crafting Apps</a> ·
-  <a href="https://getartcraft.com/apps/texturecraft">TextureCraft</a>
+  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
 </p>
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?repos=storytold/texturecraft&type=Date&legend=top-left)](https://www.star-history.com/?repos=storytold%2Ftexturecraft&type=date&legend=top-left)
 
 ## License and credits
 
-TextureCraft is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the TextureCraft contributors. Required notices are in [NOTICE](NOTICE).
+TextureMason is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright (c) 2026 Mason Team and the TextureMason contributors. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md). Release builds also embed
-the fonts of [craft-fonts](https://github.com/storytold/craft-fonts/blob/main/ATTRIBUTION.md)
 (Japanese and Simplified Chinese faces; SIL Open Font License 1.1).
 
-Every material, environment, brush alpha and mesh shown is generated procedurally by TextureCraft
+Every material, environment, brush alpha and mesh shown is generated procedurally by TextureMason
 itself; no third-party textures or models appear in the screenshots.
 
-The app icon (an engraved zebra on TextureCraft copper, `#c2672b`) is the owner's original artwork;
+The app icon (an engraved zebra on TextureMason copper, `#c2672b`) is the owner's original artwork;
 its files are in [`assets/app-icon/`](assets/app-icon/).
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
-part of this repository and TextureCraft, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
+Mason Team and are not covered by this license. They may be used only unmodified, and only as
 Forks and modified versions must remove them.
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.png" width="28"></a><br>
-  <sub>Made by the <a href="https://getartcraft.com/">ArtCraft</a> team and community.</sub>
 </p>

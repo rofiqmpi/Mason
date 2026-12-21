@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local contract tests for TextureCraft nightly workflows and signing policy."""
+"""Local contract tests for TextureMason nightly workflows and signing policy."""
 import copy
 import json
 from pathlib import Path
@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 
 APP_NAME = "texturecraft"
-PRODUCER_WORKFLOW_NAME = "TextureCraft unsigned nightly"
+PRODUCER_WORKFLOW_NAME = "TextureMason unsigned nightly"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for TextureCraft.
+# The pinned shared registry enables Windows, Linux and macOS for TextureMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",

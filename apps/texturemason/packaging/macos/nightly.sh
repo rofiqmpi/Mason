@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/texturecraft-<version>-macos-$ARCH-nightly.zip   TextureCraft Nightly.app, unsigned
+#   $DIST/texturecraft-<version>-macos-$ARCH-nightly.zip   TextureMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #

@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE / "nightly-lib.sh"
-APP = "TextureCraft Nightly.app"
+APP = "TextureMason Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
 IDENTITY = "A" * 40
@@ -177,7 +177,7 @@ class ZipEntries(unittest.TestCase):
         good = [
             (f"{APP}/", stat.S_IFDIR | 0o755),
             (f"{APP}/Contents/Info.plist", stat.S_IFREG | 0o644),
-            (f"{APP}/Contents/MacOS/TextureCraft", stat.S_IFREG | 0o755),
+            (f"{APP}/Contents/MacOS/TextureMason", stat.S_IFREG | 0o755),
         ]
         self.assertTrue(self.checked(good))
         for entry in [
@@ -333,7 +333,7 @@ class PackageFixture:
             '#!/bin/sh\nset -eu\n'
             'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/texturecraft"\n'
             'mkdir -p "$(dirname "$gui")"\n'
-            "printf \"#!/bin/sh\\necho 'TextureCraft %s (nightly-v1)'\\n\" \"$TEXTURECRAFT_VERSION\" >\"$gui\"\n",
+            "printf \"#!/bin/sh\\necho 'TextureMason %s (nightly-v1)'\\n\" \"$TEXTURECRAFT_VERSION\" >\"$gui\"\n",
         )
         result = self.run(checkout / "packaging/macos/nightly.sh", "--arch", "aarch64", **dict.fromkeys(SECRETS),
                           DIST=str(self.dist), CARGO_TARGET_DIR=str(self.root / "target"), CRAFT_FONTS_DIR=str(fonts),
@@ -362,7 +362,7 @@ class Build(unittest.TestCase):
         expected_files = {f"{resources}/docs/{name}": data for name, data in notice_files.items()}
         expected_files[f"{resources}/{icon}"] = (source / "assets/app-icon" / icon).read_bytes()
         contents = f"{APP}/Contents"
-        gui = f"{contents}/MacOS/TextureCraft"
+        gui = f"{contents}/MacOS/TextureMason"
         with zipfile.ZipFile(archive) as zipped:
             entries = zipped.infolist()
             names = {entry.filename for entry in entries}

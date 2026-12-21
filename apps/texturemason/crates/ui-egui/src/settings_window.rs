@@ -429,7 +429,7 @@ impl GeneralShown {
     fn of(app: &TextureCraftApp, prefs: &Prefs, ctx: &egui::Context) -> Self {
         let drawable = LANGUAGES.iter().map(|language| app.fonts.covers_language(language.code)).collect();
         let gpu_budget_help = tr(
-            "This session uses the graphics driver's allocation limits. Auto frees cached layer inputs and retries when a GPU allocation fails. When the layer cache exceeds the selected budget, TextureCraft frees inputs from other texture sets, least recently used first. The active texture set keeps its inputs even if they exceed the budget. Compatible desktop texture exports use the CPU when their GPU working buffers exceed the selected budget.",
+            "This session uses the graphics driver's allocation limits. Auto frees cached layer inputs and retries when a GPU allocation fails. When the layer cache exceeds the selected budget, TextureMason frees inputs from other texture sets, least recently used first. The active texture set keeps its inputs even if they exceed the budget. Compatible desktop texture exports use the CPU when their GPU working buffers exceed the selected budget.",
         );
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -532,14 +532,14 @@ fn general_groups<'a>(prefs: &'a Prefs, shown: &'a GeneralShown) -> Vec<GroupSpe
 
     #[cfg(not(target_arch = "wasm32"))]
     let local_cache = RowSpec::new(key::LOCAL_CACHE, tr("Local cache directory"), RowKind::Custom)
-        .tooltip(tr("Cooked material maps and packages for MaterialCraft go to its work folder."));
+        .tooltip(tr("Cooked material maps and packages for MaterialMason go to its work folder."));
     // The browser has no folders
     #[cfg(target_arch = "wasm32")]
     let local_cache = RowSpec::new(key::LOCAL_CACHE, tr("Local cache directory"), RowKind::Custom).enabled(false).tooltip(not_available);
     let preview = vec![
         local_cache,
         RowSpec::new(key::CACHE_BUDGET, tr("Local cache budget (in MB)"), RowKind::Custom).tooltip(tr(
-            "Memory for maps TextureCraft can rebuild: generator fields, curvature and micro details, layers below the painted one, path tiles and thumbnails. On Auto they are kept while the system has memory to spare and the least recently used go first when it gets tight or they pass Max RAM for file work. A number caps them in MB as well.",
+            "Memory for maps TextureMason can rebuild: generator fields, curvature and micro details, layers below the painted one, path tiles and thumbnails. On Auto they are kept while the system has memory to spare and the least recently used go first when it gets tight or they pass Max RAM for file work. A number caps them in MB as well.",
         )),
         RowSpec::new(key::PREVIEW_SHADER, tr("Material preview shader"), RowKind::Custom).enabled(false).tooltip(not_available),
     ];
@@ -549,7 +549,7 @@ fn general_groups<'a>(prefs: &'a Prefs, shown: &'a GeneralShown) -> Vec<GroupSpe
     let data_folder = Some(match &shown.data_root {
         Some(root) => RowSpec::new(key::DATA_FOLDER, tr("Data folder"), RowKind::Text(root))
             .enabled(false)
-            .tooltip(tr("TextureCraft Nightly keeps its data in its own profile.")),
+            .tooltip(tr("TextureMason Nightly keeps its data in its own profile.")),
         None => RowSpec::new(key::DATA_FOLDER, tr("Data folder"), RowKind::Custom).tooltip(tr("Applies on restart.")),
     });
     #[cfg(target_arch = "wasm32")]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening TextureCraft.
+# Validate the staged Arch launcher without building or opening TextureMason.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -30,7 +30,7 @@ test ! -e "$stage/bin/.texturecraft-nightly"
 cmp "$stage/bin/texturecraft" "$bin/.texturecraft-nightly/texturecraft"
 # A Nightly package is GUI-only: the handoff must not carry a CLI that would use Stable's brushes.
 test ! -e "$bin/texturecraft-nightly-cli" || { echo "FAIL: the Arch handoff still ships a Nightly CLI" >&2; exit 1; }
-profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureCraft-Nightly"
+profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureMason-Nightly"
 # A launch adds the Launcher's literal selector/root pair and the file delimiter; a version query or
 # an already-formed protocol passes through untouched.
 expect_launch() {

@@ -167,7 +167,7 @@ fn material_rows(app: &mut TextureCraftApp, ui: &mut Ui, fill: &Fill, base: &Val
                 }
             }
             #[cfg(not(target_arch = "wasm32"))]
-            if Button::new(tr("Open in MaterialCraft")).icon(OPEN_ICON).show(ui).clicked() {
+            if Button::new(tr("Open in MaterialMason")).icon(OPEN_ICON).show(ui).clicked() {
                 crate::dock::open_link_in_materialcraft(app, layer, link);
             }
         }

@@ -346,7 +346,7 @@ pub(crate) enum UsageError {
     #[error("--bridge drives one app started with --control; it takes neither --headless nor --when-closed")]
     WindowFlagsWithBridge,
     #[error(
-        "--when-closed decides what happens while TextureCraft is closed, and this session works without a window (--headless, or agents aren't turned on for TextureCraft)"
+        "--when-closed decides what happens while TextureMason is closed, and this session works without a window (--headless, or agents aren't turned on for TextureMason)"
     )]
     WhenClosedWithoutWindow,
 }

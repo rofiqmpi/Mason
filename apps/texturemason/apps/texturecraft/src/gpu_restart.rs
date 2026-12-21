@@ -46,8 +46,8 @@ pub(crate) fn restart(reset: &GpuReset, options: &[OsString], host: &mut dyn Res
         Ok(()) => true,
         Err(error) => {
             let message = match &reset.reopen {
-                Some(file) => trf("TextureCraft could not restart: {error}. Start it again and open {file}.", &[("error", &error), ("file", &file.display())]),
-                None => trf("TextureCraft could not restart: {error}. Start it again.", &[("error", &error)]),
+                Some(file) => trf("TextureMason could not restart: {error}. Start it again and open {file}.", &[("error", &error), ("file", &file.display())]),
+                None => trf("TextureMason could not restart: {error}. Start it again.", &[("error", &error)]),
             };
             host.tell(&message);
             false

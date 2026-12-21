@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package TextureCraft for Windows.
+  Build, sign and package TextureMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -59,7 +59,7 @@ if (-not $Nightly) {
   if (-not $env:TEXTURECRAFT_BUILD_DATE) { $env:TEXTURECRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "TextureCraft $Version for Windows $Arch ($Target)"
+Write-Output "TextureMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -97,7 +97,7 @@ foreach ($check in @(@('texturecraft.exe', 2), @('texturecraft-cli.exe', 3))) {
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'texturecraft.exe')).VersionInfo.ProductName -eq 'TextureCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'texturecraft.exe')).VersionInfo.ProductName -eq 'TextureMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"

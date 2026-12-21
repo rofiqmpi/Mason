@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/texturecraft-<version>-macos-<arch>.dmg          TextureCraft.app on a drag-to-Applications DMG
+#   $DIST/texturecraft-<version>-macos-<arch>.dmg          TextureMason.app on a drag-to-Applications DMG
 #                                                          (the CLI inside too: Contents/MacOS/texturecraft-cli)
 #   $DIST/texturecraft-cli-<version>-macos-<arch>.zip      the headless CLI
 #
@@ -40,7 +40,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/TextureCraft.app"
+APP="$WORK/TextureMason.app"
 DMG="$DIST/texturecraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/texturecraft-cli-$VERSION-macos-$ARCH.zip"
 
@@ -53,7 +53,7 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> TextureCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> TextureMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -126,15 +126,15 @@ stapler_retry() {
   return 1
 }
 
-# ---- TextureCraft.app ----------------------------------------------------------------------------
+# ---- TextureMason.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/texturecraft" "$APP/Contents/MacOS/TextureCraft"
-# The CLI too, beside the app's executable: the ArtCraft Launcher finds `texturecraft-cli` next to it
+cp "$WORK/bin/texturecraft" "$APP/Contents/MacOS/TextureMason"
+# The CLI too, beside the app's executable: the Mason Launcher finds `texturecraft-cli` next to it
 # and registers `texturecraft-cli mcp` for agents, which starts the app beside it when it is closed.
 cp "$WORK/bin/texturecraft-cli" "$APP/Contents/MacOS/texturecraft-cli"
-cp "$ROOT/assets/app-icon/texturecraft.icns" "$APP/Contents/Resources/TextureCraft.icns"
+cp "$ROOT/assets/app-icon/texturecraft.icns" "$APP/Contents/Resources/TextureMason.icns"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${TEXTURECRAFT_BUILD_SHA:-unknown}/g" \
   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
@@ -147,13 +147,13 @@ copy_docs "$APP/Contents/Resources"
 # The bundled CLI is nested executable code, signed as the standalone CLI is (its own identifier,
 # hardened runtime), before the app's executable and the bundle are sealed.
 sign --options runtime --identifier ai.storyteller.texturecraft-cli "$APP/Contents/MacOS/texturecraft-cli"
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/TextureCraft"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/TextureMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/TextureCraft-notarize.zip"
-  notarize "$WORK/TextureCraft-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/TextureMason-notarize.zip"
+  notarize "$WORK/TextureMason-notarize.zip"
   stapler_retry staple "$APP"
   stapler_retry validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -163,12 +163,12 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/TextureCraft.app"
+ditto "$APP" "$STAGE/TextureMason.app"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG" "$WORK/raw.dmg"
 # makehybrid + convert builds the image without attaching a device, unlike `create -srcfolder`,
 # which is flaky on CI runners ("Resource busy") and hangs in sandboxed sessions.
-hdiutil makehybrid -hfs -hfs-volume-name "TextureCraft $VERSION" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
+hdiutil makehybrid -hfs -hfs-volume-name "TextureMason $VERSION" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
 hdiutil convert "$WORK/raw.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 rm -f "$WORK/raw.dmg"
 sign "$DMG"

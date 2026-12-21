@@ -156,7 +156,7 @@ pub(crate) fn log_text(entries: &[LogEntry]) -> String {
     use std::fmt::Write as _;
 
     const UTC_FORMAT: &str = "%Y-%m-%dT%H:%M:%S%.6fZ";
-    let mut text = String::from("TextureCraft log, exported ");
+    let mut text = String::from("TextureMason log, exported ");
     let _ = chrono::Utc::now().naive_utc().format(UTC_FORMAT).write_to(&mut text);
     text.push('\n');
 
@@ -207,7 +207,7 @@ pub(crate) fn export_log(app: &mut TextureCraftApp) {
     };
     let backend = app.render_state.as_ref().map(|state| format!("{:?}", state.adapter.get_info().backend)).unwrap_or_else(|| "CPU".into());
     let name =
-        format!("Log_TextureCraft_{}_{}_{}_{}.txt", env!("CARGO_PKG_VERSION"), chrono::Utc::now().format("%Y-%m-%d_%H-%M-%S"), std::env::consts::OS, backend);
+        format!("Log_TextureMason_{}_{}_{}_{}.txt", env!("CARGO_PKG_VERSION"), chrono::Utc::now().format("%Y-%m-%d_%H-%M-%S"), std::env::consts::OS, backend);
     #[cfg(not(target_arch = "wasm32"))]
     {
         use crate::file_dialogs::Bound;

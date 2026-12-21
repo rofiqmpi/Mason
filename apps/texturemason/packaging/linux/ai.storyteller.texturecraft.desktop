@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=TextureCraft
-Name[ru]=TextureCraft
+Name=TextureMason
+Name[ru]=TextureMason
 GenericName=3D Texture Painter
 GenericName[ru]=Рисование 3D-текстур
 Comment=Paint PBR textures directly on 3D meshes

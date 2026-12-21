@@ -259,7 +259,7 @@ pub use texturecraft_render::gpu_memory;
 pub const UPDATE_APP: craft::update::App = craft::update::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png")),
     accent: Some([0xc2, 0x67, 0x2b]),
-    ..craft::update::App::new("texturecraft", "TextureCraft", "3D texture painting", "storytold/texturecraft")
+    ..craft::update::App::new("texturecraft", "TextureMason", "3D texture painting", "storytold/texturecraft")
 };
 
 /// A texture set resize running on the app's resize queue (`Session::resize_task`), keyed by its project.
@@ -334,12 +334,12 @@ impl Banner {
     /// The banner's text in the UI language.
     pub fn text(self) -> String {
         i18n::tr(match self {
-            Banner::NightlyUnclean => i18n::n_("The previous TextureCraft Nightly session did not finish normally. No diagnostics have been sent."),
+            Banner::NightlyUnclean => i18n::n_("The previous TextureMason Nightly session did not finish normally. No diagnostics have been sent."),
             Banner::NightlyHealth => {
-                i18n::n_("TextureCraft Nightly could not record session health in its profile; abnormal-exit detection is unavailable.")
+                i18n::n_("TextureMason Nightly could not record session health in its profile; abnormal-exit detection is unavailable.")
             }
             Banner::WebGl => i18n::n_(
-                "WebGPU isn't available in this browser, so TextureCraft runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.",
+                "WebGPU isn't available in this browser, so TextureMason runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.",
             ),
         })
         .to_owned()
@@ -1079,7 +1079,7 @@ impl TextureCraftApp {
 
         #[cfg(not(target_arch = "wasm32"))]
         if !self.link_imports.is_empty() || !self.link_cooks.is_empty() {
-            self.toast("Another MaterialCraft cook is still running", true);
+            self.toast("Another MaterialMason cook is still running", true);
             return;
         }
 
@@ -1144,7 +1144,7 @@ impl TextureCraftApp {
                 #[cfg(not(target_arch = "wasm32"))]
                 Taken::Done(LinkResult::Import(_)) => {}
                 Taken::Lost => {
-                    done.push((c.layer, c.values.clone(), false, Err(texturecraft_engine::EngineError::Other("the MaterialCraft cook stopped".into()))));
+                    done.push((c.layer, c.values.clone(), false, Err(texturecraft_engine::EngineError::Other("the MaterialMason cook stopped".into()))));
                 }
             }
         }
@@ -2045,7 +2045,7 @@ pub fn data_folder(pref: &str) -> std::path::PathBuf {
     }
 
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
-    std::path::Path::new(&home).join("Documents").join("TextureCraft")
+    std::path::Path::new(&home).join("Documents").join("TextureMason")
 }
 
 /// An absolute preview cache override, or the app's default under the user's cache directory.

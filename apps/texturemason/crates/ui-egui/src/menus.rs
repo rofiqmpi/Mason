@@ -161,7 +161,7 @@ pub const CATALOG: &[Item] = &[
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for Updates", "ui.help.checkForUpdates", None),
-    it("Help", "About TextureCraft", "ui.about", None),
+    it("Help", "About TextureMason", "ui.about", None),
     // PLAN: chrome-w7's `keymap::catalog()` reads `Item::hint` as the command's description, which buttons show as tooltip
     command("Include all", "ui.export.includeAll").hint("Select every texture set, UV tile and output map"),
     command("Open output directory", "ui.export.openOutputDirectory"),

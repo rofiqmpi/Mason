@@ -92,7 +92,7 @@ fn attributes(app: &TextureCraftApp, ui: &mut Ui, def: Option<&FilterDef>) {
         });
     }
     attribute(ui, tr("Category"), tr("Filter").to_owned());
-    attribute(ui, tr("Author"), "TextureCraft".to_owned());
+    attribute(ui, tr("Author"), "TextureMason".to_owned());
     attribute(ui, tr("Author URL"), AUTHOR_URL.to_owned());
     if let Some(about) = about {
         attribute(ui, tr("Tags"), about.tags.iter().map(|tag| tr(tag)).collect::<Vec<_>>().join(", "));

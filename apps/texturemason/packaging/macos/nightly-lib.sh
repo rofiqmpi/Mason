@@ -3,9 +3,9 @@
 # Stable packaging (package.sh, verify.sh) does not source this file. The text checks take tool output
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
-MAC_NIGHTLY_APP='TextureCraft Nightly.app'
+MAC_NIGHTLY_APP='TextureMason Nightly.app'
 MAC_NIGHTLY_ID='ai.storyteller.texturecraft.nightly'
-MAC_NIGHTLY_EXECUTABLE='TextureCraft'
+MAC_NIGHTLY_EXECUTABLE='TextureMason'
 # nightly.sh copies it into the bundle; the file is linted on its own, without -x, so shellcheck
 # cannot see that use.
 # shellcheck disable=SC2034
@@ -110,12 +110,12 @@ mac_nightly_check_bundle() {
   [[ -f "$app/Contents/MacOS/$MAC_NIGHTLY_EXECUTABLE" && -x "$app/Contents/MacOS/$MAC_NIGHTLY_EXECUTABLE" ]] || mac_nightly_die 'missing executable GUI'
   [[ "$(lipo -archs "$app/Contents/MacOS/$MAC_NIGHTLY_EXECUTABLE")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
   plist="$app/Contents/Info.plist"
-  for key in CFBundleIdentifier CFBundleExecutable TextureCraftVersion; do
+  for key in CFBundleIdentifier CFBundleExecutable TextureMasonVersion; do
     value="$(plutil -extract "$key" raw -o - "$plist")" || mac_nightly_die "Info.plist has no $key"
     case "$key" in
       CFBundleIdentifier) [[ "$value" == "$MAC_NIGHTLY_ID" ]] ;;
       CFBundleExecutable) [[ "$value" == "$MAC_NIGHTLY_EXECUTABLE" ]] ;;
-      TextureCraftVersion) [[ "$value" == "$version" ]] ;;
+      TextureMasonVersion) [[ "$value" == "$version" ]] ;;
     esac || mac_nightly_die "Info.plist $key is not the prepared Nightly identity"
   done
   for key in CFBundleDocumentTypes CFBundleURLTypes UTExportedTypeDeclarations UTImportedTypeDeclarations; do

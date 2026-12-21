@@ -113,7 +113,7 @@ pub fn install_headless(ctx: &egui::Context) {
 /// Who TextureCraft is to the framework's dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "texturecraft", name: "TextureCraft", version: texturecraft_engine::VERSION })
+        Host::builder(AppInfo { id: "texturecraft", name: "TextureMason", version: texturecraft_engine::VERSION })
             .app_icon(AppIconSource::new(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png")))
             .build(),
     )

@@ -179,7 +179,7 @@ mod tests {
     }
 
     fn agents(dir: &Path, switch: AgentSwitch) -> Agents {
-        Agents::new(Some(dir.to_path_buf()), "TextureCraft test".into(), switch, AgentSettings::default(), false, Box::new(|_, _| Ok(())))
+        Agents::new(Some(dir.to_path_buf()), "TextureMason test".into(), switch, AgentSettings::default(), false, Box::new(|_, _| Ok(())))
             .with_default_folder(Some(dir.join("Agents")))
     }
 

@@ -98,7 +98,7 @@ where
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if let Some(flag) = launch_profile_argument(&args) {
-        outln!(err, "error: `{flag}` is a TextureCraft desktop launch option, not a CLI argument");
+        outln!(err, "error: `{flag}` is a TextureMason desktop launch option, not a CLI argument");
         return 2;
     }
 
@@ -397,7 +397,7 @@ fn mcp(args: &McpArgs, prefs: &DesktopPrefs, window: bool, err: &mut dyn Write) 
         Some(port) => {
             outln!(
                 err,
-                "texturecraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureCraft's Edit › Settings › AI Agents (or turn on AI agents for it in the ArtCraft settings) and run plain `texturecraft-cli mcp`, which finds the open window by itself"
+                "texturecraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureMason's Edit › Settings › AI Agents (or turn on AI agents for it in the Mason settings) and run plain `texturecraft-cli mcp`, which finds the open window by itself"
             );
             TexturecraftMcp::bridge(BridgeClient::new(port, client_token(port, args.token.clone())?))
         }
@@ -415,7 +415,7 @@ fn live_config(args: &McpArgs, prefs: &DesktopPrefs) -> Result<texturecraft_auto
     use texturecraft_automation::live::LiveConfig;
     let dir = agents::settings_dir().ok_or_else(|| {
         CliError::Automation(texturecraft_automation::AutomationError::Other(
-            "can't find TextureCraft's settings folder (no home folder; set TEXTURECRAFT_DATA_DIR)".into(),
+            "can't find TextureMason's settings folder (no home folder; set TEXTURECRAFT_DATA_DIR)".into(),
         ))
     })?;
 

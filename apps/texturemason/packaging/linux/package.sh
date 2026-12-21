@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package TextureCraft for Linux (x86_64, aarch64 or cross-compiled riscv64):
+# Build and package TextureMason for Linux (x86_64, aarch64 or cross-compiled riscv64):
 #
 #   $DIST/texturecraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/texturecraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -43,7 +43,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export TEXTURECRAFT_MAINTAINER="${TEXTURECRAFT_MAINTAINER:-TextureCraft maintainers <texturecraft@storyteller.ai>}"
+export TEXTURECRAFT_MAINTAINER="${TEXTURECRAFT_MAINTAINER:-TextureMason maintainers <texturecraft@storyteller.ai>}"
 IS_NIGHTLY=0
 if [[ "${TEXTURECRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -61,7 +61,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> TextureCraft $VERSION for Linux $ARCH ($FORMATS, channel=${TEXTURECRAFT_BUILD_CHANNEL:-stable})"
+echo "==> TextureMason $VERSION for Linux $ARCH ($FORMATS, channel=${TEXTURECRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p texturecraft -p texturecraft-cli ${CROSS_TARGET:+--target "$CROSS_TARGET"})
@@ -83,7 +83,7 @@ rm -rf "$WORK"
 install -Dm755 "$BIN/texturecraft" "$STAGE/usr/bin/texturecraft"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/texturecraft" 2>/dev/null || true
 # The Nightly formats ship the GUI only (the kit's rule). texturecraft-cli loads its brush presets
-# from the host's Documents/TextureCraft, which is Stable's folder (`crates/automation`'s Headless),
+# from the host's Documents/TextureMason, which is Stable's folder (`crates/automation`'s Headless),
 # so a Nightly CLI would read and rewrite Stable's brushes. Stable keeps its CLI.
 if [[ "$IS_NIGHTLY" = 0 ]]; then
   install -Dm755 "$BIN/texturecraft-cli" "$STAGE/usr/bin/texturecraft-cli"
@@ -170,11 +170,11 @@ if has deb || has rpm; then
     install -Dm755 "$NFPM_STAGE/usr/bin/texturecraft" "$NFPM_STAGE/usr/lib/texturecraft-nightly/texturecraft"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
-# TextureCraft Nightly: the GUI runs with the Launcher's private profile, which holds every
+# TextureMason Nightly: the GUI runs with the Launcher's private profile, which holds every
 # per-user file (settings, ui.json, logs, autosaves, materials, layouts, templates, presets).
 set -eu
 bin=/usr/lib/texturecraft-nightly/texturecraft
-profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureCraft-Nightly"
+profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureMason-Nightly"
 # The Launcher's protocol, and a bare version query, pass through untouched.
 case "${1-}" in
   --launch-profile | --profile-root | --version | -V) exec "$bin" "$@" ;;
@@ -187,14 +187,14 @@ WRAPPER
     sed -e "s#^Exec=texturecraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=texturecraft$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=TextureCraft$|Name=TextureCraft Nightly|" \
+        -e "s|^Name=TextureMason$|Name=TextureMason Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     # The Nightly entry claims no MIME types (stable keeps the associations), so the metainfo must
     # not advertise them either.
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>TextureCraft</name>|<name>TextureCraft Nightly</name>|g" \
+        -e "s|<name>TextureMason</name>|<name>TextureMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>texturecraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -228,7 +228,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/TextureCraft.AppDir"
+  APPDIR="$WORK/TextureMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   mv "$APPDIR/usr/share/doc" "$WORK/doc-unused"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
@@ -252,7 +252,7 @@ if has appimage; then
     mv "$APPDIR/AppRun.tmp" "$APPDIR/AppRun"
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=TextureCraft$|Name=TextureCraft Nightly|" \
+        -e "s|^Name=TextureMason$|Name=TextureMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
@@ -260,7 +260,7 @@ if has appimage; then
     # The Nightly desktop entry drops MimeType=, so the metainfo must not advertise the same types
     # either: AppStream would otherwise list a type the package cannot open.
     sed -e "s|<id>$APP_ID</id>|<id>$APPIMAGE_ID</id>|g" \
-        -e "s|<name>TextureCraft</name>|<name>TextureCraft Nightly</name>|g" \
+        -e "s|<name>TextureMason</name>|<name>TextureMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$APPIMAGE_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$APPIMAGE_ID</icon>|g" \
         -e '/<mediatype>/d' \

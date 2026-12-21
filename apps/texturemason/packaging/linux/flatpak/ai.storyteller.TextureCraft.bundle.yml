@@ -9,7 +9,7 @@
 # Wayland, xkbcommon and Vulkan at runtime; the freedesktop runtime has all of them, and the
 # GPU driver comes from its org.freedesktop.Platform.GL extension.
 #
-# ai.storyteller.TextureCraft.yml (same directory) is the from-source manifest for Flathub. Keep
+# ai.storyteller.TextureMason.yml (same directory) is the from-source manifest for Flathub. Keep
 # runtime-version and finish-args identical in both (packaging-lint checks this).
 id: ai.storyteller.texturecraft
 runtime: org.freedesktop.Platform
@@ -20,7 +20,7 @@ finish-args:
   # Read fonts kept in Craft apps only from the shared store.
   - --filesystem=xdg-data/craft-fonts:ro
   # Honor the launcher's pinned and nightly version choices before offering updates.
-  - --filesystem=xdg-data/ArtCraft/versions:ro
+  - --filesystem=xdg-data/Mason/versions:ro
   # Release checks and downloads use HTTPS.
   - --share=network
   # The shared updater inspects and updates this installation via flatpak-spawn --host.

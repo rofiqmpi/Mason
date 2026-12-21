@@ -386,7 +386,7 @@ pub(crate) fn show(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
     let heading = match (&recovery.opened_project, recovery.markers.is_empty()) {
         (Some(project), true) => trf("These autosave copies of {name} may hold work its saved file lacks.", &[("name", project)]),
         (Some(_), false) => tr("These autosave copies may hold work your saved projects lack.").to_owned(),
-        (None, _) => tr("TextureCraft did not close normally. These autosave copies may hold work your saved projects lack.").to_owned(),
+        (None, _) => tr("TextureMason did not close normally. These autosave copies may hold work your saved projects lack.").to_owned(),
     };
 
     let output = Dialog::new(tr("Recover Unsaved Work"))

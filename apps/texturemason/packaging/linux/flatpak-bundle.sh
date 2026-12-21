@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a TextureCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a TextureMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/texturecraft-<version>-linux-<arch>.flatpak
 #
@@ -11,7 +11,7 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and the
 # app (`texturecraft --version`) is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.TextureCraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/ai.storyteller.TextureMason.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -26,7 +26,7 @@ fi
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 # The OCI repository serves only the latest stable release, so a prerelease bundle gets no update
 # source: Flatpak would otherwise replace it with that older stable build.
-OCI_REPO=oci+https://getartcraft.com
+OCI_REPO=oci+https://github.com/rofiqmpi
 if [[ "$VERSION" == *-* ]]; then OCI_REPO=""; fi
 
 TEST=1
@@ -55,7 +55,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> TextureCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> TextureMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -72,11 +72,11 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   fi
   cat >"$WORK/stage/bin/texturecraft" <<'WRAPPER'
 #!/bin/sh
-# TextureCraft Nightly: the GUI runs with the Launcher's private profile. Inside the sandbox
+# TextureMason Nightly: the GUI runs with the Launcher's private profile. Inside the sandbox
 # $XDG_DATA_HOME is the app's own per-app folder, so the profile never meets stable's.
 set -eu
 bin=/app/libexec/texturecraft
-profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureCraft-Nightly"
+profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/TextureMason-Nightly"
 # The Launcher's protocol, and a bare version query, pass through untouched.
 case "${1-}" in
   --launch-profile | --profile-root | --version | -V) exec "$bin" "$@" ;;
@@ -85,14 +85,14 @@ exec "$bin" --launch-profile nightly-v1 --profile-root "$profile" -- "$@"
 WRAPPER
   chmod 755 "$WORK/stage/bin/texturecraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=TextureCraft$|Name=TextureCraft Nightly|" \
+      -e "s|^Name=TextureMason$|Name=TextureMason Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.texturecraft.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   # The Nightly entry drops MimeType=, so the metainfo must not advertise the types either.
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>TextureCraft</name>|<name>TextureCraft Nightly</name>|g" \
+      -e "s|<name>TextureMason</name>|<name>TextureMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e '/<mediatype>/d' \
@@ -108,16 +108,16 @@ WRAPPER
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # Omit conflicting MIME registrations and disable host Flatpak updater talk-name until
   # craft_update supports the nightly FLATPAK_ID. A Nightly bundle is also GUI-only: its tarball has
-  # no texturecraft-cli, and a CLI would read Stable's Documents/TextureCraft brushes.
+  # no texturecraft-cli, and a CLI would read Stable's Documents/TextureMason brushes.
   sed -e "s|ai\.storyteller\.texturecraft|$FLATPAK_ID|g" \
       -e '/share\/mime\/packages\//d' \
       -e '/^\( *\)# \.tcraft, plus mesh types/d' \
       -e '/bin\/texturecraft-cli/d' \
       -e '/--talk-name=org\.freedesktop\.Flatpak/d' \
       -e 's|- install -Dm755 bin/texturecraft /app/bin/texturecraft|- install -Dm755 bin/texturecraft-bin /app/libexec/texturecraft\n      - install -Dm755 bin/texturecraft /app/bin/texturecraft|' \
-      "$HERE/flatpak/ai.storyteller.TextureCraft.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/ai.storyteller.TextureMason.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/ai.storyteller.TextureCraft.bundle.yml" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/ai.storyteller.TextureMason.bundle.yml" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
@@ -135,7 +135,7 @@ if [[ -n "${SIGNING_FPR:-}" ]]; then
   if [[ "${OCI_SIGNATURES_READY:-}" != 1 ]]; then OCI_REPO=""; fi
 fi
 # --runtime-repo lets `flatpak install` fetch the freedesktop runtime from Flathub if missing.
-# --repo-url makes the installed origin update from the ArtCraft OCI repository.
+# --repo-url makes the installed origin update from the Mason OCI repository.
 flatpak build-bundle --runtime-repo="$FLATHUB" ${OCI_REPO:+--repo-url="$OCI_REPO"} "${GPG_KEYS[@]}" "$WORK/repo" "$OUT" "$FLATPAK_ID" "$FLATPAK_BRANCH"
 echo "wrote $OUT"
 if [[ "$OCI" = 1 ]]; then

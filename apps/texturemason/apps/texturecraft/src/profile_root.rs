@@ -13,7 +13,7 @@ use craft::nightly::AppProfileSpec;
 /// Canonical lowercase app identifier used for the default nightly profile path.
 pub const APP_ID: &str = "texturecraft";
 /// Human-readable application name and stable folder name.
-const BRAND: &str = "TextureCraft";
+const BRAND: &str = "TextureMason";
 /// eframe lowercases its folder name on Linux (`file_storage.rs`), so Stable's real settings folder
 /// is `$XDG_DATA_HOME/texturecraft`, not the capitalised `TextureCraft` the app is called.
 const LINUX_STORAGE_BRAND: &str = "texturecraft";
@@ -71,7 +71,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     #[cfg(target_os = "windows")]
     {
         if let Some(local) = non_empty_abs_env(env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join(BRAND));
+            roots.push(local.join("Programs").join("Mason").join(BRAND));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(env, key) {
@@ -152,8 +152,8 @@ mod tests {
 
         let spec = spec_with_env(|key| env.get(key).cloned());
         assert_eq!(spec.app_id, "texturecraft");
-        assert_eq!(spec.display_name, "TextureCraft");
-        assert_eq!(spec.stable_dir_names, &["TextureCraft", "texturecraft"]);
+        assert_eq!(spec.display_name, "TextureMason");
+        assert_eq!(spec.stable_dir_names, &["TextureMason", "texturecraft"]);
         assert_eq!(spec.stable_package_id, "ai.storyteller.texturecraft");
         assert_eq!(spec.nightly_package_id, "ai.storyteller.texturecraft.nightly");
         assert_eq!(spec.profile_root_env, None);
@@ -177,7 +177,7 @@ mod tests {
         }
         #[cfg(target_os = "windows")]
         {
-            assert!(spec.extra_forbidden_roots.contains(&tmp.path().join("local/Programs/ArtCraft").join(BRAND)));
+            assert!(spec.extra_forbidden_roots.contains(&tmp.path().join("local/Programs/Mason").join(BRAND)));
             assert!(spec.extra_forbidden_roots.contains(&tmp.path().join("Program Files").join(BRAND)));
         }
     }
