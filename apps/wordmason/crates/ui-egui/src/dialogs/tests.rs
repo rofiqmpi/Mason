@@ -1112,16 +1112,16 @@ fn font_dialog_missing_font_note_updates_when_font_changes() {
         h.run_steps(2);
     };
 
-    commit_box(&mut h, "Latin text font:", "Wordcraft Dialog Gone");
-    let want_latin = h.state_mut().font_dialog_warning("Wordcraft Dialog Gone");
+    commit_box(&mut h, "Latin text font:", "WordMason Dialog Gone");
+    let want_latin = h.state_mut().font_dialog_warning("WordMason Dialog Gone");
     assert!(want_latin.is_some(), "missing Latin font has a substitute");
     {
         let form = h.state().dialog_host.get_by_id::<FontHost>(id).expect("font dialog open").form();
         assert_eq!(form.shown_as(), want_latin.as_deref(), "Latin missing-font note updates when the font changes");
     }
 
-    commit_box(&mut h, "Asian text font:", "Wordcraft Mincho Gone");
-    let want_ea = h.state_mut().east_asian_font_box_warning("Wordcraft Mincho Gone", "Wordcraft Dialog Gone");
+    commit_box(&mut h, "Asian text font:", "WordMason Mincho Gone");
+    let want_ea = h.state_mut().east_asian_font_box_warning("WordMason Mincho Gone", "WordMason Dialog Gone");
     assert!(want_ea.is_some(), "missing Asian font has a substitute");
     {
         let form = h.state().dialog_host.get_by_id::<FontHost>(id).expect("font dialog open").form();
@@ -2051,7 +2051,7 @@ fn compare_checks_the_default_folder_only_when_browsing() {
     std::fs::create_dir_all(&folder).unwrap();
     let files = std::sync::Arc::new(craft::host::ScriptedFiles::held());
     let host =
-        craft::host::Host::builder(craft::host::AppInfo { id: "wordcraft-test", name: "WordCraft", version: "0" }).files(files.clone()).build();
+        craft::host::Host::builder(craft::host::AppInfo { id: "wordcraft-test", name: "WordMason", version: "0" }).files(files.clone()).build();
     let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default()).with_host(std::sync::Arc::new(host));
     a.session.prefs.default_file_location = Some(folder.to_string_lossy().into_owned());
     let mut h = app_harness(a);
@@ -2091,7 +2091,7 @@ fn modal_dialogs_block_the_window_behind_them() {
     // Every pick the app asks for is recorded, none answered.
     let files = std::sync::Arc::new(craft::host::ScriptedFiles::held());
     let host =
-        craft::host::Host::builder(craft::host::AppInfo { id: "wordcraft-test", name: "WordCraft", version: "0" }).files(files.clone()).build();
+        craft::host::Host::builder(craft::host::AppInfo { id: "wordcraft-test", name: "WordMason", version: "0" }).files(files.clone()).build();
     let a = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default()).with_host(std::sync::Arc::new(host));
     let mut h = app_harness(a);
     h.run_steps(6);

@@ -358,22 +358,22 @@ const MCP_NEEDS_ROOTS: &str = "mcp: give both --automation-read-root DIR and --a
 /// Why `mcp` won't start while the suite's AI-MCP flag is on but the launcher's switch keeps agents
 /// out of the window: without roots it would have no folders to work in.
 const MCP_NEEDS_ROOTS_OR_AGENTS: &str = "mcp: give both --automation-read-root DIR and --automation-write-root DIR, or \
-     turn on AI agents in ArtCraft Launcher › Settings › AI agents to work in WordCraft's open window and its agent folder";
+     turn on AI agents in Mason Launcher › Settings › AI agents to work in WordMason's open window and its agent folder";
 
 /// Why `mcp` won't start without the suite's AI-MCP flag and both roots (shared rule 18), whether or
 /// not the person lets agents use the window: the window takes the calls only from a CLI whose roots
 /// are its agent folders (RFC-0015 §6).
 const MCP_NEEDS_ROOTS_OR_CONSENT: &str = "mcp: give both --automation-read-root DIR and --automation-write-root DIR: an agent's \
      commands may read only inside the read root and write only inside the write root (the same folder may be both). To work in \
-     WordCraft's open window, turn on File › Options › Agents › Let AI agents use this window and give its agent folders \
-     (Documents/ArtCraft/Agents/WordCraft by default) as both roots";
+     WordMason's open window, turn on File › Options › Agents › Let AI agents use this window and give its agent folders \
+     (Documents/Mason/Agents/WordMason by default) as both roots";
 
 /// `--connect HOST:PORT`, from before `mcp` found the window by itself: kept for one release,
 /// ignored with this note on stderr, then removed.
 const MCP_CONNECT_DEPRECATED: &str = "wordcraft-cli: --connect is deprecated and will be removed in the next release: \
-     `wordcraft-cli mcp` finds the open WordCraft window by itself while File › Options › Agents › Let AI agents \
+     `wordcraft-cli mcp` finds the open WordMason window by itself while File › Options › Agents › Let AI agents \
      use this window is on and its roots are the window's agent folders (with the suite's AI-MCP flag: while AI agents \
-     are on in ArtCraft Launcher › Settings › AI agents). The address given is not used.";
+     are on in Mason Launcher › Settings › AI agents). The address given is not used.";
 
 /// The suite's AI-MCP flag and whether the person lets agents use WordMason's window: with the flag
 /// the Mason Launcher's switch, without it File › Options › Agents › Let AI agents use this
@@ -844,7 +844,7 @@ fn mcp(a: McpArgs, io: &mut Io) -> Result<()> {
     if let Some(folders) = window_folders.as_ref().filter(|_| !same_folders && roots.is_some()) {
         errln!(
             io,
-            "wordcraft-cli: the roots aren't WordCraft's agent folders (read {}, write {}), so tool calls go to a headless session in the roots; give those folders as the roots to work in the window",
+            "wordcraft-cli: the roots aren't WordMason's agent folders (read {}, write {}), so tool calls go to a headless session in the roots; give those folders as the roots to work in the window",
             show(folders.read.as_deref()),
             show(folders.write.as_deref())
         );
@@ -860,7 +860,7 @@ fn mcp(a: McpArgs, io: &mut Io) -> Result<()> {
         }
         McpPlan::Live(roots) => {
             let mut config = wordcraft_mcp::LiveConfig::installed()
-                .ok_or("mcp: can't find WordCraft's settings folder (no home folder; set WORDCRAFT_PROFILE_DIR)")?;
+                .ok_or("mcp: can't find WordMason's settings folder (no home folder; set WORDCRAFT_PROFILE_DIR)")?;
             if let Some(roots) = &roots {
                 config.read_root = roots.read_root().map(Path::to_path_buf);
                 config.write_root = roots.write_root().map(Path::to_path_buf);
@@ -877,10 +877,10 @@ fn mcp(a: McpArgs, io: &mut Io) -> Result<()> {
             config.author = a.author;
             config.system_region = Some(system_region());
             config.launch = std::env::current_exe().ok().and_then(|exe| wordcraft_mcp::live::launcher(&exe));
-            let while_on = if flag { "AI agents are on in ArtCraft Launcher" } else { "File › Options › Agents lets AI agents use it" };
+            let while_on = if flag { "AI agents are on in Mason Launcher" } else { "File › Options › Agents lets AI agents use it" };
             errln!(
                 io,
-                "wordcraft-cli: tool calls go to the open WordCraft window while {while_on}, otherwise to a headless session (read root {}, write root {}; none: WordCraft's agent folder)",
+                "wordcraft-cli: tool calls go to the open WordMason window while {while_on}, otherwise to a headless session (read root {}, write root {}; none: WordMason's agent folder)",
                 show(config.read_root.as_deref()),
                 show(config.write_root.as_deref())
             );

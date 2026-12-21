@@ -411,7 +411,7 @@ fn arabic_lookups_keep_typing_order() {
         concat!(
             "\tTable of Contents\tجدول المحتويات\n",
             "\tPaste Special…\tلصق خاص…\n",
-            "\tAbout WordCraft\tحول WordCraft\n",
+            "\tAbout WordMason\tحول WordMason\n",
             "\tPassword:\tكلمة المرور:\n",
             "\tTable of\\nContents\tجدول\\nالمحتويات\n",
             "\tPage {page} of {pages}\tالصفحة {page} من {pages}\n",
@@ -424,7 +424,7 @@ fn arabic_lookups_keep_typing_order() {
     assert!(ar.rtl());
     assert_eq!(tr(ar, "Table of Contents"), "جدول المحتويات");
     assert_eq!(tr(ar, "Paste Special…"), "لصق خاص…");
-    assert_eq!(tr(ar, "About WordCraft"), "حول WordCraft");
+    assert_eq!(tr(ar, "About WordMason"), "حول WordMason");
     assert_eq!(tr(ar, "Password:"), "كلمة المرور:");
     // A two-line ribbon label keeps its two lines.
     assert_eq!(tr(ar, "Table of\nContents"), "جدول\nالمحتويات");
