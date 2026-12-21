@@ -49,7 +49,7 @@ pub const THUMBNAIL_SHELL_EX: &str = "{e357fccd-a995-4576-b01f-234630154e96}";
 /// extension, and templates (the globs of `packaging/linux/ai.storyteller.vectorcraft.mime.xml`).
 pub const EXTENSIONS: &[&str] = &[".vectorcraft", ".drawcraft", ".vctemplate"];
 /// The description in the class key.
-pub const DESCRIPTION: &str = "VectorCraft document thumbnail handler";
+pub const DESCRIPTION: &str = "VectorMason document thumbnail handler";
 /// The largest file the handler reads, in bytes, the limit `vectorcraft-cli thumbnail` applies.
 pub const MAX_FILE: u64 = 256 << 20;
 /// The largest `--size` `vectorcraft-cli thumbnail` takes. Explorer asks for sizes up to 1024.

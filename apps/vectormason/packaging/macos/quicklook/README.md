@@ -1,6 +1,6 @@
 # Finder thumbnails and previews
 
-The two sandboxed extensions in `VectorCraft.app/Contents/PlugIns` serve thumbnails and
+The two sandboxed extensions in `VectorMason.app/Contents/PlugIns` serve thumbnails and
 Space-bar previews for `.vectorcraft` and `.drawcraft` files saved with an embedded preview.
 Data-based Space-bar previews need macOS 12 or later. The extensions are written in Rust, using
 objc2 for the macOS APIs. They build on the providers from marr00n's #4371.
@@ -19,12 +19,12 @@ installation, copy the bundle to a fresh folder in `/Applications` and register 
 Build the test probe and pass the registered app bundle to the regression script:
 
 ```sh
-test_dir="$(mktemp -d "/Applications/VectorCraft Finder Check.XXXXXX")"
-app="$test_dir/VectorCraft.app"
-ditto dist/VectorCraft.app "$app"
+test_dir="$(mktemp -d "/Applications/VectorMason Finder Check.XXXXXX")"
+app="$test_dir/VectorMason.app"
+ditto dist/VectorMason.app "$app"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 "$lsregister" -f "$app"
-pluginkit -a "$app/Contents/PlugIns/VectorCraftThumbnail.appex" "$app/Contents/PlugIns/VectorCraftPreview.appex"
+pluginkit -a "$app/Contents/PlugIns/VectorMasonThumbnail.appex" "$app/Contents/PlugIns/VectorMasonPreview.appex"
 cargo build -p vectorcraft-ql --example ql_probe
 bash packaging/macos/quicklook/check-finder.sh "$app" target/debug/examples/ql_probe
 ```

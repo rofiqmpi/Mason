@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render VectorCraft's Nightly art from the committed app icon.
+"""Render VectorMason's Nightly art from the committed app icon.
 
-The field (the VectorCraft colour) goes a few shades deeper; the figure (ink and paper) is left
+The field (the VectorMason colour) goes a few shades deeper; the figure (ink and paper) is left
 exactly as it is. The palette keeps the figure neutral (r = g = b), so the field's contribution to
 each pixel is solved exactly instead of guessed per channel:
 

@@ -1,7 +1,7 @@
 {
   "id": "vectorcraft",
-  "name": "VectorCraft",
-  "upgradeCode": "601C6437-08AE-4645-ADCC-27F036C2EA2F",
+  "name": "VectorMason",
+  "upgradeCode": "708B1B68-F84E-541C-926E-5EB8BF07CE86",
   "sources": [
     "vectorcraft.wxs"
   ],
@@ -23,17 +23,17 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\vectorcraft.exe",
       "",
-      "[#VectorcraftExe]"
+      "[#VectorMasonExe]"
     ],
     [
       "-1",
-      "Software\\VectorCraft",
+      "Software\\VectorMason",
       "InstallDir",
       "[INSTALLFOLDER]"
     ],
     [
       "-1",
-      "Software\\VectorCraft",
+      "Software\\VectorMason",
       "DesktopShortcut",
       "#1"
     ],
@@ -41,7 +41,7 @@
       "-1",
       "Software\\Classes\\CLSID\\{1971F5DA-D761-4655-AB25-6B3825BD1748}",
       "",
-      "VectorCraft document thumbnail handler"
+      "VectorMason document thumbnail handler"
     ],
     [
       "-1",

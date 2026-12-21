@@ -335,7 +335,7 @@ struct App {
 const USAGE: &str = "\
 Usage: vectorcraft [options] [files…]
 
-Opens the VectorCraft desktop app with the given files.
+Opens the VectorMason desktop app with the given files.
 
 Options:
   --control <port>               Start the localhost JSON-lines control server on <port>
@@ -350,10 +350,10 @@ Options:
                                  (may be given more than once)
   --in-window-menus              Keep the menus inside the window on macOS
                                  (or VECTORCRAFT_IN_WINDOW_MENUS=1)
-  --new-instance                 Open the files in a new window even when VectorCraft
+  --new-instance                 Open the files in a new window even when VectorMason
                                  already runs (Windows and Linux)
   --safe-mode                    Start without plug-ins: none loads or runs until
-                                 VectorCraft starts normally (Help › Safe Mode); the
+                                 VectorMason starts normally (Help › Safe Mode); the
                                  files open in a new window, as with --new-instance
   --present-mode <mode>          How frames reach the display: fifo (vsync),
                                  autovsync (the default; relaxed vsync where the
@@ -477,7 +477,7 @@ fn read_command_line(
                 let line = match build_flavor::COMPILED {
                     build_flavor::BuildFlavor::Stable => format!("vectorcraft {}\n", vectorcraft_ui_egui::os_window::version()),
                     build_flavor::BuildFlavor::NightlyV1 => {
-                        format!("VectorCraft {}\n", build_flavor::version(build_flavor::COMPILED, vectorcraft_ui_egui::os_window::version()))
+                        format!("VectorMason {}\n", build_flavor::version(build_flavor::COMPILED, vectorcraft_ui_egui::os_window::version()))
                     }
                 };
                 let _ = std::io::Write::write_all(&mut std::io::stdout(), line.as_bytes());
@@ -592,12 +592,12 @@ fn channel_name() -> &'static str {
 /// app has no message box of its own before eframe starts (its dialogs are egui windows), so the
 /// text goes to standard error, which a Launcher launch records.
 fn report_launch_profile_error(error: &str) {
-    eprintln!("VectorCraft launch profile: {error}");
+    eprintln!("VectorMason launch profile: {error}");
 }
 
 fn write_nightly_version() {
     use std::io::Write as _;
-    let line = format!("VectorCraft {}\n", build_flavor::version(build_flavor::COMPILED, env!("VECTORCRAFT_BUILT_VERSION")));
+    let line = format!("VectorMason {}\n", build_flavor::version(build_flavor::COMPILED, env!("VECTORCRAFT_BUILT_VERSION")));
     let _ = std::io::stdout().write_all(line.as_bytes());
 }
 
@@ -670,7 +670,7 @@ fn agents_link(ctx: &egui::Context, control_port: Option<u16>, launched: Option<
         agent_settings::write_settings(&save_dir, settings, connect_agents)
             .map_err(|e| format!("couldn't save the agent settings in {}: {e}", save_dir.display()))
     });
-    let version = format!("VectorCraft {}", env!("VECTORCRAFT_BUILT_VERSION"));
+    let version = format!("VectorMason {}", env!("VECTORCRAFT_BUILT_VERSION"));
     // Settings and consent from one read of the file, read again whenever another window saves, so
     // a revoke there stops this window's link too.
     let ((settings, connect_agents), reload) = agent_settings::read_and_follow(&dir);
@@ -719,7 +719,7 @@ fn previous_nightly_session_was_unclean(nightly: bool) -> bool {
 
 /// The first log lines: the version and channel, then a nightly's profile root.
 fn log_startup(nightly: bool) {
-    log::info!("VectorCraft {} ({})", vectorcraft_ui_egui::os_window::version(), channel_name());
+    log::info!("VectorMason {} ({})", vectorcraft_ui_egui::os_window::version(), channel_name());
     if nightly {
         log::info!("nightly profile: {}", nightly_root().map(|root| root.display().to_string()).unwrap_or_default());
     }
@@ -829,7 +829,7 @@ fn main() -> std::process::ExitCode {
     if let Some(logger) = logger {
         match log_dir().filter(|_| prefs_enabled()) {
             Some(dir) => match logging::attach(logger, &dir) {
-                Ok(path) => log::info!("VectorCraft {}, log file {}", vectorcraft_ui_egui::os_window::version(), path.display()),
+                Ok(path) => log::info!("VectorMason {}, log file {}", vectorcraft_ui_egui::os_window::version(), path.display()),
                 // Standard error only by now (`attach_dir` gave up on the file); unlike `eprintln!`, never panics.
                 Err(e) => log::warn!("no log file: {e}"),
             },
@@ -1185,27 +1185,27 @@ fn main() -> std::process::ExitCode {
                     if gpu::software_start() && !cfg!(target_os = "macos") {
                         // No graphics processor could show the window, so Mesa draws it on the CPU (#2654).
                         app.status(format!(
-                            "No graphics processor could show the window, so VectorCraft started again on {summary}, which draws on the CPU and is slower. Showing it on the graphics processor needs a driver with {}",
+                            "No graphics processor could show the window, so VectorMason started again on {summary}, which draws on the CPU and is slower. Showing it on the graphics processor needs a driver with {}",
                             gpu::NEEDS
                         ));
                     } else if !gpu::skipped().is_empty() {
                         // A processor chosen in Settings can be the one that can't show the window.
                         if chosen_gpu {
                             app.status(format!(
-                                "The graphics processor tried first couldn't show the window, so VectorCraft started again on {summary} (Settings › Performance › Graphics Processor › Automatic uses the one that drives your display)"
+                                "The graphics processor tried first couldn't show the window, so VectorMason started again on {summary} (Settings › Performance › Graphics Processor › Automatic uses the one that drives your display)"
                             ));
                         } else {
                             app.status(format!(
-                                "The graphics processor tried first couldn't show the window, so VectorCraft started again on {summary}"
+                                "The graphics processor tried first couldn't show the window, so VectorMason started again on {summary}"
                             ));
                         }
                     } else if let Some(crash) = &crash {
                         app.status(match crash {
                             gpu::Crash::Adapter { name, .. } => format!(
-                                "The last start of VectorCraft ended on {name} before its window appeared, so it started on {summary}. To try that graphics processor again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set"
+                                "The last start of VectorMason ended on {name} before its window appeared, so it started on {summary}. To try that graphics processor again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set"
                             ),
                             gpu::Crash::Listing => format!(
-                                "The last start of VectorCraft ended while it listed the graphics processors, so it started on {summary} with OpenGL alone. To try the other graphics backends again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set"
+                                "The last start of VectorMason ended while it listed the graphics processors, so it started on {summary} with OpenGL alone. To try the other graphics backends again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set"
                             ),
                         });
                     }
@@ -1222,7 +1222,7 @@ fn main() -> std::process::ExitCode {
                     log::info!("rendering with {summary}");
                     created.created(&cc.egui_ctx);
                     app.status(format!(
-                        "Metal found no graphics processor that could show the window, so VectorCraft started again with {summary}. Showing it through Metal needs a graphics processor that supports Metal"
+                        "Metal found no graphics processor that could show the window, so VectorMason started again with {summary}. Showing it through Metal needs a graphics processor that supports Metal"
                     ));
                     app.graphics_adapter = Some(summary);
                 }
@@ -1288,7 +1288,7 @@ fn main() -> std::process::ExitCode {
                     // A graphics, plug-in or hang message may be up already: keep it, as above.
                     if app.ui.status.is_empty() {
                         app.status(
-                            "The previous VectorCraft Nightly session did not finish normally. Nothing has been sent anywhere; Help › About has this build's version for a bug report",
+                            "The previous VectorMason Nightly session did not finish normally. Nothing has been sent anywhere; Help › About has this build's version for a bug report",
                         );
                     }
                     nightly_session::mark_notice_shown();
@@ -1340,7 +1340,7 @@ fn main() -> std::process::ExitCode {
                 // status messages do not replace it.
                 #[cfg(all(target_os = "macos", feature = "wgpu"))]
                 if let Some(e) = &handoff_error {
-                    app.status(format!("VectorCraft started again, and the files it was asked to open could not be read ({e}). Open them again"));
+                    app.status(format!("VectorMason started again, and the files it was asked to open could not be read ({e}). Open them again"));
                 }
                 // With General › Run Startup Scripts on and Safe Mode off, the startup scripts run
                 // now, as the person's own; in Safe Mode they wait for the choice that ends it.
@@ -1398,7 +1398,7 @@ fn main() -> std::process::ExitCode {
     match outcome {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
-            log::error!("VectorCraft stopped: {e}");
+            log::error!("VectorMason stopped: {e}");
             std::process::ExitCode::FAILURE
         }
     }

@@ -486,7 +486,7 @@ fn keyboard_paste_reads_the_captured_windows_offer_on_a_worker() {
     let (mut app, ctx) = with_clipboard("99");
     place_first_point(&mut app, &ctx);
     let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
         .jobs(jobs.clone())
         .install(&ctx);
     step(&mut app, &ctx, key(Key::Num1, "1"));
@@ -621,7 +621,7 @@ fn a_keyboard_paste_after_a_failed_copy_types_that_copy_s_text() {
         let (mut app, ctx) = after_a_failed_copy();
         place_first_point(&mut app, &ctx);
         let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-        craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+        craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
             .jobs(jobs.clone())
             .install(&ctx);
         step(&mut app, &ctx, key(Key::Num1, "1"));
@@ -947,7 +947,7 @@ fn paste_while_a_copy_is_writing(paste: impl FnOnce(&mut VectorcraftApp, &egui::
 /// Jobs that run when the test says so.
 fn manual_jobs(ctx: &egui::Context) -> std::sync::Arc<craft::host::ManualJobs> {
     let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
         .jobs(jobs.clone())
         .install(ctx);
     jobs
@@ -1364,7 +1364,7 @@ fn enter_before_a_windows_paste_is_read_says_it_was_canceled() {
     let (mut app, ctx) = with_clipboard("99");
     place_first_point(&mut app, &ctx);
     let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
         .jobs(jobs.clone())
         .install(&ctx);
     step(&mut app, &ctx, key(Key::Num3, "3"));
@@ -1394,7 +1394,7 @@ fn closing_the_box_drops_an_unfinished_windows_paste() {
     place_first_point(&mut app, &ctx);
     let before = objects(&app);
     let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+    craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
         .jobs(jobs.clone())
         .install(&ctx);
     let raw = egui::RawInput {
@@ -1597,7 +1597,7 @@ fn a_menu_paste_cancels_an_unfinished_keyboard_paste() {
         let (mut app, ctx) = with_clipboard("2");
         place_first_point(&mut app, &ctx);
         let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
-        craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+        craft::host::Host::builder(craft::host::AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
             .jobs(jobs.clone())
             .install(&ctx);
         let before = objects(&app);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every packaged VectorCraft Nightly format starts the GUI through this launcher. The same file is
+# Every packaged VectorMason Nightly format starts the GUI through this launcher. The same file is
 # in the plain tar (`vectorcraft`), the deb/rpm (`/usr/bin/vectorcraft-nightly`), the AppImage
 # (`usr/bin/vectorcraft`), the Arch handoff (`bin/vectorcraft`) and the Flatpak (`/app/bin/vectorcraft`).
 # It starts the GUI beside it (`<app>-bin`, the standard Nightly layout) in the nightly-v1 channel's
@@ -29,7 +29,7 @@ for candidate in \
   fi
 done
 [ -n "$real_bin" ] || {
-  echo 'VectorCraft Nightly: the app binary is missing beside this launcher' >&2
+  echo 'VectorMason Nightly: the app binary is missing beside this launcher' >&2
   exit 2
 }
 

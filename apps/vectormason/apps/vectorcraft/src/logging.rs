@@ -34,7 +34,7 @@ pub const NAMES: LogNames = LogNames::new("vectorcraft");
 static INSTALLED: OnceLock<&'static AppLogger> = OnceLock::new();
 
 /// The name panics are logged under: `VectorCraft internal error: …`.
-const APP: &str = "VectorCraft";
+const APP: &str = "VectorMason";
 
 /// Install the logger and the panic hook that logs each panic; `None` when another logger was
 /// installed first. Call [`attach`] once the settings directory is known, or

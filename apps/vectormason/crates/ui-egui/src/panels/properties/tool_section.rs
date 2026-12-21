@@ -257,7 +257,7 @@ struct ToolDraftInput;
 
 impl egui::Plugin for ToolDraftInput {
     fn debug_name(&self) -> &'static str {
-        "VectorCraft Tool Options text input"
+        "VectorMason Tool Options text input"
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {

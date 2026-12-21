@@ -52,10 +52,10 @@ fn main() -> Result<(), String> {
     println!("cargo:rerun-if-env-changed=VECTORCRAFT_REQUIRE_WINRES");
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "VectorCraft Nightly" } else { "VectorCraft" })
-        .set("FileDescription", if nightly { "VectorCraft Nightly vector illustration editor" } else { "VectorCraft vector illustration editor" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the VectorCraft authors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "VectorMason Nightly" } else { "VectorMason" })
+        .set("FileDescription", if nightly { "VectorMason Nightly vector illustration editor" } else { "VectorMason vector illustration editor" })
+        .set("CompanyName", "Mason")
+        .set("LegalCopyright", "Copyright (c) the VectorMason authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "vectorcraft.exe")
         .set("InternalName", "vectorcraft");
     if nightly {

@@ -525,10 +525,10 @@ fn home_keeps_discord_and_leaves_secondary_community_links_to_help_and_about() {
     let mut window = Shown::new(app, egui::vec2(1000.0, 2400.0), crate::canvas::show);
     window.fixture.os(craft::window::policy::Os::Windows);
     window.settle();
-    for name in ["Welcome to VectorCraft", "New file", "Open", "Recent sample.vectorcraft", "Quick skill guide", "Join our Discord"] {
+    for name in ["Welcome to VectorMason", "New file", "Open", "Recent sample.vectorcraft", "Quick skill guide", "Join our Discord"] {
         assert!(window.shows(name), "Home keeps {name:?}");
     }
-    for name in ["ArtCraft website", "VectorCraft on getartcraft.com", "Source code on GitHub"] {
+    for name in ["Mason website", "VectorMason on getartcraft.com", "Source code on GitHub"] {
         assert!(!window.shows(name), "Home no longer lists {name:?}");
     }
 
@@ -542,13 +542,13 @@ fn home_keeps_discord_and_leaves_secondary_community_links_to_help_and_about() {
         .room(egui::vec2(1600.0, 1000.0))
         .settle();
     assert!(crate::menus::home_showing(&window.app()));
-    let links = ["Join Our Discord", "ArtCraft Website", "VectorCraft on getartcraft.com", "VectorCraft on GitHub"];
+    let links = ["Join Our Discord", "Mason Website", "VectorMason on getartcraft.com", "VectorMason on GitHub"];
     let help = window.app_bar_control("Help").expect("Help is visible in the wide Home bar");
     window.click_on(&help).settle();
     for name in links {
         assert!(window.find(name).is_some(), "wide Help exposes {name:?}");
     }
-    assert!(window.find("About VectorCraft").is_some());
+    assert!(window.find("About VectorMason").is_some());
     window.key(egui::Key::Escape).settle();
 
     // Keep the supported 800-point desktop window, and vary UI Scaling as the host does.
@@ -573,11 +573,11 @@ fn home_keeps_discord_and_leaves_secondary_community_links_to_help_and_about() {
     for name in links {
         assert!(window.find(name).is_some(), "overflow Help exposes {name:?}");
     }
-    window.click("About VectorCraft");
+    window.click("About VectorMason");
     window.app().session.prefs.ui_scaling = 1.0;
     window.fixture.ctx().set_zoom_factor(1.0);
     window.room(egui::vec2(1600.0, 1000.0)).settle();
-    for name in ["ArtCraft website", "VectorCraft on getartcraft.com", "Source code on GitHub"] {
+    for name in ["Mason website", "VectorMason on getartcraft.com", "Source code on GitHub"] {
         assert!(window.find(name).is_some(), "About exposes {name:?}");
     }
 
@@ -2555,7 +2555,7 @@ fn the_zoom_hint_follows_animated_zoom() {
 fn window_title_with_no_document_is_the_app_name() {
     let app = crate::VectorcraftApp::new(Session::new(), Default::default());
     let title = super::window_title(&app);
-    assert!(title.contains("VectorCraft"), "{title}");
+    assert!(title.contains("VectorMason"), "{title}");
 }
 
 /// The window's title names the active file and the app, and unsaved changes mark it.
@@ -2564,11 +2564,11 @@ fn window_title_follows_the_active_file() {
     let mut app = crate::VectorcraftApp::new(Session::new(), Default::default());
     app.run("file.new", json!({"width": 100, "height": 100, "name": "foo.svg"})).unwrap();
     let saved = super::window_title(&app);
-    assert!(saved.contains("foo.svg") && saved.contains("VectorCraft"), "{saved}");
+    assert!(saved.contains("foo.svg") && saved.contains("VectorMason"), "{saved}");
     app.run("shape.rectangle", json!({"x": 0, "y": 0, "width": 10, "height": 10})).unwrap();
     let modified = super::window_title(&app);
     assert!(
-        modified != saved && modified.contains("foo.svg") && modified.contains("VectorCraft"),
+        modified != saved && modified.contains("foo.svg") && modified.contains("VectorMason"),
         "an edit marks the title: {saved} then {modified}"
     );
 }
@@ -2579,10 +2579,10 @@ fn window_title_follows_the_active_file() {
 fn a_nightly_window_title_carries_the_nightly_name() {
     let mut app = crate::VectorcraftApp::new(Session::new(), Default::default());
     let nightly = crate::os_window::name_for(crate::os_window::LaunchIdentity::NightlyV1);
-    assert_eq!(super::window_title_named(&app, nightly), "VectorCraft Nightly");
+    assert_eq!(super::window_title_named(&app, nightly), "VectorMason Nightly");
     app.run("file.new", json!({"width": 100, "height": 100, "name": "foo.svg"})).unwrap();
     let titled = super::window_title_named(&app, nightly);
-    assert!(titled.contains("foo.svg") && titled.ends_with("\u{2014} VectorCraft Nightly"), "{titled}");
+    assert!(titled.contains("foo.svg") && titled.ends_with("\u{2014} VectorMason Nightly"), "{titled}");
 }
 
 /// The document tabs over `app`, with the same per-frame view synchronization as the app.

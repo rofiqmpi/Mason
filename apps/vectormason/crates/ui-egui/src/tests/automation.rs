@@ -1084,7 +1084,7 @@ fn ui_inspect_leaves_out_an_insert_menu_item_path_outside_the_read_root() {
     let load = crate::dialogs::proof_setup::LOAD;
     let (inside, outside) = (s(base.join("in/Press.vcproof")), s(base.join("outside/Press.vcproof")));
     crate::dialogs::action_insert_menu_item::open(&mut app, None, None);
-    let pick = |app: &mut VectorcraftApp, path: &str| {
+    let pick = |app: &mut VectorMasonApp, path: &str| {
         set_top_fields(app, &[("command", json!(load)), ("params", json!({"path": path}))]);
     };
     pick(&mut app, &outside);
@@ -1766,7 +1766,7 @@ fn ui_inspect_script_report_leaves_out_files_outside_the_read_root() {
         kept = json!(kept),
         hidden = json!(hidden)
     );
-    let finish = |app: &mut VectorcraftApp, params: Value| {
+    let finish = |app: &mut VectorMasonApp, params: Value| {
         app.session.execute("script.run", &params).unwrap();
         for _ in 0..10_000 {
             if app.session.script_picker().is_some() {

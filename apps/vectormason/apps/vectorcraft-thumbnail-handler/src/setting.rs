@@ -4,7 +4,7 @@
 //! the handler, which can't read the app's preferences file, reads it on each request.
 
 /// The key, under `HKEY_CURRENT_USER`.
-pub const KEY: &str = "Software\\VectorCraft";
+pub const KEY: &str = "Software\\VectorMason";
 /// The `REG_DWORD` value's name.
 pub const VALUE: &str = "ExplorerAppIcon";
 /// The number the value holds while the preference is on; the app removes the value when it is

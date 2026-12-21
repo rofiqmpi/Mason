@@ -15,8 +15,8 @@ foreach ($bad in @('', '0.24.1', '../other', '0.24.1/elsewhere')) {
   try { Get-NightlyArchiveSpec $bad 'x64' | Out-Null } catch { $refused = $true }
   Assert $refused 'unsafe artifact version was accepted'
 }
-Assert-NightlyFlavor 'VectorCraft Nightly' 'VectorCraft 0.24.1-nightly.20261124.17.1.gabcdef012345 (nightly-v1)' '0.24.1-nightly.20261124.17.1.gabcdef012345'
-foreach ($pair in @(@('VectorCraft', 'VectorCraft 0.24.1 (nightly-v1)'), @('VectorCraft Nightly', 'VectorCraft 0.24.1'))) {
+Assert-NightlyFlavor 'VectorMason Nightly' 'VectorMason 0.24.1-nightly.20261124.17.1.gabcdef012345 (nightly-v1)' '0.24.1-nightly.20261124.17.1.gabcdef012345'
+foreach ($pair in @(@('VectorMason', 'VectorMason 0.24.1 (nightly-v1)'), @('VectorMason Nightly', 'VectorMason 0.24.1'))) {
   $refused = $false
   try { Assert-NightlyFlavor $pair[0] $pair[1] '0.24.1-nightly.20261124.17.1.gabcdef012345' } catch { $refused = $true }
   Assert $refused 'stable or mismatched build flavor was accepted'

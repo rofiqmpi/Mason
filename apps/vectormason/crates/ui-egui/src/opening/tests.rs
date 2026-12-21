@@ -38,7 +38,7 @@ fn synchronous_and_background_pdf_open_honor_embedded_font_preferences_and_overr
     glyph.outline.line_to((500.0, 700.0));
     glyph.outline.line_to((0.0, 700.0));
     glyph.outline.close_path();
-    let info = FileFontInfo { family: "VectorCraftUIOpenPreference".into(), style: "Regular".into(), ..Default::default() };
+    let info = FileFontInfo { family: "VectorMasonUIOpenPreference".into(), style: "Regular".into(), ..Default::default() };
     let font_bytes = build_file_font(&info, &[glyph]).unwrap();
     let mut hex = String::with_capacity(font_bytes.len() * 2);
     for b in font_bytes {
@@ -47,11 +47,11 @@ fn synchronous_and_background_pdf_open_honor_embedded_font_preferences_and_overr
     let n = first_extra(1);
     let page = PdfPage { resources: format!("/Font << /F1 {n} 0 R >>"), ..PdfPage::new(100.0, 100.0, "BT /F1 24 Tf 10 40 Td (x) Tj ET") };
     let font = format!(
-        "<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+VectorCraftUIOpenPreference /FirstChar 120 /LastChar 120 /Widths [600] /Encoding /WinAnsiEncoding /FontDescriptor {} 0 R >>",
+        "<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+VectorMasonUIOpenPreference /FirstChar 120 /LastChar 120 /Widths [600] /Encoding /WinAnsiEncoding /FontDescriptor {} 0 R >>",
         n + 1
     );
     let descriptor = format!(
-        "<< /Type /FontDescriptor /FontName /ABCDEF+VectorCraftUIOpenPreference /Flags 34 /FontBBox [0 -200 500 900] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 {} 0 R >>",
+        "<< /Type /FontDescriptor /FontName /ABCDEF+VectorMasonUIOpenPreference /Flags 34 /FontBBox [0 -200 500 900] /ItalicAngle 0 /Ascent 900 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 {} 0 R >>",
         n + 2
     );
     let program = format!("<< /Length {} /Filter /ASCIIHexDecode >>\nstream\n{hex}>\nendstream", hex.len() + 1);
@@ -977,7 +977,7 @@ fn a_pdf_being_opened_counts_its_pages_in_the_progress_window() {
     assert_eq!(app.session.doc().unwrap().doc.artboards.len(), 4);
     start(&mut app, "/art/Big.vectorcraft", bytes("Big"));
     wait_read(&mut app);
-    assert_eq!(app.opening.pending[0].pages.counts(), None, "a VectorCraft document reports no pages");
+    assert_eq!(app.opening.pending[0].pages.counts(), None, "a VectorMason document reports no pages");
     age(&mut app);
     progress(&mut app, &ctx);
     let texts = progress(&mut app, &ctx);

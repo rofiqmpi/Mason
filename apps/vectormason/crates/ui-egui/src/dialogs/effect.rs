@@ -1329,7 +1329,7 @@ mod tests {
         app.run("select.all", json!({})).unwrap();
         app.run("effect.apply", json!({"effect": "pathfinder.add", "params": {"precision": 0.5}})).unwrap();
         let g = app.session.doc().unwrap().selection.objects[0];
-        let open = |app: &mut VectorcraftApp| app.run("effect.dialog", json!({"effect": "pathfinder.add", "index": 0, "item": null})).unwrap();
+        let open = |app: &mut VectorMasonApp| app.run("effect.dialog", json!({"effect": "pathfinder.add", "index": 0, "item": null})).unwrap();
         open(&mut app);
         let dialog = id(&app);
         let values = fields(&app, dialog);
@@ -1379,9 +1379,9 @@ mod tests {
         app.run("effect.apply", json!({"effect": "pathfinder.add", "params": {"precision": 8}})).unwrap();
         let g = app.session.doc().unwrap().selection.objects[0];
         app.run("object.scale", json!({"sx": 200, "strokes": true})).unwrap();
-        let stored = |app: &VectorcraftApp| app.session.doc().unwrap().doc.node(g).unwrap().appearance.effects[0].params.clone();
+        let stored = |app: &VectorMasonApp| app.session.doc().unwrap().doc.node(g).unwrap().appearance.effects[0].params.clone();
         assert_eq!(stored(&app)["precision"].as_f64(), Some(16.0));
-        let open = |app: &mut VectorcraftApp| {
+        let open = |app: &mut VectorMasonApp| {
             app.run("effect.dialog", json!({"effect": "pathfinder.add", "index": 0, "item": null})).unwrap();
             assert_eq!(number(app, "precision"), Some(10.0));
         };
@@ -1435,13 +1435,13 @@ mod tests {
         assert_eq!(params(&app, node)["centerX"].as_f64(), Some(0.5));
     }
 
-    fn standalone_effect_source(app: &mut VectorcraftApp) {
+    fn standalone_effect_source(app: &mut VectorMasonApp) {
         app.run("effect.dialog", json!({"effect": "distort.roughen"})).unwrap();
         set(app, "size", json!(16.0));
         set(app, "preview", json!(true));
     }
 
-    fn effect_frame(app: &mut VectorcraftApp) {
+    fn effect_frame(app: &mut VectorMasonApp) {
         let ctx = app.ui_ctx.clone().unwrap();
         super::super::host::pump(app, &ctx);
     }

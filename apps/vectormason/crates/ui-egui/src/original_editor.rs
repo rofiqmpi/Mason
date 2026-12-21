@@ -138,9 +138,9 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui, enabled: bool) {
     Row::new().wrap(true).show(ui, |ui, _| {
         Text::new(tl!("Edit Original with:")).show(ui);
         let name = chosen.as_deref().and_then(|p| Path::new(p).file_name());
-        Text::new(name.map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "PhotoCraft".into())).show(ui);
+        Text::new(name.map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "PhotoMason".into())).show(ui);
         choose = Button::new(tl!("Choose…")).enabled(enabled).show(ui).clicked();
-        default = chosen.is_some() && Button::new("PhotoCraft").enabled(enabled).show(ui).clicked();
+        default = chosen.is_some() && Button::new("PhotoMason").enabled(enabled).show(ui).clicked();
     });
     if choose && let Err(e) = pick(app) {
         app.status(e);
@@ -267,9 +267,9 @@ mod tests {
         assert!(app.take_prefs_changed(), "Apply asks the host to persist the choice");
         assert!(!prefs_dialog::can_apply(&mut app), "nothing left to apply");
         reset(&mut app);
-        assert!(prefs_dialog::can_apply(&mut app), "PhotoCraft enables Apply");
+        assert!(prefs_dialog::can_apply(&mut app), "PhotoMason enables Apply");
         prefs_dialog::apply(&mut app).unwrap();
-        assert!(app.ui.original_editor.path.is_none(), "Apply saves PhotoCraft");
+        assert!(app.ui.original_editor.path.is_none(), "Apply saves PhotoMason");
         assert!(!prefs_dialog::can_apply(&mut app), "nothing left to apply");
     }
 

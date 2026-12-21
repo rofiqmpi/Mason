@@ -124,7 +124,7 @@ impl Unsaved {
     pub(crate) fn new(report: &LoadReport) -> Self {
         let message = report.read_only.as_ref().map(|why| match why {
             ReadOnlyReason::NewerSchema { .. } => {
-                "A newer version of VectorCraft saved these preferences, so changes to them are not saved".to_string()
+                "A newer version of VectorMason saved these preferences, so changes to them are not saved".to_string()
             }
             why => Self::because(&why.to_string()),
         });
@@ -1122,9 +1122,9 @@ mod tests {
     /// `vectorcraft`; a portable or `VECTORCRAFT_CONFIG_DIR` folder does not, even one named `VectorCraft`.
     #[test]
     fn only_the_platform_folder_looks_for_the_old_placement() {
-        let platform = Path::new("/home/Application Support/VectorCraft");
+        let platform = Path::new("/home/Application Support/VectorMason");
         assert_eq!(old_placement_file(platform, Some(platform)), Some(PathBuf::from("/home/Application Support/vectorcraft").join(PLACEMENT_FILE)));
-        let chosen = Path::new("/elsewhere/VectorCraft");
+        let chosen = Path::new("/elsewhere/VectorMason");
         assert_eq!(old_placement_file(chosen, Some(platform)), None);
         let linux = Path::new("/home/.config/vectorcraft");
         assert_eq!(old_placement_file(linux, Some(linux)), None, "one folder");
@@ -1139,7 +1139,7 @@ mod tests {
         let mut earlier = Store::at(&old);
         earlier.set(craft::window::restore::MAIN, &placed());
         earlier.save().unwrap();
-        let prefs = dir.path().join("VectorCraft");
+        let prefs = dir.path().join("VectorMason");
         let mut store = placement_store_in(Some(prefs.clone()), Some(old));
         assert_eq!(store.get(craft::window::restore::MAIN), Some(placed()));
         assert!(store.save().unwrap(), "the taken placement is written to the preferences folder");
@@ -1154,7 +1154,7 @@ mod tests {
         let mut earlier = Store::at(&old);
         earlier.set(craft::window::restore::MAIN, &placed());
         earlier.save().unwrap();
-        let prefs = dir.path().join("VectorCraft");
+        let prefs = dir.path().join("VectorMason");
         let mut saved = placement_store_in(Some(prefs.clone()), None);
         let mine = craft::behavior::placement::Placement::new([800.0, 600.0], 2.0);
         saved.set(craft::window::restore::MAIN, &mine);

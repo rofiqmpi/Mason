@@ -29,7 +29,7 @@ use crate::shortcut_sheet::PageSize;
 use crate::type_editing::TypeEditorCommand;
 use crate::{VectorcraftApp, menus};
 
-pub const PRESETS: &[&str] = &["VectorCraft Defaults", "Classic Defaults"];
+pub const PRESETS: &[&str] = &["VectorMason Defaults", "Classic Defaults"];
 pub const CUSTOM: &str = "Custom";
 /// Set names earlier versions saved: (old name, current name).
 pub const LEGACY_PRESETS: &[(&str, &str)] = &[("Illustrator Defaults", "Classic Defaults")]; // brand-ok: legacy preference value
@@ -1059,7 +1059,7 @@ pub(crate) fn own_plugin_text_of(key: &str) -> Option<(String, String)> {
 /// Reads a set in the `vectorcraft-shortcuts` form earlier versions wrote: its name (an earlier
 /// name maps to today's; none is [`CUSTOM`]) and its overrides, with its hold shortcuts.
 pub fn import_json(v: &Value) -> Result<(String, Overrides), String> {
-    let o = v.get("overrides").and_then(Value::as_object).ok_or("not a VectorCraft shortcut set (missing `overrides`)")?;
+    let o = v.get("overrides").and_then(Value::as_object).ok_or("not a VectorMason shortcut set (missing `overrides`)")?;
     for (k, v) in o {
         let s = v.as_str().ok_or_else(|| format!("shortcut for `{k}` must be a string"))?;
         if !s.is_empty() && stored::parse_vc(s).is_none() {
@@ -1124,7 +1124,7 @@ impl TextFormat {
     }
 
     fn file_name(self) -> String {
-        format!("VectorCraft Shortcuts.{}", self.extension())
+        format!("VectorMason Shortcuts.{}", self.extension())
     }
 
     /// `path` with `format`'s extension: kept when it has it in any letter case, the extension of
@@ -1295,7 +1295,7 @@ fn options() -> Options {
         ];
         o.summary = false;
         o.accept = Some(Box::new(accept));
-        o.import_formats = vec![Format::new("kys", "Shortcut set", &["kys"]), Format::new("json", "VectorCraft shortcut set", &["json"])];
+        o.import_formats = vec![Format::new("kys", "Shortcut set", &["kys"]), Format::new("json", "VectorMason shortcut set", &["json"])];
         o.export_formats = TextFormat::ALL.map(TextFormat::format).to_vec();
     })
 }
@@ -1878,7 +1878,7 @@ fn export(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
     let sets = &app.ui.shortcut_sets;
     let json = sets.export(sets.active_name(&BUILTINS), &BUILTINS).map_err(|e| e.to_string())?;
     let filters = file_asks::filters(&[("Shortcut sets", &["json"])]);
-    crate::io::save::write_named_as(app, path, "VectorCraft Shortcuts.json", filters, json.into_bytes(), |_, path| Ok(json!({ "path": path })))
+    crate::io::save::write_named_as(app, path, "VectorMason Shortcuts.json", filters, json.into_bytes(), |_, path| Ok(json!({ "path": path })))
 }
 
 /// `shortcuts.exportText {path?, format?, pageSize?}`: the set in use as text, a shortcut sheet or

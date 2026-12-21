@@ -52,7 +52,7 @@ class AppRun(unittest.TestCase):
 
     def appdir(self, nightly=False, cli=True):
         """A synthetic AppDir laid out as package.sh lays it out."""
-        appdir = self.root / ("Nightly.AppDir" if nightly else "VectorCraft test.AppDir")
+        appdir = self.root / ("Nightly.AppDir" if nightly else "VectorMason test.AppDir")
         bin_dir = appdir / "usr/bin"
         bin_dir.mkdir(parents=True)
         (appdir / "AppRun").write_bytes(APPRUN.read_bytes())

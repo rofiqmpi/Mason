@@ -82,7 +82,7 @@ struct WindowsClipboardFocus;
 #[cfg(any(windows, test))]
 impl egui::plugin::Plugin for WindowsClipboardFocus {
     fn debug_name(&self) -> &'static str {
-        "VectorCraft clipboard focus"
+        "VectorMason clipboard focus"
     }
 
     fn on_end_pass(&mut self, ui: &mut egui::Ui) {
@@ -1041,8 +1041,8 @@ pub(crate) fn find_photocraft(home: Option<&std::path::Path>, path_var: Option<&
 /// installer puts it ([`windows_candidates`]); else a `photocraft` program on the `PATH`.
 pub(crate) fn photocraft_candidates(home: Option<&std::path::Path>, path_var: Option<&std::ffi::OsStr>) -> Vec<std::path::PathBuf> {
     if cfg!(target_os = "macos") {
-        let mut v = vec![std::path::PathBuf::from("/Applications/PhotoCraft.app")];
-        v.extend(home.map(|h| h.join("Applications/PhotoCraft.app")));
+        let mut v = vec![std::path::PathBuf::from("/Applications/PhotoMason.app")];
+        v.extend(home.map(|h| h.join("Applications/PhotoMason.app")));
         return v;
     }
     let name = if cfg!(windows) { "photocraft.exe" } else { "photocraft" };
@@ -1072,7 +1072,7 @@ pub(crate) fn windows_candidates(
 ) -> Vec<std::path::PathBuf> {
     let mut v = registered;
     for f in program_folders {
-        let p = f.join("ArtCraft").join("PhotoCraft").join("photocraft.exe");
+        let p = f.join("Mason").join("PhotoMason").join("photocraft.exe");
         if !v.contains(&p) {
             v.push(p);
         }
@@ -1130,7 +1130,7 @@ pub(crate) fn registered_path(value: &[u16]) -> Option<std::path::PathBuf> {
 
 /// Is `app` an application Edit Original may start: an `.app` bundle on macOS, an `.exe` on
 /// Windows, an executable file elsewhere? Anything else (a document, a folder, a script on
-/// Windows) found where PhotoCraft installs is not taken for it.
+/// Windows) found where PhotoMason installs is not taken for it.
 pub(crate) fn check_app(app: &std::path::Path) -> Result<(), String> {
     let ext = app.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
     let ok = if cfg!(target_os = "macos") {
@@ -1174,7 +1174,7 @@ mod open_with_tests {
         assert!(super::open_in_application(&dir.path().to_string_lossy(), "image.png").is_err());
     }
 
-    /// #5236: only an application counts as PhotoCraft, never a document, a folder or a missing
+    /// #5236: only an application counts as PhotoMason, never a document, a folder or a missing
     /// path.
     #[test]
     fn only_applications_are_started() {
@@ -1201,7 +1201,7 @@ mod open_with_tests {
         }
     }
 
-    /// PhotoCraft is looked for only where it installs.
+    /// PhotoMason is looked for only where it installs.
     #[test]
     fn photocraft_is_found_where_it_installs() {
         let temp = scratch("find");
@@ -1216,7 +1216,7 @@ mod open_with_tests {
             let bin = d.join("bin");
             std::fs::create_dir_all(&bin).unwrap();
             let path_var = std::env::join_paths([&bin]).unwrap();
-            // On Windows an installed PhotoCraft (registered, or in a program folder) comes first, so
+            // On Windows an installed PhotoMason (registered, or in a program folder) comes first, so
             // there only the `PATH` candidate is checked.
             if !cfg!(windows) {
                 assert!(find_photocraft(None, Some(&path_var)).is_none(), "not installed");
@@ -1237,8 +1237,8 @@ mod open_with_tests {
         }
     }
 
-    /// #5327 review: on Windows PhotoCraft is looked for where its installer puts it: the path it
-    /// registers, then `ArtCraft\PhotoCraft` in the per-user and per-machine program folders, then
+    /// #5327 review: on Windows PhotoMason is looked for where its installer puts it: the path it
+    /// registers, then `Mason\PhotoMason` in the per-user and per-machine program folders, then
     /// the `PATH`.
     #[test]
     fn windows_looks_where_the_photocraft_installer_puts_it() {
@@ -1280,7 +1280,7 @@ mod open_with_tests {
     #[cfg(windows)]
     #[test]
     fn a_registered_path_outside_ascii_is_read_as_stored() {
-        let key = format!(r"Software\VectorCraftTest-app-paths-{}", std::process::id());
+        let key = format!(r"Software\VectorMasonTest-app-paths-{}", std::process::id());
         let path = r"C:\Prögram Fïles\Тест\写真\photocraft.exe";
         let reg = std::env::var_os("SystemRoot").map(std::path::PathBuf::from).unwrap_or_else(|| r"C:\Windows".into()).join(r"System32\reg.exe");
         let full = format!(r"HKCU\{key}");

@@ -17,6 +17,6 @@ pub mod mac;
 /// What an extension's executable does where it can't run: says so and fails.
 #[cfg(not(target_os = "macos"))]
 pub fn not_macos(name: &str) -> std::process::ExitCode {
-    eprintln!("{name} is a macOS Quick Look extension: it runs inside VectorCraft.app on macOS only");
+    eprintln!("{name} is a macOS Quick Look extension: it runs inside VectorMason.app on macOS only");
     std::process::ExitCode::FAILURE
 }

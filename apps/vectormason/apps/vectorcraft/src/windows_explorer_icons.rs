@@ -272,7 +272,7 @@ mod tests {
         use winreg::RegKey;
         use winreg::enums::HKEY_CURRENT_USER;
 
-        let key = format!("Software\\VectorCraftTest-explorer-icons-{}", std::process::id());
+        let key = format!("Software\\VectorMasonTest-explorer-icons-{}", std::process::id());
         let user = RegKey::predef(HKEY_CURRENT_USER);
         let mut registry = Registry::at(&key);
         assert_eq!(registry.read().unwrap(), None);

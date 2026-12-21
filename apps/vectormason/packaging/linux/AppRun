@@ -21,7 +21,7 @@ here="$(CDPATH='' cd -- "${self%/*}/" && pwd)"
 start_cli() {
   cli="$here/usr/bin/vectorcraft-cli"
   if [ ! -x "$cli" ] || [ -d "$cli" ]; then
-    echo 'VectorCraft: the command-line tool is missing from this AppImage' >&2
+    echo 'VectorMason: the command-line tool is missing from this AppImage' >&2
     exit 2
   fi
   if [ -e "$here/usr/bin/vectorcraft-bin" ] && [ -z "${VECTORCRAFT_CONFIG_DIR+x}" ]; then

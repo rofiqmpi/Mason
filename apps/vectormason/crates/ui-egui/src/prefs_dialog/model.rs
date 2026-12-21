@@ -150,7 +150,7 @@ fn agents_page(live: &mut Live<'_>, ui: &mut egui::Ui) -> bool {
     let mut changed = false;
     if !mcp_flag {
         Text::new(tl!(
-            "While Let AI agents use this window and Allow Agent Control are on, AI apps on this computer can use this window through vectorcraft-cli mcp. Agents open and save files only in their agent folders, by default Documents/ArtCraft/Agents/VectorCraft."
+            "While Let AI agents use this window and Allow Agent Control are on, AI apps on this computer can use this window through vectorcraft-cli mcp. Agents open and save files only in their agent folders, by default Documents/Mason/Agents/VectorMason."
         ))
         .shade(Shade::Muted)
         .show(ui);
@@ -220,7 +220,7 @@ const UNREAD: [&str; 4] = ["scratchPrimary", "scratchSecondary", "copyAicb", "ai
 
 /// The note under a setting the desktop app reads once, when it starts.
 fn applies_at_start() -> String {
-    tl!("Applies the next time VectorCraft starts.").to_string()
+    tl!("Applies the next time VectorMason starts.").to_string()
 }
 
 /// The search text of the row `key` labeled `english`: the label, the key, its section's title in the interface's
@@ -342,7 +342,7 @@ impl Live<'_> {
                 if APP_TITLE_BAR_SHOWN && self.app.desktop_keeps_frame && !from_env && !self.bool_of("appTitleBar") {
                     notes.push(
                         tl!(
-                            "This desktop draws the window's title bar with this option on or off while VectorCraft Title Bar on Every Desktop is off."
+                            "This desktop draws the window's title bar with this option on or off while VectorMason Title Bar on Every Desktop is off."
                         )
                         .to_string(),
                     );
@@ -494,7 +494,7 @@ impl Live<'_> {
             placement::PREFS_FILE_KEY => ("", "export import reset preferences reset all preferences", RowKind::Custom),
             RESET_WARNINGS_KEY => ("", "Reset All Warning Dialogs don't show again", RowKind::Custom),
             script_access::KEY => (tl!("Script File Access"), "Script File Access revoke read write file folder", RowKind::CustomRows),
-            "editOriginal" => ("", "Edit Original with PhotoCraft", RowKind::Custom),
+            "editOriginal" => ("", "Edit Original with PhotoMason", RowKind::Custom),
             TRANSPARENCY_GRID_PREVIEW => ("", "Transparency Grid Preview", RowKind::Custom),
             controls::AUTO_THREADS_KEY => (tl!("Automatic Render Threads"), controls::AUTO_THREADS_LABEL, RowKind::Bool(self.threads_automatic())),
             _ => return None,
@@ -669,7 +669,7 @@ impl PreferencesModel for Live<'_> {
         #[cfg(not(target_arch = "wasm32"))]
         if self.app.agents.is_some() {
             use crate::agents::PAGE_TITLE;
-            let keywords = "agents AI MCP ArtCraft Launcher control port folders";
+            let keywords = "agents AI MCP Mason Launcher control port folders";
             pages.push(PageSpec::custom(PAGE_TITLE, tl!(PAGE_TITLE)).keywords(keywords).resettable(false));
         }
         pages

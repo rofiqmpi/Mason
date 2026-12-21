@@ -66,8 +66,8 @@ fn counted_import_warnings_translate_the_forms_the_importers_report() {
         assert!(shown.starts_with(french_count) && shown.ends_with(french_verb), "{shown}");
     }
     for (warning, expected) in [
-        ("1 record of kinds VectorCraft doesn't read was skipped", "se omitió 1 registro"),
-        ("2 records of kinds VectorCraft doesn't read were skipped", "se omitieron 2 registros"),
+        ("1 record of kinds VectorMason doesn't read was skipped", "se omitió 1 registro"),
+        ("2 records of kinds VectorMason doesn't read were skipped", "se omitieron 2 registros"),
     ] {
         let shown = message(lang("es"), warning);
         assert!(shown.starts_with(expected), "{shown}");
@@ -684,7 +684,7 @@ fn language_command_sets_the_preference() {
     // bar has no Language menu).
     crate::menus::model::refresh(&mut app, &crate::testing::ui_context());
     let layout = craft::menu::mac_layout(&app.menus.bar, &crate::menus::native::options());
-    let app_menu = layout.bar.menus.into_iter().find(|m| m.title == "VectorCraft").expect("App menu");
+    let app_menu = layout.bar.menus.into_iter().find(|m| m.title == "VectorMason").expect("App menu");
     fn items(nodes: &[crate::menus::Node], out: &mut Vec<String>) {
         for n in nodes {
             match n {
@@ -1395,7 +1395,7 @@ fn menu_items_never_show_an_id() {
 /// with every toggle flipped.
 fn toggled_labels() -> Vec<String> {
     use serde_json::json;
-    let mut app = crate::VectorcraftApp::new(vectorcraft_engine::Session::new(), crate::Services::default());
+    let mut app = crate::VectorMasonApp::new(vectorcraft_engine::Session::new(), crate::Services::default());
     app.run("file.new", json!({})).unwrap();
     app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 50, "height": 50})).unwrap();
     app.run("object.envelope.makeWithWarp", json!({})).unwrap();
@@ -2232,7 +2232,7 @@ fn f(text: &str) -> Result<u32, String> {
     })?;
     let k = read(text).map_err(|e| {
         let why = if e.is_deep() { format!("its objects are nested too deep ({e})") } else { e.to_string() };
-        FormatError::NotVectorcraft(why)
+        FormatError::NotVectorMason(why)
     })?;
     let m = read(text).map_err(|e| {
         let level = if e.is_io() { "warning" } else { "error" };

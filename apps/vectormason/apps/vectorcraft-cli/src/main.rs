@@ -350,7 +350,7 @@ fn accepting_grants(mut h: Headless, allow: bool) -> Headless {
 }
 
 /// The stderr line `mcp --connect` prints: the flag works for one more release.
-const CONNECT_DEPRECATED: &str = "vectorcraft-cli: --connect is deprecated and will be removed in a later release; plain `vectorcraft-cli mcp` finds the open VectorCraft window while agents may use it (Preferences › AI Integrations)";
+const CONNECT_DEPRECATED: &str = "vectorcraft-cli: --connect is deprecated and will be removed in a later release; plain `vectorcraft-cli mcp` finds the open VectorMason window while agents may use it (Preferences › AI Integrations)";
 
 /// `mcp`: the open VectorCraft window while the person lets agents use it (its own “Let AI agents use this window”, or
 /// the ArtCraft Launcher's switch with the `AI-MCP` flag), found through its connection file on every tool call, otherwise a headless session
@@ -432,7 +432,7 @@ fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
             // No settings folder (no home folder): no window can be found either, so `--when-closed error`
             // refuses rather than answering from a session the agent didn't ask for.
             None if when_closed == Some(WhenAppClosed::Error) => {
-                return Err("VectorCraft's settings folder can't be found (no home folder), so its window can't be either: open VectorCraft, or run `mcp` without `--when-closed error`".into());
+                return Err("VectorMason's settings folder can't be found (no home folder), so its window can't be either: open VectorMason, or run `mcp` without `--when-closed error`".into());
             }
             None => Box::new(with_stores(Headless::with_document())),
         }
@@ -514,7 +514,7 @@ fn convert(args: &[String]) -> Result<(), String> {
     let [input, output] = <[String; 2]>::try_from(files).map_err(|_| "convert needs IN and OUT")?;
     let format = vectorcraft_engine::cmd::fileio::format_for_name(&output);
     if compress && !format.is_some_and(|f| f.id == "vectorcraft") {
-        return Err("--compress requires native VectorCraft output (.vectorcraft or .drawcraft)".into());
+        return Err("--compress requires native VectorMason output (.vectorcraft or .drawcraft)".into());
     }
     let template = is_template(&output);
     if template && (artboard.is_some() || range.is_some()) {
@@ -578,7 +578,7 @@ fn convert(args: &[String]) -> Result<(), String> {
         let skipped = vectorcraft_engine::cmd::fileio::pdf::EDITING_NEEDS_EVERY_ARTBOARD;
         let embedded = !obj.get("warnings").and_then(Value::as_array).is_some_and(|w| w.iter().any(|w| w.as_str() == Some(skipped)));
         if embedded {
-            let note = "The PDF embeds the native VectorCraft document as an attachment (preserveEditing).";
+            let note = "The PDF embeds the native VectorMason document as an attachment (preserveEditing).";
             if let Some(Value::Array(w)) = obj.get_mut("warnings") {
                 if !w.iter().any(|w| w.as_str() == Some(note)) {
                     w.push(json!(note));

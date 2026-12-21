@@ -17,8 +17,8 @@ require_provider() {
   fi
 }
 
-require_provider ai.storyteller.vectorcraft.thumbnail VectorCraftThumbnail
-require_provider ai.storyteller.vectorcraft.preview VectorCraftPreview
+require_provider ai.storyteller.vectorcraft.thumbnail VectorMasonThumbnail
+require_provider ai.storyteller.vectorcraft.preview VectorMasonPreview
 
 fixtures="$(mktemp -d "${TMPDIR:-/tmp}/vc-finder-fixtures.XXXXXX")"
 trap 'rm -rf "$fixtures"' EXIT

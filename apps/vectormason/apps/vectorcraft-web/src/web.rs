@@ -181,7 +181,7 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
                     if host.bridge.is_some() { files.page_saves(page_save) } else { files }
                 };
                 // The web saves no preferences: the host keeps its default in-memory sections.
-                craft::host::Host::builder(AppInfo { id: "vectorcraft", name: "VectorCraft", version: env!("CARGO_PKG_VERSION") })
+                craft::host::Host::builder(AppInfo { id: "vectorcraft", name: "VectorMason", version: env!("CARGO_PKG_VERSION") })
                     // PLAN: assumed `vectorcraft_ui_egui::i18n::shared() -> Arc<I18n>`
                     .i18n(i18n::shared())
                     .jobs(Arc::new(InlineJobs))
@@ -224,7 +224,7 @@ async fn run(host: Host, canvas: web_sys::HtmlCanvasElement, moving: Option<Movi
             }
         }
         (Err(e), None) => {
-            let error = format!("VectorCraft failed to start: {}", js_err(e));
+            let error = format!("VectorMason failed to start: {}", js_err(e));
             if let Some(bridge) = &bridge {
                 bridge.post_failed(&error);
             }
@@ -259,7 +259,7 @@ fn detect_language() {
     }
     i18n::set_system_locales(tags.as_slice());
     if let Some(el) = element(LOADING_ID) {
-        el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading VectorCraft…").as_str()));
+        el.set_text_content(Some(i18n::message(i18n::system_lang(), "Loading VectorMason…").as_str()));
     }
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic launcher tests: every VectorCraft Nightly placement starts the GUI the flavor's way.
+"""Synthetic launcher tests: every VectorMason Nightly placement starts the GUI the flavor's way.
 
 No build and no window: a recorder script stands in for the GUI, so the argv and environment the
 launcher passes are read directly.
@@ -174,7 +174,7 @@ class Launchers(unittest.TestCase):
 
 
 class TarLauncher(unittest.TestCase):
-    """The plain tar's entrypoint: the shared template, rendered for VectorCraft."""
+    """The plain tar's entrypoint: the shared template, rendered for VectorMason."""
 
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
@@ -262,7 +262,7 @@ PRODUCER_TOOLS = {
         'case " $* " in *" --profile nightly "*) ;; *) echo "not a nightly-profile build: $*" >&2; exit 9 ;; esac\n'
         'gui="$CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/nightly/vectorcraft"\n'
         'mkdir -p "$(dirname "$gui")"\n'
-        "printf '#!/bin/sh\\n# symbols\\necho \"VectorCraft %s (nightly-v1)\"\\n' \"$VECTORCRAFT_VERSION\" >\"$gui\"\n"
+        "printf '#!/bin/sh\\n# symbols\\necho \"VectorMason %s (nightly-v1)\"\\n' \"$VECTORCRAFT_VERSION\" >\"$gui\"\n"
         'chmod 755 "$gui"\n'
     ),
     "strip": '#!/bin/sh\nset -eu\ngrep -v "^# symbols$" "$1" >"$1.stripped"\nmv "$1.stripped" "$1"\n',
@@ -311,7 +311,7 @@ class TarProducer(unittest.TestCase):
         with tarfile.open(dist / f"vectorcraft-{version}-linux-x86_64-nightly.tar.gz") as archive:
             gui = next(m for m in archive.getmembers() if m.name.rsplit("/", 1)[-1] == "vectorcraft-bin")
             data = archive.extractfile(gui).read()
-        self.assertIn(f"VectorCraft {version} (nightly-v1)".encode(), data)
+        self.assertIn(f"VectorMason {version} (nightly-v1)".encode(), data)
         self.assertNotIn(b"# symbols", data, "the staged GUI is stripped")
         built = target / "nightly-v1/linux-x86_64/x86_64-unknown-linux-gnu/nightly/vectorcraft"
         self.assertIn(b"# symbols", built.read_bytes(), "strip runs on the staged copy, not the build output")

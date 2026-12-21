@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package VectorCraft for Windows.
+  Build, sign and package VectorMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -72,7 +72,7 @@ if (-not $Nightly) {
   if ($null -eq $env:VECTORCRAFT_PACKAGED) { $env:VECTORCRAFT_PACKAGED = '0' }
 }
 
-Write-Output "VectorCraft $Version for Windows $Arch ($Target)"
+Write-Output "VectorMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -102,12 +102,12 @@ $Bin = Join-Path $TargetDir "$Target\release"
 # A nightly executable can never be packaged as the stable app: its identity, its updates and its
 # data folder are the nightly ones, and the MSI would install it over the stable installation.
 $productName = (Get-Item -LiteralPath (Join-Path $Bin 'vectorcraft.exe')).VersionInfo.ProductName
-if ($productName -eq 'VectorCraft Nightly') {
-  throw 'a VectorCraft Nightly executable cannot be packaged as stable (use package.ps1 -Nightly)'
+if ($productName -eq 'VectorMason Nightly') {
+  throw 'a VectorMason Nightly executable cannot be packaged as stable (use package.ps1 -Nightly)'
 }
 # No VERSIONINFO at all reads as an empty name, and an executable built without the resource
 # compiler (or taken from another source with -SkipBuild) must not reach the stable MSI that way.
-if ($productName -cne 'VectorCraft') {
+if ($productName -cne 'VectorMason') {
   throw "the executable has no stable VERSIONINFO (ProductName '$productName'); rebuild with the resource compiler available"
 }
 
@@ -177,7 +177,7 @@ if (Test-Path (Join-Path $Root 'licenses')) {
 }
 
 # ---- MSI ---------------------------------------------------------------------------------------
-# The setup wizard's art, drawn here from the app icon so the MSI shows VectorCraft rather than
+# The setup wizard's art, drawn here from the app icon so the MSI shows VectorMason rather than
 # WiX's stock bitmaps: a 493x58 banner across the top of the inner pages (the page title is drawn
 # over its left side, so that stays white) and a 493x312 backdrop for the Welcome and Finish pages
 # (their text sits on the right; the left 164 px are ours). Both must be 24-bit BMPs.
@@ -237,7 +237,7 @@ Copy-Item (Join-Path $Stage '*.exe'), (Join-Path $Stage $HandlerDll) $Portable
 Copy-Item -Recurse (Join-Path $Docs '*') $Portable
 Copy-Item -Recurse $Fonts $Portable
 # portable.txt beside vectorcraft.exe switches on portable mode: settings, libraries, recovery
-# files and logs go to VectorCraftData\ next to the exe instead of %APPDATA% (#1366; see profile.rs).
+# files and logs go to VectorMasonData\ next to the exe instead of %APPDATA% (#1366; see profile.rs).
 Copy-Item (Join-Path $PSScriptRoot 'portable.txt') $Portable
 $Zip = Join-Path $Dist "vectorcraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue

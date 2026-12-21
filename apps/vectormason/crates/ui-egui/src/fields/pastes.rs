@@ -55,7 +55,7 @@ struct FailedCopyPastes;
 
 impl egui::Plugin for FailedCopyPastes {
     fn debug_name(&self) -> &'static str {
-        "VectorCraft pastes after a failed copy"
+        "VectorMason pastes after a failed copy"
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {

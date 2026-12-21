@@ -18,7 +18,7 @@ const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xF2);
 /// on its icon alone. It opens the community link.
 pub fn discord_button(app: &mut VectorcraftApp, ui: &mut Ui) {
     let icon = IconSpec::svg(IconId::new("message-circle")).data_color(DataColor::new(DISCORD));
-    let shown = Button::new(tl!("Discord")).icon(icon).tooltip(tl!("Join the ArtCraft community on Discord (discord.gg/artcraft)")).show(ui);
+    let shown = Button::new(tl!("Discord")).icon(icon).tooltip(tl!("Join the Mason community on Discord (discord.gg/artcraft)")).show(ui);
     if shown.clicks > 0 {
         app.open_link("help.discord");
     }
@@ -30,8 +30,8 @@ pub fn link_urls(app: &mut VectorcraftApp) -> [(&'static str, String); 3] {
     let l = app.session.execute("help.links", &serde_json::json!({})).unwrap_or_default();
     let url = |k: &str| l[k].as_str().unwrap_or("").to_string();
     [
-        (tl!("ArtCraft website"), url("website")),
-        (tl!("VectorCraft on getartcraft.com"), url("appPage")),
+        (tl!("Mason website"), url("website")),
+        (tl!("VectorMason on getartcraft.com"), url("appPage")),
         (tl!("Source code on GitHub"), url("github")),
     ]
 }
@@ -83,7 +83,7 @@ mod tests {
         crate::i18n::set_current(crate::i18n::Lang::EN);
         let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), Default::default());
         let links = link_urls(&mut app);
-        assert_eq!(links.each_ref().map(|(label, _)| *label), ["ArtCraft website", "VectorCraft on getartcraft.com", "Source code on GitHub"]);
+        assert_eq!(links.each_ref().map(|(label, _)| *label), ["Mason website", "VectorMason on getartcraft.com", "Source code on GitHub"]);
         for (label, url) in &links {
             assert!(url.starts_with("https://"), "{label}: {url}");
         }

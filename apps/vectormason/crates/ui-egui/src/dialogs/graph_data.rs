@@ -390,7 +390,7 @@ fn commit_entry(sheet: &mut Sheet, state: &mut GridState, entry: &mut Entry, ste
 }
 
 /// Apply: the sheet's data to the graph.
-fn apply(app: &mut VectorcraftApp, sheet: &Sheet, graph: Option<u64>) -> Result<Value, String> {
+fn apply(app: &mut VectorMasonApp, sheet: &Sheet, graph: Option<u64>) -> Result<Value, String> {
     // The graph the sheet opened on (else the selected one).
     let mut p = data_from_grid(&sheet.grid);
     p["id"] = json!(graph);
@@ -398,19 +398,19 @@ fn apply(app: &mut VectorcraftApp, sheet: &Sheet, graph: Option<u64>) -> Result<
 }
 
 /// The graph's data as sheet cells.
-fn graph_grid(app: &mut VectorcraftApp, graph: Option<u64>) -> Result<Grid, String> {
+fn graph_grid(app: &mut VectorMasonApp, graph: Option<u64>) -> Result<Grid, String> {
     let v = app.session.execute("graph.setData", &json!({ "id": graph })).map_err(|e| e.to_string())?;
     Ok(grid_from_data(&v))
 }
 
 /// Browser picks carry their contents; native picks need a path reader.
-fn can_import(app: &VectorcraftApp) -> bool {
+fn can_import(app: &VectorMasonApp) -> bool {
     file_asks::can(app, craft::host::PickKind::Open)
         && (app.files_host().files().browser_saves() || app.services.read_head.is_some() || app.services.read.is_some())
 }
 
 /// Import Data's answer: a tab-separated text file's rows into the sheet that asked for it.
-fn import(app: &mut VectorcraftApp, owner: &Arc<()>, picked: Picked) -> Result<Value, String> {
+fn import(app: &mut VectorMasonApp, owner: &Arc<()>, picked: Picked) -> Result<Value, String> {
     let Some(dialogs) = app.dialogs() else { return Ok(Value::Null) };
     if !dialogs.with(|host| host.get::<GraphDataDialog>().is_some_and(|d| Arc::ptr_eq(&d.import_owner, owner))) {
         return Ok(Value::Null);
@@ -454,7 +454,7 @@ struct Asks {
 
 /// Runs once per frame after the shell: answers what the open Graph Data window asked (Apply, Import,
 /// Revert) and tells it whether Import can ask for a file.
-pub(crate) fn pump(app: &mut VectorcraftApp, _ctx: &egui::Context) {
+pub(crate) fn pump(app: &mut VectorMasonApp, _ctx: &egui::Context) {
     let Some(dialogs) = app.dialogs() else { return };
     let can = can_import(app);
     let active = app.session.active().map(|doc| (doc.uid, doc.reverts));
@@ -874,48 +874,48 @@ mod tests {
 
     use super::*;
 
-    type Harness = egui_kittest::Harness<'static, VectorcraftApp>;
+    type Harness = egui_kittest::Harness<'static, VectorMasonApp>;
 
     fn g(rows: &[&[&str]]) -> Grid {
         rows.iter().map(|r| r.iter().map(|c| c.to_string()).collect()).collect()
     }
 
-    fn app_with(csv: &str, ty: &str) -> (VectorcraftApp, u64) {
-        let mut app = crate::testing::windowed(VectorcraftApp::new(vectorcraft_engine::Session::new(), Default::default()));
+    fn app_with(csv: &str, ty: &str) -> (VectorMasonApp, u64) {
+        let mut app = crate::testing::windowed(VectorMasonApp::new(vectorcraft_engine::Session::new(), Default::default()));
         app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
         let id =
             app.run("graph.create", json!({"type": ty, "x": 0, "y": 0, "width": 200, "height": 150, "csv": csv})).unwrap()["id"].as_u64().unwrap();
         (app, id)
     }
 
-    fn data(app: &mut VectorcraftApp, id: u64) -> Value {
+    fn data(app: &mut VectorMasonApp, id: u64) -> Value {
         app.session.execute("graph.setData", &json!({"id": id})).unwrap()
     }
 
     /// Reads the open window.
-    fn read<R>(app: &VectorcraftApp, f: impl FnOnce(&GraphDataDialog) -> R) -> R {
+    fn read<R>(app: &VectorMasonApp, f: impl FnOnce(&GraphDataDialog) -> R) -> R {
         app.dialogs().expect("a window").with(|host| f(host.get::<GraphDataDialog>().expect("Graph Data is open")))
     }
 
     /// Edits the open window.
-    fn edit<R>(app: &VectorcraftApp, f: impl FnOnce(&mut GraphDataDialog) -> R) -> R {
+    fn edit<R>(app: &VectorMasonApp, f: impl FnOnce(&mut GraphDataDialog) -> R) -> R {
         app.dialogs().expect("a window").with(|host| f(host.get_mut::<GraphDataDialog>().expect("Graph Data is open")))
     }
 
-    fn set_field(app: &VectorcraftApp, field: &str, value: Value) -> Result<(), String> {
+    fn set_field(app: &VectorMasonApp, field: &str, value: Value) -> Result<(), String> {
         let ctx = crate::testing::ui_context();
         app.dialogs().expect("a window").with(|host| host.set_json_field(&ctx, dialog_id(KIND), field, value))
     }
 
     /// OK through the host, then the pump: what Apply does.
-    fn apply_through_host(app: &mut VectorcraftApp) {
+    fn apply_through_host(app: &mut VectorMasonApp) {
         let ctx = crate::testing::ui_context();
         let closed = app.dialogs().expect("a window").with(|host| host.confirm::<GraphDataDialog>(&ctx));
         assert!(!closed, "Apply leaves the window open");
         pump(app, &ctx);
     }
 
-    fn sheet_with_matching_graphs() -> (VectorcraftApp, u64) {
+    fn sheet_with_matching_graphs() -> (VectorMasonApp, u64) {
         let (mut app, id) = app_with("1,2\n3,4", "column");
         app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
         let other = app.run("graph.create", json!({"type": "column", "x": 0, "y": 0, "width": 200, "height": 150, "csv": "7,8\n9,10"})).unwrap();
@@ -947,7 +947,7 @@ mod tests {
     fn graph_data_revert_keeps_the_draft_in_the_other_drawing() {
         let (mut app, id) = sheet_with_matching_graphs();
         let draft = read(&app, |dialog| dialog.sheet.grid.clone());
-        let revert = |app: &mut VectorcraftApp| {
+        let revert = |app: &mut VectorMasonApp| {
             edit(app, |dialog| dialog.actions.push(Action::Revert));
             pump(app, &crate::testing::ui_context());
         };
@@ -960,7 +960,7 @@ mod tests {
         assert_eq!(read(&app, |dialog| dialog.sheet.grid.clone()), expected);
     }
 
-    fn stale_sheet_after_file_revert(test: &str) -> (VectorcraftApp, u64, Value) {
+    fn stale_sheet_after_file_revert(test: &str) -> (VectorMasonApp, u64, Value) {
         struct SavedFile(std::path::PathBuf);
         impl Drop for SavedFile {
             fn drop(&mut self) {
@@ -1018,10 +1018,10 @@ mod tests {
 
     /// The app with the window drawn each frame as the shell draws it.
     // PLAN: the shell's own frame (hub-w2) replaces `host.run` here, and runs `file_asks::poll` (files-w7) itself.
-    fn harness(app: VectorcraftApp) -> Harness {
+    fn harness(app: VectorMasonApp) -> Harness {
         let mut fonts = false;
         egui_kittest::Harness::builder().with_size(egui::vec2(1100.0, 900.0)).build_ui_state(
-            move |ui, app: &mut VectorcraftApp| {
+            move |ui, app: &mut VectorMasonApp| {
                 if !std::mem::replace(&mut fonts, true) {
                     crate::testing::install(ui.ctx());
                     return;

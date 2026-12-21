@@ -38,7 +38,7 @@ type Held = Option<Vec<u8>>;
 
 /// VectorCraft's private flavour ([`PRIVATE`]) under each platform's name: a copy another
 /// VectorCraft process pastes exactly.
-pub static VECTORCRAFT_CLIP: ClipFormat = ClipFormat { mime: PRIVATE, macos: "com.storytold.vectorcraft.clip.v1", windows: "VectorCraft Clip v1" };
+pub static VECTORCRAFT_CLIP: ClipFormat = ClipFormat { mime: PRIVATE, macos: "com.storytold.vectorcraft.clip.v1", windows: "VectorMason Clip v1" };
 
 /// Registers the app's own clipboard formats, so every system clipboard of the process writes and
 /// reads them under their platform names. Called once at startup.

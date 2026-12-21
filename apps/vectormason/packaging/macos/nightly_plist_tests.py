@@ -42,10 +42,10 @@ class NightlyMetadata(unittest.TestCase):
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
         self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.vectorcraft.nightly")
-        self.assertEqual(rendered["CFBundleExecutable"], "VectorCraft")
+        self.assertEqual(rendered["CFBundleExecutable"], "VectorMason")
         self.assertEqual(rendered["CFBundleIconFile"], "vectorcraft-nightly")
-        self.assertEqual(rendered["VectorCraftVersion"], VERSION)
-        self.assertEqual(rendered["VectorCraftBuildCommit"], COMMIT)
+        self.assertEqual(rendered["VectorMasonVersion"], VERSION)
+        self.assertEqual(rendered["VectorMasonBuildCommit"], COMMIT)
         self.assertTrue(VERSION.startswith(rendered["CFBundleVersion"] + "-nightly."))
         # The keys this app's own template carries survive, with their stable values.
         for key in ("LSMinimumSystemVersion", "CFBundleLocalizations", "NSHighResolutionCapable", "NSHumanReadableCopyright", "LSApplicationCategoryType"):
@@ -72,8 +72,8 @@ class NightlyMetadata(unittest.TestCase):
         with mock.patch.object(sys, "argv", argv):
             runpy.run_path(str(helper), run_name="__main__")
         result = plistlib.loads(self.output.read_bytes())
-        self.assertEqual(result["VectorCraftVersion"], VERSION)
-        self.assertEqual(result["VectorCraftBuildCommit"], COMMIT)
+        self.assertEqual(result["VectorMasonVersion"], VERSION)
+        self.assertEqual(result["VectorMasonBuildCommit"], COMMIT)
         self.assertEqual(self.template.read_bytes(), self.original)
 
     def test_template_alias_or_nonfile_refuses_before_output(self):
