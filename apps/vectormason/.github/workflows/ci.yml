@@ -1,0 +1,17 @@
+# Test shard membership for xtask (see xtask/src/shards.rs GROUPS).
+# This file lives inside the app folder; GitHub Actions only runs
+# workflows from the repository root, so it never triggers a build.
+name: ci
+on: workflow_dispatch
+jobs:
+  shards:
+    runs-on: ubuntu-latest
+    env:
+      shard-members: |
+        vectorcraft-ui-egui
+        vectorcraft-ui-egui
+        vectorcraft-engine
+        vectorcraft vectorcraft-web vectorcraft-cli vectorcraft-mcp xtask vectorcraft-eps vectorcraft-render vectorcraft-three-d
+        (rest)
+    steps:
+      - run: echo shards
