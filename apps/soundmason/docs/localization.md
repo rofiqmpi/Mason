@@ -72,7 +72,7 @@ egui's bundled faces carry no Han glyphs, so the interface needs a CJK fallback
 
 - Native builds append the operating system's own Han face after every family, resolved through
   fontconfig (`lang=zh-cn`) with a list of per-platform candidates; nothing is redistributed.
-- The web build cannot reach system fonts, so it embeds `assets/fonts/NotoSansSC-SoundCraftSubset.ttf`,
+- The web build cannot reach system fonts, so it embeds `assets/fonts/NotoSansSC-SoundMasonSubset.ttf`,
   a Noto Sans SC (OFL-1.1) subset at weight 400 covering the UI glyph set. Regenerate it after a
   catalog change with
 

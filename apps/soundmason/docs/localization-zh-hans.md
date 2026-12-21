@@ -45,7 +45,7 @@ Engine error messages stay English: a half-translated diagnostic is worse than a
 | `crates/ui-egui/src/i18n/zh-hans.tsv` | the translator-facing catalog: `context<TAB>English<TAB>translation`, escapes `\n`, `\t`, `\\` |
 | `crates/ui-egui/locales/zh-Hans/mod.rs` | generated from the TSV; the UI reads this |
 | `docs/i18n/tools/gen_zh_hans_locale.py` | regenerates the module (`--check` fails when stale) |
-| `assets/fonts/NotoSansSC-SoundCraftSubset.ttf` | web-only Han font subset, OFL-1.1 |
+| `assets/fonts/NotoSansSC-SoundMasonSubset.ttf` | web-only Han font subset, OFL-1.1 |
 | `docs/i18n/tools/subset_web_font.py` | regenerates the subset from the catalog's glyphs |
 
 ## Editing translations
