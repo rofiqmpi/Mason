@@ -481,14 +481,14 @@ fn pwg_size(name: &str) -> Option<(f64, f64)> {
 }
 
 /// `print.printers`: the system's printers, and what the print service offers.
-pub fn printers(app: &mut VectorMasonApp) -> Value {
+pub fn printers(app: &mut VectorcraftApp) -> Value {
     let (printers, setup) = app.services.print.as_mut().map(|s| (s.printers(), s.has_setup())).unwrap_or_default();
     let printers: Vec<Value> = printers.iter().map(|p| json!({ "name": p.name, "default": p.default })).collect();
     json!({ "printers": printers, "service": app.services.print.is_some(), "setup": setup })
 }
 
 /// `print.printerOptions`: the driver options of `printer` (default: the system's default printer).
-pub fn printer_options(app: &mut VectorMasonApp, p: &Value) -> Result<Value, String> {
+pub fn printer_options(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
     let service = app.services.print.as_mut().ok_or("printing isn't available here")?;
     let name = p.get("printer").and_then(Value::as_str).filter(|n| !n.is_empty()).map(str::to_string);
     let Some(name) = name.or_else(|| default_printer(service.as_mut())) else {
@@ -549,7 +549,7 @@ pub fn checked_options(printer: &str, offered: &[PrinterOption], chosen: &serde_
 
 /// The printers a script run may print to: the print service's, by name, when it lets scripts
 /// print; `None` otherwise.
-pub fn script_printers(app: &mut VectorMasonApp) -> Option<Printers> {
+pub fn script_printers(app: &mut VectorcraftApp) -> Option<Printers> {
     let service = app.services.print.as_mut().filter(|s| s.scripts_may_print())?;
     let (for_printer, spooler_copies) = (!service.turns_landscape(), service.makes_copies());
     Some(Printers::new(service.printers().into_iter().map(|p| (p.name, p.default)), for_printer).with_spooler_copies(spooler_copies))
@@ -560,7 +560,7 @@ pub fn script_printers(app: &mut VectorMasonApp) -> Option<Printers> {
 /// only that run lists them; the runs `script.startup.run` queues list the same printers as they
 /// start ([`crate::script_runs::poll`]). The startup scripts run at launch list no printers, so the
 /// first window does not wait on the print service.
-pub(crate) fn execute_listing_printers(app: &mut VectorMasonApp, id: &str, params: &Value) -> Result<Value, String> {
+pub(crate) fn execute_listing_printers(app: &mut VectorcraftApp, id: &str, params: &Value) -> Result<Value, String> {
     let lists = id == "script.run" || (id == "script.startup.run" && params.get("reason").and_then(Value::as_str) != Some("launch"));
     let listed = if lists { script_printers(app) } else { None };
     app.session.script_printers = listed.clone();
@@ -584,7 +584,7 @@ const SCRIPT_PRINT_FAILED: &str = "Printing from a script failed";
 /// were submitted and keeps its other hover notes; it shows a failure reported since then, or else
 /// the last job's note. → `{sent}`, or
 /// `{background: true}` while the desktop's worker sends them.
-pub(crate) fn send_script_prints(app: &mut VectorMasonApp, jobs: Vec<PreparedPrint>) -> Result<Value, String> {
+pub(crate) fn send_script_prints(app: &mut VectorcraftApp, jobs: Vec<PreparedPrint>) -> Result<Value, String> {
     let service = app.services.print.as_mut().filter(|s| s.scripts_may_print()).ok_or(NO_SCRIPT_PRINTING)?;
     let listed: Vec<String> = service.printers().into_iter().map(|p| p.name).collect();
     if let Some(gone) = jobs.iter().find(|j| !listed.contains(&j.printer)) {

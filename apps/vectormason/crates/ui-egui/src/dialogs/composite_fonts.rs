@@ -997,7 +997,7 @@ impl StackDialog for CompositeFontsDialog {
 
 /// Runs once per frame after the shell pass: stores picker preferences and takes the file dialog a Load…,
 /// Replace… or Save… asked for. The shared held-dialog path answers OK.
-pub(crate) fn pump(app: &mut VectorMasonApp, _ctx: &Context) {
+pub(crate) fn pump(app: &mut VectorcraftApp, _ctx: &Context) {
     let Some((store, request)) = with_dialog(app, |d| {
         let request = d.file.take().map(|request| (request, Arc::clone(&d.file_owner)));
         (d.hold.clone(), request)
@@ -1011,13 +1011,13 @@ pub(crate) fn pump(app: &mut VectorMasonApp, _ctx: &Context) {
 }
 
 /// Asks for the file `request` names. Open answers belong to the draft that requested them.
-fn ask_file(app: &mut VectorMasonApp, request: PresetFileRequest, owner: Arc<()>) {
+fn ask_file(app: &mut VectorcraftApp, request: PresetFileRequest, owner: Arc<()>) {
     // The pick's answer comes back through the continuation, so the immediate `{pending}` value says nothing more.
     match request.clone() {
         PresetFileRequest::Open { purpose, filter, extensions, replace, .. } => {
             let exts: Vec<&str> = extensions.iter().map(String::as_str).collect();
             let pick = PickRequest::open(purpose).filter(filter, &exts);
-            let current = move |app: &VectorMasonApp| with_dialog(app, |draft| Arc::ptr_eq(&draft.file_owner, &owner)).unwrap_or(false);
+            let current = move |app: &VectorcraftApp| with_dialog(app, |draft| Arc::ptr_eq(&draft.file_owner, &owner)).unwrap_or(false);
             ask_while(app, pick, Owner::Free, current, move |app, picked| load_file(app, &request, replace, &picked));
         }
         PresetFileRequest::Save { purpose, filter, extensions, file_name, bytes, .. } => {
@@ -1033,7 +1033,7 @@ fn ask_file(app: &mut VectorMasonApp, request: PresetFileRequest, owner: Arc<()>
 }
 
 /// Reads the fonts of the file picked and gives them to the dialog (Load… or Replace…).
-fn load_file(app: &mut VectorMasonApp, request: &PresetFileRequest, replace: bool, picked: &Picked) -> Result<Value, String> {
+fn load_file(app: &mut VectorcraftApp, request: &PresetFileRequest, replace: bool, picked: &Picked) -> Result<Value, String> {
     // Refuse the browser's raw file before open_params allocates its base64 representation.
     if let Picked::Contents(files) = picked
         && files.first().is_some_and(|(_, bytes)| bytes.len() > MAX_FILE_BYTES)

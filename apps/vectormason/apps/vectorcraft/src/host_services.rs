@@ -1208,10 +1208,10 @@ mod open_with_tests {
         let d = temp.path();
         if cfg!(target_os = "macos") {
             let candidates = photocraft_candidates(Some(d), None);
-            assert_eq!(candidates.first().map(|p| p.to_string_lossy().into_owned()).as_deref(), Some("/Applications/PhotoCraft.app"));
-            assert!(candidates.contains(&d.join("Applications/PhotoCraft.app")), "{candidates:?}");
-            std::fs::create_dir_all(d.join("Applications/PhotoCraft.app")).unwrap();
-            assert!(find_photocraft(Some(d), None).unwrap().ends_with("PhotoCraft.app"));
+            assert_eq!(candidates.first().map(|p| p.to_string_lossy().into_owned()).as_deref(), Some("/Applications/PhotoMason.app"));
+            assert!(candidates.contains(&d.join("Applications/PhotoMason.app")), "{candidates:?}");
+            std::fs::create_dir_all(d.join("Applications/PhotoMason.app")).unwrap();
+            assert!(find_photocraft(Some(d), None).unwrap().ends_with("PhotoMason.app"));
         } else {
             let bin = d.join("bin");
             std::fs::create_dir_all(&bin).unwrap();
@@ -1243,14 +1243,14 @@ mod open_with_tests {
     #[test]
     fn windows_looks_where_the_photocraft_installer_puts_it() {
         use std::path::PathBuf;
-        let registered = vec![PathBuf::from("D:/Tools/PhotoCraft/photocraft.exe")];
+        let registered = vec![PathBuf::from("D:/Tools/PhotoMason/photocraft.exe")];
         let folders = [PathBuf::from("C:/Users/me/AppData/Local/Programs"), PathBuf::from("C:/Program Files"), PathBuf::from("C:/Program Files")];
         let on_path = vec![PathBuf::from("C:/bin/photocraft.exe")];
-        let exe = |f: &str| PathBuf::from(f).join("ArtCraft").join("PhotoCraft").join("photocraft.exe");
+        let exe = |f: &str| PathBuf::from(f).join("Mason").join("PhotoMason").join("photocraft.exe");
         assert_eq!(
             windows_candidates(registered, &folders, on_path),
             [
-                PathBuf::from("D:/Tools/PhotoCraft/photocraft.exe"),
+                PathBuf::from("D:/Tools/PhotoMason/photocraft.exe"),
                 exe("C:/Users/me/AppData/Local/Programs"),
                 exe("C:/Program Files"),
                 PathBuf::from("C:/bin/photocraft.exe"),
@@ -1264,8 +1264,8 @@ mod open_with_tests {
     fn the_registered_path_is_read_from_the_utf16_value() {
         let wide = |s: &str| s.encode_utf16().chain([0, 0]).collect::<Vec<u16>>();
         assert_eq!(
-            registered_path(&wide(r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe")),
-            Some(std::path::PathBuf::from(r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe"))
+            registered_path(&wide(r"C:\Program Files\Mason\PhotoMason\photocraft.exe")),
+            Some(std::path::PathBuf::from(r"C:\Program Files\Mason\PhotoMason\photocraft.exe"))
         );
         assert_eq!(
             registered_path(&wide(" \"C:\\Prögram Fïles\\Тест\\写真\\photocraft.exe\" ")),
