@@ -36,7 +36,7 @@ What it deliberately does NOT do:
 Note: launcher/ is NOT rebranded here — it is a fresh Mason Tauri
 launcher (see launcher/README.md), not a craft-launcher copy.
 
-Usage:  python3 tools/rebrand.py [--audit]
+Usage:  python3 tools/rebrand.py [--audit|--verify]
         --audit only writes REBRAND-AUDIT.md, changes nothing else.
 """
 import re
@@ -77,22 +77,22 @@ REPLACEMENTS = [
     (_AC+" Launcher", "Mason Launcher"),
     (_C+" Anything", "MasonAnything"),
     (_C+"Anything", "MasonAnything"),
-    ("Vector"+_C, "VectorMason"), ("Vector"+_C, "VectorMason"),
-    ("Photo"+_C, "PhotoMason"), ("Photo"+_C, "PhotoMason"),
-    ("Film"+_C, "FilmMason"), ("Film"+_C, "FilmMason"),
-    ("Light"+_C, "LightMason"), ("Light"+_C, "LightMason"),
-    ("PDF"+_C, "PdfMason"), ("Pdf"+_C, "PdfMason"), ("Pdf"+_C, "PdfMason"),
-    ("Effect"+_C, "EffectMason"), ("Effect"+_C, "EffectMason"),
-    ("Ani"+_C, "AniMason"), ("Ani"+_C, "AniMason"),
-    ("Design"+_C, "DesignMason"), ("Design"+_C, "DesignMason"),
-    ("Fig"+_C, "UiMason"), ("Fig"+_C, "UiMason"),
-    ("Texture"+_C, "TextureMason"), ("Texture"+_C, "TextureMason"),
-    ("Material"+_C, "MaterialMason"), ("Material"+_C, "MaterialMason"),
-    ("Sound"+_C, "SoundMason"), ("Sound"+_C, "SoundMason"),
-    ("Word"+_C, "WordMason"), ("Word"+_C, "WordMason"),
-    ("Deck"+_C, "DeckMason"), ("Deck"+_C, "DeckMason"),
-    ("CAD"+_C, "CadMason"), ("Cad"+_C, "CadMason"), ("Cad"+_C, "CadMason"),
-    ("Grid"+_C, "GridMason"), ("Grid"+_C, "GridMason"),
+    ("Vector"+_C, "VectorMason"), ("Vectorcraft", "VectorMason"),
+    ("Photo"+_C, "PhotoMason"), ("Photocraft", "PhotoMason"),
+    ("Film"+_C, "FilmMason"), ("Filmcraft", "FilmMason"),
+    ("Light"+_C, "LightMason"), ("Lightcraft", "LightMason"),
+    ("PDF"+_C, "PdfMason"), ("Pdf"+_C, "PdfMason"), ("Pdfcraft", "PdfMason"),
+    ("Effect"+_C, "EffectMason"), ("Effectcraft", "EffectMason"),
+    ("Ani"+_C, "AniMason"), ("Anicraft", "AniMason"),
+    ("Design"+_C, "DesignMason"), ("Designcraft", "DesignMason"),
+    ("Fig"+_C, "UiMason"), ("Figcraft", "UiMason"),
+    ("Texture"+_C, "TextureMason"), ("Texturecraft", "TextureMason"),
+    ("Material"+_C, "MaterialMason"), ("Materialcraft", "MaterialMason"),
+    ("Sound"+_C, "SoundMason"), ("Soundcraft", "SoundMason"),
+    ("Word"+_C, "WordMason"), ("Wordcraft", "WordMason"),
+    ("Deck"+_C, "DeckMason"), ("Deckcraft", "DeckMason"),
+    ("CAD"+_C, "CadMason"), ("Cad"+_C, "CadMason"), ("Cadcraft", "CadMason"),
+    ("Grid"+_C, "GridMason"), ("Gridcraft", "GridMason"),
         (_AC, "Mason"),
     (_C+" App Suite", "Mason App Suite"),
     (_C+"ing Apps", "Mason apps"),
@@ -172,6 +172,8 @@ def process_file(path: Path, app_root: Path, mason_name: str) -> bool:
     elif path.name == "Cargo.toml":
         text = re.sub(r'(?m)^(\s*description\s*=\s*")([^"]*)(")',
                       lambda m: m.group(1) + replace_names(m.group(2)) + m.group(3), text)
+    elif path.name == "tauri.conf.json":
+        text = replace_links(replace_names(text))
     elif (rel.startswith("packaging/") or path.suffix in (".desktop", ".html")
           or ".metainfo.xml" in path.name):
         text = replace_links(replace_names(text))
@@ -269,8 +271,11 @@ def rebrand_app(folder: str, mason: str, old_name: str, repo: str) -> dict:
 
 
 # ---------------------------------------------------------------- audit
-NAME_RE = re.compile("|".join(re.escape(n) for n in
-    [_AC]+[a[2] for a in APPS]+["PDF"+_C]))
+_OLD_NAMES = [_AC]+[a[2] for a in APPS]+["PDF"+_C, "Pdf"+_C, "Cad"+_C, _C+"Anything"]
+_OLD_NAMES += [n.replace(_C, "craft") for n in list(_OLD_NAMES) if n.endswith(_C)]
+# Exact old display names only (suffix Craft/craft). Mason names such as
+# AniMason/Animason never match: their suffix is Mason, not Craft.
+NAME_RE = re.compile("|".join(re.escape(n) for n in _OLD_NAMES))
 BINARY_EXTS = {".png", ".ico", ".icns", ".jpg", ".jpeg", ".gif", ".webp",
                ".ttf", ".otf", ".woff", ".woff2", ".zip", ".gz", ".bin",
                ".pdf", ".mp3", ".wav", ".ogg", ".mp4", ".db", ".sqlite"}
@@ -322,7 +327,8 @@ def audit_app(folder: str, mason: str) -> dict:
                 continue
             kept_files += 1
             kept_hits += hits
-        elif (rel.startswith("packaging/") or path.suffix in (".desktop", ".html")
+        elif (rel.startswith("packaging/") or path.name == "tauri.conf.json"
+              or path.suffix in (".desktop", ".html")
               or (path.suffix == ".md" and (("/" not in rel and (path.name.startswith("README") or path.name == "PRIVACY.md"))
                                             or rel.startswith(("docs/user/", "docs/guide/"))))
               or path.name == "Cargo.toml"
@@ -366,7 +372,49 @@ def write_audit(results: list[dict]) -> None:
     (ROOT / "REBRAND-AUDIT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def verify() -> int:
+    """Fail only on real old-brand names in user-visible identity files.
+
+    Scope: packaging/**, src-tauri/tauri.conf.json, *.desktop,
+    *.metainfo.xml*, index.html. Licence/attribution files and internal
+    crate names are deliberately out of scope. The pattern is the exact
+    old display names (…Craft/…craft), so new Mason names (AniMason,
+    Animason, VectorMason, …) are never flagged.
+    """
+    bad = []
+    for folder, mason, _, _ in APPS:
+        app_root = ROOT / f"apps/{folder}"
+        if not app_root.is_dir():
+            continue
+        for path in sorted(app_root.rglob("*")):
+            if not path.is_file() or path.name.endswith(".attribution"):
+                continue
+            rel = path.relative_to(app_root).as_posix()
+            if not (rel.startswith("packaging/") or path.name == "tauri.conf.json"
+                    or path.suffix == ".desktop" or ".metainfo.xml" in path.name
+                    or path.name == "index.html"):
+                continue
+            if is_skipped(path, app_root):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            for i, ln in enumerate(text.splitlines(), 1):
+                if NAME_RE.search(ln):
+                    bad.append(f"apps/{folder}/{rel}:{i}: {ln.strip()[:160]}")
+    if bad:
+        print("OLD-BRAND STRINGS STILL PRESENT")
+        for b in bad[:40]:
+            print(" ", b)
+        return 1
+    print("verify: no old-brand names in user-visible identity files")
+    return 0
+
+
 def main() -> None:
+    if "--verify" in sys.argv:
+        sys.exit(verify())
     audit_only = "--audit" in sys.argv
     if not audit_only:
         for folder, mason, old_name, repo in APPS:
