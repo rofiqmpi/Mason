@@ -267,10 +267,10 @@ pub struct PdfCraftSettings {
 
 impl Settings for PdfCraftSettings {
     const APP_ID: &'static str = "pdfcraft";
-    const FOLDER_NAME: &'static str = "PdfCraft";
+    const FOLDER_NAME: &'static str = "PdfMason";
     const SCHEMA_VERSION: u32 = 1;
-    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "PdfCraft.portable"];
-    const PORTABLE_DIR: &'static str = "PdfCraftData";
+    const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "PdfMason.portable"];
+    const PORTABLE_DIR: &'static str = "PdfMasonData";
 }
 
 /// The settings store the app reads its preferences from and writes them to.
@@ -379,7 +379,7 @@ fn legacy_folders(resolved: &craft::settings::Resolved) -> Vec<PathBuf> {
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
         folders.extend(config.map(|c| c.join("pdfcraft")));
     }
-    folders.extend(eframe::storage_dir("PdfCraft"));
+    folders.extend(eframe::storage_dir("PdfMason"));
     folders.extend(eframe::storage_dir("PrintCraft"));
     folders
 }
@@ -400,7 +400,7 @@ pub fn legacy_files() -> Vec<LegacyFile<PdfCraftSettings>> {
 #[test]
 fn legacy_search_respects_the_selected_profile() {
     use craft::settings::{Resolved, Rule};
-    let profile = PathBuf::from("PdfCraftData");
+    let profile = PathBuf::from("PdfMasonData");
     let resolve = |rule, dir| legacy_folders(&Resolved { dir, rule, warning: None });
     for rule in [Rule::Portable, Rule::Override, Rule::EnvVar("PDFCRAFT_CONFIG_DIR".into())] {
         assert_eq!(resolve(rule, Some(profile.clone())), vec![profile.clone()]);

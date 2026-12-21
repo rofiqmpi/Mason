@@ -103,7 +103,7 @@ mod tests {
     #[test]
     fn the_first_window_takes_the_launchers_token() {
         let state = AtomicU8::new(FREE);
-        assert_eq!(created(&state, None, "gnome-shell/PdfCraft/1234"), token("gnome-shell/PdfCraft/1234"));
+        assert_eq!(created(&state, None, "gnome-shell/PdfMason/1234"), token("gnome-shell/PdfMason/1234"));
     }
 
     #[test]

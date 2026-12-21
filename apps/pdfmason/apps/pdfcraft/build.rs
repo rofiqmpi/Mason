@@ -71,9 +71,9 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set_manifest(windows_manifest::WINDOWS_MANIFEST)
-        .set("ProductName", if nightly { "PdfCraft Nightly" } else { "PdfCraft" })
-        .set("FileDescription", if nightly { "PdfCraft Nightly PDF workbench" } else { "PdfCraft PDF workbench" })
-        .set("LegalCopyright", "Copyright (c) the PdfCraft contributors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "PdfMason Nightly" } else { "PdfMason" })
+        .set("FileDescription", if nightly { "PdfMason Nightly PDF workbench" } else { "PdfMason PDF workbench" })
+        .set("LegalCopyright", "Copyright (c) the PdfMason contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "pdfcraft.exe")
         .set("InternalName", "pdfcraft");
     if nightly {

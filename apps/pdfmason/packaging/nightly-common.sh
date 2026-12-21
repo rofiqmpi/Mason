@@ -34,7 +34,7 @@ nightly_init() {
 
 # Compile only: macOS runs the version query after signing. The flavor's `build.rs` compiles the
 # channel from `PDFCRAFT_BUILD_CHANNEL` and embeds `PDFCRAFT_VERSION` (it does not read the
-# PhotoCraft-style `PDFCRAFT_OVERRIDE_VERSION`, so both are passed explicitly rather than inherited).
+# PhotoMason-style `PDFCRAFT_OVERRIDE_VERSION`, so both are passed explicitly rather than inherited).
 nightly_compile_gui() {
   # Signing material never reaches compilation (the Windows -CheckBuildEnvironment rule).
   nightly_refuse_signing_env
@@ -45,13 +45,13 @@ nightly_compile_gui() {
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$PDFCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
 
-# The flavor prints exactly what it is -- `PdfCraft <prepared version> (nightly-v1)` -- so the check
+# The flavor prints exactly what it is -- `PdfMason <prepared version> (nightly-v1)` -- so the check
 # compares that line, not a substring a stable binary could also print. The Launcher's query form is
 # answered from the same parse, before any root is validated, so it must leave the root uncreated.
 nightly_build_gui() {
   nightly_compile_gui
   local actual expected query_root
-  expected="PdfCraft $VERSION (nightly-v1)"
+  expected="PdfMason $VERSION (nightly-v1)"
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   [[ "$actual" == "$expected" ]] || nightly_die "the built identity is not the prepared nightly: $actual"
   query_root="$NIGHTLY_WORK/launcher-query-profile"

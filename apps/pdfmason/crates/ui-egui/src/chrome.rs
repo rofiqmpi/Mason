@@ -132,7 +132,7 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     .variant(Variant::GHOST)
                     .label("Discord")
                     .icon(IconId::new("messages-square"))
-                    .tooltip(tl!("Join the ArtCraft Discord"))
+                    .tooltip(tl!("Join the Mason Discord"))
                     .show(ui);
             }
             IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);

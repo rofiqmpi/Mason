@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="PdfCraft Nightly",
-        CFBundleName="PdfCraft Nightly",
+        CFBundleDisplayName="PdfMason Nightly",
+        CFBundleName="PdfMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="PdfCraft",
+        CFBundleExecutable="PdfMason",
         CFBundleIconFile="pdfcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        PdfCraftVersion=version,
-        PdfCraftBuildCommit=commit,
+        PdfMasonVersion=version,
+        PdfMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

@@ -227,7 +227,7 @@ fn cloud_drive(folder: &str) -> String {
     if account.is_empty() { provider.to_string() } else { format!("{provider} · {account}") }
 }
 
-impl PdfCraftApp {
+impl PdfMasonApp {
     /// File ▸ Pin folder to Home…: choose a folder whose newest PDFs Home lists.
     pub fn pin_folder_dialog(&mut self) {
         #[cfg(not(target_arch = "wasm32"))]
@@ -327,7 +327,7 @@ impl PdfCraftApp {
         self.pinned.stale = false;
         self.pinned.last_scan = Some(now);
         let folders = self.pinned.folders.clone();
-        // PLAN: assumed field `pinned_jobs: JobQueue<(), Vec<FolderListing>>` on PdfCraftApp (pdf-hub-w1).
+        // PLAN: assumed field `pinned_jobs: JobQueue<(), Vec<FolderListing>>` on PdfMasonApp (pdf-hub-w1).
         // A panicking listing delivers nothing; the next due listing makes up for it.
         self.pinned_jobs.submit((), Priority::BACKGROUND, move |_| {
             pdfcraft_engine::guard(|| folders.iter().map(|f| list(f)).collect::<Vec<FolderListing>>()).unwrap_or_default()
@@ -352,7 +352,7 @@ impl PdfCraftApp {
 /// A running scan requests its own repaint on completion. An unfocused window schedules no
 /// wake-up, so it never keeps a sleeping disk or synced folder busy; regaining focus repaints
 /// and lists again when due.
-impl PdfCraftApp {
+impl PdfMasonApp {
     pub fn schedule_pinned_rescan(&self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         if !self.pinned.folders.is_empty()

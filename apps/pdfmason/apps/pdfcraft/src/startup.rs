@@ -94,7 +94,7 @@ impl Arguments {
                 "--control-token" => parsed.control_token = parsed.control_value("--control-token", args.next()),
                 "--control-token-file" => parsed.control_token_file = parsed.control_value("--control-token-file", args.next()),
                 "--create-images" => parsed.create_images = true,
-                // File Explorer's "Combine files in PdfCraft" (#585): the files go to the Combine
+                // File Explorer's "Combine files in PdfMason" (#585): the files go to the Combine
                 // files tab, of the running PdfCraft when there is one.
                 "--combine" => parsed.combine = true,
                 "--new-window" => parsed.new_window = true,
@@ -152,7 +152,7 @@ pub(crate) fn test_app() -> PdfCraftApp {
     use craft::platform::clipboard::{Clipboard, SystemClipboard};
     use craft::platform::open::FileIntake;
     use craft::platform::watch::FileWatch;
-    let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
+    let host = Host::builder(AppInfo { id: "pdfcraft", name: "PdfMason", version: "0" }).jobs(std::sync::Arc::new(InlineJobs)).build();
     let clipboard = Clipboard::new(SystemClipboard::new());
     let services = pdfcraft_ui_egui::AppServices::new(
         Wake::none(),
