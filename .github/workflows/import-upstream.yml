@@ -1,0 +1,112 @@
+# Mason — one-time upstream import (bootstrap).
+#
+# WHY: the 17 apps + launcher are ~855 MB / ~34k files. Uploading that
+# from a browser (100 files / 25 MiB per batch) or through the Muse
+# GitHub connector (16 MiB UTF-8 snapshot, no binary files, and it
+# cannot push workflow files at all) is impractical. Instead this
+# workflow runs ON GitHub: it clones each public upstream repo
+# (MIT OR Apache-2.0), strips its .git history and its own .github,
+# copies the tree into apps/<id>/, and
+# commits + pushes with the built-in GITHUB_TOKEN. No personal token,
+# no password, nothing leaves GitHub.
+#
+# The launcher is NOT imported: launcher/ is Mason's own Tauri
+# code (small), pushed separately. Existing folders are skipped,
+# so a locally-assembled tree pushed first is never overwritten.
+#
+# HOW TO RUN: Actions tab -> "Import upstream (one-time bootstrap)"
+# -> Run workflow -> type IMPORT. Safe to re-run: folders that already
+# exist are skipped, so a failed run can simply be started again.
+# Each app is its own commit+push (12-108 MB each, far under GitHub's
+# 2 GB single-push limit; largest single file upstream is ~6.4 MB,
+# so no Git LFS is needed).
+#
+# NOTE: GITHUB_TOKEN cannot push changes under .github/workflows/,
+# which is why upstream .github folders are stripped and Mason's own
+# workflows are added separately (browser paste or a normal git push;
+# see push-plan.md). Pushes made with GITHUB_TOKEN also do not trigger
+# other workflows, so the import will not start 17 builds.
+name: Import upstream (one-time bootstrap)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type IMPORT to clone all 17 apps into this repo"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mason-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Import upstream apps
+    if: inputs.confirm == 'IMPORT'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          # persist-credentials (default true) lets git push with
+          # GITHUB_TOKEN. The repo needs Settings > Actions > General
+          # > Workflow permissions = "Read and write" if pushes fail.
+
+      - name: Clone upstream repos into apps/ + launcher/
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # upstream-repo  destination-in-this-repo
+          # (kept in sync with .github/apps.json)
+          MAP="
+          vectorcraft    apps/vectormason
+          photocraft     apps/photomason
+          filmcraft      apps/filmmason
+          lightcraft     apps/lightmason
+          pdfcraft       apps/pdfmason
+          effectcraft    apps/effectmason
+          anicraft       apps/animason
+          designcraft    apps/designmason
+          figcraft       apps/uimason
+          texturecraft   apps/texturemason
+          materialcraft  apps/materialmason
+          soundcraft     apps/soundmason
+          wordcraft      apps/wordmason
+          deckcraft      apps/deckmason
+          cadcraft       apps/cadmason
+          gridcraft      apps/gridmason
+          craft-anything apps/masonanything
+          "
+
+          echo "$MAP" | while read -r upstream dest; do
+            [ -z "$upstream" ] && continue
+            if [ -d "$dest" ] && [ -n "$(ls -A "$dest" 2>/dev/null)" ]; then
+              echo "SKIP $dest (already imported)"
+              continue
+            fi
+            echo "==> $upstream -> $dest"
+            rm -rf /tmp/upstream-clone
+            git clone --depth 1 "https://github.com/storytold/${upstream}.git" /tmp/upstream-clone
+            # Drop upstream history and upstream CI; keep everything
+            # else, including LICENSE-MIT / LICENSE-APACHE / NOTICE /
+            # ATTRIBUTION.md (required by the licences).
+            rm -rf /tmp/upstream-clone/.git /tmp/upstream-clone/.github
+            mkdir -p "$dest"
+            cp -a /tmp/upstream-clone/. "$dest/"
+            rm -rf /tmp/upstream-clone
+            git add "$dest"
+            git commit -m "Import ${upstream} as ${dest} (upstream snapshot, MIT OR Apache-2.0)"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "OK $dest ($(du -sh "$dest" | cut -f1))"
+          done
+
+          echo "Import finished. Repo tree:"
+          du -sh apps/* 2>/dev/null || true

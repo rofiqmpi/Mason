@@ -1,0 +1,158 @@
+# Mason apps — Windows build check.
+#
+# Builds ONLY the apps whose folder changed (path filter + detect job),
+# on windows-latest, with `cargo build --release`, and packs each app
+# into <AppName>-<version>-win64.zip exactly like a release would.
+#
+# No the artifact-upload action anywhere: the user's artifact storage is
+# exhausted. This workflow only proves the build + packaging work and
+# then discards the zip. Publishing happens in release.yml, straight
+# to a GitHub Release. Public repo => Actions minutes are free.
+name: Build apps (Windows)
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "apps/**"
+      - ".github/apps.json"
+      - ".github/scripts/detect_changed.py"
+      - ".github/workflows/build-apps.yml"
+  pull_request:
+    paths:
+      - "apps/**"
+      - ".github/apps.json"
+      - ".github/scripts/detect_changed.py"
+      - ".github/workflows/build-apps.yml"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id to build (e.g. vectormason), or 'all'"
+        required: true
+        default: "vectormason"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect changed apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.detect.outputs.matrix }}
+      any: ${{ steps.detect.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          APP_INPUT: ${{ inputs.app }}
+        run: |
+          python3 .github/scripts/detect_changed.py \
+            --base "$BASE_SHA" --head "${{ github.sha }}" --app "$APP_INPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable, MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      # Cache is per-app so 17 apps do not evict each other.
+      # NOTE: if the app folder contains rust-toolchain.toml, rustup
+      # honours that channel when cargo runs inside the folder.
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+          shared-key: mason-${{ matrix.id }}
+          cache-on-failure: true
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $cargo = Get-Content "${{ matrix.dir }}/Cargo.toml" -Raw
+          $version = "0.1.0"
+          if ($cargo -match '(?ms)\[workspace\.package\].*?^version\s*=\s*"([^"]+)"') {
+            $version = $Matches[1]
+          } elseif ($cargo -match '(?ms)\[package\].*?^version\s*=\s*"([^"]+)"') {
+            $version = $Matches[1]
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "${{ matrix.name }} version $version"
+
+      - name: cargo build --release
+        shell: pwsh
+        working-directory: ${{ matrix.dir }}
+        run: |
+          $packages = @("${{ matrix.package }}") + @(${{ toJSON(matrix.extraPackages) }} | ConvertFrom-Json)
+          foreach ($pkg in $packages) {
+            Write-Host "==> cargo build --release --locked -p $pkg"
+            cargo build --release --locked -p $pkg
+            if ($LASTEXITCODE -ne 0) { throw "cargo build failed for $pkg" }
+          }
+
+      - name: Package zip (no artifact upload)
+        shell: pwsh
+        run: |
+          $name = "${{ matrix.name }}"
+          $version = "${{ steps.version.outputs.version }}"
+          $stage = "dist/$name"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+
+          # Main exe, renamed to the Mason app name.
+          $mainExe = "${{ matrix.dir }}/target/release/${{ matrix.package }}.exe"
+          if (-not (Test-Path $mainExe)) { throw "main exe not found: $mainExe" }
+          Copy-Item $mainExe "$stage/$name.exe"
+
+          # Helper/worker exes keep their own names.
+          foreach ($pkg in @(${{ toJSON(matrix.extraPackages) }} | ConvertFrom-Json)) {
+            $helper = "${{ matrix.dir }}/target/release/$pkg.exe"
+            if (Test-Path $helper) { Copy-Item $helper "$stage/$pkg.exe" }
+            else { Write-Warning "helper exe not found: $helper" }
+          }
+
+          # License papers must ship with the app (MIT / Apache-2.0).
+          foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "LICENSE", "NOTICE", "ATTRIBUTION.md")) {
+            $src = "${{ matrix.dir }}/$f"
+            if (Test-Path $src) { Copy-Item $src $stage }
+          }
+
+          # Runtime assets, if the app loads them next to the exe.
+          # TODO per app: confirm against upstream packaging/windows/package.ps1
+          # which files the Windows package really needs, then trim this.
+          if (Test-Path "${{ matrix.dir }}/assets") {
+            Copy-Item "${{ matrix.dir }}/assets" "$stage/assets" -Recurse
+          }
+
+          # app.json: how the launcher recognises this install.
+          @{
+            id = "${{ matrix.id }}"; name = $name; version = $version
+            exe = "$name.exe"
+          } | ConvertTo-Json | Set-Content "$stage/app.json" -Encoding utf8
+
+          $zip = "dist/$name-$version-win64.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name-$version-win64.zip" | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem dist | Format-Table Name, Length
+          Write-Host "Built $zip sha256=$hash (discarded; release.yml publishes)"

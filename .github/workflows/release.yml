@@ -1,0 +1,333 @@
+# Mason release — tag it, ship it, no artifacts.
+#
+# Tag format:  <app-id>-v<version>     e.g. vectormason-v1.2.0
+#              launcher-v<version>     e.g. launcher-v1.0.0
+# Or run manually (workflow_dispatch) with target + version; the tag
+# is then created by the release itself.
+#
+# What happens:
+#   app tag      -> cargo build --release -> <AppName>-<version>-win64.zip
+#   launcher tag -> launcher build -> Mason-Setup-<version>.exe
+#                                   + Mason-Launcher-<version>-win64.zip
+#   both         -> SHA256SUMS.txt, uploaded DIRECTLY to the GitHub
+#                   Release (gh release create/upload). No
+#                   the artifact-upload action: artifact storage is
+#                   exhausted and unnecessary here.
+#   both         -> manifest.json merged (scripts/update_manifest.py),
+#                   attached to this release AND to the fixed
+#                   `manifest` release the launcher polls:
+#                   https://github.com/<owner>/<repo>/releases/download/manifest/manifest.json
+name: Release (tag -> GitHub Release)
+
+"on":
+  push:
+    tags:
+      - "*-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "App id (e.g. vectormason) or 'launcher'"
+        required: true
+        type: string
+      version:
+        description: "Version without v, e.g. 1.2.0"
+        required: true
+        type: string
+      notes:
+        description: "Release notes (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+# Serialise releases so two runs never race on manifest.json.
+concurrency:
+  group: mason-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Parse tag / inputs
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.plan.outputs.kind }}
+      id: ${{ steps.plan.outputs.id }}
+      name: ${{ steps.plan.outputs.name }}
+      dir: ${{ steps.plan.outputs.dir }}
+      package: ${{ steps.plan.outputs.package }}
+      extra: ${{ steps.plan.outputs.extra }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        shell: bash
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          registry = json.load(open(".github/apps.json", encoding="utf-8"))
+          if os.environ.get("INPUT_TARGET"):
+              target, version = os.environ["INPUT_TARGET"], os.environ["INPUT_VERSION"]
+          else:
+              ref = os.environ["GITHUB_REF_NAME"]  # e.g. vectormason-v1.2.0
+              m = re.fullmatch(r"(.+)-v(\d+\.\d+\.\d+.*)", ref)
+              if not m:
+                  sys.exit(f"tag must look like <app-id>-v<version>, got: {ref}")
+              target, version = m.group(1), m.group(2)
+          if target == "launcher":
+              kind, entry = "launcher", registry["launcher"]
+              package, extra = "", []
+          else:
+              kind = "app"
+              entry = next((a for a in registry["apps"] if a["id"] == target), None)
+              if entry is None:
+                  sys.exit(f"unknown app id: {target}")
+              package, extra = entry["package"], entry["extraPackages"]
+          out = {
+              "kind": kind, "id": target, "name": entry["name"],
+              "dir": entry["dir"], "package": package,
+              "extra": json.dumps(extra), "version": version,
+              "tag": f"{target}-v{version}",
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for k, v in out.items():
+                  f.write(f"{k}={v}\n")
+          print(out)
+          PY
+
+  release:
+    name: Build + publish ${{ needs.plan.outputs.tag }}
+    needs: plan
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KIND: ${{ needs.plan.outputs.kind }}
+      APP_ID: ${{ needs.plan.outputs.id }}
+      APP_NAME: ${{ needs.plan.outputs.name }}
+      APP_DIR: ${{ needs.plan.outputs.dir }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (stable, MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ needs.plan.outputs.dir }}
+          shared-key: mason-${{ needs.plan.outputs.id }}
+          cache-on-failure: true
+
+      # ---------- app ----------
+      - name: Build app (cargo build --release)
+        if: env.KIND == 'app'
+        shell: pwsh
+        working-directory: ${{ needs.plan.outputs.dir }}
+        run: |
+          $packages = @("${{ needs.plan.outputs.package }}") +
+            @('${{ needs.plan.outputs.extra }}' | ConvertFrom-Json)
+          foreach ($pkg in $packages) {
+            Write-Host "==> cargo build --release --locked -p $pkg"
+            cargo build --release --locked -p $pkg
+            if ($LASTEXITCODE -ne 0) { throw "cargo build failed for $pkg" }
+          }
+
+      - name: Package app zip
+        if: env.KIND == 'app'
+        shell: pwsh
+        run: |
+          $stage = "dist/$env:APP_NAME"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          $mainExe = "$env:APP_DIR/target/release/${{ needs.plan.outputs.package }}.exe"
+          if (-not (Test-Path $mainExe)) { throw "main exe not found: $mainExe" }
+          Copy-Item $mainExe "$stage/$env:APP_NAME.exe"
+          foreach ($pkg in @('${{ needs.plan.outputs.extra }}' | ConvertFrom-Json)) {
+            $helper = "$env:APP_DIR/target/release/$pkg.exe"
+            if (Test-Path $helper) { Copy-Item $helper "$stage/$pkg.exe" }
+            else { Write-Warning "helper exe not found: $helper" }
+          }
+          foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "LICENSE", "NOTICE", "ATTRIBUTION.md")) {
+            if (Test-Path "$env:APP_DIR/$f") { Copy-Item "$env:APP_DIR/$f" $stage }
+          }
+          if (Test-Path "$env:APP_DIR/assets") {
+            Copy-Item "$env:APP_DIR/assets" "$stage/assets" -Recurse
+          }
+          @{
+            id = $env:APP_ID; name = $env:APP_NAME; version = $env:VERSION
+            exe = "$env:APP_NAME.exe"
+          } | ConvertTo-Json | Set-Content "$stage/app.json" -Encoding utf8
+          Compress-Archive -Path "$stage/*" `
+            -DestinationPath "dist/$env:APP_NAME-$env:VERSION-win64.zip" -Force
+
+      # ---------- launcher ----------
+      - name: Detect launcher package
+        if: env.KIND == 'launcher'
+        id: launcher-meta
+        shell: pwsh
+        run: |
+          $meta = cargo metadata --no-deps --format-version 1 `
+            --manifest-path launcher/Cargo.toml | ConvertFrom-Json
+          $candidates = @($meta.packages | Where-Object {
+            $_.name -match 'launcher' -and $_.name -notmatch 'helper|web|mcp' -and
+            @($_.targets | Where-Object { $_.kind -contains 'bin' }).Count -gt 0
+          })
+          if ($candidates.Count -ne 1) {
+            throw "expected exactly 1 launcher bin package, found: $($candidates.name -join ', ')"
+          }
+          $helper = @($meta.packages | Where-Object { $_.name -match 'launcher-helper' }) |
+            Select-Object -First 1
+          "package=$($candidates[0].name)" >> $env:GITHUB_OUTPUT
+          "helper=$($helper.name)" >> $env:GITHUB_OUTPUT
+
+      - name: Build launcher (cargo build --release)
+        if: env.KIND == 'launcher'
+        shell: pwsh
+        working-directory: launcher
+        run: |
+          cargo build --release --locked -p "${{ steps.launcher-meta.outputs.package }}"
+          if ($LASTEXITCODE -ne 0) { throw "launcher build failed" }
+          if ("${{ steps.launcher-meta.outputs.helper }}") {
+            cargo build --release --locked -p "${{ steps.launcher-meta.outputs.helper }}"
+            if ($LASTEXITCODE -ne 0) { throw "launcher helper build failed" }
+          }
+
+      - name: Package Mason-Setup exe + launcher zip
+        if: env.KIND == 'launcher'
+        shell: pwsh
+        run: |
+          $stage = "dist/launcher"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          $exe = "launcher/target/release/${{ steps.launcher-meta.outputs.package }}.exe"
+          if (-not (Test-Path $exe)) { throw "launcher exe not found: $exe" }
+          Copy-Item $exe "$stage/Mason.exe"
+          if ("${{ steps.launcher-meta.outputs.helper }}") {
+            $helper = "launcher/target/release/${{ steps.launcher-meta.outputs.helper }}.exe"
+            if (Test-Path $helper) { Copy-Item $helper "$stage/MasonHelper.exe" }
+          }
+          foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "LICENSE", "NOTICE", "ATTRIBUTION.md")) {
+            if (Test-Path "launcher/$f") { Copy-Item "launcher/$f" $stage }
+          }
+          @{
+            id = "launcher"; name = "Mason"; version = $env:VERSION; exe = "Mason.exe"
+          } | ConvertTo-Json | Set-Content "$stage/app.json" -Encoding utf8
+
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+          }
+          $nsi = @"
+          Unicode True
+          Name "Mason"
+          OutFile "dist\Mason-Setup-$env:VERSION.exe"
+          InstallDir "`$LOCALAPPDATA\Mason\Launcher"
+          RequestExecutionLevel user
+          SetCompressor /SOLID lzma
+          VIProductVersion "$env:VERSION.0"
+          VIAddVersionKey "ProductName" "Mason"
+          VIAddVersionKey "FileDescription" "Mason Setup"
+          VIAddVersionKey "FileVersion" "$env:VERSION"
+          Section "Mason Launcher"
+            SetOutPath "`$INSTDIR"
+            File /r "dist\launcher\*.*"
+            CreateDirectory "`$SMPROGRAMS\Mason"
+            CreateShortcut "`$SMPROGRAMS\Mason\Mason.lnk" "`$INSTDIR\Mason.exe"
+            WriteUninstaller "`$INSTDIR\Uninstall.exe"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mason" "DisplayName" "Mason"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mason" "DisplayVersion" "$env:VERSION"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mason" "UninstallString" "`$INSTDIR\Uninstall.exe"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mason" "InstallLocation" "`$INSTDIR"
+            Exec "`$INSTDIR\Mason.exe"
+          SectionEnd
+          Section "Uninstall"
+            RMDir /r "`$INSTDIR"
+            Delete "`$SMPROGRAMS\Mason\Mason.lnk"
+            RMDir "`$SMPROGRAMS\Mason"
+            DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mason"
+          SectionEnd
+          "@
+          Set-Content "mason-setup.nsi" $nsi -Encoding utf8
+          makensis mason-setup.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          Compress-Archive -Path "$stage/*" `
+            -DestinationPath "dist/Mason-Launcher-$env:VERSION-win64.zip" -Force
+
+      # ---------- publish (direct to Release, no artifacts) ----------
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem dist -File |
+            Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
+            ForEach-Object {
+              "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+            }
+          $lines | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem dist -File | Format-Table Name, Length
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Create/update GitHub Release and upload assets
+        shell: pwsh
+        env:
+          INPUT_NOTES: ${{ inputs.notes }}
+        run: |
+          $assets = @(Get-ChildItem dist -File | ForEach-Object { $_.FullName })
+          $notes = $env:INPUT_NOTES
+          if (-not $notes) { $notes = "$env:APP_NAME $env:VERSION (Windows x64). Install/update via the Mason launcher, or download the zip below." }
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $assets --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create $env:TAG $assets --repo $env:GITHUB_REPOSITORY `
+              --title "$env:APP_NAME $env:VERSION" --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "release publish failed" }
+
+      - name: Update manifest.json (fixed `manifest` release)
+        shell: pwsh
+        run: |
+          # Fetch the current manifest, if the fixed release exists yet.
+          gh release download manifest --repo $env:GITHUB_REPOSITORY `
+            --pattern manifest.json --output manifest.json --clobber *> $null
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "no existing manifest release; starting fresh"
+            if (Test-Path manifest.json) { Remove-Item manifest.json }
+          }
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
+          if ($env:KIND -eq "launcher") {
+            $zip = "dist/Mason-Launcher-$env:VERSION-win64.zip"
+            python .github/scripts/update_manifest.py `
+              --id launcher --version $env:VERSION `
+              --file $zip --url "$base/Mason-Launcher-$env:VERSION-win64.zip" `
+              --exe Mason.exe `
+              --setup-url "$base/Mason-Setup-$env:VERSION.exe"
+          } else {
+            $zip = "dist/$env:APP_NAME-$env:VERSION-win64.zip"
+            python .github/scripts/update_manifest.py `
+              --id $env:APP_ID --version $env:VERSION `
+              --file $zip --url "$base/$env:APP_NAME-$env:VERSION-win64.zip" `
+              --exe "$env:APP_NAME.exe"
+          }
+          if ($LASTEXITCODE -ne 0) { throw "manifest update failed" }
+          Get-Content manifest.json
+
+          # Attach a copy to this release...
+          gh release upload $env:TAG manifest.json --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw "manifest upload to $env:TAG failed" }
+
+          # ...and publish it on the fixed `manifest` release the
+          # launcher polls (stable URL, see header comment).
+          gh release view manifest --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload manifest manifest.json --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+            gh release create manifest manifest.json --repo $env:GITHUB_REPOSITORY `
+              --title "Mason manifest" `
+              --notes "manifest.json for the Mason launcher. Updated automatically by release.yml; do not edit by hand."
+          }
+          if ($LASTEXITCODE -ne 0) { throw "manifest publish failed" }
