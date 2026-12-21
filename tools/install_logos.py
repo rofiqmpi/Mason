@@ -96,6 +96,14 @@ def main():
             elif s == ".svg": shutil.copy(src_svg(app), p); n+=1
         print(app, "replaced", n, "icon files")
 
+    # 2b. Ensure the exact .ico files builds embed exist even if an
+    # app-icon folder was removed/recreated (assets/app-icon/<pkg>.ico,
+    # <pkg>-nightly.ico, and src-tauri/icons/icon.ico for Tauri apps).
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import ensure_icons
+    ensure_icons.main()
+
     # 3. launcher card icons + installer icons (skip if launcher/ not in repo yet)
     if not (ROOT/"launcher").is_dir():
         print("launcher/ absent, skipped launcher icons"); return
