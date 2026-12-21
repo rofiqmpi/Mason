@@ -30,10 +30,10 @@ Tauri launcher (`launcher/README.md` দেখো)।
 
 ## User-visible বাকির উদাহরণ ফাইল
 
-- **VectorMason**: `crates/ui-egui/src/print.rs`, `crates/ui-egui/src/i18n/tests.rs`, `crates/ui-egui/src/dialogs/composite_fonts.rs`, `crates/ui-egui/src/dialogs/effect.rs`, `crates/ui-egui/src/dialogs/graph_data.rs`, `crates/ui-egui/src/tests/automation.rs`, `apps/vectorcraft-cli/src/main.rs`
-- **PhotoMason**: `crates/ui-egui/src/file_info_ui.rs`, `crates/ui-egui/src/panels/preset_browser.rs`, `crates/ui-egui/src/dialogs/export_dialog/layer_name_sanitise_tests.rs`, `crates/ui-egui/src/prefs/prefs_ui/shortcuts.rs`
+- **VectorMason**: `crates/ui-egui/src/print.rs`, `crates/ui-egui/src/tests/automation.rs`, `crates/ui-egui/src/i18n/tests.rs`, `crates/ui-egui/src/dialogs/effect.rs`, `crates/ui-egui/src/dialogs/graph_data.rs`, `crates/ui-egui/src/dialogs/composite_fonts.rs`, `apps/vectorcraft-cli/src/main.rs`
+- **PhotoMason**: `crates/ui-egui/src/file_info_ui.rs`, `crates/ui-egui/src/panels/preset_browser.rs`, `crates/ui-egui/src/prefs/prefs_ui/shortcuts.rs`, `crates/ui-egui/src/dialogs/export_dialog/layer_name_sanitise_tests.rs`
 - **FilmMason**: `crates/ui-egui/src/panels/transcript_export.rs`, `crates/ui-egui/src/panels/frame_export.rs`
 - **LightMason**: `crates/ui-egui/src/shortcuts.rs`, `crates/ui-egui/src/panels/grid/header_tests.rs`
-- **PdfMason**: `crates/ui-egui/tests/it/document_links.rs`, `crates/ui-egui/src/i18n/tests.rs`, `crates/ui-egui/src/home/folders_ui.rs`
+- **PdfMason**: `crates/ui-egui/tests/it/document_links.rs`, `crates/ui-egui/src/home/folders_ui.rs`, `crates/ui-egui/src/i18n/tests.rs`
 - **EffectMason**: `crates/ui-egui/src/menus/tests.rs`
 - **TextureMason**: `crates/ui-egui/tests/it/export_materialx.rs`
