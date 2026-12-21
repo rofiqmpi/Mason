@@ -17,8 +17,8 @@ const PROFILE_FOLDERS: [&str; 2] = [CONTROL_DIR, "logs"];
 pub fn app_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: "gridcraft",
-        display_name: "GridCraft",
-        stable_dir_names: &["gridcraft", "GridCraft"],
+        display_name: "GridMason",
+        stable_dir_names: &["gridcraft", "GridMason"],
         stable_package_id: gridcraft_ui_egui::channel::APP_ID,
         nightly_package_id: gridcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID,
         profile_root_env: None,
@@ -47,14 +47,14 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         // (`install-policy.wxi`).
         let mut roots = Vec::new();
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("GridCraft"));
+            roots.push(local.join("Programs").join("Mason").join("GridMason"));
         }
         if let Some(profile) = non_empty_abs(&env, "USERPROFILE") {
             roots.push(profile.join(".gridcraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("GridCraft"));
+                roots.push(base.join("Mason").join("GridMason"));
             }
         }
         roots
@@ -72,12 +72,12 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/GridCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/GridMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.gridcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.gridcraft.savedState"));
-            roots.push(home.join("Applications/GridCraft.app"));
+            roots.push(home.join("Applications/GridMason.app"));
         }
         roots
     }
@@ -198,8 +198,8 @@ mod tests {
     fn app_spec_preserves_gridcraft_identifiers_and_folder_entries() {
         let spec = app_spec();
         assert_eq!(spec.app_id, "gridcraft");
-        assert_eq!(spec.display_name, "GridCraft");
-        assert_eq!(spec.stable_dir_names, &["gridcraft", "GridCraft"]);
+        assert_eq!(spec.display_name, "GridMason");
+        assert_eq!(spec.stable_dir_names, &["gridcraft", "GridMason"]);
         assert_eq!(spec.stable_package_id, gridcraft_ui_egui::channel::APP_ID);
         assert_eq!(spec.nightly_package_id, gridcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID);
         assert_eq!(spec.profile_root_env, None);
@@ -226,9 +226,9 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&local.join("Programs").join("ArtCraft").join("GridCraft")));
+            assert!(roots.contains(&local.join("Programs").join("Mason").join("GridMason")));
             assert!(roots.contains(&home.join(".gridcraft")));
-            assert!(roots.contains(&program_files.join("ArtCraft").join("GridCraft")));
+            assert!(roots.contains(&program_files.join("Mason").join("GridMason")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
@@ -241,8 +241,8 @@ mod tests {
         {
             assert!(roots.contains(&home.join("Library/Preferences/ai.storyteller.gridcraft.plist")));
             assert!(roots.contains(&home.join("Library/Saved Application State/ai.storyteller.gridcraft.savedState")));
-            assert!(roots.contains(&home.join("Applications/GridCraft.app")));
-            assert!(roots.contains(&PathBuf::from("/Applications/GridCraft.app")));
+            assert!(roots.contains(&home.join("Applications/GridMason.app")));
+            assert!(roots.contains(&PathBuf::from("/Applications/GridMason.app")));
         }
         let _ = (&local, &program_files);
     }

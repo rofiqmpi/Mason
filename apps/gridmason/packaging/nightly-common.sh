@@ -50,8 +50,8 @@ nightly_build_gui() {
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   # Exactly what the flavor prints (`build_flavor::version` in apps/gridcraft): the prepared
   # version followed by the build channel. A stable build prints the Cargo version instead.
-  [[ "$actual" == "GridCraft $VERSION (nightly-v1)" ]] \
-    || nightly_die "the built identity is '$actual', not 'GridCraft $VERSION (nightly-v1)'"
+  [[ "$actual" == "GridMason $VERSION (nightly-v1)" ]] \
+    || nightly_die "the built identity is '$actual', not 'GridMason $VERSION (nightly-v1)'"
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$GRIDCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the version query'
 }
 

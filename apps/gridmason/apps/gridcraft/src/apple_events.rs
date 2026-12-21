@@ -3,7 +3,7 @@
 //! Finder double-clicks, Open With, drops on the Dock icon and `open -a GridCraft book.xlsx` don't
 //! pass paths on the command line: LaunchServices sends the running (or just-launched) app a
 //! `kAEOpenDocuments` ('odoc') Apple event. winit 0.30 doesn't handle it and owns the
-//! `NSApplicationDelegate`, so AppKit answered "GridCraft cannot open files in the Excel Workbook
+//! `NSApplicationDelegate`, so AppKit answered "GridMason cannot open files in the Excel Workbook
 //! format". Handling it ourselves needs Objective-C class declarations, i.e. `unsafe`, which this
 //! workspace forbids. The audited `fmv-macos-events` crate (also used by PdfCraft and PhotoCraft)
 //! wraps exactly that, an `NSAppleEventManager` handler registered before Finder's launch event

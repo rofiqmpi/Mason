@@ -94,7 +94,7 @@ class MovedTreeLauncher(unittest.TestCase):
         (self.root / "appdir/usr/bin/gridcraft").unlink()
         missing = run([str(launcher)], cwd=self.root, env=self.env, check=False)
         self.assertEqual(missing.returncode, 2)
-        self.assertIn("no GridCraft binary", missing.stderr)
+        self.assertIn("no GridMason binary", missing.stderr)
         self.assertFalse(self.data.exists(), "a refused launch creates no data folder")
 
     def test_the_launcher_is_portable_shell(self):
@@ -105,7 +105,7 @@ class MovedTreeLauncher(unittest.TestCase):
 
 
 class CanonicalTarLauncher(unittest.TestCase):
-    """The plain nightly tar's entrypoint: the shared template, rendered for GridCraft."""
+    """The plain nightly tar's entrypoint: the shared template, rendered for GridMason."""
 
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
@@ -155,7 +155,7 @@ class CanonicalTarLauncher(unittest.TestCase):
                                  self.prefix(self.data / TAR_PROFILE) + ["<--version>"])
 
     def test_a_launcher_profile_argv_passes_through_unchanged(self):
-        # The ArtCraft Launcher names its own profile and per-install root; the app validates the pair.
+        # The Mason Launcher names its own profile and per-install root; the app validates the pair.
         launcher = self.install()
         argv = ["--launch-profile", "nightly-v1", "--profile-root", str(self.root / "launcher root"), "--", "book.xlsx"]
         self.assertEqual(run([str(launcher), *argv], cwd=self.root, env=self.env).stdout.splitlines(),
@@ -272,7 +272,7 @@ class StagedFormats(unittest.TestCase):
         self.assertIn("Exec=gridcraft-nightly %F\n", text)
         self.assertIn("TryExec=gridcraft-nightly\n", text)
         self.assertIn("StartupWMClass=ai.storyteller.gridcraft.nightly-v1\n", text)
-        self.assertIn("Name=GridCraft Nightly\n", text)
+        self.assertIn("Name=GridMason Nightly\n", text)
         self.assertNotIn("MimeType=", text)
         metainfo = (work / "nfpm-root/usr/share/metainfo/ai.storyteller.gridcraft.nightly-v1.metainfo.xml").read_text()
         self.assertNotIn("<mediatype>", metainfo)
@@ -290,7 +290,7 @@ class StagedFormats(unittest.TestCase):
         self.assertEqual(binary, RECORDER)
         self.assertEqual(launcher, LAUNCHER.read_text())
         self.assertIn("Exec=gridcraft-nightly %F\n", desktop)
-        self.assertIn("Name=GridCraft Nightly\n", desktop)
+        self.assertIn("Name=GridMason Nightly\n", desktop)
         self.assertNotIn("MimeType=", desktop)
 
     def test_a_stable_tree_is_unchanged(self):
@@ -326,7 +326,7 @@ class StagedFormats(unittest.TestCase):
             APPIMAGETOOL=str(tool),
             APPIMAGE_RUNTIME=str(self.stubs / "runtime"),
         )
-        appdir = work / "GridCraft.AppDir"
+        appdir = work / "GridMason.AppDir"
         self.assertTrue(self.executable(appdir / "AppRun"))
         self.assertEqual((appdir / "AppRun").read_text(), LAUNCHER.read_text(), "AppRun is the launcher, not a symlink")
         self.assertFalse((appdir / "AppRun").is_symlink())

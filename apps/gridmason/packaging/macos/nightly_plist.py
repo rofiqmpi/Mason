@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="GridCraft Nightly",
-        CFBundleName="GridCraft Nightly",
+        CFBundleDisplayName="GridMason Nightly",
+        CFBundleName="GridMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="GridCraft",
+        CFBundleExecutable="GridMason",
         CFBundleIconFile="gridcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        GridCraftVersion=version,
-        GridCraftBuildCommit=commit,
+        GridMasonVersion=version,
+        GridMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nightly source-contract regression tests for GridCraft; local checks, not live API/crypto evidence."""
+"""Nightly source-contract regression tests for GridMason; local checks, not live API/crypto evidence."""
 import base64
 import copy
 import hashlib

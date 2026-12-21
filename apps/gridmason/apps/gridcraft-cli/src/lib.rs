@@ -74,7 +74,7 @@ where
     // The nightly profile protocol belongs to the desktop app: the Launcher's selector is not a CLI option, and a CLI
     // that silently ignored it would act on the wrong files.
     if let Some(flag) = launch_profile_argument(&args) {
-        let _ = writeln!(err, "error: {flag} belongs to the GridCraft desktop app, not this CLI");
+        let _ = writeln!(err, "error: {flag} belongs to the GridMason desktop app, not this CLI");
         return 2;
     }
     // Help and the version (`help`, `-h`, `<subcommand> --help`, `-V`) come back as errors too.

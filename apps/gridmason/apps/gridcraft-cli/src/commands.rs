@@ -401,7 +401,7 @@ fn functions(a: &FunctionsArgs, io: &mut Io) -> Result<(), CliError> {
 }
 
 /// The stderr line for `mcp --connect`: the flag works for one more release.
-const CONNECT_DEPRECATED: &str = "gridcraft-cli: --connect is deprecated and will be removed in a later release; plain `gridcraft-cli mcp` finds the open GridCraft window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "gridcraft-cli: --connect is deprecated and will be removed in a later release; plain `gridcraft-cli mcp` finds the open GridMason window while AI agents are on in Mason Launcher › Settings › AI agents";
 
 /// The session a headless `mcp` serves: `--in` (read through the roots when they are given), `--sample`, or a blank one.
 fn mcp_session(io: &mut Io, a: &McpArgs) -> Result<Session, CliError> {
@@ -438,7 +438,7 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
         }
         (None, None) if !headless_only && a.when_closed.is_some() => {
             return Err(CliError::engine(
-                "no settings folder (APPDATA or HOME is not set), so the open GridCraft window can't be found; use --headless for a session without a window",
+                "no settings folder (APPDATA or HOME is not set), so the open GridMason window can't be found; use --headless for a session without a window",
             ));
         }
         (None, _) => {

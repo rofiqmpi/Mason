@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the GridCraft Nightly icon set from assets/app-icon/gridcraft-nightly.svg.
+"""Render the GridMason Nightly icon set from assets/app-icon/gridcraft-nightly.svg.
 
 The stable set is made by packaging/icons.sh (resvg + `cargo xtask ico` + iconutil). This does the
 same for the Nightly channel, with the same geometry: Windows and Linux use the full-bleed tile,
@@ -169,7 +169,7 @@ def render_all(kind):
 def write_provenance(renderer):
     outputs = ("gridcraft-nightly.png", "gridcraft-nightly-1024.png", "gridcraft-nightly.ico", "gridcraft-nightly.icns")
     provenance = {
-        "title": "GridCraft nightly deep-background icons",
+        "title": "GridMason nightly deep-background icons",
         "author": "@skylartaylor",
         "license": "MIT OR Apache-2.0",
         "inputs": [

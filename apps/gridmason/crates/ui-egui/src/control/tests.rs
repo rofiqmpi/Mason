@@ -1275,7 +1275,7 @@ mod agents_support {
         settings.write_root = folder.display().to_string();
         crate::agents::Agents::new(
             Some(dir.to_path_buf()),
-            "GridCraft test".into(),
+            "GridMason test".into(),
             AgentSwitch::fixed(true, launcher),
             settings,
             Box::new(|_| Ok(())),
@@ -1494,7 +1494,7 @@ mod launch_control {
         let mut app = test_app();
         // The switch is off: `--control` doesn't depend on it.
         let agents =
-            crate::agents::Agents::new(None, "GridCraft test".into(), AgentSwitch::fixed(true, false), Default::default(), Box::new(|_| Ok(())))
+            crate::agents::Agents::new(None, "GridMason test".into(), AgentSwitch::fixed(true, false), Default::default(), Box::new(|_| Ok(())))
                 .with_default_folder(None)
                 .launched_with_control(server, requests, Some(folders));
         assert!(agents.status().launch_flags);

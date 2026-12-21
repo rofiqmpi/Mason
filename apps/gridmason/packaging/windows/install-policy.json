@@ -1,7 +1,7 @@
 {
   "id": "gridcraft",
-  "name": "GridCraft",
-  "upgradeCode": "5511327B-F305-41BE-92D0-EB84944E7C4D",
+  "name": "GridMason",
+  "upgradeCode": "5337CDB0-79E0-51FF-8BD3-320A1EC981AA",
   "sources": [
     "gridcraft.wxs"
   ],
@@ -17,131 +17,131 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\gridcraft.exe",
       "",
-      "[#GridcraftExe]"
+      "[#GridMasonExe]"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook",
+      "Software\\Classes\\GridMason.Workbook",
       "",
-      "GridCraft Workbook"
+      "GridMason Workbook"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\DefaultIcon",
+      "Software\\Classes\\GridMason.Workbook\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#GridMasonExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.Workbook\\shell\\open\\command",
+      "Software\\Classes\\GridMason.Workbook\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#GridMasonExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData",
+      "Software\\Classes\\GridMason.TextData",
       "",
-      "GridCraft Text Data"
+      "GridMason Text Data"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\DefaultIcon",
+      "Software\\Classes\\GridMason.TextData\\DefaultIcon",
       "",
-      "\"[#GridcraftExe]\",0"
+      "\"[#GridMasonExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\GridCraft.TextData\\shell\\open\\command",
+      "Software\\Classes\\GridMason.TextData\\shell\\open\\command",
       "",
-      "\"[#GridcraftExe]\" \"%1\""
+      "\"[#GridMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.xlsx\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "GridMason.Workbook",
+      "GridMason.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsm\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "GridMason.Workbook",
+      "GridMason.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.xlsb\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "GridMason.Workbook",
+      "GridMason.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.ods\\OpenWithProgids",
-      "GridCraft.Workbook",
-      "GridCraft.Workbook"
+      "GridMason.Workbook",
+      "GridMason.Workbook"
     ],
     [
       "-1",
       "Software\\Classes\\.csv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "GridMason.TextData",
+      "GridMason.TextData"
     ],
     [
       "-1",
       "Software\\Classes\\.tsv\\OpenWithProgids",
-      "GridCraft.TextData",
-      "GridCraft.TextData"
+      "GridMason.TextData",
+      "GridMason.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\GridMason\\Capabilities",
       "ApplicationName",
-      "GridCraft"
+      "GridMason"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities",
+      "Software\\GridMason\\Capabilities",
       "ApplicationDescription",
       "Open-source spreadsheet for .xlsx, CSV and TSV files"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\GridMason\\Capabilities\\FileAssociations",
       ".xlsx",
-      "GridCraft.Workbook"
+      "GridMason.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\GridMason\\Capabilities\\FileAssociations",
       ".xlsm",
-      "GridCraft.Workbook"
+      "GridMason.Workbook"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\GridMason\\Capabilities\\FileAssociations",
       ".csv",
-      "GridCraft.TextData"
+      "GridMason.TextData"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Capabilities\\FileAssociations",
+      "Software\\GridMason\\Capabilities\\FileAssociations",
       ".tsv",
-      "GridCraft.TextData"
+      "GridMason.TextData"
     ],
     [
       "-1",
       "Software\\RegisteredApplications",
-      "GridCraft",
-      "Software\\GridCraft\\Capabilities"
+      "GridMason",
+      "Software\\GridMason\\Capabilities"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\GridMason\\Installer",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\GridCraft\\Installer",
+      "Software\\GridMason\\Installer",
       "DesktopShortcutComponent",
       "#1"
     ]
