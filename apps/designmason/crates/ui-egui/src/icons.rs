@@ -93,7 +93,7 @@ pub fn boxed_id(name: &str) -> IconId {
     #[cfg(test)]
     {
         register();
-        assert!(craft_ui_widgets::primitives::has_icon(&id), "`{name}` is not in DesignCraft's icon set");
+        assert!(craft_ui_widgets::primitives::has_icon(&id), "`{name}` is not in DesignMason's icon set");
     }
     id
 }
@@ -142,7 +142,7 @@ pub fn id(name: &str) -> IconId {
     #[cfg(test)]
     {
         register();
-        assert!(craft_ui_widgets::primitives::has_icon(&id), "`{name}` is not in DesignCraft's icon set");
+        assert!(craft_ui_widgets::primitives::has_icon(&id), "`{name}` is not in DesignMason's icon set");
     }
     id
 }
