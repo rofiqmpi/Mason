@@ -40,7 +40,7 @@ jobs:
     name: Build Mason launcher + Setup
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Rust (stable, MSVC)
         uses: dtolnay/rust-toolchain@stable
@@ -55,7 +55,7 @@ jobs:
           cache-on-failure: true
 
       # The launcher package name changes during rebranding
-      # (artcraft-launcher -> mason-launcher). Detect it instead of
+      # (old name -> mason-launcher). Detect it instead of
       # hard-coding: the bin package whose name contains "launcher"
       # but is not the helper/web/mcp package.
       - name: Detect launcher package + version
