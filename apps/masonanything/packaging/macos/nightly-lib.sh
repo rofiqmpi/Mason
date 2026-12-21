@@ -2,7 +2,7 @@
 # Shared checks for the Apple-silicon Nightly scripts (nightly.sh).
 # Stable packaging (package.sh, verify.sh) does not source this file.
 
-MAC_NIGHTLY_APP='CraftAnything Nightly.app'
+MAC_NIGHTLY_APP='MasonAnything Nightly.app'
 MAC_NIGHTLY_ID='ai.storyteller.craft-anything.nightly'
 MAC_NIGHTLY_SECRETS=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
 
@@ -78,16 +78,16 @@ mac_nightly_check_bundle() {
   entries="$(ls -A "$payload")"
   [[ "$entries" == "$MAC_NIGHTLY_APP" && -d "$app" && ! -L "$app" ]] || mac_nightly_die "the archive must hold exactly $MAC_NIGHTLY_APP"
   [[ -z "$(find "$payload" ! -type f ! -type d -print -quit)" ]] || mac_nightly_die 'the bundle contains links or special files'
-  [[ "$(ls -A "$app/Contents/MacOS")" == CraftAnything ]] || mac_nightly_die 'Contents/MacOS must hold only the CraftAnything GUI (no CLI)'
-  [[ -f "$app/Contents/MacOS/CraftAnything" && -x "$app/Contents/MacOS/CraftAnything" ]] || mac_nightly_die 'missing executable GUI'
-  [[ "$(lipo -archs "$app/Contents/MacOS/CraftAnything")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
+  [[ "$(ls -A "$app/Contents/MacOS")" == MasonAnything ]] || mac_nightly_die 'Contents/MacOS must hold only the MasonAnything GUI (no CLI)'
+  [[ -f "$app/Contents/MacOS/MasonAnything" && -x "$app/Contents/MacOS/MasonAnything" ]] || mac_nightly_die 'missing executable GUI'
+  [[ "$(lipo -archs "$app/Contents/MacOS/MasonAnything")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
   plist="$app/Contents/Info.plist"
-  for key in CFBundleIdentifier CFBundleExecutable CraftAnythingVersion; do
+  for key in CFBundleIdentifier CFBundleExecutable MasonAnythingVersion; do
     value="$(plutil -extract "$key" raw -o - "$plist")" || mac_nightly_die "Info.plist has no $key"
     case "$key" in
       CFBundleIdentifier) [[ "$value" == "$MAC_NIGHTLY_ID" ]] ;;
-      CFBundleExecutable) [[ "$value" == CraftAnything ]] ;;
-      CraftAnythingVersion) [[ "$value" == "$version" ]] ;;
+      CFBundleExecutable) [[ "$value" == MasonAnything ]] ;;
+      MasonAnythingVersion) [[ "$value" == "$version" ]] ;;
     esac || mac_nightly_die "Info.plist $key is not the prepared Nightly identity"
   done
   for key in CFBundleDocumentTypes CFBundleURLTypes UTExportedTypeDeclarations UTImportedTypeDeclarations; do

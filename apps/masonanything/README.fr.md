@@ -1,17 +1,8 @@
-<p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
-    </picture>
-  </a>
-</p>
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.craft-anything.png" width="128" height="128" alt="Icône Craft Anything : un corbeau gravé sur un carreau bleu">
 </p>
 
-<h1 align="center">Craft Anything</h1>
+<h1 align="center">MasonAnything</h1>
 
 <p align="center">
   <a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.it.md">Italiano</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.pt.md">Português</a> · <a href="README.th.md">ไทย</a> · <a href="README.tr.md">Türkçe</a>
@@ -31,27 +22,25 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Rejoignez la communauté ArtCraft sur Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Rejoignez la communauté Mason sur Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="#downloads"><b>Télécharger Craft Anything</b></a> ·
-  <a href="https://getartcraft.com/">ArtCraft</a> ·
-  <a href="https://getartcraft.com/apps">Toutes les applications Crafting</a>
+  <a href="#downloads"><b>Télécharger MasonAnything</b></a> ·
 </p>
 
 <br>
 
 <p align="center">
-  <img src="docs/images/project-website.png" alt="Un projet de site web dans Craft Anything : les contrôles indiquent ce qui ne correspond pas encore et le degré de ressemblance de chaque page, le constructeur dit que sa version est prête, une carte d’approbation demande avant d’exécuter une commande, et le plan montre deux étapes sur quatre terminées" width="100%">
+  <img src="docs/images/project-website.png" alt="Un projet de site web dans MasonAnything : les contrôles indiquent ce qui ne correspond pas encore et le degré de ressemblance de chaque page, le constructeur dit que sa version est prête, une carte d’approbation demande avant d’exécuter une commande, et le plan montre deux étapes sur quatre terminées" width="100%">
   <br>
   <sub>Un projet de site web : chaque contrôle indique le degré de ressemblance de la construction, vous approuvez tout ce qui sort des règles, et le plan montre ce qui reste à faire.</sub>
 </p>
 
 > [!NOTE]
-> **ArtCraft est une communauté d’artistes de tous horizons.** Peintres, photographes,
+> **Mason est une communauté d’artistes de tous horizons.** Peintres, photographes,
 > cinéastes, illustrateurs, designers, animateurs, amateurs et personnes qui ont pris un crayon
-> la semaine dernière. Si vous créez des choses, vous faites partie de nous. **[Venez dire bonjour sur Discord](https://discord.gg/artcraft).**
+> la semaine dernière. Si vous créez des choses, vous faites partie de nous. **[Venez dire bonjour sur Discord](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#how-it-works">Comment ça marche</a> ·
@@ -62,7 +51,7 @@
   <a href="#get-started">Pour commencer</a> ·
   <a href="#status">Statut</a> ·
   <a href="#downloads">Téléchargements</a> ·
-  <a href="https://discord.gg/artcraft">Discord</a>
+  <a href="https://github.com/rofiqmpi">Discord</a>
 </p>
 
 <br>
@@ -92,7 +81,7 @@
 
 ## <a id="how-it-works"></a>Comment ça marche
 
-Pointez Craft Anything vers une cible, dites ce que vous voulez, et appuyez sur Démarrer. Il fonctionne en quatre étapes,
+Pointez MasonAnything vers une cible, dites ce que vous voulez, et appuyez sur Démarrer. Il fonctionne en quatre étapes,
 en vous demandant en mots simples quand une décision vous appartient :
 
 1. **Étudier :** inspecter l’original : ses pages à chaque largeur, son code, ses fichiers, comment il s’exécute.
@@ -129,7 +118,7 @@ Les deux modes pilotent le même moteur.
 ## <a id="clean-room-or-deep"></a>Salle blanche ou Approfondi
 
 - **Salle blanche** (par défaut) : rien à l’intérieur de l’original n’est lu, ni son code, ni ses fichiers, ni le source des pages.
-  Craft Anything travaille à partir de ce que vous pouvez voir : les images que vous ajoutez, le site web tel qu’un visiteur
+  MasonAnything travaille à partir de ce que vous pouvez voir : les images que vous ajoutez, le site web tel qu’un visiteur
   le voit (captures d’écran, texte visible, mise en page mesurée, couleurs, polices et espacements, menus ouverts)
   et, lorsque vous l’autorisez, une image de la fenêtre de l’application. Les outils qui regarderaient à l’intérieur sont refusés
   et indiquent comment activer le mode Approfondi.
@@ -137,10 +126,10 @@ Les deux modes pilotent le même moteur.
   moteurs intégrés (et Ghidra lorsqu’il est installé), le JavaScript d’un site web est lu et sa page de démarrage est observée,
   et le constructeur peut les utiliser tous.
 
-Le mode Salle blanche est une règle qui porte sur ce que Craft Anything propose et refuse. Ce n’est pas un bac
+Le mode Salle blanche est une règle qui porte sur ce que MasonAnything propose et refuse. Ce n’est pas un bac
 à sable au niveau du système d’exploitation : votre ordinateur n’est pas isolé. Un agent de codage que
 vous lancez agit toujours en votre nom, et ce qu’il peut lire, écrire ou exécuter dépend de ses propres
-permissions. Les outils propres à un agent que Craft Anything peut refuser varient selon l’agent ; pour
+permissions. Les outils propres à un agent que MasonAnything peut refuser varient selon l’agent ; pour
 les outils de Claude Code dans les conversations et les questions, voir
 [`docs/claude-code.md`](docs/claude-code.md).
 
@@ -156,7 +145,7 @@ Basculez dans la barre de titre ou dans Réglages, avec `settings_set deep_mode 
 ## <a id="ai"></a>IA
 
 La construction nécessite un agent de codage sur votre ordinateur. **Claude Code** est pris en charge en premier : Craft
-Anything exécute votre propre programme `claude` non modifié, qui utilise votre propre connexion ; Craft Anything
+Anything exécute votre propre programme `claude` non modifié, qui utilise votre propre connexion ; MasonAnything
 ne voit ni ne gère jamais votre compte. Votre utilisation relève de votre propre accord avec
 Anthropic. Voir [docs/claude-code.md](docs/claude-code.md) pour le comment et le pourquoi. Un adaptateur Codex
 existe mais n’a pas encore été vérifié sur une installation réelle. **GitHub Copilot** peut utiliser votre
@@ -177,7 +166,7 @@ craft-anything-cli rebuild https://example.com "Recreate this website"
 ```
 
 Les résultats sont des enregistrements de preuves avec leur confiance, couverture et limitations ; les résultats volumineux sont d’abord renvoyés sous forme de résumé et sont paginés avec `core_evidence_browse`. `craft-anything-cli setup`
-connecte Craft Anything aux applications d’agents de codage.
+connecte MasonAnything aux applications d’agents de codage.
 
 ## <a id="under-the-hood"></a>Sous le capot
 
@@ -200,7 +189,6 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Puis :
 
 ```sh
-git clone https://github.com/storytold/craft-anything && cd craft-anything
 cargo run --release -p craft-anything                # the desktop app
 cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
 craft-anything-cli doctor                            # checks the install, coding agents and engines
@@ -216,7 +204,7 @@ craft-anything-cli rebuild https://example.com "Make the header blue" --continue
 craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
-Les nouveaux projets vont dans `Documents/Craft Anything` (modifiable dans Réglages → Général). Chaque dossier de projet
+Les nouveaux projets vont dans `Documents/MasonAnything` (modifiable dans Réglages → Général). Chaque dossier de projet
 contient `craft.json` (la requête, la cible, le statut et l’historique), `capture/` (ce qui a été
 enregistré depuis la cible), `app/` (le projet généré), `checks/` (chaque comparaison contre
 l’original), `investigation.cany/` (preuves) et `inbox/` (questions ouvertes).
@@ -230,7 +218,7 @@ ne fait que le retirer de la liste.
 ## <a id="status"></a>Statut
 
 > [!IMPORTANT]
-> **Statut :** Craft Anything est en alpha précoce. Ce qui fonctionne aujourd’hui, ce qui est partiel et ce qui vient ensuite :
+> **Statut :** MasonAnything est en alpha précoce. Ce qui fonctionne aujourd’hui, ce qui est partiel et ce qui vient ensuite :
 >
 > - **Fonctionne aujourd’hui :** l’application de bureau (Simple et Avancé), le CLI et le serveur MCP ; le
 >   flux de travail Étudier → Construire → Vérifier → Affiner pour les sites web, applications et jeux avec Claude Code comme
@@ -239,22 +227,21 @@ ne fait que le retirer de la liste.
 > - **Partiellement fonctionnel :** construction avec des clés API et d’autres agents de codage (construits, pas encore exécutés en direct),
 >   contrôles de comportement pour les applications et les jeux, quelques outils du moteur testés uniquement sur des substituts.
 > - **Publié :** les versions publiques avec installateurs pour Windows, macOS, Linux et FreeBSD sont
->   publiées sur la [page Releases](https://github.com/storytold/craft-anything/releases) ; elles sont
 >   toujours en alpha.
 >
 > [docs/STATUS.md](docs/STATUS.md) contient le détail et comment chaque partie a été vérifiée,
 > [docs/tool-status.md](docs/tool-status.md) la checklist outil par outil, et
 > [docs/ROADMAP.md](docs/ROADMAP.md) le plan, point par point. Merci de signaler les issues, ou de nous dire ce qui
-> a cassé sur [Discord](https://discord.gg/artcraft).
+> a cassé sur [Discord](https://github.com/rofiqmpi).
 
-**Utilisation responsable.** Utilisez Craft Anything sur des logiciels que vous possédez ou que vous êtes autorisé à examiner. Il ne contourne jamais les DRM, les logins ou les anti-cheat. Les reconstructions recréent la mise en page, le style et le comportement à partir des preuves ;
+**Utilisation responsable.** Utilisez MasonAnything sur des logiciels que vous possédez ou que vous êtes autorisé à examiner. Il ne contourne jamais les DRM, les logins ou les anti-cheat. Les reconstructions recréent la mise en page, le style et le comportement à partir des preuves ;
 il est demandé à l’agent de ne pas copier les logos, photos ou textes à moins que vous ne confirmiez que vous les possédez ou avez
 la permission.
 
 **Installer des dépendances exécute du code.** Lorsqu’un constructeur installe les dépendances d’un
 projet, les commandes s’exécutent sur votre ordinateur, et les paquets peuvent exécuter du code pendant
 leur installation. npm exécute par défaut les scripts d’installation de chaque paquet, et les scripts de
-build Rust et les paquets source Python exécutent leur propre code d’installation. Craft Anything demande
+build Rust et les paquets source Python exécutent leur propre code d’installation. MasonAnything demande
 confirmation avant une commande d’un type qu’il n’a pas encore vu dans ce projet (`npm`, `cargo`…).
 Choisir « toujours autoriser » pour `npm` permet à toutes les commandes npm suivantes de s’exécuter sans
 demander : ne le faites donc que pour un projet dont les dépendances vous inspirent confiance. Pour
@@ -262,7 +249,6 @@ installer des paquets npm sans leurs scripts d’installation, exécutez `npm in
 
 ## <a id="downloads"></a>Téléchargements
 
-Sur GitHub, la [dernière release](https://github.com/storytold/craft-anything/releases/latest) contient chaque build listé ci-dessous, et [toutes les releases](https://github.com/storytold/craft-anything/releases) contiennent les versions antérieures et leurs notes. `<ver>` dans les noms de fichiers est le numéro de version, et `SHA256SUMS.txt` liste une somme de contrôle pour chaque fichier.
 
 ### <a id="windows"></a>Windows
 
@@ -290,7 +276,6 @@ le terminal n’est pas vérifié de cette façon, donc utilisez plutôt ceci :
 
 ```sh
 ver=0.2.0   # change this to the version you want
-curl -fLO "https://github.com/storytold/craft-anything/releases/download/v$ver/craft-anything-cli-$ver-macos-universal.zip"
 ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
 mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
@@ -316,8 +301,8 @@ spctl --assess --type open --context context:primary-signature -v "craft-anythin
 xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
 
 # The app, after you open the disk image: the signature must verify
-codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/Craft Anything.app"
-spctl --assess --type execute --verbose "/Volumes/<disk image name>/Craft Anything.app"
+codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
+spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # The command-line tool: a bare program can't carry a ticket, so macOS checks it online
 codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
@@ -358,7 +343,7 @@ L’AppImage contient aussi le CLI : exécutez `<AppImage> --cli <command>` (par
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Rejoignez la communauté ArtCraft sur Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Rejoignez la communauté Mason sur Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center"><a id="come-make-things-with-us"></a>Venez créer des choses avec nous</h3>
@@ -371,10 +356,7 @@ L’AppImage contient aussi le CLI : exécutez `<AppImage> --cli <command>` (par
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
-  <a href="https://getartcraft.com/">getartcraft.com</a> ·
-  <a href="https://getartcraft.com/apps">Les applications Crafting</a> ·
-  <a href="https://github.com/storytold/craft-anything">Craft Anything</a>
+  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
 </p>
 
 
@@ -384,29 +366,12 @@ L’AppImage contient aussi le CLI : exécutez `<AppImage> --cli <command>` (par
 
 | | App | À quoi ça sert | Code | En savoir plus |
 |:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Édition d’images : calques, masques, typographie et vrais fichiers PSD | [GitHub](https://github.com/storytold/photocraft) | [Site web](https://getartcraft.com/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Illustration vectorielle | [GitHub](https://github.com/storytold/vectorcraft) | [Site web](https://getartcraft.com/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Montage vidéo, couleur et son | [GitHub](https://github.com/storytold/filmcraft) | [Site web](https://getartcraft.com/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Bibliothèque photo et développement de fichiers RAW| [GitHub](https://github.com/storytold/lightcraft) | [Site web](https://getartcraft.com/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Lecture, organisation et protection des PDF | [GitHub](https://github.com/storytold/pdfcraft) | [Site web](https://getartcraft.com/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Animation graphique et effets visuels  | [GitHub](https://github.com/storytold/effectcraft) | [Site web](https://getartcraft.com/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Mise en page et publication | [GitHub](https://github.com/storytold/designcraft) | [Site web](https://getartcraft.com/apps/designcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Conception d’interfaces et prototypage | [GitHub](https://github.com/storytold/figcraft) | [Site web](https://getartcraft.com/apps/figcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Traitement de texte et documents | [GitHub](https://github.com/storytold/wordcraft) | [Site web](https://getartcraft.com/apps/wordcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Enregistrement et édition audio | [GitHub](https://github.com/storytold/soundcraft) | [Site web](https://getartcraft.com/apps/soundcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Présentations et diaporamas | [GitHub](https://github.com/storytold/deckcraft) | [Site web](https://getartcraft.com/apps/deckcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Conception assistée par ordinateur | [GitHub](https://github.com/storytold/cadcraft) | [Site web](https://getartcraft.com/apps/cadcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Feuilles de calcul et données | [GitHub](https://github.com/storytold/gridcraft) | [Site web](https://getartcraft.com/apps/gridcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | Peinture de textures 3D | [GitHub](https://github.com/storytold/texturecraft) | [Site web](https://getartcraft.com/apps/texturecraft) |
-| <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Matériaux procéduraux par nœuds | [GitHub](https://github.com/storytold/materialcraft) | [Site web](https://getartcraft.com/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | Voir comment n’importe quel logiciel fonctionne, puis construire le vôtre | [GitHub](https://github.com/storytold/craft-anything) | [Site web](https://getartcraft.com/apps/craft-anything) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | CAO 3D paramétrique par Tangency Labs (application communautaire) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
 
 ## <a id="license-and-credits"></a>Licence et crédits
 
-Craft Anything est proposé sous double licence, [MIT](LICENSE-MIT) ou [Apache-2.0](LICENSE-APACHE), à votre choix.
-Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors. Les mentions requises se trouvent dans [NOTICE](NOTICE).
+MasonAnything est proposé sous double licence, [MIT](LICENSE-MIT) ou [Apache-2.0](LICENSE-APACHE), à votre choix.
+Copyright (c) 2026 Mason Team and the MasonAnything contributors. Les mentions requises se trouvent dans [NOTICE](NOTICE).
 
 Les polices, icônes, images et autres assets groupés conservent leurs propres licences ouvertes ; chacun est listé
 avec son auteur, sa source et sa licence dans [ATTRIBUTION.md](ATTRIBUTION.md).
@@ -414,14 +379,10 @@ avec son auteur, sa source et sa licence dans [ATTRIBUTION.md](ATTRIBUTION.md).
 Les captures d’écran montrent des projets d’exemple créés pour elles : example.com, un jeu de serpent et un petit
 programme calculatrice.
 
-Le nom ArtCraft, le wordmark et les logos dans [`docs/brand/`](docs/brand/) sont des marques de l’équipe
-ArtCraft et ne sont pas couverts par cette licence. Ils ne peuvent être utilisés que non modifiés, et uniquement
-dans le cadre de ce dépôt et de Craft Anything, selon [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
+Mason et ne sont pas couverts par cette licence. Ils ne peuvent être utilisés que non modifiés, et uniquement
 Les forks et versions modifiées doivent les retirer.
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
-  <sub>Fait par l’équipe <a href="https://getartcraft.com/">ArtCraft</a> et la communauté.</sub>
 </p>
 
 ---

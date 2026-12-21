@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package Craft Anything for Windows.
+  Build, sign and package MasonAnything for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -63,7 +63,7 @@ if (-not $env:CRAFT_ANYTHING_BUILD_DATE) { $env:CRAFT_ANYTHING_BUILD_DATE = (Get
 $HasCli = Test-Path (Join-Path $Root 'apps\craft-anything-cli\Cargo.toml')
 $Bins = @('craft-anything'); if ($HasCli) { $Bins += 'craft-anything-cli' }
 
-Write-Output "Craft Anything $Version for Windows $Arch ($Target): $($Bins -join ', ')"
+Write-Output "MasonAnything $Version for Windows $Arch ($Target): $($Bins -join ', ')"
 
 # A nightly build is a separate channel: it delegates to nightly.ps1 before any stable packaging.
 if ($Nightly) {
@@ -109,7 +109,7 @@ foreach ($exe in $Exes) { Copy-Item (Join-Path $Bin $exe) $Stage }
 & (Join-Path $PSScriptRoot 'sign.ps1') @($Exes | ForEach-Object { Join-Path $Stage $_ })
 
 # ---- MSI ---------------------------------------------------------------------------------------
-# The setup wizard's art, drawn here from the app icon so the MSI shows Craft Anything rather than
+# The setup wizard's art, drawn here from the app icon so the MSI shows MasonAnything rather than
 # WiX's stock bitmaps: a 493x58 banner across the top of the inner pages (the page title is drawn
 # over its left side, so that stays white) and a 493x312 backdrop for the Welcome and Finish pages
 # (their text sits on the right; the left 164 px are ours). Both must be 24-bit BMPs.
@@ -179,7 +179,7 @@ if ($env:CRAFT_FONTS_DIR) {
   Get-ChildItem -Path (Join-Path $env:CRAFT_FONTS_DIR 'fonts\*\OFL.txt') -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path $Portable "OFL-$($_.Directory.Name).txt") }
 }
 # portable.txt beside craft-anything.exe switches on portable mode: settings, logs and the engine
-# store go to CraftAnythingData\ next to the exe instead of %APPDATA% (crates/engine/src/settings.rs).
+# store go to MasonAnythingData\ next to the exe instead of %APPDATA% (crates/engine/src/settings.rs).
 Copy-Item (Join-Path $PSScriptRoot 'portable.txt') $Portable
 $Zip = Join-Path $Dist "craft-anything-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue

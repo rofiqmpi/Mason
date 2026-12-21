@@ -14,8 +14,8 @@ release: 1
 section: devel
 priority: optional
 maintainer: ${CRAFT_ANYTHING_MAINTAINER}
-vendor: Learning Machines LLC
-homepage: https://getartcraft.com/apps/craft-anything
+vendor: Mason
+homepage: https://github.com/rofiqmpi
 license: MIT OR Apache-2.0
 description: |-
   Find out how any software works, then craft your own.

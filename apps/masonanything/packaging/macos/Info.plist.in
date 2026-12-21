@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Craft Anything</string>
+  <string>MasonAnything</string>
   <key>CFBundleName</key>
-  <string>Craft Anything</string>
+  <string>MasonAnything</string>
   <key>CFBundleExecutable</key>
   <string>craft-anything</string>
   <key>CFBundleIdentifier</key>
@@ -24,9 +24,9 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>CraftAnythingVersion</key>
+  <key>MasonAnythingVersion</key>
   <string>@VERSION@</string>
-  <key>CraftAnythingBuildCommit</key>
+  <key>MasonAnythingBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
   <string>craft-anything</string>
@@ -43,12 +43,12 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the ArtCraft Team and the Craft Anything contributors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Mason Team and the MasonAnything contributors. MIT OR Apache-2.0.</string>
   <!-- Shown in the macOS Automation consent prompt when the app sends Apple Events to another
        app through a plugin. Without this key macOS silently denies the events and the app
        never appears in System Settings > Privacy > Automation (#1939). -->
   <key>NSAppleEventsUsageDescription</key>
-  <string>Craft Anything will control the other app to read what it shows, only when you ask it to.</string>
+  <string>MasonAnything will control the other app to read what it shows, only when you ask it to.</string>
 
 </dict>
 </plist>

@@ -5,14 +5,14 @@
   <id>ai.storyteller.craft-anything</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>Craft Anything</name>
+  <name>MasonAnything</name>
   <summary>Find out how any software works, then craft your own</summary>
   <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+    <name>Mason</name>
   </developer>
   <description>
     <p>
-      Craft Anything shows anyone how a piece of software works, with answers backed by evidence,
+      MasonAnything shows anyone how a piece of software works, with answers backed by evidence,
       then helps them rebuild it. Open a program, an app, a file or a website and get a plain
       explanation of what it is, what it does and how it is put together.
     </p>
@@ -27,10 +27,10 @@
   <launchable type="desktop-id">ai.storyteller.craft-anything.desktop</launchable>
   <icon type="stock">ai.storyteller.craft-anything</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://getartcraft.com/apps/craft-anything</url>
+  <url type="homepage">https://github.com/rofiqmpi
   <url type="bugtracker">https://github.com/storytold/craft-anything/issues</url>
   <url type="help">https://github.com/storytold/craft-anything</url>
-  <url type="contact">https://discord.gg/artcraft</url>
+  <url type="contact">https://github.com/rofiqmpi
   <categories>
     <category>Development</category>
     <category>Debugger</category>

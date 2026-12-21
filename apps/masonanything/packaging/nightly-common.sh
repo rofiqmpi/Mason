@@ -43,12 +43,12 @@ nightly_compile_gui() {
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$CRAFT_ANYTHING_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
 
-# The flavor prints exactly `CraftAnything <prepared version> (nightly-v1)` -- so the check compares
+# The flavor prints exactly `MasonAnything <prepared version> (nightly-v1)` -- so the check compares
 # that line, not a substring a stable binary could also print.
 nightly_build_gui() {
   nightly_compile_gui
   local actual expected query_root
-  expected="CraftAnything $VERSION (nightly-v1)"
+  expected="MasonAnything $VERSION (nightly-v1)"
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   [[ "$actual" == "$expected" ]] || nightly_die "the built identity is not the prepared nightly: $actual"
   query_root="$NIGHTLY_WORK/launcher-query-profile"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Craft Anything AppImage entry point (packaging/linux/AppRun; installed by package.sh).
+# MasonAnything AppImage entry point (packaging/linux/AppRun; installed by package.sh).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's
 # app_id (ai.storyteller.craft-anything) and looking up an installed .desktop file.

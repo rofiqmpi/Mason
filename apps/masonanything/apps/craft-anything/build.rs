@@ -47,12 +47,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "CraftAnything Nightly" } else { "Craft Anything" })
+        .set("ProductName", if nightly { "MasonAnything Nightly" } else { "MasonAnything" })
         .set(
             "FileDescription",
-            if nightly { "Craft Anything Nightly: find out how any software works" } else { "Craft Anything: find out how any software works" },
+            if nightly { "MasonAnything Nightly: find out how any software works" } else { "MasonAnything: find out how any software works" },
         )
-        .set("LegalCopyright", "Copyright (c) the ArtCraft Team and the Craft Anything contributors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Mason Team and the MasonAnything contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "craft-anything.exe")
         .set("InternalName", "craft-anything");
     if nightly {

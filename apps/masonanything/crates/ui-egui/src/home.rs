@@ -79,7 +79,7 @@ fn update_notice(app: &mut CraftApp, ui: &mut Ui) {
         ui.horizontal(|ui| {
             icons::show(ui, "download", 20.0, t.accent);
             ui.add_space(theme::space::SM);
-            let said = crate::i18n::trf("Craft Anything {new} is available (you have {now}).", &[("new", &new), ("now", crate::updates::VERSION)]);
+            let said = crate::i18n::trf("MasonAnything {new} is available (you have {now}).", &[("new", &new), ("now", crate::updates::VERSION)]);
             ui.add(egui::Label::new(RichText::new(said).color(t.text)).wrap());
         });
         ui.add_space(theme::space::SM);
@@ -250,7 +250,7 @@ pub fn modals(app: &mut CraftApp, ctx: &egui::Context) {
                         Modal::PinDelete(root, id) => crate::pins::delete_modal(app, ui, root, *id, &mut close),
                         Modal::Requests => crate::requests_ui::list(app, ui, &mut close),
                         Modal::About => {
-                            ui.label(theme::heading("Craft Anything", theme::SECTION));
+                            ui.label(theme::heading("MasonAnything", theme::SECTION));
                             ui.label(RichText::new(format!("{} {}", tr("Version"), env!("CARGO_PKG_VERSION"))).color(t.text_dim));
                             ui.add_space(theme::space::MD);
                             if widgets::primary(ui, "Close").clicked() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package Craft Anything for FreeBSD:
+# Build and package MasonAnything for FreeBSD:
 #
 #   $DIST/craft-anything-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       craft-anything-<version>-freebsd-x86_64/{bin, share/applications, share/icons,
@@ -61,7 +61,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
 fi
 BASENAME="craft-anything-$VERSION-freebsd-$ARCH"
 
-echo "==> Craft Anything $VERSION for FreeBSD $ARCH"
+echo "==> MasonAnything $VERSION for FreeBSD $ARCH"
 
 # The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"

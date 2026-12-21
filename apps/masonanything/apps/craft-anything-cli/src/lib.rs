@@ -67,7 +67,7 @@ impl Default for Interrupt {
     name = "craft-anything-cli",
     version,
     propagate_version = true,
-    about = "Craft Anything on the command line: every tool, the MCP server, setup and doctor."
+    about = "MasonAnything on the command line: every tool, the MCP server, setup and doctor."
 )]
 #[command(after_help = "Every tool is also a subcommand: `craft-anything-cli commands` lists them, `craft-anything-cli <tool> --help` shows its options.\n\
 When a tool has its own --format option (core-target-open, ...), --format after the tool name goes to the tool; pick the output with --output-format (or --format before the tool name). `report` has no format option of its own: use `report --html` for HTML.\n\
@@ -504,7 +504,7 @@ fn allow_run_for(io: &mut Io<'_>, caller: Caller, asked: bool) -> bool {
     if asked && caller == Caller::Agent {
         errln!(
             io,
-            "craft-anything-cli: --allow-run is ignored: a coding agent started by Craft Anything is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
+            "craft-anything-cli: --allow-run is ignored: a coding agent started by MasonAnything is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
         );
         return false;
     }
@@ -518,7 +518,7 @@ fn deep_refusal_notice(io: &mut Io<'_>, asked: Option<bool>) {
     if craft_anything_engine::cli_run_mode(agent_env.as_deref(), asked).deep_refused {
         errln!(
             io,
-            "craft-anything-cli: --deep is ignored: a coding agent started by Craft Anything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
+            "craft-anything-cli: --deep is ignored: a coding agent started by MasonAnything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
         );
     }
 }

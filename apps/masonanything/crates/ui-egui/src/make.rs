@@ -547,7 +547,7 @@ fn look_inside(app: &mut CraftApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     // The app's one setting (the title bar's switch), not this project's: said where it's chosen.
     ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(tr("How closely may Craft Anything look at it?")).size(theme::BODY).color(t.text_dim));
+        ui.label(RichText::new(tr("How closely may MasonAnything look at it?")).size(theme::BODY).color(t.text_dim));
         ui.label(RichText::new(tr("For everything you make, like the switch in the title bar.")).size(theme::SMALL).color(t.text_faint));
     });
     ui.add_space(theme::space::SM);
@@ -556,13 +556,13 @@ fn look_inside(app: &mut CraftApp, ui: &mut Ui) {
         widgets::Tile {
             icon: "shield-check",
             label: "Clean room",
-            blurb: "Nothing inside it is read; Craft Anything works from what you can see. Your version gets its own art.",
+            blurb: "Nothing inside it is read; MasonAnything works from what you can see. Your version gets its own art.",
             on: !deep,
         },
         widgets::Tile {
             icon: "microscope",
             label: "Deep",
-            blurb: "Craft Anything reads its code and files with every tool it has. For your private use.",
+            blurb: "MasonAnything reads its code and files with every tool it has. For your private use.",
             on: deep,
         },
     ];
