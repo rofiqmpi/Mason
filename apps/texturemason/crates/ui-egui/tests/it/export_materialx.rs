@@ -223,7 +223,7 @@ fn base_colour_template() -> texturecraft_engine::formats::ExportPreset {
 }
 
 /// The base colour of texture set `ts` as the template writes it, from a plain export
-fn expected(app_harness: &mut Harness<'static, TextureMasonApp>, ts: usize, preset: &str, file: &str, tag: &str) -> Vec<u8> {
+fn expected(app_harness: &mut Harness<'static, TextureCraftApp>, ts: usize, preset: &str, file: &str, tag: &str) -> Vec<u8> {
     let dir = std::env::temp_dir().join(format!("tc-export-materialx-expected-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let params = serde_json::json!({"dir": dir.display().to_string(), "preset": preset, "ts": ts});
