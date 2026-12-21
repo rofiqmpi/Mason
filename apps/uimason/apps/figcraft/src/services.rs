@@ -344,7 +344,7 @@ fn photocraft_command(file: &Path) -> Option<std::process::Command> {
         #[cfg(target_os = "macos")]
         None => {
             let home = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Applications"));
-            let app = [Some(PathBuf::from("/Applications")), home].into_iter().flatten().map(|d| d.join("PhotoCraft.app")).find(|a| a.is_dir())?;
+            let app = [Some(PathBuf::from("/Applications")), home].into_iter().flatten().map(|d| d.join("PhotoMason.app")).find(|a| a.is_dir())?;
             let mut c = std::process::Command::new("open");
             c.arg("-a").arg(app).arg(file);
             return Some(c);
@@ -760,7 +760,7 @@ fn clipboard_text(read: Result<String, arboard::Error>) -> Result<Option<String>
 /// Native Save as filters; other callers keep their existing combined filter.
 fn save_filters<'a>(exts: &'a [&'a str]) -> Vec<(&'static str, &'a [&'a str])> {
     if exts == ["figcraft", "fig"] {
-        vec![("FigCraft (.figcraft)", &exts[..1]), (figcraft_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
+        vec![("UiMason (.figcraft)", &exts[..1]), (figcraft_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
     } else {
         vec![("File", exts)]
     }
@@ -945,13 +945,13 @@ impl Services for Desktop {
             Ok(mut child) => std::thread::Builder::new()
                 .name("figcraft-photocraft".into())
                 .spawn(move || match child.wait() {
-                    Ok(status) if !status.success() => log::warn!("edit in PhotoCraft: the launcher ended with {status}"),
-                    Err(e) => log::warn!("edit in PhotoCraft: {e}"),
+                    Ok(status) if !status.success() => log::warn!("edit in PhotoMason: the launcher ended with {status}"),
+                    Err(e) => log::warn!("edit in PhotoMason: {e}"),
                     Ok(_) => {}
                 })
                 .is_ok(),
             Err(e) => {
-                log::info!("edit in PhotoCraft: can't start it: {e}");
+                log::info!("edit in PhotoMason: can't start it: {e}");
                 false
             }
         }
@@ -1072,7 +1072,7 @@ mod reveal_tests {
     fn the_registered_open_command_names_its_program() {
         assert_eq!(
             registered_program(r#""C:\Program Files\Mason\PhotoMason\photocraft.exe" "%1""#),
-            Some(r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe")
+            Some(r"C:\Program Files\Mason\PhotoMason\photocraft.exe")
         );
         assert_eq!(registered_program(r"C:\Tools\photocraft.exe %1"), Some(r"C:\Tools\photocraft.exe"));
         assert_eq!(registered_program(r#""" "%1""#), None);
@@ -1151,7 +1151,7 @@ mod save_filter_tests {
         let extensions = ["figcraft", "fig"];
         assert_eq!(
             save_filters(&extensions),
-            vec![("FigCraft (.figcraft)", &extensions[..1]), (figcraft_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
+            vec![("UiMason (.figcraft)", &extensions[..1]), (figcraft_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
         );
     }
 
