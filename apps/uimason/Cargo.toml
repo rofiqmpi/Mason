@@ -10,7 +10,6 @@ version = "0.21.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/figcraft"
 
 [workspace.dependencies]
 craft-xml = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "d4d1ef7687474a45a8201b3b75aaedfb707306f5" }
@@ -29,7 +28,6 @@ figcraft-svg = { path = "crates/svg" }
 figcraft-pdf = { path = "crates/pdf" }
 figcraft-vectordrawable = { path = "crates/vectordrawable" }
 figcraft-format = { path = "crates/format" }
-figcraft-tools = { path = "crates/tools" }
 figcraft-collab = { path = "crates/collab" }
 figcraft-engine = { path = "crates/engine" }
 figcraft-ui-egui = { path = "crates/ui-egui" }
