@@ -30,8 +30,16 @@ EDITS = [
     ("apps/effectmason/crates/ui-egui/src/header.rs", [
         ('include_bytes!("../../../docs/brand/'+_ac+'-mark.png")',
          'include_bytes!("../../../assets/app-icon/effectcraft-1024.png")'),
+        ('/// The '+_AC+' mark as supplied in `docs/brand` (the README\'s and get'+_ac+'.com\'s logo; used\n'
+         '/// unmodified, see `docs/brand/LICENSE-brand.txt`).',
+         '/// The Mason mark (EffectMason app-icon artwork).'),
+        ('/// The '+_AC+' mark in `r`', '/// The Mason mark in `r`'),
     ]),
     ("apps/pdfmason/crates/ui-egui/src/brand.rs", [
+        ('//! The '+_AC+' mark and wordmarks, drawn from the SVGs in `docs/brand/` exactly as shipped (AGENTS.md §1.2: the\n'
+         '//! logos are used unmodified).',
+         '//! The Mason mark, drawn from the PdfMason app-icon SVG.'),
+        ('/// The square '+_AC+' mark at `size`.', '/// The square Mason mark at `size`.'),
         ('include_bytes!("../../../docs/brand/'+_ac+'-mark.svg")',
          'include_bytes!("../../../assets/app-icon/pdfcraft.svg")'),
         ('Picture::svg("'+_AC+'".to_string(), MARK)',
@@ -56,6 +64,10 @@ EDITS = [
          '.part_of(AboutImage::svg("Mason", LOGO).dark(LOGO_WHITE))'),
     ]),
     ("apps/designmason/crates/ui-egui/src/about.rs", [
+        ('/// '+_AC+' brand blue (from `docs/brand/'+_ac+'-mark.svg`).',
+         '/// Mason brand teal (DesignMason tile colour).'),
+        ('/// The '+_AC+' mark outline (viewBox -10 -19.42 136.34 136.34), from `docs/brand/'+_ac+'-mark.svg`.',
+         '/// The Mason "M" mark outline (viewBox -10 -19.42 136.34 136.34).'),
         ("Color32::from_rgb(0x4e, 0x7b, 0xfb)", "Color32::from_rgb(0x0d, 0x94, 0x88)"),
         ('const MARK_PATH: &str = "M104.28,49.49L81.55,0h-31.23l-3.17,4.76L14.75,53.63,0,75.85l21.55,21.55,63.79-36.94,16.99,37.04,14.01-21.74-12.06-26.27ZM32.89,65.66l32.42-48.87,10.91,23.77-43.32,25.09Z";',
          'const MARK_PATH: &str = "M0,97L0,0h20l38,55L96,0h20v97H92V38L58,88L24,38v59Z";'),
