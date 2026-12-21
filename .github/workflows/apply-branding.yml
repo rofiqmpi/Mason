@@ -59,6 +59,12 @@ jobs:
           test ! -d apps/vectormason/docs/brand
           ls apps/vectormason/assets/app-icon/ | head
 
+      # Exact old display names only (…Craft/…craft) in user-visible
+      # identity files. New Mason names (AniMason, Animason, …) must
+      # never be flagged; licence/attribution files are out of scope.
+      - name: Verify no old brand names in user-visible identity files
+        run: python3 tools/rebrand.py --verify
+
       - name: Commit per app + push
         shell: bash
         run: |
