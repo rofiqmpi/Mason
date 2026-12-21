@@ -6,7 +6,7 @@ then writes a GitHub Actions matrix JSON to $GITHUB_OUTPUT as `matrix`,
 plus `any=true|false`.
 
 Rules:
-- workflow_dispatch with a specific app id  -> only that app
+- workflow_dispatch with app id(s), comma-separated -> those apps
 - workflow_dispatch with app=all             -> every app
 - changed files under apps/<id>/             -> that app
 - changed .github/apps.json or this script   -> every app (registry changed)
@@ -55,9 +55,10 @@ def main() -> int:
     if args.app == "all":
         selected = apps
     elif args.app:
-        selected = [a for a in apps if a["id"] == args.app]
-        if not selected:
-            print(f"unknown app id: {args.app}", file=sys.stderr)
+        ids = [i.strip() for i in args.app.split(",") if i.strip()]
+        selected = [a for a in apps if a["id"] in ids]
+        if len(selected) != len(ids):
+            print(f"unknown app id in: {args.app}", file=sys.stderr)
             return 1
     else:
         files = changed_files(args.base, args.head)
