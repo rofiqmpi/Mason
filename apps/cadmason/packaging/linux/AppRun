@@ -1,7 +1,7 @@
 #!/bin/sh
-# AppImage entry point for CADCraft: launches the app with its arguments.
+# AppImage entry point for CadMason: launches the app with its arguments.
 #
-# `CADCraft.AppImage cli <args>` runs the bundled headless cadcraft-cli with <args>
+# `CadMason.AppImage cli <args>` runs the bundled headless cadcraft-cli with <args>
 # (e.g. `cli mcp`) instead of the app.
 
 set -u

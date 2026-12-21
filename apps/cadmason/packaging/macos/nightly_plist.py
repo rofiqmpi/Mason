@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="CADCraft Nightly",
-        CFBundleName="CADCraft Nightly",
+        CFBundleDisplayName="CadMason Nightly",
+        CFBundleName="CadMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="CADCraft",
+        CFBundleExecutable="CadMason",
         CFBundleIconFile="cadcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        CADCraftVersion=version,
-        CADCraftBuildCommit=commit,
+        CadMasonVersion=version,
+        CadMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

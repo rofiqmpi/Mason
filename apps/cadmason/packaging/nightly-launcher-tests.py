@@ -90,7 +90,7 @@ class Launcher(unittest.TestCase):
 
     # -- the flat tar: the canonical shared launcher template -----------------------------------
     def template(self):
-        """The tar's launcher as the shared template renders it for this app: CADCraft Nightly's
+        """The tar's launcher as the shared template renders it for this app: CadMason Nightly's
         package identity is its profile folder, and `cadcraft-bin` sits beside the script."""
         (self.root / "cadcraft-bin").write_text(RECORDER, encoding="utf-8")
         (self.root / "cadcraft-bin").chmod(0o755)
@@ -130,7 +130,7 @@ class Launcher(unittest.TestCase):
                                  ["--launch-profile", "nightly-v1", "--profile-root", root, "--version"])
 
     def test_the_launchers_own_profile_line_passes_through_untouched(self):
-        # The ArtCraft Launcher starts the tar's entry point with its own profile pair and per-install
+        # The Mason Launcher starts the tar's entry point with its own profile pair and per-install
         # root; the template hands that line to the GUI unchanged.
         command = self.template()
         managed = str(self.root / "launcher root")
@@ -193,7 +193,7 @@ class Launcher(unittest.TestCase):
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_appimage_apprun_starts_the_profile(self):
-        appdir = self.root / "CADCraft.AppDir"
+        appdir = self.root / "CadMason.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
         shutil.copy(self.real, appdir / "usr/bin" / "cadcraft")
         apprun = self.launcher("AppRun", heredoc(LINUX / "package.sh", "APPRUN", "$APPDIR/usr/bin/cadcraft"))
@@ -202,7 +202,7 @@ class Launcher(unittest.TestCase):
         self.assert_starts_the_profile(appdir / "AppRun", {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_appimage_apprun_runs_the_cli_in_the_profile(self):
-        appdir = self.root / "CADCraft.AppDir"
+        appdir = self.root / "CadMason.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
         shutil.copy(self.real, appdir / "usr/bin" / "cadcraft")
         apprun = self.launcher("AppRun", heredoc(LINUX / "package.sh", "APPRUN", "$APPDIR/usr/bin/cadcraft"))

@@ -78,7 +78,7 @@ impl Default for Agents {
             other_window: false,
             looked: None,
             look_every: LOOK_EVERY,
-            app: format!("CADCraft {}", cadcraft_engine::build_version()),
+            app: format!("CadMason {}", cadcraft_engine::build_version()),
             page_tainted: false,
             page_frame: None,
         }
@@ -95,7 +95,7 @@ impl Agents {
             switch: Some(switch),
             settings_dir,
             settings,
-            default_folder: craft_control::agents::default_folder("CADCraft"),
+            default_folder: craft_control::agents::default_folder("CadMason"),
             ..Agents::default()
         }
     }
@@ -128,7 +128,7 @@ impl Agents {
             status.port = Some(port);
         } else if self.other_window && status.port.is_none() {
             status.problem =
-                Some(LinkProblem::App("Another CADCraft window takes the agents; this one takes over when that window closes.".to_string()));
+                Some(LinkProblem::App("Another CadMason window takes the agents; this one takes over when that window closes.".to_string()));
         }
         status
     }
@@ -162,13 +162,13 @@ impl Agents {
         }
         if cadcraft_engine::file_access::current().is_some() {
             return Err(
-                "The AI Agents settings can't be saved while an AI agent's work is running in CADCraft; save them again once it has finished"
+                "The AI Agents settings can't be saved while an AI agent's work is running in CadMason; save them again once it has finished"
                     .to_string(),
             );
         }
         let saved = match &self.settings_dir {
             Some(dir) => agent_settings::save(dir, &settings).map_err(|e| format!("couldn't save the agent settings: {e}")),
-            None => Err("couldn't save the agent settings: CADCraft has no settings folder".to_string()),
+            None => Err("couldn't save the agent settings: CadMason has no settings folder".to_string()),
         };
         self.settings = settings;
         saved
@@ -281,7 +281,7 @@ mod tests {
     fn the_link_follows_the_switch_and_hands_requests_to_the_app() {
         let dir = temp("switch");
         let ctx = egui::Context::default();
-        let link = AgentLink::new(Some(dir.clone()), "CADCraft test");
+        let link = AgentLink::new(Some(dir.clone()), "CadMason test");
         let mut agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone())).with_default_folder(Some(dir.join("agents")));
         assert!(agents.sync(&ctx).is_empty());
         let port = agents.status().port.expect("listening while the switch allows");
@@ -317,7 +317,7 @@ mod tests {
         let dir = temp("two-windows");
         let ctx = egui::Context::default();
         let window = || {
-            Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+            Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
                 .with_default_folder(Some(dir.join("agents")))
                 .look_every(Duration::ZERO)
         };
@@ -349,7 +349,7 @@ mod tests {
         let dir = temp("race");
         let ctx = egui::Context::default();
         let window = || {
-            Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+            Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
                 .with_default_folder(Some(dir.join("agents")))
                 .look_every(Duration::ZERO)
         };
@@ -376,7 +376,7 @@ mod tests {
         let dir = temp("schedule");
         let ctx = egui::Context::default();
         let every = Duration::from_secs(30);
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
             .with_default_folder(Some(dir.join("agents")))
             .look_every(every);
         // Idle frames first: a fresh context asks for a few of its own.
@@ -411,7 +411,7 @@ mod tests {
     #[test]
     fn a_tab_an_agent_used_saves_nothing_until_shown_afresh() {
         let dir = temp("taint");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
         let mut wider = agents.settings().clone();
         wider.read_root = "/".into();
         agents.page_shown(1);
@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn agents_cannot_change_the_agent_settings() {
         let dir = temp("refuse");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
         let mut wider = agents.settings().clone();
         wider.write_root = "/".into();
         let roots = AutomationRoots::none();
@@ -448,7 +448,7 @@ mod tests {
     #[test]
     fn without_the_flag_nothing_listens() {
         let dir = temp("no-flag");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CadMason test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
         agents.sync(&egui::Context::default());
         assert_eq!(agents.status().port, None);
         assert!(read_connection(&dir).unwrap().is_none());
@@ -465,7 +465,7 @@ mod tests {
         std::fs::create_dir_all(&inbox).unwrap();
         std::fs::create_dir_all(&other).unwrap();
         let ctx = egui::Context::default();
-        let link = AgentLink::new(Some(dir.clone()), "CADCraft test");
+        let link = AgentLink::new(Some(dir.clone()), "CadMason test");
         let mut agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone())).with_default_folder(Some(inbox.clone()));
         agents.sync(&ctx);
         let roots = agents.roots();

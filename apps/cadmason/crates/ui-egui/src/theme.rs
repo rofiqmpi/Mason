@@ -1121,7 +1121,7 @@ mod tests {
     fn an_unreadable_first_candidate_does_not_hide_the_next() {
         let dir = std::env::temp_dir().join(format!("cadcraft-theme-fonts-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (empty, good) = (dir.join("CadcraftEmptyTestFont.ttf"), dir.join("CadcraftGoodTestFont.ttf"));
+        let (empty, good) = (dir.join("CadMasonEmptyTestFont.ttf"), dir.join("CadMasonGoodTestFont.ttf"));
         std::fs::write(&empty, b"").unwrap();
         std::fs::write(&good, b"not empty").unwrap();
         let (e, g) = (empty.to_string_lossy().into_owned(), good.to_string_lossy().into_owned());

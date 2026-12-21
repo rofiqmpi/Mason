@@ -16,7 +16,7 @@ const STABLE_PACKAGE_ID: &str = "ai.storyteller.cadcraft";
 /// The app id of the nightly bundle (`packaging/linux/flatpak-bundle.sh`).
 const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.cadcraft.nightly";
 
-const STABLE_DIR_NAMES: &[&str] = &["CADCraft", "cadcraft"];
+const STABLE_DIR_NAMES: &[&str] = &["CadMason", "cadcraft"];
 const FORBIDDEN_ENV_VARS: &[&str] = &["CADCRAFT_CONFIG_DIR"];
 const PORTABLE_MARKERS: &[&str] = &[PORTABLE_MARKER];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["autosave", "logs", "support", "single-instance", "plotters", "crash-reports"];
@@ -29,7 +29,7 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with_env(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "CADCraft",
+        display_name: "CadMason",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: STABLE_PACKAGE_ID,
         nightly_package_id: NIGHTLY_PACKAGE_ID,
@@ -48,7 +48,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         // The MSI's per-machine install folder (`cadcraft.wxs`).
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(env, key) {
-                roots.push(base.join("ArtCraft").join("CADCraft"));
+                roots.push(base.join("Mason").join("CadMason"));
             }
         }
     }
@@ -66,9 +66,9 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.cadcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.cadcraft.savedState"));
-            roots.push(home.join("Applications/CADCraft.app"));
+            roots.push(home.join("Applications/CadMason.app"));
         }
-        roots.push(PathBuf::from("/Applications/CADCraft.app"));
+        roots.push(PathBuf::from("/Applications/CadMason.app"));
     }
     roots
 }
@@ -130,7 +130,7 @@ mod tests {
 
         let s = spec_with_env(|key| env.get(key).cloned());
         assert_eq!(s.app_id, APP_ID);
-        assert_eq!(s.display_name, "CADCraft");
+        assert_eq!(s.display_name, "CadMason");
         assert_eq!(s.stable_dir_names, STABLE_DIR_NAMES);
         assert_eq!(s.stable_package_id, STABLE_PACKAGE_ID);
         assert_eq!(s.nightly_package_id, NIGHTLY_PACKAGE_ID);
@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(s.folder_only_entries, FOLDER_ONLY_ENTRIES);
 
         #[cfg(target_os = "windows")]
-        assert!(s.extra_forbidden_roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\CADCraft")));
+        assert!(s.extra_forbidden_roots.contains(&PathBuf::from(r"C:\Program Files\Mason\CadMason")));
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/cadcraft")));
@@ -154,8 +154,8 @@ mod tests {
             assert!(
                 s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Saved Application State/ai.storyteller.cadcraft.savedState"))
             );
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/CADCraft.app")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/CADCraft.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/CadMason.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/CadMason.app")));
         }
     }
 

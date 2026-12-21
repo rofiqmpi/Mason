@@ -10,7 +10,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 fail() { echo "apprun-test: $*" >&2; exit 1; }
 
-APPDIR="$TMP/CADCraft.AppDir"
+APPDIR="$TMP/CadMason.AppDir"
 mkdir -p "$APPDIR/usr/bin"
 cp "$HERE/AppRun" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"

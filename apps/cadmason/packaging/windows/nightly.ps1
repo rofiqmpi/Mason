@@ -45,7 +45,7 @@ function Get-NightlySourceState([string] $RepositoryRoot) {
 }
 
 function Assert-NightlyFlavor([string] $ProductName, [string] $VersionOutput, [string] $ExpectedVersion) {
-  if ($ProductName -ne 'CADCraft Nightly' -or $VersionOutput -cne "CADCraft $ExpectedVersion (nightly-v1)") {
+  if ($ProductName -ne 'CadMason Nightly' -or $VersionOutput -cne "CadMason $ExpectedVersion (nightly-v1)") {
     throw 'the executable is not the compiled nightly-v1 flavor'
   }
 }
@@ -79,7 +79,7 @@ $Source = Get-NightlySourceState $Root
 Assert-NightlySource $Version $env:CADCRAFT_BUILD_SHA $env:CADCRAFT_BUILD_DATE $Source.Head $Source.Status
 $oldChannel = $env:CADCRAFT_BUILD_CHANNEL
 try {
-  # `build.rs` reads CADCRAFT_VERSION (already required above), not a PhotoCraft-style override.
+  # `build.rs` reads CADCRAFT_VERSION (already required above), not a PhotoMason-style override.
   $env:CADCRAFT_BUILD_CHANNEL = 'nightly-v1'
   $env:CADCRAFT_REQUIRE_WINRES = '1'
   $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
@@ -104,7 +104,7 @@ $VersionInfo = (Get-Item -LiteralPath $Exe).VersionInfo
 $ProductName = $VersionInfo.ProductName
 if ($VersionInfo.ProductVersion -cne $Version) { throw 'nightly PE ProductVersion differs from the feed identity' }
 # Check the embedded build flavor before invoking even the side-effect-free version query.
-if ($ProductName -ne 'CADCraft Nightly') { throw 'nightly executable is missing the embedded build flavor' }
+if ($ProductName -ne 'CadMason Nightly') { throw 'nightly executable is missing the embedded build flavor' }
 $VersionOutput = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'nightly --version query failed' }
 Assert-NightlyFlavor $ProductName $VersionOutput $Version

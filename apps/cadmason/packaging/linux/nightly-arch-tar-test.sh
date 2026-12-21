@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening CADCraft.
+# Validate the staged Arch launcher without building or opening CadMason.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
