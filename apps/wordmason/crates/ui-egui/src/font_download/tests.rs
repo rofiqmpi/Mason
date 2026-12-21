@@ -16,7 +16,7 @@ fn app(opened: bool) -> WordApp {
     a.session.run("format.font", &json!({"name": "Aptos"})).unwrap();
     a.session.run("text.insert", &json!({"text": "Lanterns"})).unwrap();
     a.session.run("text.newParagraph", &json!({})).unwrap();
-    a.session.run("format.font", &json!({"name": "Wordcraft Nowhere Face"})).unwrap();
+    a.session.run("format.font", &json!({"name": "WordMason Nowhere Face"})).unwrap();
     a.session.run("text.insert", &json!({"text": "Harbour"})).unwrap();
     if opened {
         a.session.path = Some("letter.docx".into());
@@ -113,7 +113,7 @@ fn the_box_comes_up_only_where_the_host_asked_for_it() {
 #[test]
 fn a_new_document_is_not_told_about() {
     let h = harness(app(false));
-    assert_eq!(shown(&h), None, "its fonts are WordCraft's choice");
+    assert_eq!(shown(&h), None, "its fonts are WordMason's choice");
 }
 
 #[test]
@@ -177,7 +177,7 @@ fn a_document_a_script_opened_is_not_told_about() {
 fn a_document_with_nothing_to_download_says_so_when_asked() {
     let mut a = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Lanterns")), crate::Services::default());
     a.session.run("select.all", &json!({})).unwrap();
-    a.session.run("format.font", &json!({"name": "Wordcraft Nowhere Face"})).unwrap();
+    a.session.run("format.font", &json!({"name": "WordMason Nowhere Face"})).unwrap();
     a.session.path = Some("letter.docx".into());
     a.tell_about_font_downloads();
     let mut h = harness(a);

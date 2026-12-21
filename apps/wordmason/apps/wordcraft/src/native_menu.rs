@@ -13,9 +13,9 @@ use serde_json::json;
 #[cfg(target_os = "macos")]
 use wordcraft_ui_egui::{WordApp, i18n};
 
-const APP_NAME: &str = "WordCraft";
-const ABOUT: &str = "About WordCraft";
-const QUIT: &str = "Quit WordCraft";
+const APP_NAME: &str = "WordMason";
+const ABOUT: &str = "About WordMason";
+const QUIT: &str = "Quit WordMason";
 
 /// Edit menu entries: `(command id, English label, default macOS chord)`.
 const EDIT_ITEMS: [Option<(&str, &str, Option<Chord>)>; 9] = [
@@ -223,7 +223,7 @@ pub(super) fn install(ctx: &egui::Context, app: &WordApp) -> Option<NativeMenu> 
     if let Some(menu) = &mut menu {
         menu.set_modal_rules(modal_rules(field));
     } else {
-        log::warn!("the WordCraft application menu could not be installed");
+        log::warn!("the WordMason application menu could not be installed");
     }
     menu
 }
@@ -284,13 +284,13 @@ impl craft::menu::Backend for FakeBackend {
 mod tests {
     use super::*;
 
-    /// The catalogs translate "About WordCraft" and have no "About {app}" row.
+    /// The catalogs translate "About WordMason" and have no "About {app}" row.
     #[test]
     fn about_shows_the_catalogs_translation() {
-        let translate = |s: &'static str| if s == "About WordCraft" { "Über WordCraft".to_owned() } else { s.to_owned() };
+        let translate = |s: &'static str| if s == "About WordMason" { "Über WordMason".to_owned() } else { s.to_owned() };
         let layout = layout(&translate);
         let about = layout.bar.items().into_iter().find(|item| item.role == Some(ItemRole::About)).unwrap();
-        assert_eq!(about.label, "Über WordCraft");
+        assert_eq!(about.label, "Über WordMason");
     }
 
     /// ⌘Q and the menu's Quit run `ui.quit`, which asks about unsaved documents; craft's built-in Quit only closes the root window (#8709).

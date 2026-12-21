@@ -38,7 +38,7 @@ use crate::{WordApp, i18n};
 /// The id the ArtCraft Launcher's app list names WordCraft by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "wordcraft";
 /// WordCraft's name in its default agent folder, `Documents/ArtCraft/Agents/WordCraft`.
-pub const AGENT_APP_NAME: &str = "WordCraft";
+pub const AGENT_APP_NAME: &str = "WordMason";
 /// The settings section and Options page the agent settings live in.
 pub const PAGE: &str = "integrations";
 
@@ -231,7 +231,7 @@ fn only_revoked(current: &Integrations, next: &Integrations) -> Integrations {
 fn consent_rows(on: &mut bool, ui: &mut egui::Ui, status: &AgentLinkStatus) {
     let saved = *on;
     Checkbox::new(Bind::bound(on)).label(Label::from(tl!("Let AI agents use this window"))).show(ui);
-    Text::new(tl!("AI apps on this computer connect through `wordcraft-cli mcp` given WordCraft's agent folders as its roots (Documents/ArtCraft/Agents/WordCraft, unless WordCraft's settings file names others), and open and save files only there."))
+    Text::new(tl!("AI apps on this computer connect through `wordcraft-cli mcp` given WordMason's agent folders as its roots (Documents/Mason/Agents/WordMason, unless WordMason's settings file names others), and open and save files only there."))
         .shade(Shade::Muted)
         .show(ui);
     if !saved {

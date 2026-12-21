@@ -212,7 +212,7 @@ fn the_interface_language_sets_the_language_of_new_documents() {
     for (pref, editing, name) in rows {
         let mut app = new_app(wordcraft_doc::Document::new());
         frame(&ctx, &mut app);
-        assert_eq!(app.session.editing_lang, None, "English interface: WordCraft's default, US English");
+        assert_eq!(app.session.editing_lang, None, "English interface: WordMason's default, US English");
         assert_eq!(app.session.doc.styles.default_chr.lang.as_deref(), Some("en-US"));
         app.run("ui.language", serde_json::json!({"value": pref})).unwrap();
         frame(&ctx, &mut app);
@@ -349,7 +349,7 @@ fn the_languages_offered_are_the_embedded_ones_of_the_list() {
         return;
     }
     let listed: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
-    assert_eq!(all, listed, "every language WordCraft lists has its catalog in craft-i18n");
+    assert_eq!(all, listed, "every language WordMason lists has its catalog in craft-i18n");
     assert!(Lang::from_code("pseudo").is_none(), "the pseudo locale is never a setting");
 }
 

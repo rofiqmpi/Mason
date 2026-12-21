@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/wordcraft-<version>-macos-$ARCH-nightly.zip   WordCraft Nightly.app, unsigned
+#   $DIST/wordcraft-<version>-macos-$ARCH-nightly.zip   WordMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -37,8 +37,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/WordCraft"
-chmod 755 "$APP/Contents/MacOS/WordCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/WordMason"
+chmod 755 "$APP/Contents/MacOS/WordMason"
 cp "$ROOT/assets/app-icon/wordcraft-nightly.icns" "$APP/Contents/Resources/wordcraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

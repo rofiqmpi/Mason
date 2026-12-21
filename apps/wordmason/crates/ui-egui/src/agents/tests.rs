@@ -33,7 +33,7 @@ impl Folder {
     }
 
     fn agent_folder(&self) -> PathBuf {
-        self.0.join("Agents").join("WordCraft")
+        self.0.join("Agents").join("WordMason")
     }
 }
 
@@ -46,7 +46,7 @@ impl Drop for Folder {
 /// An app whose agent link keeps its files in `dir`'s settings folder and whose default agent
 /// folder is in `dir`, with `switch` as the launcher's switch.
 fn linked(dir: &Folder, switch: AgentSwitch) -> WordApp {
-    let link = AgentLink::new(Some(dir.settings()), "WordCraft test");
+    let link = AgentLink::new(Some(dir.settings()), "WordMason test");
     let agents = Agents::new(link, switch).with_default_folder(Some(dir.agent_folder()));
     let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Services::default()).with_agents(agents);
     app.fonts_frames = 2;
@@ -56,7 +56,7 @@ fn linked(dir: &Folder, switch: AgentSwitch) -> WordApp {
 impl Agents {
     /// A confined link for ordinary UI passes without starting a server.
     pub(crate) fn confined_for_test() -> Self {
-        let mut agents = Self::new(AgentLink::new(None, "WordCraft test"), AgentSwitch::fixed(true, true));
+        let mut agents = Self::new(AgentLink::new(None, "WordMason test"), AgentSwitch::fixed(true, true));
         agents.roots = Some(AutomationRoots::none());
         agents
     }
@@ -89,7 +89,7 @@ fn the_launcher_switch_starts_and_stops_the_agent_link() {
     assert!(on.is_some() && app.control.is_some(), "on in the launcher: the link serves");
     assert!(dir.settings().join(CONNECTION_FILE).is_file(), "and says where");
     let roots = app.agent_roots().expect("agent requests are confined");
-    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordCraft")), "to the agent folder");
+    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordMason")), "to the agent folder");
     app.sync_agents(&ctx);
     assert_eq!(port(&app), on, "no change, no restart");
     assert_eq!(app.agent_link_json()["port"], json!(on));
@@ -122,9 +122,9 @@ fn without_the_flag_the_persons_consent_starts_and_stops_the_agent_link() {
     app.ui.integrations.connect_agents = true;
     app.sync_agents(&ctx);
     assert!(port(&app).is_some() && app.control.is_some(), "let in: the link serves");
-    assert!(find_window(&dir.settings(), "WordCraft").unwrap().is_some(), "and `wordcraft-cli mcp` finds it");
+    assert!(find_window(&dir.settings(), "WordMason").unwrap().is_some(), "and `wordcraft-cli mcp` finds it");
     let roots = app.agent_roots().expect("agent requests are confined");
-    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordCraft")), "to the agent folder");
+    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordMason")), "to the agent folder");
 
     app.ui.integrations.connect_agents = false;
     app.sync_agents(&ctx);
@@ -145,7 +145,7 @@ fn an_agent_saves_inside_its_folder_and_is_refused_outside() {
     let ctx = crate::test_harness::context();
     let mut app = linked(&dir, AgentSwitch::fixed(true, true));
     app.sync_agents(&ctx);
-    let window = find_window(&dir.settings(), "WordCraft").unwrap().expect("the window accepts agents");
+    let window = find_window(&dir.settings(), "WordMason").unwrap().expect("the window accepts agents");
     let addr = window.addr().parse().unwrap();
     let token = window.token.clone();
     let inside = dir.agent_folder().join("inside.docx");

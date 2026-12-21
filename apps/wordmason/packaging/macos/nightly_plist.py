@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="WordCraft Nightly",
-        CFBundleName="WordCraft Nightly",
+        CFBundleDisplayName="WordMason Nightly",
+        CFBundleName="WordMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="WordCraft",
+        CFBundleExecutable="WordMason",
         CFBundleIconFile="wordcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        WordCraftVersion=version,
-        WordCraftBuildCommit=commit,
+        WordMasonVersion=version,
+        WordMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

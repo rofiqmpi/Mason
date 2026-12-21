@@ -58,7 +58,7 @@ trap cleanup EXIT
 # ---- identity: import-cert.sh, into this run's private directory ------------------------------
 # An empty GITHUB_ENV makes it print the identity instead of exporting it to later steps. It keeps
 # its own private folder under RUNNER_TEMP and names the keychain it made; that path must stay
-# inside this work directory (this app's script differs from PhotoCraft's in that layout).
+# inside this work directory (this app's script differs from PhotoMason's in that layout).
 imported="$(GITHUB_ENV='' RUNNER_TEMP="$WORK" bash "$HERE/import-cert.sh")"
 IDENTITY="$(sed -n 's/^MACOS_SIGN_IDENTITY=//p' <<<"$imported")"
 MACOS_KEYCHAIN="$(sed -n 's/^MACOS_KEYCHAIN=//p' <<<"$imported")"
@@ -67,7 +67,7 @@ MACOS_KEYCHAIN="$(sed -n 's/^MACOS_KEYCHAIN=//p' <<<"$imported")"
   || mac_nightly_die 'import-cert.sh did not make its keychain inside this run private directory'
 mac_nightly_identity_is_team "$(security find-identity -v -p codesigning "$MACOS_KEYCHAIN" | grep -F " $IDENTITY " || true)" "$IDENTITY" "$APPLE_TEAM_ID" \
   || mac_nightly_die "the imported identity is not a Developer ID Application of team $APPLE_TEAM_ID"
-echo "==> WordCraft Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
+echo "==> WordMason Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
 
 # ---- the unsigned bundle ---------------------------------------------------------------------------
 mac_nightly_check_zip_entries "$INPUT"
@@ -116,7 +116,7 @@ staple() {
 }
 
 # Inside-out: the executable, then the bundle (no --deep on the final signature).
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/WordCraft"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/WordMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 ditto -c -k --keepParent "$APP" "$WORK/notarize.zip"

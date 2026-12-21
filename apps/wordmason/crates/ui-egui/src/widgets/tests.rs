@@ -222,7 +222,7 @@ fn drawn_buttons_fade_in_on_hover_and_darken_while_pressed() {
 #[test]
 fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
     const RECENT: &str = "Source Serif 4";
-    const MISSING: &str = "Wordcraft Missing Face";
+    const MISSING: &str = "WordMason Missing Face";
 
     let files = Arc::new(ScriptedFiles::held());
     let host = Host::builder(crate::APP).files(files.clone()).build();
@@ -353,7 +353,7 @@ fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
         }
         scroll_down(&mut h);
     }
-    assert!(h.query_by_role_and_label(Role::TreeItem, "Add Font…").is_some(), "expected WordCraft's Add Font… action row in font_box's cleared list");
+    assert!(h.query_by_role_and_label(Role::TreeItem, "Add Font…").is_some(), "expected WordMason's Add Font… action row in font_box's cleared list");
     scroll_down(&mut h);
     let rows = visible_rows(&h);
     assert!(rows.len() >= 2, "expected font families above Add Font… in the list, got {rows:?}");
