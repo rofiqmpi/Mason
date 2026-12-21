@@ -158,11 +158,11 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
     // `--connect` works inside the folders the window keeps agents to, which it enforces itself.
     if let Some(port) = &a.connect {
         let port: u16 = port.parse().map_err(|_| {
-            CliError::Engine(format!("--connect {port}: expected the port DesignCraft serves agents on (Preferences › AI Agents › Control Port)"))
+            CliError::Engine(format!("--connect {port}: expected the port DesignMason serves agents on (Preferences › AI Agents › Control Port)"))
         })?;
         let dir = designcraft_engine::profile::settings_dir().ok_or_else(|| {
             CliError::Engine(format!(
-                "DesignCraft has no settings folder here, so the window that takes agents on port {port} and its agent folders can't be found"
+                "DesignMason has no settings folder here, so the window that takes agents on port {port} and its agent folders can't be found"
             ))
         })?;
         let default = craft_control::agents::default_folder(agents::APP_NAME);
@@ -196,12 +196,12 @@ fn mcp(a: &McpArgs, io: &mut Io) -> Result<(), CliError> {
             // A `--sample` session is headless by choice: the closed-app choice has nothing to decide.
             if let Some(choice) = a.when_closed.filter(|c| !a.sample && *c != craft_control::agents::WhenAppClosed::Headless) {
                 return Err(CliError::Engine(format!(
-                    "--when-closed {}: DesignCraft has no settings folder here, so the open window can't be found or started; use --headless",
+                    "--when-closed {}: DesignMason has no settings folder here, so the open window can't be found or started; use --headless",
                     choice.name()
                 )));
             }
             if !(a.headless || a.sample) {
-                errln!(io, "designcraft-cli: DesignCraft has no settings folder here, so the open window can't be found; working headless");
+                errln!(io, "designcraft-cli: DesignMason has no settings folder here, so the open window can't be found; working headless");
             }
             let mut h = Headless::with_document();
             // `--sample` is the operator's own choice, made before the roots come into force.

@@ -244,7 +244,7 @@ fn agent_settings(app: &mut DesignApp, p: &Value) -> Result<Value, String> {
     }
     match app.agents_mut() {
         Some(agents) => agents.command(p),
-        None => Err("this window doesn't take agents: the ArtCraft Launcher lets agents into a Stable DesignCraft window".into()),
+        None => Err("this window doesn't take agents: the Mason Launcher lets agents into a Stable DesignMason window".into()),
     }
 }
 

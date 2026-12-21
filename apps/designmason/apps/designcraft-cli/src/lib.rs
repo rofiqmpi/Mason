@@ -57,7 +57,7 @@ where
         let arg = arg.to_string_lossy();
         arg == "--launch-profile" || arg == "--profile-root" || arg.starts_with("--launch-profile=") || arg.starts_with("--profile-root=")
     }) {
-        let _ = writeln!(err, "error: nightly-v1 is supported only by the DesignCraft desktop launcher protocol");
+        let _ = writeln!(err, "error: nightly-v1 is supported only by the DesignMason desktop launcher protocol");
         return 2;
     }
     // Help and the version (`help`, `-h`, `<subcommand> --help`, `-V`) come back as errors too.

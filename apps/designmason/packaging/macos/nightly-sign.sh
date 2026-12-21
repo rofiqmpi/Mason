@@ -68,7 +68,7 @@ KEYCHAIN="$(sed -n 's/^MACOS_KEYCHAIN=//p' <<<"$imported")"
   || mac_nightly_die 'import-cert.sh did not keep its keychain in this run'
 mac_nightly_identity_is_team "$(security find-identity -v -p codesigning "$KEYCHAIN" | grep -F " $IDENTITY " || true)" "$IDENTITY" "$APPLE_TEAM_ID" \
   || mac_nightly_die "the imported identity is not a Developer ID Application of team $APPLE_TEAM_ID"
-echo "==> DesignCraft Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
+echo "==> DesignMason Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
 
 # ---- the unsigned bundle ---------------------------------------------------------------------------
 mac_nightly_check_zip_entries "$INPUT"
@@ -117,7 +117,7 @@ staple() {
 }
 
 # Inside-out: the executable, then the bundle (no --deep on the final signature).
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/DesignCraft"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/DesignMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 ditto -c -k --keepParent "$APP" "$WORK/notarize.zip"

@@ -1,8 +1,8 @@
 ---
 title: Troubleshooting
-description: Fixes for common DesignCraft problems.
+description: Fixes for common DesignMason problems.
 order: 30
 ---
 
-- [DesignCraft closes right after it starts](app-closes-at-start.md)
+- [DesignMason closes right after it starts](app-closes-at-start.md)
 - [Report a problem](get-help.md)

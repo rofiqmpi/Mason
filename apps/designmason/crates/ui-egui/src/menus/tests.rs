@@ -4073,7 +4073,7 @@ fn an_appearance_row_shows_its_theme_in_its_mode_and_takes_the_check() {
             _ => None,
         })
         .expect("a dark row for another theme");
-    assert_eq!(params["scope"], "app", "a menu pick is DesignCraft's own");
+    assert_eq!(params["scope"], "app", "a menu pick is DesignMason's own");
     let suite = app.appearance.client().accepted().suite.clone();
     app.run("window.theme", params.clone()).expect("the row runs");
     let look = app.appearance.look().clone();

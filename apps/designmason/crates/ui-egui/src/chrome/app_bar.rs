@@ -406,8 +406,8 @@ mod framework {
         let lang = app.ui.language.clone();
         let tr = |s: &str| crate::i18n::tr(&lang, s).to_string();
         let title = match app.session.active() {
-            Some(d) => (format!("DesignCraft — {}", crate::rtl::isolate(&d.title())), d.is_dirty()),
-            None => ("DesignCraft".to_string(), false),
+            Some(d) => (format!("DesignMason — {}", crate::rtl::isolate(&d.title())), d.is_dirty()),
+            None => ("DesignMason".to_string(), false),
         };
         let title = if title.1 { Title::unsaved(title.0) } else { Title::new(title.0) };
         let native_menu = app.native_menu;

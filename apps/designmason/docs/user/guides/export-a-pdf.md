@@ -1,6 +1,6 @@
 ---
 title: Export a PDF
-description: Export your DesignCraft document as a PDF for desktop printing, a print shop, screen or archive.
+description: Export your DesignMason document as a PDF for desktop printing, a print shop, screen or archive.
 order: 40
 verified: 0.22.0
 ---
@@ -34,7 +34,7 @@ Picking a preset fills in the other settings. Changing any setting by hand switc
 
 In the image columns, the values are the resolution that images are downsampled to (**Bicubic**, for images above 1.5 times that resolution), then **Compression:** and **Image Quality:**.
 
-Every preset except **PDF/X-1a:2003** keeps transparency live; PDF/X-1a:2003 flattens it at high resolution. DesignCraft remembers your last settings for next time.
+Every preset except **PDF/X-1a:2003** keeps transparency live; PDF/X-1a:2003 flattens it at high resolution. DesignMason remembers your last settings for next time.
 
 ## Other exports
 

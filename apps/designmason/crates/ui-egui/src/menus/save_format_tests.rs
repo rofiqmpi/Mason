@@ -14,7 +14,7 @@ fn choosing_idml_makes_save_suggest_and_write_idml() {
     // Preferences › File Handling: InDesign Markup.
     app.run("app.preferences", json!({})).unwrap();
     let d = app.ui.dialog.as_mut().unwrap();
-    assert_eq!(d.fields["saveFormat"], "designcraft", "DesignCraft's own format by default");
+    assert_eq!(d.fields["saveFormat"], "designcraft", "DesignMason's own format by default");
     d.fields.insert("saveFormat".into(), json!("idml"));
     crate::dialogs::confirm(&mut app).unwrap();
     assert_eq!(app.session.prefs.save_format, designcraft_engine::SaveFormat::Idml);
@@ -181,7 +181,7 @@ fn an_idml_save_that_would_lose_notes_asks_first() {
     answer_with(&mut app, &native);
     app.run("app.save", json!({})).unwrap();
     assert_eq!(app.ui.dialog.as_ref().map(|d| d.id.as_str()), Some("idmlLoss"));
-    app.ui.dialog.as_mut().unwrap().fields.insert("asDesigncraft".into(), json!(true));
+    app.ui.dialog.as_mut().unwrap().fields.insert("asDesignMason".into(), json!(true));
     crate::dialogs::confirm(&mut app).unwrap();
     app.settle_dialogs();
     assert_eq!(std::fs::read(&idml).unwrap(), before, "the IDML file is untouched");
@@ -215,7 +215,7 @@ fn a_download_that_would_lose_notes_asks_first() {
     document_with_a_note(&mut app, &title);
     app.run("app.save", json!({})).unwrap();
     assert!(got.lock().unwrap().is_empty(), "nothing downloaded before the answer");
-    app.ui.dialog.as_mut().unwrap().fields.insert("asDesigncraft".into(), json!(true));
+    app.ui.dialog.as_mut().unwrap().fields.insert("asDesignMason".into(), json!(true));
     crate::dialogs::confirm(&mut app).unwrap();
     let got = got.lock().unwrap();
     let [(name, bytes)] = got.as_slice() else { panic!("one download: {:?}", got.len()) };
@@ -242,7 +242,7 @@ fn dont_ask_again_holds_for_the_document_in_this_session() {
     // Ticked, but Save as DesignCraft… chosen: it doesn't count.
     let d = app.ui.dialog.as_mut().expect("asked again");
     d.fields.insert("dontAskAgain".into(), json!(true));
-    d.fields.insert("asDesigncraft".into(), json!(true));
+    d.fields.insert("asDesignMason".into(), json!(true));
     answer_with(&mut app, &dir.path().join("Notes.designcraft"));
     crate::dialogs::confirm(&mut app).unwrap();
     app.settle_dialogs();

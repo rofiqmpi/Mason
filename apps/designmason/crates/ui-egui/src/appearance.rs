@@ -741,7 +741,7 @@ impl Appearance {
         self.client().app_view(&self.app).own
     }
 
-    /// What the look change away from the group says, once: the theme's name and the variant shown ("Theme: ArtCraft,
+    /// What the look change away from the group says, once: the theme's name and the variant shown ("Theme: Mason,
     /// Dark" once translated).
     pub fn take_announcement(&mut self) -> Option<(String, Mode)> {
         self.announcement.take()
@@ -836,7 +836,7 @@ impl Appearance {
                     self.sync(record, self.system);
                     Ok(())
                 }
-                Scope::Suite => Err("a theme is needed; `theme: null` clears DesignCraft's own choice with `scope: \"app\"`".to_owned()),
+                Scope::Suite => Err("a theme is needed; `theme: null` clears DesignMason's own choice with `scope: \"app\"`".to_owned()),
             };
         };
         let given_mode = mode.map(parse_mode).transpose()?;
@@ -1148,7 +1148,7 @@ mod tests {
         let after = crate::theme::Tokens::get(&ctx);
         assert!(before.dark && !after.dark, "the next frame shows the light mode");
         assert_ne!(before.panel, after.panel);
-        assert_eq!(app.ui.theme.appearance_mode.as_deref(), Some("light"), "DesignCraft's record follows the suite");
+        assert_eq!(app.ui.theme.appearance_mode.as_deref(), Some("light"), "DesignMason's record follows the suite");
     }
 
     #[test]
@@ -1171,8 +1171,8 @@ mod tests {
         let suite = app.appearance.client().accepted().suite.clone();
         let suite_look = app.appearance.look().clone();
 
-        app.run("window.theme", json!({"theme": PRO, "scope": "app"})).expect("DesignCraft's own pick");
-        assert_ne!(app.appearance.look().theme, suite_look.theme, "DesignCraft shows its own theme");
+        app.run("window.theme", json!({"theme": PRO, "scope": "app"})).expect("DesignMason's own pick");
+        assert_ne!(app.appearance.look().theme, suite_look.theme, "DesignMason shows its own theme");
         assert_eq!(app.appearance.client().accepted().suite, suite, "the suite keeps its choice");
         let report = app.run("window.appearance", json!({})).expect("a report");
         assert_eq!(report["applies"], "app");
@@ -1187,12 +1187,12 @@ mod tests {
     #[test]
     fn a_pick_without_scope_goes_to_designcrafts_own_choice_while_it_is_on() {
         let mut app = app();
-        app.run("window.theme", json!({"theme": "craft.graphite", "scope": "app"})).expect("DesignCraft's own pick");
+        app.run("window.theme", json!({"theme": "craft.graphite", "scope": "app"})).expect("DesignMason's own pick");
         let suite = app.appearance.client().accepted().suite.clone();
         let own_look = app.appearance.look().clone();
 
         app.run("window.theme", json!({"theme": PRO})).expect("a pick without scope");
-        assert_ne!(app.appearance.look().theme, own_look.theme, "DesignCraft shows the pick");
+        assert_ne!(app.appearance.look().theme, own_look.theme, "DesignMason shows the pick");
         assert_eq!(app.appearance.client().accepted().suite, suite, "the suite keeps its choice");
     }
 
@@ -1224,7 +1224,7 @@ mod tests {
     #[test]
     fn a_contrast_without_scope_reaches_designcrafts_own_contrast_once_it_has_one() {
         let mut app = app();
-        app.run("window.contrast", json!({"contrast": "high", "scope": "app"})).expect("DesignCraft's own contrast");
+        app.run("window.contrast", json!({"contrast": "high", "scope": "app"})).expect("DesignMason's own contrast");
         assert!(app.appearance.high_contrast_chosen());
         app.run("window.contrast", json!({"contrast": "toggle"})).expect("toggle");
         assert!(!app.appearance.high_contrast_chosen(), "the toggle changes the contrast that shows");
@@ -1283,9 +1283,9 @@ mod tests {
         page_picks_dark(&mut app, PRO, Target::ThisApp);
         app.appearance.commit_draft(&mut app.ui.theme);
         assert_eq!(app.appearance.client().accepted().suite, suite, "for this app the suite is unchanged");
-        assert_eq!(app.appearance.look().theme.as_str(), PRO, "DesignCraft shows its own pick");
+        assert_eq!(app.appearance.look().theme.as_str(), PRO, "DesignMason shows its own pick");
         let own = app.appearance.client().accepted().entry(&StoreScope::App(designcraft()));
-        assert_eq!(own.theme_dark.as_ref().map(ThemeId::as_str), Some(PRO), "the suite keeps DesignCraft's own choice");
+        assert_eq!(own.theme_dark.as_ref().map(ThemeId::as_str), Some(PRO), "the suite keeps DesignMason's own choice");
         assert!(app.appearance.own_on());
     }
 
@@ -1296,7 +1296,7 @@ mod tests {
         let mut appearance = Appearance::memory();
         appearance.sync(&mut ui.theme, SystemAppearance::default());
         let own = appearance.client().accepted().entry(&StoreScope::App(designcraft()));
-        assert_eq!(own.theme_dark.as_ref().map(ThemeId::as_str), Some("craft.graphite"), "the own theme is DesignCraft's entry");
+        assert_eq!(own.theme_dark.as_ref().map(ThemeId::as_str), Some("craft.graphite"), "the own theme is DesignMason's entry");
         assert!(appearance.client().accepted().suite.is_empty(), "the suite's own choice is left alone");
         assert!(appearance.client().accepted().favorites.contains(&theme_id(PRO)), "the favourite is the suite's");
         assert_eq!(appearance.look().theme.as_str(), "craft.graphite");

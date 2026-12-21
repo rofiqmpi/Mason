@@ -3,34 +3,34 @@
   <?ifndef HasCraftFontLicences ?>
   <?define HasCraftFontLicences=0 ?>
   <?endif?>
-  <Package Name="DesignCraft" Manufacturer="Learning Machines LLC" Version="$(var.Version)" UpgradeCode="49E87D30-BB68-4896-AA1D-F45C833CFC3C" Scope="perUserOrMachine" Compressed="yes" Language="1033">
-    <SummaryInformation Description="DesignCraft page layout and publishing" Manufacturer="Learning Machines LLC" />
+  <Package Name="DesignMason" Manufacturer="Mason" Version="$(var.Version)" UpgradeCode="86D84EA2-3E4C-548D-9B93-DBB367AED25D" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="DesignMason page layout and publishing" Manufacturer="Mason" />
     <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
-    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of DesignCraft is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of DesignMason is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <Icon Id="DesigncraftIcon.ico" SourceFile="$(var.IconPath)" />
-    <Property Id="ARPPRODUCTICON" Value="DesigncraftIcon.ico" />
-    <Property Id="ARPURLINFOABOUT" Value="https://getartcraft.com/apps/designcraft" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://getartcraft.com/apps/designcraft" />
-    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+    <Icon Id="DesignMasonIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="DesignMasonIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rofiqmpi" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/rofiqmpi" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/rofiqmpi" />
 
     <!-- Shared native setup UI, including install/uninstall completion. -->
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="ArtCraft">
-        <Directory Id="INSTALLFOLDER" Name="DesignCraft" />
+      <Directory Id="CraftSuiteFolder" Name="Mason">
+        <Directory Id="INSTALLFOLDER" Name="DesignMason" />
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
 
-    <Feature Id="Main" Title="DesignCraft" Level="1">
+    <Feature Id="Main" Title="DesignMason" Level="1">
       <?if $(var.HasCraftFontLicences) = 1 ?>
       <ComponentGroupRef Id="CraftFontLicences" />
       <?endif?>
-      <ComponentGroupRef Id="DesigncraftFiles" />
+      <ComponentGroupRef Id="DesignMasonFiles" />
       <ComponentGroupRef Id="CraftInstallerSettings" />
     </Feature>
     <!-- Shared full UI; app installation policy remains below. -->
@@ -43,37 +43,37 @@
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
     <?endif?>
-    <ComponentGroup Id="DesigncraftFiles" Directory="INSTALLFOLDER">
-      <Component Id="DesigncraftNotice">
-        <File Id="DesigncraftNoticeFile" Source="$(var.BinDir)\NOTICE" KeyPath="yes" />
+    <ComponentGroup Id="DesignMasonFiles" Directory="INSTALLFOLDER">
+      <Component Id="DesignMasonNotice">
+        <File Id="DesignMasonNoticeFile" Source="$(var.BinDir)\NOTICE" KeyPath="yes" />
       </Component>
-      <Component Id="DesigncraftApp" Guid="DE018EF3-EE87-4E36-9F76-0B7B060A195E">
-        <File Id="DesigncraftExe" Source="$(var.BinDir)\designcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DesignCraft" Description="DesignCraft page layout and publishing" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="DesigncraftIcon.ico" IconIndex="0" />
+      <Component Id="DesignMasonApp" Guid="DE018EF3-EE87-4E36-9F76-0B7B060A195E">
+        <File Id="DesignMasonExe" Source="$(var.BinDir)\designcraft.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DesignMason" Description="DesignMason page layout and publishing" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="DesignMasonIcon.ico" IconIndex="0" />
         </File>
 
-        <!-- .designcraft: DesignCraft's own format; DesignCraft is its default app. -->
-        <ProgId Id="Designcraft.Document" Description="DesignCraft Document" Icon="DesigncraftExe" IconIndex="0">
+        <!-- .designcraft: DesignMason's own format; DesignMason is its default app. -->
+        <ProgId Id="DesignMason.Document" Description="DesignMason Document" Icon="DesignMasonExe" IconIndex="0">
           <Extension Id="designcraft" ContentType="application/x-designcraft">
-            <Verb Id="open" Command="Open" TargetFile="DesigncraftExe" Argument="&quot;%1&quot;" />
+            <Verb Id="open" Command="Open" TargetFile="DesignMasonExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
         <!-- IDML: offered under "Open with", never forced as the default. -->
-        <ProgId Id="Designcraft.Idml" Description="IDML Document" Icon="DesigncraftExe" IconIndex="0" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Designcraft.Idml\shell\open\command" Value="&quot;[#DesigncraftExe]&quot; &quot;%1&quot;" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\.idml\OpenWithProgids" Name="Designcraft.Idml" Value="" Type="string" />
+        <ProgId Id="DesignMason.Idml" Description="IDML Document" Icon="DesignMasonExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\DesignMason.Idml\shell\open\command" Value="&quot;[#DesignMasonExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.idml\OpenWithProgids" Name="DesignMason.Idml" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "designcraft"). -->
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe" Name="FriendlyAppName" Value="DesignCraft" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\shell\open\command" Value="&quot;[#DesigncraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe" Name="FriendlyAppName" Value="DesignMason" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\shell\open\command" Value="&quot;[#DesignMasonExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".designcraft" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".idml" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\designcraft.exe" Value="[#DesigncraftExe]" Type="string" />
-      <RegistryValue Root="HKMU" Key="Software\DesignCraft" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\designcraft.exe" Value="[#DesignMasonExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\DesignMason" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
 
-      <Component Id="DesigncraftCli">
-        <File Id="DesigncraftCliExe" Source="$(var.BinDir)\designcraft-cli.exe" KeyPath="yes" />
+      <Component Id="DesignMasonCli">
+        <File Id="DesignMasonCliExe" Source="$(var.BinDir)\designcraft-cli.exe" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>

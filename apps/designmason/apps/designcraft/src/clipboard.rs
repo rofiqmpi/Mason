@@ -27,7 +27,7 @@ use designcraft_engine::cmd::ClipboardFormats;
 use designcraft_ui_egui::ClipboardImage;
 
 /// DesignCraft's own clipboard flavour: another DesignCraft pastes the copy exactly.
-pub static PRIVATE: ClipFormat = ClipFormat { mime: PRIVATE_MIME, macos: "com.storytold.designcraft.clip.v1", windows: "DesignCraft Clip v1" };
+pub static PRIVATE: ClipFormat = ClipFormat { mime: PRIVATE_MIME, macos: "com.storytold.designcraft.clip.v1", windows: "DesignMason Clip v1" };
 
 /// The largest image, PDF or EPS Paste reads from the clipboard or a copied file list, in bytes: the most
 /// Paste takes.

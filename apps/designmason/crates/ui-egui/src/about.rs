@@ -8,22 +8,22 @@ use serde_json::json;
 
 use crate::DesignApp;
 
-/// ArtCraft brand blue (from `docs/brand/artcraft-mark.svg`).
-pub const BRAND: Color32 = Color32::from_rgb(0x4e, 0x7b, 0xfb);
+/// Mason brand teal (DesignMason tile colour).
+pub const BRAND: Color32 = Color32::from_rgb(0x0d, 0x94, 0x88);
 /// Discord's brand colour, used for the "Join our Discord" buttons (colour only; no Discord artwork).
 pub const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xf2);
 
-/// The ArtCraft mark outline (viewBox -10 -19.42 136.34 136.34), from `docs/brand/artcraft-mark.svg`.
-const MARK_PATH: &str = "M104.28,49.49L81.55,0h-31.23l-3.17,4.76L14.75,53.63,0,75.85l21.55,21.55,63.79-36.94,16.99,37.04,14.01-21.74-12.06-26.27ZM32.89,65.66l32.42-48.87,10.91,23.77-43.32,25.09Z";
+/// The Mason "M" mark outline (viewBox -10 -19.42 136.34 136.34).
+const MARK_PATH: &str = "M0,97L0,0h20l38,55L96,0h20v97H92V38L58,88L24,38v59Z";
 
 /// The other ArtCraft apps (app-page slug, name, what it is) — same list as the README.
 pub const SIBLINGS: &[(&str, &str, &str)] = &[
-    ("photocraft", "PhotoCraft", "image editing"),
-    ("vectorcraft", "VectorCraft", "vector illustration"),
-    ("filmcraft", "FilmCraft", "video editing, color and sound"),
-    ("lightcraft", "LightCraft", "photo library and raw development"),
-    ("pdfcraft", "PdfCraft", "reading, organizing and protecting PDFs"),
-    ("effectcraft", "EffectCraft", "motion graphics and visual effects"),
+    ("photocraft", "PhotoMason", "image editing"),
+    ("vectorcraft", "VectorMason", "vector illustration"),
+    ("filmcraft", "FilmMason", "video editing, color and sound"),
+    ("lightcraft", "LightMason", "photo library and raw development"),
+    ("pdfcraft", "PdfMason", "reading, organizing and protecting PDFs"),
+    ("effectcraft", "EffectMason", "motion graphics and visual effects"),
 ];
 
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
@@ -34,7 +34,7 @@ pub fn paint_mark_in(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, c
     use designcraft_render::vello_cpu::{self, kurbo, peniko};
     let ppp = ctx.pixels_per_point();
     let px = ((rect.width().min(rect.height()) * ppp).round() as u32).clamp(8, 1024);
-    let key = egui::Id::unique(("artcraft_mark", px, color.to_array()));
+    let key = egui::Id::unique(("mason_mark", px, color.to_array()));
     let tex: Option<egui::TextureHandle> = ctx.data(|d| d.get_temp(key));
     let tex = tex.unwrap_or_else(|| {
         let mut rc = vello_cpu::RenderContext::new_with(px as u16, px as u16, vello_cpu::RenderSettings { num_threads: 0, ..Default::default() });
@@ -50,7 +50,7 @@ pub fn paint_mark_in(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, c
         let mut res = vello_cpu::Resources::new();
         rc.render(&mut pm, &mut res);
         let ci = egui::ColorImage::from_rgba_premultiplied([px as usize, px as usize], pm.data_as_u8_slice());
-        let t = crate::widgets::load_texture(ctx, "artcraft_mark", ci, egui::TextureOptions::LINEAR);
+        let t = crate::widgets::load_texture(ctx, "mason_mark", ci, egui::TextureOptions::LINEAR);
         ctx.data_mut(|d| d.insert_temp(key, t.clone()));
         t
     });
@@ -137,7 +137,7 @@ mod framework {
         let mut next_tab = tab;
         let own = crate::dialogs::framework::own_windows(app);
         let shown = egui::Area::new(egui::Id::unique("about_framework_host")).order(egui::Order::Foreground).show(ctx, |ui| {
-            let dialog = FrameworkDialog::new(tr("About DesignCraft"))
+            let dialog = FrameworkDialog::new(tr("About DesignMason"))
                 .id_salt("about_dialog")
                 .opened(Bind::bound(&mut opened))
                 .backdrop(Backdrop::None)
@@ -153,7 +153,7 @@ mod framework {
                 .show(ui, |ui, _| {
                     Stack::new().id_salt("about").fill_width().show(ui, |ui, _| {
                         let entries: Vec<Entry<String>> = ABOUT_TABS.iter().enumerate().map(|(i, l)| Entry::new(i.to_string(), tr(l))).collect();
-                        let out = Segmented::new(tr("About DesignCraft"), Bind::given(tab.to_string()), &entries).id_salt("about_tabs").show(ui);
+                        let out = Segmented::new(tr("About DesignMason"), Bind::given(tab.to_string()), &entries).id_salt("about_tabs").show(ui);
                         if let Some(picked) = out.events.committed().and_then(|v| v.parse::<u8>().ok()) {
                             next_tab = picked;
                         }
@@ -185,7 +185,7 @@ mod framework {
         // The channel's own name and version: DesignCraft (stable) or DesignCraft Nightly.
         let channel = crate::channel::current();
         let app_name = match channel {
-            crate::channel::Channel::Stable => tr("DesignCraft"),
+            crate::channel::Channel::Stable => tr("DesignMason"),
             crate::channel::Channel::NightlyV1 => channel.name().to_string(),
         };
         Text::new(app_name).role(TypeRole::Title).sizing(Sizing::FillWidth).show(ui);
@@ -203,8 +203,8 @@ mod framework {
             Text::new(format!("nightly-v1 · {short}")).role(TypeRole::Caption).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
         }
         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
-        Text::new(tr("Part of the ArtCraft suite of open creative tools.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
-        if discord_button(ui, tr("Join the ArtCraft Discord"), "about_discord") {
+        Text::new(tr("Part of the Mason suite of open creative tools.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
+        if discord_button(ui, tr("Join the Mason Discord"), "about_discord") {
             *open = Some("discord");
         }
         Text::new(tr("discord.gg/artcraft — help, feedback and show-and-tell"))
@@ -213,7 +213,7 @@ mod framework {
             .sizing(Sizing::FillWidth)
             .show(ui);
         Row::new().id_salt("about_links").wrap(true).show(ui, |ui, _| {
-            for (text, key) in [("DesignCraft page", "appPage"), ("GitHub", "github"), ("getartcraft.com", "website"), ("Report an issue", "issues")]
+            for (text, key) in [("DesignMason page", "appPage"), ("GitHub", "github"), ("getartcraft.com", "website"), ("Report an issue", "issues")]
             {
                 if Link::new(tr(text)).url(links::get(key).unwrap_or_default().to_string()).id_salt(key).show(ui).clicked() {
                     *open = Some(key);
@@ -221,7 +221,7 @@ mod framework {
             }
         });
         Divider::horizontal().show(ui);
-        Text::new(tr("More ArtCraft apps")).role(TypeRole::BodyStrong).sizing(Sizing::FillWidth).show(ui);
+        Text::new(tr("More Mason apps")).role(TypeRole::BodyStrong).sizing(Sizing::FillWidth).show(ui);
         Row::new().id_salt("about_siblings").wrap(true).show(ui, |ui, _| {
             for (slug, name, what) in SIBLINGS {
                 let url = format!("{}/apps/{slug}", links::WEBSITE);

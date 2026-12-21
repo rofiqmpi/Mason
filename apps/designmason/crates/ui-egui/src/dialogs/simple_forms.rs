@@ -37,7 +37,7 @@ pub(crate) const DELETE_PAGES: Form = Form::new(delete_pages).width(380.0).fixed
 pub(crate) const BOOK_OUTSIDE_FOLDER: Form = Form::new(book_outside_folder).width(480.0).fixed_size();
 /// Save as IDML: what IDML would lose, with Save Anyway (accepting), Save as DesignCraft (the extra
 /// button sets `asDesigncraft`) and Don't ask again for this document.
-pub(crate) const IDML_LOSS: Form = Form::new(idml_loss).width(380.0).extra(&[("Save as DesignCraft…", "asDesigncraft")]).fixed_size();
+pub(crate) const IDML_LOSS: Form = Form::new(idml_loss).width(380.0).extra(&[("Save as DesignMason…", "asDesignMason")]).fixed_size();
 /// Update Link: the warning for a link edited in the layout.
 pub(crate) const UPDATE_LINK: Form = Form::new(update_link).width(380.0).fixed_size();
 /// New Workspace: a name and what the workspace captures.
@@ -204,7 +204,7 @@ fn idml_loss(app: &mut DesignApp, ui: &mut Ui, d: &mut Dialog) -> Option<bool> {
     let count = |k: &str| d.fields.get(k).and_then(Value::as_u64).unwrap_or(0);
     let (lead, keeps, again) = (
         tr(app, "IDML can't keep all of this document. Saving it as IDML loses:"),
-        tr(app, "Saved as DesignCraft, the document keeps everything."),
+        tr(app, "Saved as DesignMason, the document keeps everything."),
         tr(app, "Don't ask again for this document"),
     );
     let (notes, endnotes, exceptions) = (count("editorialNotes"), count("endnotes"), count("hyphenationExceptions"));

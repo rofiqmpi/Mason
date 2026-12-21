@@ -1,14 +1,14 @@
 ---
 title: Command reference
-description: Every command DesignCraft scripts, the command line and AI assistants can run, with its parameters.
+description: Every command DesignMason scripts, the command line and AI assistants can run, with its parameters.
 order: 10
 ---
 
 <!-- Generated from the command registry by `cargo xtask commands`. Edit the command's `params` text in crates/engine/src/cmd, not this page. -->
 
-Every command that a script, `designcraft-cli` or an AI assistant can run on a document, grouped by the first part of its id. [Automate DesignCraft with scripts](../guides/scripting.md) shows how to run them. The open DesignCraft window has more commands of its own, with ids that start with `app.`, `view.` or `window.`. A script run in the window can use those too, but this page doesn't list them.
+Every command that a script, `designcraft-cli` or an AI assistant can run on a document, grouped by the first part of its id. [Automate DesignMason with scripts](../guides/scripting.md) shows how to run them. The open DesignMason window has more commands of its own, with ids that start with `app.`, `view.` or `window.`. A script run in the window can use those too, but this page doesn't list them.
 
-This page is generated from DesignCraft's source code and can list commands that are newer than your installed version. To see the commands your version has, run `designcraft-cli commands`, or `designcraft-cli describe COMMAND` for one command.
+This page is generated from DesignMason's source code and can list commands that are newer than your installed version. To see the commands your version has, run `designcraft-cli commands`, or `designcraft-cli describe COMMAND` for one command.
 
 How to read an entry:
 
@@ -175,7 +175,7 @@ How to read an entry:
 **Community & Project Links**
 
 ```text
-{} → {discord, website, appPage, github, issues} (ArtCraft Discord, website, DesignCraft page and repository)
+{} → {discord, website, appPage, github, issues} (Mason Discord, website, DesignMason page and repository)
 ```
 
 ## article
@@ -837,7 +837,7 @@ How to read an entry:
 **Paste Vector Art**
 
 ```text
-{svg: markup (what Illustrator, VectorCraft or Figma put on the clipboard), spread?, at?: [x, y] (spread coords of the art's centre; default the first page's centre)} → {ids, warnings} — paths with their fills and strokes, groups as groups, text as outlines
+{svg: markup (what Illustrator, VectorMason or Figma put on the clipboard), spread?, at?: [x, y] (spread coords of the art's centre; default the first page's centre)} → {ids, warnings} — paths with their fills and strokes, groups as groups, text as outlines
 ```
 
 ### `edit.pasteWithoutFormatting`
@@ -1049,7 +1049,7 @@ How to read an entry:
 **Export PowerPoint…** · menu: File
 
 ```text
-{path?, pages?: "1-3,5" | [1,3] (1-based positions; default all), lineBreaks?: keep|reflow (keep: DesignCraft's lines, spacing and leading; reflow: one box per frame, PowerPoint sets the lines), rasterize?: bool (default true: objects PowerPoint can't show — placed PDF/EPS, type on a path, some effects — go in as 300 ppi images), embedFonts?: bool (default false, as PowerPoint's own save does; true embeds the TrueType fonts whose licences allow it), title?, author?} — every page as a slide of editable shapes, pictures, text boxes and tables → {path, bytes, slides, warnings} (no path: {base64, …})
+{path?, pages?: "1-3,5" | [1,3] (1-based positions; default all), lineBreaks?: keep|reflow (keep: DesignMason's lines, spacing and leading; reflow: one box per frame, PowerPoint sets the lines), rasterize?: bool (default true: objects PowerPoint can't show — placed PDF/EPS, type on a path, some effects — go in as 300 ppi images), embedFonts?: bool (default false, as PowerPoint's own save does; true embeds the TrueType fonts whose licences allow it), title?, author?} — every page as a slide of editable shapes, pictures, text boxes and tables → {path, bytes, slides, warnings} (no path: {base64, …})
 ```
 
 ### `file.exportPresets`
@@ -1137,7 +1137,7 @@ How to read an entry:
 **Open…** · menu: File · shortcut: `Cmd+O`
 
 ```text
-{path} — a DesignCraft or IDML file (recognised by its content, so the extension may be missing), or an InDesign .indd/.indt (recognised by its signature or extension, converted to IDML; its conversion warnings join `warnings`); the fonts in a `Document Fonts` folder beside it load first → {index, documentFonts: faces loaded, warnings: font files skipped, GREP styles whose pattern can't compile, Based on Parent links cleared and, for IDML and InDesign files, package parts missing; warningItems (IDML and InDesign files): per warning, the id of the frame it is about, or null}
+{path} — a DesignMason or IDML file (recognised by its content, so the extension may be missing), or an InDesign .indd/.indt (recognised by its signature or extension, converted to IDML; its conversion warnings join `warnings`); the fonts in a `Document Fonts` folder beside it load first → {index, documentFonts: faces loaded, warnings: font files skipped, GREP styles whose pattern can't compile, Based on Parent links cleared and, for IDML and InDesign files, package parts missing; warningItems (IDML and InDesign files): per warning, the id of the frame it is about, or null}
 ```
 
 ### `file.openBytes`
@@ -1145,7 +1145,7 @@ How to read an entry:
 **Open Bytes**
 
 ```text
-{name, base64} — DesignCraft JSON, an IDML package or an InDesign .indd/.indt → {index, warnings}
+{name, base64} — DesignMason JSON, an IDML package or an InDesign .indd/.indt → {index, warnings}
 ```
 
 ### `file.openIdml`
@@ -1161,7 +1161,7 @@ How to read an entry:
 **Open Package**
 
 ```text
-{files: [{path, base64}]} — a package folder handed over as files (the web build can't look beside a file): opens its document (DesignCraft, IDML or InDesign; the one nearest the top) with the fonts of the `Document Fonts` folder beside it, for that document alone (as file.open loads them beside a file). A zip of a package given to file.openBytes opens the same way → {index, document: its path, documentFonts: faces loaded, warnings}
+{files: [{path, base64}]} — a package folder handed over as files (the web build can't look beside a file): opens its document (DesignMason, IDML or InDesign; the one nearest the top) with the fonts of the `Document Fonts` folder beside it, for that document alone (as file.open loads them beside a file). A zip of a package given to file.openBytes opens the same way → {index, document: its path, documentFonts: faces loaded, warnings}
 ```
 
 ### `file.openRecent`

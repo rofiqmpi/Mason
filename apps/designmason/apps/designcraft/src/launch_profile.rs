@@ -15,8 +15,8 @@ const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "logs"];
 pub fn spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: "designcraft",
-        display_name: "DesignCraft",
-        stable_dir_names: &["DesignCraft", "designcraft"],
+        display_name: "DesignMason",
+        stable_dir_names: &["DesignMason", "designcraft"],
         stable_package_id: designcraft_ui_egui::channel::APP_ID,
         nightly_package_id: designcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID,
         profile_root_env: None,
@@ -38,11 +38,11 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
     {
         let mut roots = Vec::new();
         if let Some(local) = abs_env(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("DesignCraft"));
+            roots.push(local.join("Programs").join("Mason").join("DesignMason"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = abs_env(&env, key) {
-                roots.push(base.join("ArtCraft").join("DesignCraft"));
+                roots.push(base.join("Mason").join("DesignMason"));
             }
         }
         roots
@@ -59,13 +59,13 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/DesignCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/DesignMason.app")];
         if let Some(home) = abs_env(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/DesignCraft.plist"));
+            roots.push(library.join("Preferences/DesignMason.plist"));
             roots.push(library.join("Preferences/ai.storyteller.designcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.designcraft.savedState"));
-            roots.push(home.join("Applications/DesignCraft.app"));
+            roots.push(home.join("Applications/DesignMason.app"));
         }
         roots
     }
@@ -102,8 +102,8 @@ mod tests {
     fn spec_preserves_designcraft_isolation_boundaries() {
         let s = spec();
         assert_eq!(s.app_id, "designcraft");
-        assert_eq!(s.display_name, "DesignCraft");
-        assert_eq!(s.stable_dir_names, &["DesignCraft", "designcraft"]);
+        assert_eq!(s.display_name, "DesignMason");
+        assert_eq!(s.stable_dir_names, &["DesignMason", "designcraft"]);
         assert_eq!(s.stable_package_id, designcraft_ui_egui::channel::APP_ID);
         assert_eq!(s.nightly_package_id, designcraft_ui_egui::channel::NIGHTLY_PACKAGE_ID);
         assert_eq!(s.profile_root_env, None);

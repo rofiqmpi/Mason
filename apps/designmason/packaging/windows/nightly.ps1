@@ -45,12 +45,12 @@ function Get-NightlySourceState([string] $RepositoryRoot) {
 }
 
 function Assert-NightlyFlavor([string] $ProductName, [string] $VersionOutput, [string] $ExpectedVersion) {
-  if ($ProductName -ne 'DesignCraft Nightly' -or $VersionOutput -cne "DesignCraft $ExpectedVersion (nightly-v1)") {
+  if ($ProductName -ne 'DesignMason Nightly' -or $VersionOutput -cne "DesignMason $ExpectedVersion (nightly-v1)") {
     throw 'the executable is not the compiled nightly-v1 flavor'
   }
 }
 
-# DesignCraft has no LICENSE or ATTRIBUTION.md of its own, so the required notices are the readme,
+# DesignMason has no LICENSE or ATTRIBUTION.md of its own, so the required notices are the readme,
 # the two licences and NOTICE; LICENSE/COPYRIGHT/ATTRIBUTION.md are copied when a checkout has one.
 function Copy-NightlyNotices([string] $RepositoryRoot, [string] $FontRepository, [string] $Destination) {
   foreach ($name in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE') {
@@ -115,7 +115,7 @@ $VersionInfo = (Get-Item -LiteralPath $Exe).VersionInfo
 $ProductName = $VersionInfo.ProductName
 if ($VersionInfo.ProductVersion -cne $Version) { throw 'nightly PE ProductVersion differs from the feed identity' }
 # Check the embedded build flavor before invoking even the side-effect-free version query.
-if ($ProductName -ne 'DesignCraft Nightly') { throw 'nightly executable is missing the embedded build flavor' }
+if ($ProductName -ne 'DesignMason Nightly') { throw 'nightly executable is missing the embedded build flavor' }
 $VersionOutput = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'nightly --version query failed' }
 Assert-NightlyFlavor $ProductName $VersionOutput $Version

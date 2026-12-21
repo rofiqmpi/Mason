@@ -3,7 +3,7 @@ name = "designcraft-render"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DesignCraft renderer: vello_cpu software rasterizer for canvas and exports"
+description = "DesignMason renderer: vello_cpu software rasterizer for canvas and exports"
 
 [lints]
 workspace = true

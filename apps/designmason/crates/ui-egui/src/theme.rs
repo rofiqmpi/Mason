@@ -470,9 +470,9 @@ pub(crate) fn font_definitions(craft: &'static [designcraft_fonts::CraftFont], l
     add(&mut fonts, "mono", include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf"));
     // The hidden-character marks: one family per stroke weight (see `canvas::hidden_marks`).
     let hidden: [(usize, &'static [u8]); 3] = [
-        (1, include_bytes!("../../../assets/fonts/hidden-chars/DesignCraftHidden1.ttf")),
-        (3, include_bytes!("../../../assets/fonts/hidden-chars/DesignCraftHidden3.ttf")),
-        (4, include_bytes!("../../../assets/fonts/hidden-chars/DesignCraftHidden4.ttf")),
+        (1, include_bytes!("../../../assets/fonts/hidden-chars/DesignMasonHidden1.ttf")),
+        (3, include_bytes!("../../../assets/fonts/hidden-chars/DesignMasonHidden3.ttf")),
+        (4, include_bytes!("../../../assets/fonts/hidden-chars/DesignMasonHidden4.ttf")),
     ];
     for (n, bytes) in hidden {
         add(&mut fonts, &format!("hidden{n}"), bytes);
@@ -990,10 +990,10 @@ mod japanese_font_tests {
             // (egui's has_glyph reports false for characters of the face that also supplies the
             // replacement glyph, as Source Sans Semibold does in the semibold stack.)
             let body = egui::FontId::new(13.0, egui::FontFamily::Proportional);
-            assert!(fonts.has_glyphs(&body, "DesignCraft"));
+            assert!(fonts.has_glyphs(&body, "DesignMason"));
             for family in families() {
                 let font = egui::FontId::new(13.0, family);
-                let galley = fonts.layout_no_wrap("日本語 DesignCraft".into(), font, egui::Color32::WHITE);
+                let galley = fonts.layout_no_wrap("日本語 DesignMason".into(), font, egui::Color32::WHITE);
                 assert!(galley.size().x > 0.0);
             }
         });

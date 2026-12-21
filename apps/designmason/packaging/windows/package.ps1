@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package DesignCraft for Windows.
+  Build, sign and package DesignMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -59,7 +59,7 @@ if (-not $Nightly) {
   if (-not $env:DESIGNCRAFT_BUILD_DATE) { $env:DESIGNCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "DesignCraft $Version for Windows $Arch ($Target)"
+Write-Output "DesignMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -96,7 +96,7 @@ foreach ($check in @(@('designcraft.exe', 2), @('designcraft-cli.exe', 3))) {
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'designcraft.exe')).VersionInfo.ProductName -eq 'DesignCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'designcraft.exe')).VersionInfo.ProductName -eq 'DesignMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -141,11 +141,11 @@ $Portable = Join-Path $TargetDir "windows-package\designcraft-$Version-windows-$
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
-# The marker that makes DesignCraft keep its data in .\DesignCraftData next to the exe instead of
+# The marker that makes DesignMason keep its data in .\DesignMasonData next to the exe instead of
 # %APPDATA% (#574; see apps/designcraft/src/profile.rs).
 Set-Content -Encoding ascii -Path (Join-Path $Portable 'portable.txt') -Value @(
-  'DesignCraft portable: preferences, logs and crash recovery are kept in the DesignCraftData folder',
-  'next to designcraft.exe. Delete this file to use %APPDATA%\DesignCraft instead.'
+  'DesignMason portable: preferences, logs and crash recovery are kept in the DesignMasonData folder',
+  'next to designcraft.exe. Delete this file to use %APPDATA%\DesignMason instead.'
 )
 foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE') {
   $p = Join-Path $Root $f

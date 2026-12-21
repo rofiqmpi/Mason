@@ -343,7 +343,7 @@ pub(crate) fn perf(args: &PerfArgs, io: &mut Io) -> Result<(), CliError> {
     let frames = spec.pages * spec.frames_per_page;
     outln!(
         io,
-        "DesignCraft performance budgets — synthetic: {} pages, {frames} text frames in {} threaded stories, {}k chars, {} images ({} assets), {} gradients (built in {:.0} ms)",
+        "DesignMason performance budgets — synthetic: {} pages, {frames} text frames in {} threaded stories, {}k chars, {} images ({} assets), {} gradients (built in {:.0} ms)",
         spec.pages,
         doc.stories.len(),
         doc.stories.values().map(|s| s.text.len()).sum::<usize>() / 1000,

@@ -1,24 +1,24 @@
 ---
-title: Automate DesignCraft with scripts
-description: Write DesignCraft commands in a text file and run them with designcraft-cli to set up pages, parent pages and images in one go.
+title: Automate DesignMason with scripts
+description: Write DesignMason commands in a text file and run them with designcraft-cli to set up pages, parent pages and images in one go.
 order: 50
 verified: 0.22.0
 ---
 
-Write the commands in a text file, one per line, and run the file with `designcraft-cli script`. Almost everything you can do in DesignCraft's menus and panels is a command, and the [command reference](../reference/commands.md) lists the commands a script can run.
+Write the commands in a text file, one per line, and run the file with `designcraft-cli script`. Almost everything you can do in DesignMason's menus and panels is a command, and the [command reference](../reference/commands.md) lists the commands a script can run.
 
 ## What you need
 
-`designcraft-cli` is the command-line program that comes with DesignCraft:
+`designcraft-cli` is the command-line program that comes with DesignMason:
 
-- Windows: `designcraft-cli.exe`, in DesignCraft's install folder next to `designcraft.exe`, usually `C:\Program Files\ArtCraft\DesignCraft`.
-- macOS: inside the app, at `/Applications/DesignCraft.app/Contents/MacOS/designcraft-cli`.
+- Windows: `designcraft-cli.exe`, in DesignMason's install folder next to `designcraft.exe`, usually `C:\Program Files\Mason\DesignMason`.
+- macOS: inside the app, at `/Applications/DesignMason.app/Contents/MacOS/designcraft-cli`.
 - Linux: `designcraft-cli` in the deb, rpm and tar packages. In the Flatpak, run `flatpak run --command=designcraft-cli ai.storyteller.designcraft` instead.
 
 Run it from a terminal: PowerShell or Terminal on Windows, Terminal on macOS and Linux. This page writes it as `designcraft-cli`. If the terminal can't find it, type its full path instead. In PowerShell, put the path in quotes after `&`:
 
 ```powershell
-& "C:\Program Files\ArtCraft\DesignCraft\designcraft-cli.exe" script setup.dcs
+& "C:\Program Files\Mason\DesignMason\designcraft-cli.exe" script setup.dcs
 ```
 
 ## Write a script
@@ -47,7 +47,7 @@ To find the command you need:
 designcraft-cli script setup.dcs --save book.designcraft --export book.pdf
 ```
 
-1. The script runs without opening the DesignCraft window.
+1. The script runs without opening the DesignMason window.
 2. When every command has worked, `--save` saves the document and `--export` exports it (PDF, PNG, JPG, IDML, EPUB or PPTX, from the file name). You can give `--export` more than once. PNG and JPG export the first page only.
 3. If a command fails, the script stops there and nothing is saved. The output gives the reason (`error`) and which command failed (`failedIndex`). `failedIndex` counts commands from 0, and comments and blank lines don't count.
 
@@ -57,11 +57,11 @@ To change a document you already have, open it first with `--in`:
 designcraft-cli script more.dcs --in book.designcraft --save book.designcraft
 ```
 
-To watch the script work in the DesignCraft window:
+To watch the script work in the DesignMason window:
 
-1. Close DesignCraft, then start it from a terminal with a control port:
-   - Windows (PowerShell): `& "C:\Program Files\ArtCraft\DesignCraft\designcraft.exe" --control 7979`
-   - macOS: `/Applications/DesignCraft.app/Contents/MacOS/DesignCraft --control 7979`
+1. Close DesignMason, then start it from a terminal with a control port:
+   - Windows (PowerShell): `& "C:\Program Files\Mason\DesignMason\designcraft.exe" --control 7979`
+   - macOS: `/Applications/DesignMason.app/Contents/MacOS/DesignMason --control 7979`
    - Linux: `designcraft --control 7979`
 2. In a second terminal, run the script with `--connect 7979`:
 
@@ -75,7 +75,7 @@ In the window:
 - The window reads file paths from its own folder, not the terminal's, so give full paths.
 - The script can also use the window's own commands, such as `app.save`. `designcraft-cli app --port 7979 COMMAND` runs one of them.
 
-Nightly builds don't take `--control`. The control port has no password, so start DesignCraft this way only while you use it.
+Nightly builds don't take `--control`. The control port has no password, so start DesignMason this way only while you use it.
 
 ## Example: set up 200 pages with parent pages
 
@@ -146,9 +146,6 @@ Get-ChildItem art\*.png | Sort-Object Name | ForEach-Object {
 
 ## Let an AI assistant write or run scripts
 
-AI assistants can write these scripts for you: point them at the [command reference](../reference/commands.md) and describe what you want. Assistants that support MCP, such as Claude, can also run the commands in DesignCraft directly. The [MCP server guide](https://github.com/storytold/designcraft/blob/main/docs/mcp.md) shows how to set that up.
 
 ## More detail
 
-- [Driving DesignCraft from agents and scripts](https://github.com/storytold/designcraft/blob/main/docs/agents.md): the full script syntax, including passing one command's result to a later one.
-- [Control protocol](https://github.com/storytold/designcraft/blob/main/docs/control-protocol.md): drive the open window from your own program over the control port.

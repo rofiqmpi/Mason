@@ -71,7 +71,7 @@ impl Agents {
             scope_for,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder("DesignCraft"),
+            default_folder: craft_control::agents::default_folder("DesignMason"),
         }
     }
 
@@ -158,7 +158,7 @@ impl Agents {
     /// `synthetic` input from the `--control` channel.
     fn persons_own(synthetic: bool) -> Result<(), String> {
         if synthetic || designcraft_engine::file_access::current().is_some() {
-            return Err("only the person can choose whether agents may use DesignCraft, in Preferences › AI Agents".into());
+            return Err("only the person can choose whether agents may use DesignMason, in Preferences › AI Agents".into());
         }
         Ok(())
     }
@@ -241,7 +241,7 @@ mod tests {
     fn agents(dir: &std::path::Path, switch: AgentSwitch) -> Agents {
         let mut settings = AgentSettings::default();
         settings.control_port = 0;
-        Agents::new(Some(dir.to_path_buf()), "DesignCraft test".into(), switch, settings, Box::new(|_, _| Ok(())), Box::new(scope))
+        Agents::new(Some(dir.to_path_buf()), "DesignMason test".into(), switch, settings, Box::new(|_, _| Ok(())), Box::new(scope))
             .with_default_folder(Some(dir.join("Agents")))
     }
 
@@ -324,7 +324,7 @@ mod tests {
         settings.control_port = 0;
         let agents = Agents::new(
             Some(dir.path().to_path_buf()),
-            "DesignCraft test".into(),
+            "DesignMason test".into(),
             AgentSwitch::fixed(true, true),
             settings,
             Box::new(|_, _| Ok(())),

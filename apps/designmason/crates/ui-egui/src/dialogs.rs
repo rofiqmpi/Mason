@@ -5137,7 +5137,7 @@ fn confirm_part5(app: &mut DesignApp, d: Dialog) -> Result<Value, String> {
         }
         "updateLink" => crate::panels::properties::run_update_links(app, d.fields.get("target").cloned().unwrap_or_else(|| json!({}))),
         "idmlLoss" => {
-            let answer = if d.b("asDesigncraft") { crate::menus::LossyAnswer::SaveAsDesigncraft } else { crate::menus::LossyAnswer::SaveAnyway };
+            let answer = if d.b("asDesignMason") { crate::menus::LossyAnswer::SaveAsDesigncraft } else { crate::menus::LossyAnswer::SaveAnyway };
             if matches!(answer, crate::menus::LossyAnswer::SaveAnyway)
                 && d.b("dontAskAgain")
                 && let Some(uid) = d.fields.get("uid").and_then(Value::as_u64)

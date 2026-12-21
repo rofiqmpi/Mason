@@ -32,7 +32,7 @@ nightly_init() {
 }
 
 # Compile only: the version query runs on the unpacked payload (Linux) or the signed bundle
-# (macOS, packaging/macos/nightly-verify.sh). DesignCraft's GUI needs no optional features.
+# (macOS, packaging/macos/nightly-verify.sh). DesignMason's GUI needs no optional features.
 nightly_compile_gui() {
   # The guard sits here as well as in the entrypoints: no caller may compile with signing material.
   nightly_refuse_signing_env
@@ -46,7 +46,7 @@ nightly_build_gui() {
   nightly_compile_gui
   local actual
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
-  [[ "$actual" == "DesignCraft $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
+  [[ "$actual" == "DesignMason $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$DESIGNCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the version query'
 }
 
@@ -61,7 +61,7 @@ nightly_refuse_signing_env() {
   done
 }
 
-# DesignCraft has no ATTRIBUTION.md of its own (its credits are the About window's), so the
+# DesignMason has no ATTRIBUTION.md of its own (its credits are the About window's), so the
 # required app notices are the licence, the notice file and the readme; an ATTRIBUTION.md is copied
 # when a checkout does have one.
 nightly_copy_notices() {

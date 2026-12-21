@@ -2,7 +2,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Fragment>
     <!-- Windows Installer populates files-in-use lists at runtime. Keep their table even
-         though these dialogs have no static ListItem rows (the GridCraft UI does the same). -->
+         though these dialogs have no static ListItem rows (the GridMason UI does the same). -->
     <EnsureTable Id="ListBox" />
     <!-- Reuse the existing package icon as a fallback; MSI supplies its standard message icon. -->
     <Binary Id="CraftErrorIcon" SourceFile="$(var.IconPath)" />

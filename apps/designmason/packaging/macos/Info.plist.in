@@ -29,11 +29,11 @@
     <string>zh-Hans</string>
   </array>
   <key>CFBundleDisplayName</key>
-  <string>DesignCraft</string>
+  <string>DesignMason</string>
   <key>CFBundleName</key>
-  <string>DesignCraft</string>
+  <string>DesignMason</string>
   <key>CFBundleExecutable</key>
-  <string>DesignCraft</string>
+  <string>DesignMason</string>
   <key>CFBundleIdentifier</key>
   <string>ai.storyteller.designcraft</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -46,12 +46,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>DesignCraftVersion</key>
+  <key>DesignMasonVersion</key>
   <string>@VERSION@</string>
-  <key>DesignCraftBuildCommit</key>
+  <key>DesignMasonBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>DesignCraft</string>
+  <string>DesignMason</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. Big Sur is the first release on
@@ -65,7 +65,7 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the DesignCraft authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the DesignMason authors. MIT OR Apache-2.0.</string>
 
   <!-- The documents Finder, the Dock and Open With hand to the app (an Apple event; see
        apps/designcraft/src/apple_events.rs). -->
@@ -73,13 +73,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>DesignCraft Document</string>
+      <string>DesignMason Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>DesignCraft</string>
+      <string>DesignMason</string>
       <key>LSItemContentTypes</key>
       <array><string>ai.storyteller.designcraft.document</string></array>
     </dict>
@@ -97,7 +97,7 @@
     <!-- The same, by extension. When another installed app (InDesign) exports its own type for
          .idml, files get that type instead of the one imported below, so the entry above no
          longer matches them: Finder then won't drop them on the app's icon, and Open With leaves
-         DesignCraft out. An extension entry matches whatever type the file has. It must be a
+         DesignMason out. An extension entry matches whatever type the file has. It must be a
          dict of its own: where LSItemContentTypes is present, the extension keys are ignored. -->
     <dict>
       <key>CFBundleTypeName</key>
@@ -123,7 +123,7 @@
     </dict>
   </array>
 
-  <!-- DesignCraft's own format: a zip package, declared as a document rather than an archive so
+  <!-- DesignMason's own format: a zip package, declared as a document rather than an archive so
        Finder doesn't offer to expand it. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
@@ -131,14 +131,14 @@
       <key>UTTypeIdentifier</key>
       <string>ai.storyteller.designcraft.document</string>
       <key>UTTypeDescription</key>
-      <string>DesignCraft Document</string>
+      <string>DesignMason Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.composite-content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>DesignCraft</string>
+      <string>DesignMason</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>

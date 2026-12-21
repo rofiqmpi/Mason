@@ -158,7 +158,7 @@ pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
             if rt.managed_window_open {
                 let tr = |s: &str| crate::i18n::tr(&app.ui.language, s).to_string();
                 let message = tr("Updates are managed by {who}.").replace("{who}", who);
-                rt.managed_window_open = message_dialog(&ctx, own, "updates_managed_dialog", tr("DesignCraft Updates"), message, tr("OK"));
+                rt.managed_window_open = message_dialog(&ctx, own, "updates_managed_dialog", tr("DesignMason Updates"), message, tr("OK"));
             }
             return;
         }
@@ -192,7 +192,7 @@ pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     if app.updates_rt.manual_window_open {
         let tr = |s: &str| crate::i18n::tr(&app.ui.language, s).to_string();
         let message = tr("Update check is not supported in the web browser.");
-        app.updates_rt.manual_window_open = message_dialog(&ctx, own, "updates_web_dialog", tr("DesignCraft Updates"), message, tr("OK"));
+        app.updates_rt.manual_window_open = message_dialog(&ctx, own, "updates_web_dialog", tr("DesignMason Updates"), message, tr("OK"));
     }
 }
 
@@ -233,7 +233,7 @@ mod tests {
     fn a_managed_copy_never_checks_and_explains_who_updates_it() {
         let mut app = DesignApp::new(Session::new(), Default::default());
         app.set_startup_update_check(true);
-        app.set_updates_managed(Some("ArtCraft Launcher"));
+        app.set_updates_managed(Some("Mason Launcher"));
         assert!(app.updates_managed());
         check(&mut app).unwrap();
         assert!(app.updates_rt.managed_window_open, "Help ▸ Check for Updates explains the Launcher");
@@ -250,7 +250,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn the_managed_copy_dialog_shows_who_updates_it_and_enter_closes_it() {
         let mut app = DesignApp::new(Session::new(), Default::default());
-        app.set_updates_managed(Some("ArtCraft Launcher"));
+        app.set_updates_managed(Some("Mason Launcher"));
         check(&mut app).unwrap();
         let ctx = crate::test_window::context();
         ctx.enable_accesskit();
@@ -271,8 +271,8 @@ mod tests {
             labels = frame(&mut app, Vec::new()).unwrap_or_default();
         }
         assert!(app.updates_rt.managed_window_open, "the dialog stays open while nothing answers it");
-        assert!(labels.iter().any(|l| l == "Updates are managed by ArtCraft Launcher."), "the dialog says who updates this copy: {labels:?}");
-        assert!(labels.iter().any(|l| l == "DesignCraft Updates"), "the dialog has its title: {labels:?}");
+        assert!(labels.iter().any(|l| l == "Updates are managed by Mason Launcher."), "the dialog says who updates this copy: {labels:?}");
+        assert!(labels.iter().any(|l| l == "DesignMason Updates"), "the dialog has its title: {labels:?}");
         for pressed in [true, false] {
             frame(
                 &mut app,
@@ -324,7 +324,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "DesignCraft 99.0.0".into(),
+            name: "DesignMason 99.0.0".into(),
             html_url: "https://github.com/storytold/designcraft/releases/tag/v99.0.0".into(),
             ..Default::default()
         };

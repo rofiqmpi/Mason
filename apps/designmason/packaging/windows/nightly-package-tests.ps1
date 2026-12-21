@@ -15,8 +15,8 @@ foreach ($bad in @('', '0.23.1', '../other', '0.23.1/elsewhere')) {
   try { Get-NightlyArchiveSpec $bad 'x64' | Out-Null } catch { $refused = $true }
   Assert $refused 'unsafe artifact version was accepted'
 }
-Assert-NightlyFlavor 'DesignCraft Nightly' 'DesignCraft 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
-foreach ($pair in @(@('DesignCraft', 'DesignCraft 0.23.1 (nightly-v1)'), @('DesignCraft Nightly', 'DesignCraft 0.23.1'))) {
+Assert-NightlyFlavor 'DesignMason Nightly' 'DesignMason 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
+foreach ($pair in @(@('DesignMason', 'DesignMason 0.23.1 (nightly-v1)'), @('DesignMason Nightly', 'DesignMason 0.23.1'))) {
   $refused = $false
   try { Assert-NightlyFlavor $pair[0] $pair[1] '0.23.1-nightly.20261120.17.1.gabcdef012345' } catch { $refused = $true }
   Assert $refused 'stable or mismatched build flavor was accepted'
@@ -50,7 +50,7 @@ try {
   $family = Join-Path $fontRepo 'fonts\ExampleFamily'
   $stage = Join-Path $testRoot 'stage'
   New-Item -ItemType Directory -Force -Path $repo, $family, $stage | Out-Null
-  # DesignCraft has no LICENSE of its own: the same required set the production copier demands.
+  # DesignMason has no LICENSE of its own: the same required set the production copier demands.
   $rootNames = @('README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md')
   foreach ($name in $rootNames) { Set-Content -LiteralPath (Join-Path $repo $name) -Value "root-notice-$name" }
   Set-Content -LiteralPath (Join-Path $family 'OFL.txt') -Value 'font-notice-example'

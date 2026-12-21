@@ -93,7 +93,7 @@ pub(crate) fn busy(app: &DesignApp) -> bool {
 /// Shows the running pick's capture windows, once per pass after the app's UI, and puts a capture failure (screen
 /// recording not allowed, no capture on this platform) in the status bar.
 pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
-    ScreenColorPicker::new(&mut app.screen_pick.pick, "DesignCraft").show(ui);
+    ScreenColorPicker::new(&mut app.screen_pick.pick, "DesignMason").show(ui);
     let words = Env::of(ui).words::<ScreenPickerWords>();
     if let Some(message) = app.screen_pick.pick.take_status(&words) {
         // Focus stays on the eyedropper, so the failure is also announced through the live region.

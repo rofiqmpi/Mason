@@ -322,9 +322,9 @@ fn agents(ctx: &egui::Context, control_port: Option<u16>) -> designcraft_ui_egui
     let save_dir = dir.clone();
     let save: designcraft_ui_egui::agents::SaveFn = Box::new(move |settings, consent| match &save_dir {
         Some(dir) => cli::write_settings(dir, settings, consent).map_err(|e| format!("couldn't save the agent settings: {e}")),
-        None => Err("DesignCraft has no settings folder (no home folder), so the agent settings can't be saved".into()),
+        None => Err("DesignMason has no settings folder (no home folder), so the agent settings can't be saved".into()),
     });
-    let app = format!("DesignCraft {}", env!("CARGO_PKG_VERSION"));
+    let app = format!("DesignMason {}", env!("CARGO_PKG_VERSION"));
     let agents = designcraft_ui_egui::agents::Agents::new(dir, app, switch, settings, save, Box::new(agent_scope)).with_consent(consent);
     match control_port {
         Some(port) => agents.launched_with_control(port),
@@ -429,11 +429,11 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// A Nightly launch that is refused before the window: say why where the user looks.
 #[allow(clippy::disallowed_types, reason = "native refusal before any window exists")]
 fn report_launch_profile_error(error: &str) {
-    eprintln!("DesignCraft launch profile: {error}");
+    eprintln!("DesignMason launch profile: {error}");
     if refusal_dialog(build_flavor::COMPILED, desktop_session(), cfg!(target_os = "macos")) {
         // Before any window exists, so this is not the in-frame dialog clippy.toml forbids.
         let _ = rfd::MessageDialog::new()
-            .set_title("DesignCraft Nightly")
+            .set_title("DesignMason Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -710,7 +710,7 @@ fn main() -> std::process::ExitCode {
                         // A processor chosen by `WGPU_POWER_PREF` can be the one that can't show the window.
                         let hint = if chosen_gpu { " (without WGPU_POWER_PREF it uses the one that drives your display)" } else { "" };
                         restarted = Some(format!(
-                            "The graphics processor tried first couldn't show the window, so DesignCraft started again on {} ({:?}, {:?}){hint}.",
+                            "The graphics processor tried first couldn't show the window, so DesignMason started again on {} ({:?}, {:?}){hint}.",
                             info.name.trim(),
                             info.backend,
                             info.device_type
@@ -734,7 +734,7 @@ fn main() -> std::process::ExitCode {
                 app.install_native_framework(&cc.egui_ctx, cc);
                 if nightly {
                     // Installed and updated by the Launcher: never check the stable feed from here.
-                    app.set_updates_managed(Some("ArtCraft Launcher"));
+                    app.set_updates_managed(Some("Mason Launcher"));
                 } else {
                     app.set_startup_update_check(true);
                 }
@@ -757,9 +757,9 @@ fn main() -> std::process::ExitCode {
                 // Last, so the interruption is the line the user reads. Showing it is also what
                 // lets this session clear the record instead of passing it on.
                 if unclean_notice_shown {
-                    app.status("DesignCraft Nightly did not close cleanly last time. Recovered documents are listed below.");
+                    app.status("DesignMason Nightly did not close cleanly last time. Recovered documents are listed below.");
                 } else if session_unavailable && nightly {
-                    log::warn!("another DesignCraft Nightly holds this profile's session record");
+                    log::warn!("another DesignMason Nightly holds this profile's session record");
                 }
                 // The custom title bar's undecorated window must stay borderless, or its caption
                 // and border offset the content and the pointer on some Windows systems (#1295).
@@ -815,7 +815,7 @@ fn main() -> std::process::ExitCode {
     match gpu::finish(run, &startup) {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {
-            log::error!("DesignCraft stopped: {e}");
+            log::error!("DesignMason stopped: {e}");
             std::process::ExitCode::FAILURE
         }
     }

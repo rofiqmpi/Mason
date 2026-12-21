@@ -29,7 +29,7 @@ class ArchivePolicy(unittest.TestCase):
         self.stage = self.root / "stage"
         self.stage.mkdir()
         self.output = self.root / "nightly.tar.gz"
-        # DesignCraft ships no ATTRIBUTION.md (its credits are the About window's).
+        # DesignMason ships no ATTRIBUTION.md (its credits are the About window's).
         self.required = {"designcraft", "designcraft-bin", "designcraft-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
         for name in self.required:
             (self.stage / name).write_bytes(b"generated fixture: " + name.encode())

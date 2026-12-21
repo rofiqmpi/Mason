@@ -1722,7 +1722,7 @@ fn copying_objects_writes_pdf_and_png_and_the_paste_keys_paste_the_objects_back(
     {
         let c = clip.borrow();
         let [at_once, formats] = c.written.as_slice() else { panic!("the copy at once, then its rendered formats: {}", c.written.len()) };
-        assert!(at_once.private.is_some() && at_once.pdf.is_none(), "DesignCraft's own flavour first, unrendered");
+        assert!(at_once.private.is_some() && at_once.pdf.is_none(), "DesignMason's own flavour first, unrendered");
         assert!(formats.pdf.as_ref().is_some_and(|pdf| pdf.starts_with(b"%PDF")), "a PDF");
         assert!(formats.png.as_ref().is_some_and(|png| png.starts_with(b"\x89PNG")), "a PNG");
         assert_eq!(formats.text, None, "a rectangle has no text");

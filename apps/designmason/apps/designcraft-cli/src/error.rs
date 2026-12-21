@@ -12,7 +12,7 @@ pub(crate) enum CliError {
     NotUnicode(PathBuf),
     #[error("{}: {source}", path.display())]
     File { path: PathBuf, source: std::io::Error },
-    #[error("cannot connect to the DesignCraft app at {addr}: {message} (start it with `designcraft --control {port}`)")]
+    #[error("cannot connect to the DesignMason app at {addr}: {message} (start it with `designcraft --control {port}`)")]
     Connect { addr: String, port: String, message: String },
     #[error("{} failed {standard} validation", path.display())]
     Invalid { path: PathBuf, standard: &'static str },
@@ -20,7 +20,7 @@ pub(crate) enum CliError {
     Step { index: usize, command: String, message: String },
     #[error("{} is the document {}: writing it would replace the document", out.display(), input.display())]
     WouldReplace { out: PathBuf, input: PathBuf },
-    #[error("{} has no preview (a DesignCraft file saved before they had one, or not a DesignCraft file)", .0.display())]
+    #[error("{} has no preview (a DesignMason file saved before they had one, or not a DesignMason file)", .0.display())]
     NoPreview(PathBuf),
     #[error("{}: the preview can't be read: {why}", path.display())]
     Preview { path: PathBuf, why: String },

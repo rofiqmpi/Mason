@@ -1,7 +1,7 @@
 {
   "id": "designcraft",
-  "name": "DesignCraft",
-  "upgradeCode": "49E87D30-BB68-4896-AA1D-F45C833CFC3C",
+  "name": "DesignMason",
+  "upgradeCode": "86D84EA2-3E4C-548D-9B93-DBB367AED25D",
   "sources": [
     "designcraft.wxs",
     "installer-ui.wxs"
@@ -17,27 +17,27 @@
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Designcraft.Idml\\shell\\open\\command",
+      "Software\\Classes\\DesignMason.Idml\\shell\\open\\command",
       "",
-      "\"[#DesigncraftExe]\" \"%1\""
+      "\"[#DesignMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.idml\\OpenWithProgids",
-      "Designcraft.Idml",
+      "DesignMason.Idml",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\designcraft.exe",
       "FriendlyAppName",
-      "DesignCraft"
+      "DesignMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\designcraft.exe\\shell\\open\\command",
       "",
-      "\"[#DesigncraftExe]\" \"%1\""
+      "\"[#DesignMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -55,7 +55,7 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\designcraft.exe",
       "",
-      "[#DesigncraftExe]"
+      "[#DesignMasonExe]"
     ]
   ],
   "mode": "dualScope"

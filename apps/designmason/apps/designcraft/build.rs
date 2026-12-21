@@ -86,10 +86,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "DesignCraft Nightly" } else { "DesignCraft" })
-        .set("FileDescription", if nightly { "DesignCraft Nightly page layout" } else { "DesignCraft page layout" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the DesignCraft authors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "DesignMason Nightly" } else { "DesignMason" })
+        .set("FileDescription", if nightly { "DesignMason Nightly page layout" } else { "DesignMason page layout" })
+        .set("CompanyName", "Mason")
+        .set("LegalCopyright", "Copyright (c) the DesignMason authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "designcraft.exe")
         .set("InternalName", "designcraft");
     if nightly {

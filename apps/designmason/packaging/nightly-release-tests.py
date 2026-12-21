@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local nightly workflow and signing-policy contract tests for DesignCraft."""
+"""Local nightly workflow and signing-policy contract tests for DesignMason."""
 import copy
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 SIGNER_BRANCH = "nightly-signer"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for DesignCraft.
+# The pinned shared registry enables Windows, Linux and macOS for DesignMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -231,7 +231,7 @@ class TrustedSourcePreparation(unittest.TestCase):
         nightly = (ROOT / ".github/workflows/nightly.yml").read_text()
         self.assertIn("    - cron: '30 1 * * *'\n", nightly)
         dispatch = (ROOT / ".github/workflows/nightly-dispatch.yml").read_text()
-        self.assertIn("    workflows: [DesignCraft unsigned nightly]\n", dispatch)
+        self.assertIn("    workflows: [DesignMason unsigned nightly]\n", dispatch)
         self.assertIn("    types: [completed]\n", dispatch)
         self.assertIn("    branches: [main]\n", dispatch)
 

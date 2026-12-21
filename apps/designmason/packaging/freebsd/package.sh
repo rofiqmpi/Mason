@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package DesignCraft for FreeBSD:
+# Build and package DesignMason for FreeBSD:
 #
 #   $DIST/designcraft-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       designcraft-<version>-freebsd-x86_64/{bin, share/applications, share/icons, share/mime,
@@ -54,7 +54,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
 fi
 BASENAME="designcraft-$VERSION-freebsd-$ARCH"
 
-echo "==> DesignCraft $VERSION for FreeBSD $ARCH"
+echo "==> DesignMason $VERSION for FreeBSD $ARCH"
 
 # The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"

@@ -171,7 +171,7 @@ class TarTemplate(unittest.TestCase):
                                   f"<{self.profile()}>", "<--version>"])
 
     def test_the_launchers_own_profile_line_passes_through_untouched(self):
-        # The ArtCraft Launcher starts the tar's entry point with its own profile pair and per-install
+        # The Mason Launcher starts the tar's entry point with its own profile pair and per-install
         # root; the template hands that line to the GUI unchanged.
         managed = "/launcher/root/designcraft"
         for supplied in (["--launch-profile", "nightly-v1", "--profile-root", managed, "--"],

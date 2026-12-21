@@ -28,7 +28,7 @@ cp "$ROOT/assets/app-icon/designcraft-nightly.png" "$STAGE/designcraft-nightly.p
 nightly_copy_notices "$STAGE"
 # The staged launcher must reach the built flavor, not just the binary it names.
 packed_version="$("$STAGE/designcraft" --version)" || nightly_die 'the archive launcher could not start the built binary'
-[[ "$packed_version" == "DesignCraft $VERSION (nightly-v1)" ]] || nightly_die 'the archive launcher is not the prepared nightly identity'
+[[ "$packed_version" == "DesignMason $VERSION (nightly-v1)" ]] || nightly_die 'the archive launcher is not the prepared nightly identity'
 # The private mktemp cwd is the helper authority root, not a CLI path parent.
 (cd "$NIGHTLY_WORK" && python3 "$ROOT/packaging/nightly-archive.py" linux stage archive.tar.gz)
 nightly_publish_archive "$NIGHTLY_WORK/archive.tar.gz" "$OUTPUT"

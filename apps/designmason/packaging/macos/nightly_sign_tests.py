@@ -26,7 +26,7 @@ SPEC.loader.exec_module(PLIST)
 COMMIT = "b" * 40
 VERSION = "0.23.1-nightly.20261123.4567.1.g" + COMMIT[:12]
 ASSET = f"designcraft-{VERSION}-macos-aarch64-nightly.zip"
-APP = "DesignCraft Nightly.app"
+APP = "DesignMason Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
 TEAM = "ABCDE12345"
@@ -166,8 +166,8 @@ class Fixture:
         app = stage / APP
         (app / "Contents/MacOS").mkdir(parents=True)
         (app / "Contents/Resources").mkdir()
-        exe = app / "Contents/MacOS/DesignCraft"
-        exe.write_text(gui or f"#!/bin/sh\ntouch {self.ran}\necho 'DesignCraft {version} (nightly-v1)'\n")
+        exe = app / "Contents/MacOS/DesignMason"
+        exe.write_text(gui or f"#!/bin/sh\ntouch {self.ran}\necho 'DesignMason {version} (nightly-v1)'\n")
         exe.chmod(0o755)
         (app / "Contents/Resources/designcraft-nightly.icns").write_bytes(b"generated icon")
         rendered = PLIST.render((HERE / "Info.plist.in").read_bytes(), version, COMMIT)
@@ -220,7 +220,7 @@ class Fixture:
             '#!/bin/sh\nset -eu\n'
             'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/designcraft"\n'
             'mkdir -p "$(dirname "$gui")"\n'
-            "printf \"#!/bin/sh\\necho 'DesignCraft %s (nightly-v1)'\\n\" \"$DESIGNCRAFT_VERSION\" >\"$gui\"\n",
+            "printf \"#!/bin/sh\\necho 'DesignMason %s (nightly-v1)'\\n\" \"$DESIGNCRAFT_VERSION\" >\"$gui\"\n",
         )
         result = self.run(checkout / "packaging/macos/nightly.sh", "--arch", "aarch64", **dict.fromkeys(SECRETS),
                           DIST=str(self.dist), CARGO_TARGET_DIR=str(self.root / "target"), CRAFT_FONTS_DIR=str(fonts),
@@ -302,7 +302,7 @@ class Checks(unittest.TestCase):
     def make_zip(self, directory, method=zipfile.ZIP_DEFLATED, files=None):
         path = Path(directory) / "bundle.zip"
         with zipfile.ZipFile(path, "w", method) as z:
-            for name, data in (files or {f"{APP}/Contents/MacOS/DesignCraft": b"x" * 4096, f"{APP}/Contents/Info.plist": b"<plist/>"}).items():
+            for name, data in (files or {f"{APP}/Contents/MacOS/DesignMason": b"x" * 4096, f"{APP}/Contents/Info.plist": b"<plist/>"}).items():
                 z.writestr(zipfile.ZipInfo(name), data, compress_type=method)
         return path
 
@@ -322,7 +322,7 @@ class Checks(unittest.TestCase):
         import struct
         size = 3_000_000
         with tempfile.TemporaryDirectory() as directory:
-            path = self.make_zip(directory, files={f"{APP}/Contents/MacOS/DesignCraft": b"\0" * size})
+            path = self.make_zip(directory, files={f"{APP}/Contents/MacOS/DesignMason": b"\0" * size})
             self.assertEqual(self.zip_check(path), 0)
             data = bytearray(path.read_bytes())
             packed, understated = struct.pack("<I", size), struct.pack("<I", 10)
@@ -359,7 +359,7 @@ class Sign(unittest.TestCase):
         self.assertFalse(self.f.ran.exists(), "the payload must never run in the signing step")
         self.assertEqual(self.f.input.read_bytes(), self.unsigned)
         signs = [call for call in calls if call[0] == "codesign" and "--sign" in call]
-        self.assertEqual([Path(call[-1]).name for call in signs], ["DesignCraft", APP], "inside-out: executable, then bundle")
+        self.assertEqual([Path(call[-1]).name for call in signs], ["DesignMason", APP], "inside-out: executable, then bundle")
         for call in signs:
             for flag in ("--force", "--timestamp", "runtime", str(HERE / "entitlements.plist"), IDENTITY):
                 self.assertIn(flag, call)
@@ -378,7 +378,7 @@ class Sign(unittest.TestCase):
             self.assertIn(f"{APP}/Contents/CodeResources", names, "stapled ticket inside the bundle")
             self.assertIn(f"{APP}/Contents/_CodeSignature/CodeResources", names)
             self.assertTrue(all(name.startswith(APP) for name in names))
-            mode = z.getinfo(f"{APP}/Contents/MacOS/DesignCraft").external_attr >> 16
+            mode = z.getinfo(f"{APP}/Contents/MacOS/DesignMason").external_attr >> 16
             self.assertTrue(mode & stat.S_IXUSR)
 
     def test_every_signing_and_notarization_secret_is_required(self):
@@ -445,14 +445,14 @@ class Verify(unittest.TestCase):
         return self.f.run("nightly-verify.sh", "--input", self.f.input, *args, **{name: None for name in SECRETS}, **env)
 
     def test_asks_the_gui_its_version_with_an_empty_environment(self):
-        self.f.bundle(gui=f"#!/bin/sh\n[ -z \"$INHERITED\" ] || exit 9\necho 'DesignCraft {VERSION} (nightly-v1)'\n")
+        self.f.bundle(gui=f"#!/bin/sh\n[ -z \"$INHERITED\" ] || exit 9\necho 'DesignMason {VERSION} (nightly-v1)'\n")
         result = self.verify("--expect", "unsigned", INHERITED="generated")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.f.bundle(gui="#!/bin/sh\necho 'DesignCraft 0.23.1 (stable)'\n")
+        self.f.bundle(gui="#!/bin/sh\necho 'DesignMason 0.23.1 (stable)'\n")
         self.assertNotEqual(self.verify("--expect", "unsigned").returncode, 0)
 
     def test_the_launcher_profile_form_must_answer_promptly_and_cleanly(self):
-        answer = f"echo 'DesignCraft {VERSION} (nightly-v1)'"
+        answer = f"echo 'DesignMason {VERSION} (nightly-v1)'"
         # The shared producer smoke's exact form, with a fresh profile directory.
         exact = ('#!/bin/sh\nif [ "$1" = --launch-profile ]; then\n'
                  '  [ "$#" = 5 ] && [ "$2" = nightly-v1 ] && [ "$3" = --profile-root ] && [ -d "$4" ] && [ "$5" = --version ] || exit 7\n'
@@ -507,7 +507,7 @@ class Build(unittest.TestCase):
         expected_files = {f"{resources}/docs/{name}": data for name, data in notice_files.items()}
         expected_files[f"{resources}/{icon}"] = (source / "assets/app-icon" / icon).read_bytes()
         contents = f"{APP}/Contents"
-        gui = f"{contents}/MacOS/DesignCraft"
+        gui = f"{contents}/MacOS/DesignMason"
         with zipfile.ZipFile(archive) as zipped:
             entries = zipped.infolist()
             names = {entry.filename for entry in entries}
