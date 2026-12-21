@@ -72,6 +72,13 @@ jobs:
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
 
+      # rust-toolchain.toml in some apps pins a channel; dtolnay targets
+      # land on stable, so add them to the pinned toolchain too.
+      - name: Add universal targets to pinned toolchain
+        shell: bash
+        working-directory: ${{ matrix.dir }}
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
       # Cache is per-app so 17 apps do not evict each other.
       # NOTE: if the app folder contains rust-toolchain.toml, rustup
       # honours that channel when cargo runs inside the folder.
