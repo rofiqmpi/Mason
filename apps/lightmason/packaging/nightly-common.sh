@@ -49,7 +49,7 @@ nightly_build_gui() {
   # version string makes it (apps/lightcraft/src/build_flavor.rs). Both query forms are answered by
   # prepare_launch before any profile or window work, so neither may need a profile on disk.
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
-  [[ "$actual" == "LightCraft $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
+  [[ "$actual" == "LightMason $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
   launcher="$("$NIGHTLY_GUI" --launch-profile nightly-v1 --profile-root "$NIGHTLY_WORK/profile-query" --version)" \
     || nightly_die 'the Launcher profile version query failed'
   [[ "$launcher" == "$actual" ]] || nightly_die 'the Launcher profile query differs from the plain version query'

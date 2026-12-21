@@ -28,7 +28,7 @@ use lightcraft_mcp::{Backend, DEFAULT_ADDR, Headless, Remote, Server, expand_pat
 use serde_json::{Value, json};
 
 const USAGE: &str = "\
-lightcraft-cli — headless LightCraft (photo library + raw developer)
+lightcraft-cli — headless LightMason (photo library + raw developer)
 
 USAGE:
   lightcraft-cli run [OPTIONS] COMMAND [key=value | '{json}']… [COMMAND …]…
@@ -41,25 +41,25 @@ USAGE:
             develop.auto app.export path=/tmp/a.jpg longEdge=1600
       Options:
         --demo            headless, the procedural demo library
-        --library DIR     headless, open (or create) a LightCraft library; edits are saved
+        --library DIR     headless, open (or create) a LightMason library; edits are saved
         --import PATH     headless, import a file or folder first (repeatable)
         --connect [ADDR]  drive the running app (`lightcraft --control 7980`; default 127.0.0.1:7980)
         --script FILE|-   also run JSON lines {\"command\": id, \"params\": {…}} (or {\"method\": …})
         --keep-going      continue after a failed command
   lightcraft-cli mcp [OPTIONS] [FILES/FOLDERS…]
-      MCP server (JSON-RPC 2.0 over stdio). While the open LightCraft window accepts agents
+      MCP server (JSON-RPC 2.0 over stdio). While the open LightMason window accepts agents
       (Settings › AI Agents), each tool call goes to it (found by itself: no port or token to
       configure); otherwise, and with --headless, FILES, --demo or --library, to an
-      in-process session without a window, with the given files imported. While LightCraft is
-      closed, Settings › AI Agents › When LightCraft is closed decides. Options:
+      in-process session without a window, with the given files imported. While LightMason is
+      closed, Settings › AI Agents › When LightMason is closed decides. Options:
         --headless        always work without a window
         --when-closed launch|headless|error
-                          while LightCraft is closed: open it, work without a window, or report an
+                          while LightMason is closed: open it, work without a window, or report an
                           error (overrides the setting)
         --connect [ADDR]  drive an app started with `lightcraft --control 7980` (default
                           127.0.0.1:7980)
         --demo            headless: start with the procedurally generated demo library
-        --library DIR     headless: open (or create) a persistent LightCraft library; edits are saved
+        --library DIR     headless: open (or create) a persistent LightMason library; edits are saved
         --command-tools   also list one cmd_* tool per command (several hundred; by default commands run through command_run)
         --compact         accepted for old configs; it is now the default
   lightcraft-cli render <IN> -o <OUT> [OPTIONS]
@@ -81,7 +81,7 @@ USAGE:
       Run the full app UI headlessly (no window, no GPU: CPU-rasterized egui) and write PNGs.
       Options:
         --demo            the procedural demo library (default unless --library or FILES)
-        --library DIR     open (or create) a LightCraft library
+        --library DIR     open (or create) a LightMason library
         --script FILE|-   JSON-lines control-protocol requests (docs/control-protocol.md), one
                           per line: {\"method\": \"ui.set\", \"params\": {\"view\": \"detail\"}}.
                           Replies go to stdout. `ui.screenshot` without a path writes -o (then
@@ -103,7 +103,7 @@ USAGE:
   lightcraft-cli synth-merge hdr|panorama -o DIR
       Write synthetic merge inputs (procedural scene; bracketed DNGs or overlapping PNG views).
   lightcraft-cli denoise-serve [OPTIONS]
-      Run AI Denoise tiles for LightCraft on other computers (LIGHTCRAFT_DENOISE_URL=<this host>:7990 and
+      Run AI Denoise tiles for LightMason on other computers (LIGHTCRAFT_DENOISE_URL=<this host>:7990 and
       LIGHTCRAFT_DENOISE_TOKEN there; see docs/denoise.md). Serves the installed model selected in Settings,
       on this computer's graphics card when it can run it, else the CPU. Plain TCP: listen on a VPN/LAN
       address (e.g. the Tailscale IP) or firewall the port to it. Options:
@@ -119,7 +119,7 @@ USAGE:
   lightcraft-cli calibrate [--max N] [--out DIR] FOLDERS/FILES…
       Fit a colour profile per camera model from raw files and their embedded camera JPEGs
       (Sony ARW, Nikon NEF, Fujifilm RAF, Canon CRW): up to N files spread over the folders (default 300; 0 = all), pooled per
-      model, written as <model>.json to DIR (default: the profiles folder LightCraft reads,
+      model, written as <model>.json to DIR (default: the profiles folder LightMason reads,
       <config>/camera-profiles, or $LIGHTCRAFT_CAMERA_PROFILES). Raws of a profiled model then
       take their colour from the profile and only their tone from their own JPEG.
   lightcraft-cli bench-cull FOLDER [--files K] [--n N] [--copy M] [--work DIR] [--json FILE]
@@ -150,7 +150,7 @@ fn library_error(dir: &str, e: lightcraft_engine::EngineError) -> String {
             "{dir}: {why}\nUse only one headless `mcp --library` connection per library. To share it, close any headless owner, open the library in the desktop app with `--control PORT` and use `lightcraft-cli mcp --connect 127.0.0.1:PORT` for each client."
         ),
         e @ lightcraft_engine::EngineError::LightroomCatalog { .. } => format!(
-            "{e}\nOpen a LightCraft library with `--library DIR` (an empty folder makes a new one) and run `library.importLightroom` with the catalog's path."
+            "{e}\nOpen a LightMason library with `--library DIR` (an empty folder makes a new one) and run `library.importLightroom` with the catalog's path."
         ),
         e => format!("{dir}: {e}"),
     }
@@ -166,7 +166,7 @@ fn launch_profile_refusal(args: impl Iterator<Item = String>) -> Option<String> 
             break;
         }
         if arg == "--launch-profile" || arg == "--profile-root" || arg.starts_with("--launch-profile=") || arg.starts_with("--profile-root=") {
-            return Some(format!("lightcraft-cli: `{arg}` belongs to the LightCraft desktop app, not the headless CLI"));
+            return Some(format!("lightcraft-cli: `{arg}` belongs to the LightMason desktop app, not the headless CLI"));
         }
     }
     None
@@ -412,7 +412,7 @@ fn mcp(args: &[String]) -> Result<(), String> {
     }
     let live = live_dir.is_some();
     if when_closed.is_some() && !live {
-        return Err("--when-closed decides what happens while LightCraft is closed; this session works without a window (--headless, FILES, --demo, --library, --connect, no AI-MCP flag or no settings folder)".into());
+        return Err("--when-closed decides what happens while LightMason is closed; this session works without a window (--headless, FILES, --demo, --library, --connect, no AI-MCP flag or no settings folder)".into());
     }
     // what went wrong reading the startup folders, for the client as well as stderr
     let mut startup_warnings = Vec::new();
@@ -423,11 +423,11 @@ fn mcp(args: &[String]) -> Result<(), String> {
             }
             match Remote::connect(&addr) {
                 Ok(r) => {
-                    eprintln!("lightcraft-cli mcp: connected to LightCraft at {addr}");
+                    eprintln!("lightcraft-cli mcp: connected to LightMason at {addr}");
                     Box::new(r)
                 }
                 Err(e) => {
-                    eprintln!("lightcraft-cli mcp: LightCraft is not reachable at {addr} yet ({e}); will retry on each call");
+                    eprintln!("lightcraft-cli mcp: LightMason is not reachable at {addr} yet ({e}); will retry on each call");
                     Box::new(Remote::lazy(&addr))
                 }
             }
@@ -701,7 +701,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     return Err("--demo, --library and --import apply to headless mode only".into());
                 }
                 Box::new(Remote::connect(&addr).map_err(|e| {
-                    format!("LightCraft is not reachable at {addr} ({e}); start it with `lightcraft --control {}`", connect_port(&addr))
+                    format!("LightMason is not reachable at {addr} ({e}); start it with `lightcraft --control {}`", connect_port(&addr))
                 })?)
             }
             None => {

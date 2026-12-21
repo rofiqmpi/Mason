@@ -1,4 +1,4 @@
-"""Failure-path and cancellation checks for the LightCraft inventory wrapper."""
+"""Failure-path and cancellation checks for the LightMason inventory wrapper."""
 import importlib.util
 import io
 import hashlib

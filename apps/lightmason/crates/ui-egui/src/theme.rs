@@ -570,7 +570,7 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
     let t = Tokens::for_kind(kind);
     let mut theme = base.clone();
     theme.id = ThemeId::parse(&format!("lightcraft.{}", kind.id())).ok()?;
-    theme.name = format!("LightCraft {}", kind.label());
+    theme.name = format!("LightMason {}", kind.label());
     theme.apps.clear();
     theme.mode_seeds = ModeSeeds::default();
     theme.seeds.neutral = Rgba::from(t.chrome);

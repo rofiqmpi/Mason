@@ -88,7 +88,7 @@ pub(crate) fn configure(app: &mut LightcraftApp, p: &Value, show: Option<bool>) 
     Ok(inspect(app))
 }
 
-/// Show the optional second window: an immediate viewport titled "LightCraft — Second Window"
+/// Show the optional second window: an immediate viewport titled "LightMason — Second Window"
 /// with an independent view selector. Closing a real window turns the option off;
 /// embedded web and headless hosts get a floating window instead.
 pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
@@ -102,7 +102,7 @@ pub fn show(app: &mut LightcraftApp, ctx: &egui::Context) {
         return;
     }
     let vid = egui::ViewportId::from_hash_of("lightcraft-second-window");
-    let builder = egui::ViewportBuilder::default().with_title(crate::i18n::tr("LightCraft — Second Window")).with_inner_size([960.0, 640.0]);
+    let builder = egui::ViewportBuilder::default().with_title(crate::i18n::tr("LightMason — Second Window")).with_inner_size([960.0, 640.0]);
     ctx.show_viewport_immediate(vid, builder, |ui, class| {
         // 0.37 passes the viewport's root `Ui` (not a `Context`). Do not enter `root_ui` from it.
         // (without native windows — web, headless — egui wraps this in a floating window)

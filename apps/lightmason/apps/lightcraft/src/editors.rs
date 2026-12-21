@@ -126,7 +126,7 @@ fn launcher(app: &str) -> Result<Launcher, String> {
         return Ok(if cfg!(target_os = "macos") { Launcher::MacApp(app.to_string()) } else { Launcher::Program(PathBuf::from(app)) });
     }
     find_photocraft().ok_or_else(|| {
-        "PhotoCraft isn't installed. Get it from getartcraft.com/apps/photocraft, or give where it is in Settings → External Editing.".to_string()
+        "PhotoMason isn't installed. Get it from getartcraft.com/apps/photocraft, or give where it is in Settings → External Editing.".to_string()
     })
 }
 
@@ -134,10 +134,10 @@ fn find_photocraft() -> Option<Launcher> {
     let env = |k: &str| std::env::var_os(k).map(|v| v.to_string_lossy().to_string());
     if cfg!(target_os = "macos") {
         // the usual places, then wherever Spotlight knows it (by bundle id or bundle name)
-        let home = env("HOME").map(|h| Path::new(&h).join("Applications/PhotoCraft.app"));
-        let usual = [Some(PathBuf::from("/Applications/PhotoCraft.app")), home].into_iter().flatten().find(|p| p.is_dir());
+        let home = env("HOME").map(|h| Path::new(&h).join("Applications/PhotoMason.app"));
+        let usual = [Some(PathBuf::from("/Applications/PhotoMason.app")), home].into_iter().flatten().find(|p| p.is_dir());
         let spotlight = || {
-            let query = format!("kMDItemCFBundleIdentifier == '{PHOTOCRAFT_ID}' || kMDItemFSName == 'PhotoCraft.app'");
+            let query = format!("kMDItemCFBundleIdentifier == '{PHOTOCRAFT_ID}' || kMDItemFSName == 'PhotoMason.app'");
             let mut c = Command::new("mdfind");
             c.arg(query);
             crate::window_gpu::strip_relaunch_env(&mut c);
@@ -147,7 +147,7 @@ fn find_photocraft() -> Option<Launcher> {
         return usual.or_else(spotlight).map(|p| Launcher::MacApp(p.to_string_lossy().to_string()));
     }
     if cfg!(target_os = "windows") {
-        let install_dir = reg_query(r"HKLM\Software\PhotoCraft", Some("InstallDir"));
+        let install_dir = reg_query(r"HKLM\Software\PhotoMason", Some("InstallDir"));
         let app_path = reg_query(r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\photocraft.exe", None);
         return windows_candidates(install_dir, app_path, env).into_iter().find(|p| p.is_file()).map(Launcher::Program);
     }
@@ -278,7 +278,7 @@ fn version_key(name: &str) -> Vec<(u64, String)> {
     out
 }
 
-/// An AppImage of PhotoCraft by its file name (`PhotoCraft-1.2-x86_64.AppImage`, any case).
+/// An AppImage of PhotoMason by its file name (`PhotoMason-1.2-x86_64.AppImage`, any case).
 fn is_photocraft_appimage(p: &Path) -> bool {
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     name.contains("photocraft") && name.ends_with(".appimage")
@@ -330,7 +330,7 @@ mod tests {
             "LOCALAPPDATA" => Some(r"C:\Users\Simon\AppData\Local".to_string()),
             _ => None,
         };
-        let c = windows_candidates(Some(r"D:\Apps\PhotoCraft\".into()), Some(r#""C:\Program Files\PhotoCraft\photocraft.exe""#.into()), env);
+        let c = windows_candidates(Some(r"D:\Apps\PhotoCraft\".into()), Some(r#""C:\Program Files\PhotoMason\photocraft.exe""#.into()), env);
         let c: Vec<String> = c.iter().map(|p| p.to_string_lossy().replace('/', "\\")).collect();
         assert!(c[0].starts_with(r"D:\Apps\PhotoCraft") && c[0].ends_with("photocraft.exe"), "{c:?}");
         assert_eq!(c[1], r"C:\Program Files\PhotoCraft\photocraft.exe", "App Paths, quotes dropped");

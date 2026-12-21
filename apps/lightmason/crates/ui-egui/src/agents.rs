@@ -85,7 +85,7 @@ impl Agents {
     pub fn set_settings(&mut self, settings: AgentSettings) -> Result<(), String> {
         match &self.settings_dir {
             Some(dir) => agent_settings::save(dir, &settings).map_err(|e| format!("couldn't save the agent settings: {e}"))?,
-            None => return Err("couldn't save the agent settings: LightCraft has no settings folder".to_string()),
+            None => return Err("couldn't save the agent settings: LightMason has no settings folder".to_string()),
         }
         self.settings = settings;
         Ok(())
@@ -154,7 +154,7 @@ mod tests {
         let _one = one_link_at_a_time();
         let dir = temp("switch");
         let ctx = egui::Context::default();
-        let link = AgentLink::new(Some(dir.clone()), "LightCraft test");
+        let link = AgentLink::new(Some(dir.clone()), "LightMason test");
         let mut agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone()));
         assert!(agents.sync(&ctx).is_empty());
         let port = agents.status().port.unwrap_or_else(|| panic!("listening while the switch allows: {:?}", agents.status()));
@@ -190,7 +190,7 @@ mod tests {
         let _one = one_link_at_a_time();
         let dir = temp("token");
         let ctx = egui::Context::default();
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "LightCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "LightMason test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
         agents.sync(&ctx);
         let port = agents.status().port.unwrap_or_else(|| panic!("listening while the switch allows: {:?}", agents.status()));
         let wrong = "0".repeat(64);
@@ -219,7 +219,7 @@ mod tests {
     #[test]
     fn without_the_flag_nothing_listens() {
         let dir = temp("no-flag");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "LightCraft test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "LightMason test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
         agents.sync(&egui::Context::default());
         assert_eq!(agents.status().port, None);
         assert!(read_connection(&dir).unwrap().is_none());

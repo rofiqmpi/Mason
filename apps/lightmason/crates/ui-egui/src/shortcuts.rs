@@ -583,7 +583,7 @@ fn key_matches(key: Key, physical: Option<Key>, modifiers: Modifiers, m: Modifie
 
 /// Whether the chord `mods` + `key` is a command binding the shortcut pass would act on: a bindable command's
 /// shortcut or an alias, not one the native menu bar takes itself.
-pub(crate) fn bound(app: &LightcraftApp, mods: Modifiers, key: Key) -> bool {
+pub(crate) fn bound(app: &LightMasonApp, mods: Modifiers, key: Key) -> bool {
     let native = |sc: &str| app.native_shortcuts.contains(sc);
     let keymap = &app.ui.settings.keymap;
     let assigned = bindable().iter().filter_map(|b| binding(keymap, b.id, b.default));
@@ -630,7 +630,7 @@ fn grid_key_command(keymap: &Keymap, grid: bool, map: bool, fullscreen: bool, id
 
 /// The default thumbnail keys have no grid to size in Detail. Keep custom bindings independent
 /// and leave the plus alias and the native menu in sync with the regular shortcut pass.
-fn edit_key_command(app: &LightcraftApp, id: &'static str, key: (Modifiers, Key)) -> &'static str {
+fn edit_key_command(app: &LightMasonApp, id: &'static str, key: (Modifiers, Key)) -> &'static str {
     if tool_panel(app) != crate::state::RightPanel::Edit {
         return id;
     }
@@ -646,7 +646,7 @@ fn edit_key_command(app: &LightcraftApp, id: &'static str, key: (Modifiers, Key)
 /// Whether the current view takes `sc`, the key of menu command `id`, for its own command (Cmd+1 picks a
 /// map style there, not the Light section): the menus then don't show it on `id`, so the macOS menu
 /// bar doesn't claim the key before the Map view sees it.
-pub(crate) fn map_view_takes(app: &LightcraftApp, id: &str, sc: &str) -> bool {
+pub(crate) fn map_view_takes(app: &LightMasonApp, id: &str, sc: &str) -> bool {
     let (Some(b), Some(key)) = (find_bindable(id), parse(sc)) else { return false };
     edit_key_command(app, b.id, key) != b.id
         || (app.ui.view == crate::state::ViewMode::Map
@@ -655,7 +655,7 @@ pub(crate) fn map_view_takes(app: &LightcraftApp, id: &str, sc: &str) -> bool {
 
 /// Content widgets keep keyboard ownership, including text fields and arrow-driven sliders.
 /// Dock chrome owns activation, traversal, resizing and cancellation; its other keys reach commands.
-fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn keyboard_owned(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     // Keep the face box's keys in pressed_in, without suppressing a
     // separate shortcut delivered in the same frame.
     if crate::canvas_keys::box_focus(ctx).is_some() {
@@ -721,7 +721,7 @@ fn alt_digit_owner() -> egui::Id {
 /// Alt alone into Alt-code entry (⌥0 then types nothing, and the shortcut never sees the key) unless a component claims
 /// the chord; a held chord reaches the app instead, and `handle` reads it back. While the shortcuts dialog records a binding,
 /// the same claim lets its recorder see the chord before Alt-code entry consumes the digit.
-pub(crate) fn hold_alt_digits(app: &LightcraftApp, ctx: &egui::Context) {
+pub(crate) fn hold_alt_digits(app: &LightMasonApp, ctx: &egui::Context) {
     if crate::panels::notices::blocks_input(app) || crate::panels::library_problem::blocks_dialog_input(app) {
         return;
     }
@@ -749,11 +749,11 @@ fn to_craft_chord(ctx: &egui::Context, m: Modifiers, k: Key) -> Option<craft::ke
     Some(craft::keymap::Chord { mods, key })
 }
 
-fn folder_branch_shortcuts_live(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn folder_branch_shortcuts_live(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     crate::panels::left::library_visible(app) && folder_branch_keyboard_available(app, ctx)
 }
 
-fn folder_branch_keyboard_available(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn folder_branch_keyboard_available(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     app.ui.dialog.is_none()
         && app.ui.name_edit.is_none()
         && app.recording_shortcut.is_none()
@@ -772,7 +772,7 @@ fn folder_branch_keyboard_available(app: &LightcraftApp, ctx: &egui::Context) ->
 /// before another action can do so. The sidebar applies navigation while drawing, so the next
 /// action needs a new pass to see the result of the preceding one. Return an index into the
 /// combined stream: native input first, followed by the synthetic events eligible this frame.
-pub(crate) fn folder_branch_batch_end<'a>(app: &LightcraftApp, ctx: &egui::Context, events: impl Iterator<Item = &'a egui::Event>) -> Option<usize> {
+pub(crate) fn folder_branch_batch_end<'a>(app: &LightMasonApp, ctx: &egui::Context, events: impl Iterator<Item = &'a egui::Event>) -> Option<usize> {
     // An earlier shortcut can show the Library. Split its input even if a branch chord
     // could not currently fire, so the reveal and draw happen first.
     if !folder_branch_keyboard_available(app, ctx) || crate::library_open::blocks_input(app) {
@@ -812,7 +812,7 @@ pub(crate) fn folder_branch_batch_end<'a>(app: &LightcraftApp, ctx: &egui::Conte
 /// Holds the active shortcuts for `folder.expandAll` and `folder.collapseAll` so the
 /// framework's sidebar tree does not turn `Ctrl`/`Cmd` + Left/Right into horizontal move intents
 /// before app shortcuts run (#3629). Yields to text fields, dialogs, popups, and plain arrow keys.
-pub(crate) fn hold_folder_branch_shortcuts(app: &LightcraftApp, ctx: &egui::Context) {
+pub(crate) fn hold_folder_branch_shortcuts(app: &LightMasonApp, ctx: &egui::Context) {
     if !folder_branch_shortcuts_live(app, ctx) {
         return;
     }
@@ -837,7 +837,7 @@ pub(crate) fn hold_folder_branch_shortcuts(app: &LightcraftApp, ctx: &egui::Cont
 /// Dispatch the global shortcut pass. It yields while a dialog, prompt, blocking library window,
 /// library waiting to open, text field, name edit or shortcut recording owns input, then fires saved command bindings,
 /// aliases and fixed photo keys, respecting native menu ownership and open popups.
-pub fn handle(app: &mut LightcraftApp, ctx: &egui::Context) {
+pub fn handle(app: &mut LightMasonApp, ctx: &egui::Context) {
     // Left/Right the value-hover pass took from the input: taken now, so they are consumed even when this pass
     // returns early. A stash of an earlier pass that never ran has lost its moment.
     let (held, nudged) = crate::panels::edit::take_horizontal(ctx);
@@ -989,7 +989,7 @@ fn deferred_key() -> egui::Id {
 /// Runs the arrows [`handle`] held back for a value nudge, now that the panels drew and the nudge landed on the photo
 /// on screen. A discarded pass gets another chance to draw the row. After the final pass,
 /// a nudge that no row took is dropped before the deferred arrows run.
-pub(crate) fn finish_deferred(app: &mut LightcraftApp, ctx: &egui::Context) {
+pub(crate) fn finish_deferred(app: &mut LightMasonApp, ctx: &egui::Context) {
     if ctx.will_discard() {
         return;
     }
@@ -1033,7 +1033,7 @@ pub(crate) fn finish_deferred(app: &mut LightcraftApp, ctx: &egui::Context) {
 /// whether an unmodified H that no keymap assignment has claimed was pressed (the Masking panel's
 /// pin toggle, see `handle`).
 fn pressed_commands(
-    app: &LightcraftApp,
+    app: &LightMasonApp,
     ctx: &egui::Context,
     clips: Vec<egui::Event>,
 ) -> (Vec<String>, Vec<(&'static str, serde_json::Value)>, bool) {
@@ -1077,10 +1077,10 @@ fn pressed_commands(
 
 /// Whether something that closes on Escape is open, or a drag or field focus that Escape ends first: Escape's
 /// command (Back, which also closes dialogs) waits until nothing is.
-fn popup_open(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn popup_open(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     // Esc that just took a text field's focus away (it gives back the field's text) does nothing else
     let popup_open = menu_open(ctx) || app.text_focus;
-    // a drag in progress: Esc gives it up (`LightcraftApp::end_drags`) and does nothing else, even when no
+    // a drag in progress: Esc gives it up (`LightMasonApp::end_drags`) and does nothing else, even when no
     // button is down any more (a hidden pass can take the release before `end_drags` sees it)
     popup_open || app.ui.drag_active()
 }
@@ -1095,7 +1095,7 @@ fn menu_open(ctx: &egui::Context) -> bool {
 
 /// Whether the mouse's Back / Forward buttons are ignored: while a menu is open (its actions are for the photo
 /// it was opened on) and while photos, an album or a keyword are carried.
-fn side_buttons_ignored(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn side_buttons_ignored(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     menu_open(ctx) || app.ui.drag_active()
 }
 
@@ -1112,7 +1112,7 @@ struct KeyScope {
 /// `window_escape` an Escape it took as Cancel, and `escape_spent` an Escape that only let go of a control the keyboard
 /// had focused: no Escape binding runs for it.
 fn pressed_in(
-    app: &LightcraftApp,
+    app: &LightMasonApp,
     i: &egui::InputState,
     window_edits: &[egui::Event],
     window_escape: bool,
@@ -1244,7 +1244,7 @@ fn fixed_photo_keys(i: &egui::InputState, taken: &[(Modifiers, Key)], grid_navig
 
 /// Rating/flag/label keys: in Compare/Survey they act on the active photo only; `advance` (Shift+key) or
 /// Auto Advance then moves on (next candidate in Compare, next photo elsewhere).
-fn cull(app: &mut LightcraftApp, id: &str, mut params: serde_json::Value, advance: bool) {
+fn cull(app: &mut LightMasonApp, id: &str, mut params: serde_json::Value, advance: bool) {
     use crate::panels::compare;
     compare::target_active(app, &mut params);
     let was = app.session.active();
@@ -1263,7 +1263,7 @@ fn says_refusal(id: &str) -> bool {
 }
 
 /// Run a fixed alias (a second key for a command).
-fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
+fn fire_alias(app: &mut LightMasonApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
     // a slideshow: Space pauses / resumes
     if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
         if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
@@ -1305,7 +1305,7 @@ fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: se
 }
 
 /// The toast naming a flag.
-fn flag_toast(app: &mut LightcraftApp, ctx: &egui::Context, flag: lightcraft_catalog::Flag) {
+fn flag_toast(app: &mut LightMasonApp, ctx: &egui::Context, flag: lightcraft_catalog::Flag) {
     use lightcraft_catalog::Flag;
     app.toast(
         ctx,
@@ -1318,7 +1318,7 @@ fn flag_toast(app: &mut LightcraftApp, ctx: &egui::Context, flag: lightcraft_cat
 }
 
 /// Run one fired command.
-fn fire_command(app: &mut LightcraftApp, ctx: &egui::Context, f: &str, rotate_fires: bool) {
+fn fire_command(app: &mut LightMasonApp, ctx: &egui::Context, f: &str, rotate_fires: bool) {
     // a slideshow: ←/→ step (a cut)
     if app.ui.slideshow.is_some() && matches!(f, "library.next" | "library.previous") {
         let _ = app.run(if f == "library.next" { "slideshow.next" } else { "slideshow.previous" }, json!({}));
@@ -1373,7 +1373,7 @@ fn fire_command(app: &mut LightcraftApp, ctx: &egui::Context, f: &str, rotate_fi
 }
 
 /// Rating and colour label keys; whether `f` was one.
-fn fire_rating_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool {
+fn fire_rating_key(app: &mut LightMasonApp, ctx: &egui::Context, f: &str) -> bool {
     if let Some(rest) = f.strip_prefix("rate:") {
         let (n, adv) = rest.split_once(':').unwrap_or(("0", "0"));
         cull(app, "photo.rate", json!({"rating": n.parse::<u8>().unwrap_or(0)}), adv == "1");
@@ -1397,14 +1397,14 @@ fn fire_rating_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> boo
 /// The label a colour label key (6-9) or Photo ▸ Set Color Label item gives: `none` when the active
 /// photo has that label already, so a second press takes it off, as in Lightroom and as the Info
 /// panel's colour circles do (issue #3081); else `label`.
-pub(crate) fn toggled_label(app: &LightcraftApp, label: &str) -> String {
+pub(crate) fn toggled_label(app: &LightMasonApp, label: &str) -> String {
     let s = &app.session;
     let current = s.active().and_then(|id| s.catalog.photo(id)).and_then(|p| p.label);
     if current.is_some() && current == lightcraft_catalog::ColorLabel::parse(label) { "none".to_string() } else { label.to_string() }
 }
 
 /// The keys of a grid or of Compare / Survey that move the active photo or the selection; whether `f` was one.
-fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool {
+fn fire_grid_key(app: &mut LightMasonApp, ctx: &egui::Context, f: &str) -> bool {
     use crate::panels::compare;
     if f == "panel.presets" && library_grid(app) {
         // Classic's Shift+P picks and advances in Library; keep the Presets binding elsewhere.
@@ -1439,7 +1439,7 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool 
 
 /// Shift+← / Shift+→ in a grid: the neighbour of the active photo joins the selection and
 /// becomes the active one. At either end of the view the key does nothing.
-fn extend_selection(app: &mut LightcraftApp, step: i64) {
+fn extend_selection(app: &mut LightMasonApp, step: i64) {
     let vis = app.session.visible_cloned();
     let neighbour = app
         .session
@@ -1455,7 +1455,7 @@ fn extend_selection(app: &mut LightcraftApp, step: i64) {
 }
 
 /// The flag keys; whether `f` was one.
-fn fire_flag_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool {
+fn fire_flag_key(app: &mut LightMasonApp, ctx: &egui::Context, f: &str) -> bool {
     if matches!(f, "photo.cycleFlag" | "photo.increaseFlag" | "photo.decreaseFlag") {
         // `, ⌘↑, ⌘↓: step the flag; the toast names the active photo's new state (read before Auto Advance moves on)
         let active = app.session.active();
@@ -1482,12 +1482,12 @@ fn fire_flag_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool 
 /// The right panel whose tool is on screen and so owns the keys it shares with the library: `ui.right` itself
 /// outlives its view (it is saved, and stays while the grid, a comparison or the full-screen preview is
 /// shown, where no tool can act), so everywhere but the single-photo view there is none.
-fn tool_panel(app: &LightcraftApp) -> crate::state::RightPanel {
+fn tool_panel(app: &LightMasonApp) -> crate::state::RightPanel {
     if app.ui.view == crate::state::ViewMode::Detail && !app.ui.fullscreen { app.ui.right } else { crate::state::RightPanel::None }
 }
 
 /// Whether the tool on screen takes the Delete key, so it never reaches the photo.
-fn tool_takes_delete(app: &LightcraftApp) -> bool {
+fn tool_takes_delete(app: &LightMasonApp) -> bool {
     use crate::state::RightPanel as R;
     match tool_panel(app) {
         R::Masking | R::Remove | R::RedEye => true,
@@ -1498,14 +1498,14 @@ fn tool_takes_delete(app: &LightcraftApp) -> bool {
 
 /// Whether pressing Delete now would delete the selected photos permanently: the menus show the key
 /// on Delete Permanently only then.
-pub(crate) fn delete_key_deletes_permanently(app: &LightcraftApp) -> bool {
+pub(crate) fn delete_key_deletes_permanently(app: &LightMasonApp) -> bool {
     !tool_takes_delete(app) && trashed_selection(app).is_some()
 }
 
 /// Delete acts on what's being edited: the active mask in the Masking panel; never the photo while retouching (spots
 /// are removed from their own panel). Whether the key was used up. Only a tool that is on screen ([`tool_panel`])
 /// takes it: otherwise Delete is the photo's, in the grids and the full-screen preview too.
-fn delete_key(app: &mut LightcraftApp, ctx: &egui::Context) -> bool {
+fn delete_key(app: &mut LightMasonApp, ctx: &egui::Context) -> bool {
     use crate::state::RightPanel as R;
     if tool_takes_delete(app) {
         match tool_panel(app) {
@@ -1549,7 +1549,7 @@ fn delete_key(app: &mut LightcraftApp, ctx: &egui::Context) -> bool {
 }
 
 /// The selected photos, when there are some and every one of them is in Recently Deleted.
-fn deleted_selection(app: &LightcraftApp) -> Option<Vec<u64>> {
+fn deleted_selection(app: &LightMasonApp) -> Option<Vec<u64>> {
     let s = &app.session;
     let ids = s.selected();
     let deleted = !ids.is_empty() && ids.iter().all(|id| s.catalog.photo(*id).is_some_and(|p| p.deleted));
@@ -1560,13 +1560,13 @@ fn deleted_selection(app: &LightcraftApp) -> Option<Vec<u64>> {
 /// selection kept from another view, or one that adds a photo of the library to the deleted ones,
 /// gives `None`: Delete then moves photos to Recently Deleted as anywhere else, and never deletes
 /// a photo that is not there permanently.
-fn trashed_selection(app: &LightcraftApp) -> Option<Vec<u64>> {
+fn trashed_selection(app: &LightMasonApp) -> Option<Vec<u64>> {
     deleted_selection(app).filter(|_| app.session.source == lightcraft_engine::LibrarySource::RecentlyDeleted)
 }
 
 /// Delete removes the selected guide alone; with none selected it removes nothing (the photo itself is never deleted
 /// while the tool is open).
-fn delete_selected_guide(app: &mut LightcraftApp) {
+fn delete_selected_guide(app: &mut LightMasonApp) {
     let (Some((photo, i)), Some(active)) = (app.ui.selected_guide, app.session.active()) else { return };
     if photo == active.0
         && let Some(d) = app.session.develop_of(active)
@@ -1579,7 +1579,7 @@ fn delete_selected_guide(app: &mut LightcraftApp) {
 }
 
 /// B: the brush while editing; in the grids, add to the target album (Quick Collection). Whether the key was used up.
-fn brush_key(app: &mut LightcraftApp, ctx: &egui::Context) -> bool {
+fn brush_key(app: &mut LightMasonApp, ctx: &egui::Context) -> bool {
     if !library_grid(app) {
         return false;
     }
@@ -1602,7 +1602,7 @@ fn brush_key(app: &mut LightcraftApp, ctx: &egui::Context) -> bool {
 
 /// Keys that two bindings share, and that mean something only in one panel: whether `f` was used up (or ignored)
 /// here, so nothing else runs for it.
-fn context_key_skipped(app: &mut LightcraftApp, ctx: &egui::Context, f: &str, rotate_fires: bool) -> bool {
+fn context_key_skipped(app: &mut LightMasonApp, ctx: &egui::Context, f: &str, rotate_fires: bool) -> bool {
     use crate::state::RightPanel as R;
     let right = tool_panel(app);
     match f {
@@ -1644,12 +1644,12 @@ fn context_key_skipped(app: &mut LightcraftApp, ctx: &egui::Context, f: &str, ro
 
 /// Whether the pointer is over a slider: there the arrows nudge it (`widgets::slider` takes the key), in
 /// the grids and in Survey and Compare alike.
-fn over_slider(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+fn over_slider(app: &LightMasonApp, ctx: &egui::Context) -> bool {
     ctx.pointer_hover_pos().is_some_and(|p| app.widgets.iter().any(|(id, r)| id.starts_with("slider:") && r.contains(p)))
 }
 
 /// Up / Down in the grids go to the cell above / below (the filmstrip steps one photo).
-fn up_down_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) {
+fn up_down_key(app: &mut LightMasonApp, ctx: &egui::Context, f: &str) {
     if over_slider(app, ctx) {
         return;
     }
@@ -1664,7 +1664,7 @@ fn up_down_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) {
     }
 }
 
-pub(crate) fn library_grid(app: &LightcraftApp) -> bool {
+pub(crate) fn library_grid(app: &LightMasonApp) -> bool {
     matches!(app.ui.view, crate::state::ViewMode::PhotoGrid | crate::state::ViewMode::SquareGrid)
 }
 

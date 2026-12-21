@@ -135,7 +135,7 @@ pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
     {
         if crate::channel::is_nightly() {
             // Also keeps a command-palette or shortcut invocation from asking the stable feed.
-            return Err("LightCraft Nightly is updated by the ArtCraft Launcher".into());
+            return Err("LightMason Nightly is updated by the Mason Launcher".into());
         }
         app.updates_rt.check_requested = true;
         if let Some(ctx) = &app.updates_rt.repaint {
@@ -196,7 +196,7 @@ fn show_result(ctx: &egui::Context, status: &Status) -> CheckResultResponse {
     let mut answer = CheckResultResponse::None;
     crate::dialogs::host_ui(ctx, egui::Id::unique("lightcraft.updates.host"), |ui| {
         let (output, record) = craft::ui::runtime::inspect::record(ui, egui::Id::unique("lightcraft.updates.inspect"), |ui| {
-            let dialog = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+            let dialog = Dialog::new(crate::i18n::tr("LightMason Updates").to_owned())
                 .id_salt("lightcraft.updates.result")
                 .opened(Bind::given(true))
                 .buttons(buttons)
@@ -396,7 +396,7 @@ fn show_web_result(ctx: &egui::Context, message: Option<&str>) -> bool {
             enabled: true,
             primary: true,
         }];
-        let output = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+        let output = Dialog::new(crate::i18n::tr("LightMason Updates").to_owned())
             .id_salt("lightcraft.updates.web")
             .opened(Bind::given(true))
             .footer(|ui, _| {
@@ -468,7 +468,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
+            name: "LightMason 99.0.0".into(),
             html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
@@ -479,7 +479,7 @@ mod tests {
 
         app.ui.dialog = Some(crate::state::Dialog::About);
         let mut blocked = ctx.run_ui(egui::RawInput::default(), |ui| {
-            assert!(!blocks_input(&app), "the active LightCraft dialog owns input");
+            assert!(!blocks_input(&app), "the active LightMason dialog owns input");
             show(&mut app, ui.ctx());
         });
         blocked.textures_delta.clear();
@@ -516,7 +516,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
+            name: "LightMason 99.0.0".into(),
             html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
             ..Default::default()
         };

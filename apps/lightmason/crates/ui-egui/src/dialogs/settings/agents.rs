@@ -21,7 +21,7 @@ pub(super) fn agents_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
         hint(
             ui,
             t,
-            "AI apps reach the open LightCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with LightCraft without a window.",
+            "AI apps reach the open LightMason window once Mason Launcher › Settings › AI agents is available on this computer. Until then they work with LightMason without a window.",
         );
         return;
     }
@@ -83,7 +83,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), crate::Services::default());
         app.agents =
-            crate::agents::Agents::new(AgentLink::new(Some(dir.clone()), "LightCraft test"), AgentSwitch::fixed(true, false), Some(dir.clone()));
+            crate::agents::Agents::new(AgentLink::new(Some(dir.clone()), "LightMason test"), AgentSwitch::fixed(true, false), Some(dir.clone()));
         let mut wider = app.agents.settings().clone();
         wider.read_root = "/everything".into();
 

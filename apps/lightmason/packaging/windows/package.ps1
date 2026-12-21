@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package LightCraft for Windows.
+  Build, sign and package LightMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -15,7 +15,7 @@
 
   Needs: Rust (MSVC toolchain + the target), the Windows SDK (rc.exe, signtool.exe),
   and WiX v5: dotnet tool install --global wix --version 5.0.2
-  The WiX UI and Util extensions (installer dialogs, "Launch LightCraft" on Finish) are added to
+  The WiX UI and Util extensions (installer dialogs, "Launch LightMason" on Finish) are added to
   the global WiX extension cache by this script (wix extension add -g ..., needs network once).
 
 .EXAMPLE
@@ -86,7 +86,7 @@ if (-not $Nightly) {
   if (-not $env:LIGHTCRAFT_BUILD_DATE) { $env:LIGHTCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "LightCraft $Version for Windows $Arch ($Target)"
+Write-Output "LightMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -124,7 +124,7 @@ foreach ($check in @(@('lightcraft.exe', 2), @('lightcraft-cli.exe', 3))) {
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'lightcraft.exe')).VersionInfo.ProductName -eq 'LightCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'lightcraft.exe')).VersionInfo.ProductName -eq 'LightMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -174,7 +174,7 @@ Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
 # The ZIP is portable by default; keep the marker out of the MSI staging directory.
-Set-Content -LiteralPath (Join-Path $Portable 'portable.txt') -Encoding Ascii -Value 'LightCraft portable mode: settings are stored in LightCraftData beside the executable when that folder is writable. Otherwise, they are stored in %APPDATA%\LightCraft. LIGHTCRAFT_CONFIG_DIR takes precedence over both locations.'
+Set-Content -LiteralPath (Join-Path $Portable 'portable.txt') -Encoding Ascii -Value 'LightMason portable mode: settings are stored in LightMasonData beside the executable when that folder is writable. Otherwise, they are stored in %APPDATA%\LightMason. LIGHTCRAFT_CONFIG_DIR takes precedence over both locations.'
 Copy-Item (Join-Path $Stage 'FONT-LICENCES.txt') $Portable
 foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE') {
   $p = Join-Path $Root $f

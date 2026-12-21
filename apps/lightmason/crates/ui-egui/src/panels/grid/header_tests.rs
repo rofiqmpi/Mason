@@ -35,7 +35,7 @@ fn the_header_counts_a_single_selected_photo() {
             session.source = lightcraft_engine::LibrarySource::Folder;
             session.browse = Some(lightcraft_engine::Browse { path: "/pics".into(), subfolders: false });
         }
-        let mut app = LightcraftApp::new(session, Services { png: None, ..Default::default() });
+        let mut app = LightMasonApp::new(session, Services { png: None, ..Default::default() });
         app.ui.view = crate::state::ViewMode::PhotoGrid;
         let mut h = crate::headless::Headless::new(app, [1400.0, 900.0], 1.0);
         h.step();
@@ -79,7 +79,7 @@ fn texts_painted(shape: &egui::Shape, out: &mut Vec<(String, Rect)>) {
 fn a_long_library_count_stays_inside_a_narrow_header() {
     for width in [crate::state::MIN_PHOTO_WIDTH, 590.0] {
         for scale in [1.0, 2.0] {
-            let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), Services::default());
+            let mut app = LightMasonApp::new(lightcraft_engine::Session::new(), Services::default());
             let ctx = egui::Context::default();
             crate::i18n::set_language(Locale::De);
             crate::theme::install_fonts(&ctx);
@@ -155,7 +155,7 @@ fn local_folder_header_text_and_controls_do_not_overlap() {
                     (r"C:\Users\Photographer\Pictures\A very long folder name with many photographs to import", 2408),
                     ("/Pictures", 0),
                 ] {
-                    let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), Services::default());
+                    let mut app = LightMasonApp::new(lightcraft_engine::Session::new(), Services::default());
                     let browse = lightcraft_engine::Browse { path: path.into(), subfolders: false };
                     let ctx = egui::Context::default();
                     crate::i18n::set_language(locale);

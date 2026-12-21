@@ -1630,10 +1630,10 @@ fn context_menu_open_and_edit(app: &mut LightcraftApp, ui: &mut egui::Ui, id: Ph
     }
     // Photo ▸ Edit In: a copy with this photo's edits, opened in PhotoCraft or another editor
     // (desktop only: the web can't start programs)
-    let can_edit_in = crate::menus::ui_enabled(app, "photo.editInPhotoCraft");
+    let can_edit_in = crate::menus::ui_enabled(app, "photo.editInPhotoMason");
     Menu::submenu_row_enabled(ui, crate::i18n::tr("Edit In"), can_edit_in, |ui, _| {
-        if Row::new(crate::i18n::tr("Edit in PhotoCraft")).show(ui) {
-            let _ = app.run("photo.editInPhotoCraft", json!({}));
+        if Row::new(crate::i18n::tr("Edit in PhotoMason")).show(ui) {
+            let _ = app.run("photo.editInPhotoMason", json!({}));
         }
         if Row::new(crate::i18n::tr("Edit in Other Editor")).show(ui) {
             let _ = app.run("photo.editInExternal", json!({}));

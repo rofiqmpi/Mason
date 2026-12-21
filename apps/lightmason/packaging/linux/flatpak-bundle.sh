@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a LightCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a LightMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/lightcraft-<version>-linux-<arch>.flatpak
 #
@@ -51,7 +51,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> LightCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> LightMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -88,13 +88,13 @@ WRAPPER
   # The Flatpak id (…nightly) is the artifact id and owns desktop, metainfo and icon inside the
   # sandbox; StartupWMClass stays on the window id (…nightly-v1) the app really sets.
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=LightCraft$|Name=LightCraft Nightly|" \
+      -e "s|^Name=LightMason$|Name=LightMason Nightly|" \
       -e "s|^StartupWMClass=.*|StartupWMClass=$APP_ID.nightly-v1|" \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>LightCraft</name>|<name>LightCraft Nightly</name>|g" \
+      -e "s|<name>LightMason</name>|<name>LightMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml" >"$WORK/stage/share/metainfo/$FLATPAK_ID.metainfo.xml"

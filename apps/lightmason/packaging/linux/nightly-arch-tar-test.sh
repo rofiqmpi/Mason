@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening LightCraft.
+# Validate the staged Arch launcher without building or opening LightMason.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -26,7 +26,7 @@ mkdir -p "$stage/share/applications" "$stage/share/metainfo" "$stage/share/icons
 cat >"$stage/share/applications/ai.storyteller.lightcraft.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=LightCraft
+Name=LightMason
 Exec=lightcraft %F
 Icon=ai.storyteller.lightcraft
 StartupWMClass=ai.storyteller.lightcraft
@@ -36,7 +36,7 @@ cat >"$stage/share/metainfo/ai.storyteller.lightcraft.metainfo.xml" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>ai.storyteller.lightcraft</id>
-  <name>LightCraft</name>
+  <name>LightMason</name>
   <launchable type="desktop-id">ai.storyteller.lightcraft.desktop</launchable>
   <icon type="stock">ai.storyteller.lightcraft</icon>
   <provides><binary>lightcraft</binary></provides>

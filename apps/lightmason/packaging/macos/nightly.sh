@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for Apple silicon, compile step only (no signing material):
 #
-#   $DIST/lightcraft-<version>-macos-aarch64-nightly.zip   LightCraft Nightly.app, unsigned
+#   $DIST/lightcraft-<version>-macos-aarch64-nightly.zip   LightMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64
 #
@@ -34,8 +34,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/LightCraft"
-chmod 755 "$APP/Contents/MacOS/LightCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/LightMason"
+chmod 755 "$APP/Contents/MacOS/LightMason"
 cp "$ROOT/assets/app-icon/lightcraft-nightly.icns" "$APP/Contents/Resources/lightcraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

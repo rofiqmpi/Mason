@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Derive the LightCraft Nightly icon set from the committed stable renders.
+"""Derive the LightMason Nightly icon set from the committed stable renders.
 
-The stable artwork is untouched: only the background contribution changes from LightCraft amber
+The stable artwork is untouched: only the background contribution changes from LightMason amber
 to the deeper Nightly amber. Every pixel is decomposed in the stable drawing's three-colour
 palette (ink, paper, background) and rebuilt with the Nightly background, so the foreground lines,
 the paper, the alpha and the macOS padding stay exactly as they were drawn. There is no letter,

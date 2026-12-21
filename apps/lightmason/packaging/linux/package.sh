@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package LightCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package LightMason for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
 #   $DIST/lightcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/lightcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -46,7 +46,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-LightCraft maintainers <lightcraft@storyteller.ai>}"
+export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-LightMason maintainers <lightcraft@storyteller.ai>}"
 IS_NIGHTLY=0
 if [[ "${LIGHTCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -63,7 +63,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> LightCraft $VERSION for Linux $ARCH ($FORMATS, channel=${LIGHTCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> LightMason $VERSION for Linux $ARCH ($FORMATS, channel=${LIGHTCRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   # shellcheck source=../fonts.sh
@@ -133,12 +133,12 @@ stage_nightly() {
       -e "s|^TryExec=lightcraft$|TryExec=$NFPM_BIN|" \
       -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
       -e "s|^StartupWMClass=.*|StartupWMClass=$NIGHTLY_DESK_ID|" \
-      -e "s|^Name=LightCraft$|Name=LightCraft Nightly|" \
+      -e "s|^Name=LightMason$|Name=LightMason Nightly|" \
       -e '/^MimeType=/d' \
       "$stage/usr/share/applications/$APP_ID.desktop" >"$stage/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
   rm -f "$stage/usr/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-      -e "s|<name>LightCraft</name>|<name>LightCraft Nightly</name>|g" \
+      -e "s|<name>LightMason</name>|<name>LightMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
       -e "s|<binary>lightcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -215,7 +215,7 @@ if has appimage; then
     aarch64) RUNTIME_SHA256=00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444 ;;
     *) RUNTIME_SHA256='' ;;
   esac
-  APPDIR="$WORK/LightCraft.AppDir"
+  APPDIR="$WORK/LightMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
@@ -233,7 +233,7 @@ exec "$HERE/usr/bin/lightcraft" --launch-profile nightly-v1 --profile-root "$pro
 APPRUN
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=LightCraft$|Name=LightCraft Nightly|" \
+        -e "s|^Name=LightMason$|Name=LightMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"

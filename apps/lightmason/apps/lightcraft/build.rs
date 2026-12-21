@@ -56,12 +56,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "LightCraft Nightly" } else { "LightCraft" })
+        .set("ProductName", if nightly { "LightMason Nightly" } else { "LightMason" })
         .set(
             "FileDescription",
-            if nightly { "LightCraft Nightly photo library and raw developer" } else { "LightCraft photo library and raw developer" },
+            if nightly { "LightMason Nightly photo library and raw developer" } else { "LightMason photo library and raw developer" },
         )
-        .set("LegalCopyright", "Copyright (c) the LightCraft authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the LightMason authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "lightcraft.exe")
         .set("InternalName", "lightcraft");
     if nightly {

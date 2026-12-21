@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the Nightly launchers without building or opening LightCraft: the unpacked tar's
+# Validate the Nightly launchers without building or opening LightMason: the unpacked tar's
 # `lightcraft` (craft-common-actions' rendered template, GUI in `lightcraft-bin`) and the
 # deb/rpm/FHS `lightcraft-nightly` (GUI in lib/lightcraft-nightly). A recorder stands in for both
 # binaries and prints its argv and env.
@@ -38,7 +38,7 @@ install -m755 "$HERE/nightly-tar-launch.sh" "$tar_dir/lightcraft"
 identity="ai.storyteller.lightcraft.nightly"
 profile="$HOME/.local/share/$identity"
 
-# The shared template, rendered for LightCraft: a hand-unpacked tar opens the channel's own profile
+# The shared template, rendered for LightMason: a hand-unpacked tar opens the channel's own profile
 # whatever the working directory is, and every argument follows the profile tokens.
 cd "$work"
 expect "$(printf 'CONFIG=<<unset>>\nLIBRARY=<<unset>>\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n<photo with spaces.dng>\n<--other-name.dng>\n' "$profile")" \
@@ -56,7 +56,7 @@ expect "$(printf 'CONFIG=<<unset>>\nLIBRARY=<<unset>>\n<--launch-profile>\n<nigh
 expect "$(printf 'CONFIG=<<unset>>\nLIBRARY=<<unset>>\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<--version>\n' "$profile")" \
   "$("$tar_dir/lightcraft" -V)"
 
-# The ArtCraft Launcher names its own profile and per-install root: the pair goes to the GUI unchanged.
+# The Mason Launcher names its own profile and per-install root: the pair goes to the GUI unchanged.
 expect "$(printf 'CONFIG=<<unset>>\nLIBRARY=<<unset>>\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n<photo.dng>\n' "$work/launcher profile with space")" \
   "$("$tar_dir/lightcraft" --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- photo.dng)"
 

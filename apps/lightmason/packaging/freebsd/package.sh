@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package LightCraft for FreeBSD:
+# Build and package LightMason for FreeBSD:
 #
 #   $DIST/lightcraft-<version>-freebsd-<arch>.tar.gz   (arch: x86_64 or aarch64) a /usr/local-style tree:
 #       lightcraft-<version>-freebsd-<arch>/{bin, share/applications, share/icons, share/mime,
@@ -51,7 +51,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
 fi
 BASENAME="lightcraft-$VERSION-freebsd-$ARCH"
 
-echo "==> LightCraft $VERSION for FreeBSD $ARCH"
+echo "==> LightMason $VERSION for FreeBSD $ARCH"
 
 # The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"

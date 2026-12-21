@@ -2161,7 +2161,7 @@ fn ui_commands_10(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Va
             Ok(Value::Null)
         }
         "app.checkForUpdates" => crate::updates_ui::check(app),
-        "photo.editInPhotoCraft" => edit_in(app, ctx, p, true),
+        "photo.editInPhotoMason" => edit_in(app, ctx, p, true),
         "photo.editInExternal" => edit_in(app, ctx, p, false),
         "photo.openOriginalInExternal" => open_original_in(app, ctx, p),
         "dialog.cull" => {
@@ -2371,10 +2371,10 @@ fn ui_commands_11(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, p: &Va
             let path = match p.get("path").and_then(Value::as_str) {
                 Some(x) => Some(x.to_string()),
                 None => {
-                    let name = format!("{}.lcpreset", group.as_deref().unwrap_or("LightCraft Presets"));
+                    let name = format!("{}.lcpreset", group.as_deref().unwrap_or("LightMason Presets"));
                     let req = PickRequest::save(
                         export_presets_title(app, group.as_deref()),
-                        crate::i18n::tr("LightCraft Preset"),
+                        crate::i18n::tr("LightMason Preset"),
                         &["lcpreset"],
                         name.clone(),
                     );
@@ -3474,7 +3474,7 @@ fn file_export_mask_effects_command(app: &mut LightcraftApp, ctx: &egui::Context
             let name = format!("{}.lceffect", p.get("group").and_then(Value::as_str).unwrap_or("Effect Presets"));
             let req = PickRequest::save(
                 crate::i18n::tr("Export Effect Presets"),
-                crate::i18n::tr("LightCraft Effect Presets"),
+                crate::i18n::tr("LightMason Effect Presets"),
                 &["lceffect"],
                 name.clone(),
             );

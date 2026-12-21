@@ -1,7 +1,7 @@
 {
   "id": "lightcraft",
-  "name": "LightCraft",
-  "upgradeCode": "229BB552-5EFD-479A-BA86-8CB6D926390C",
+  "name": "LightMason",
+  "upgradeCode": "B066D9B2-7171-5FBB-8336-C1482D014FAE",
   "sources": [
     "lightcraft.wxs"
   ],
@@ -22,11 +22,11 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\lightcraft.exe",
       "",
-      "[#LightcraftExe]"
+      "[#LightMasonExe]"
     ],
     [
       "-1",
-      "Software\\LightCraft",
+      "Software\\LightMason",
       "InstallFolder",
       "[INSTALLFOLDER]"
     ]

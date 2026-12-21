@@ -295,7 +295,7 @@ pub fn file_text(rows: &[(String, String)], opts: &ReportOptions, logs: &[(Strin
     let home = home_dir();
     let private = |t: &str| if opts.private { redact(t, home.as_deref()) } else { t.to_string() };
     let mut out = format!(
-        "LightCraft bug report, {when}\n\n== What happened ==\n{}\n\n== System ==\n{}",
+        "LightMason bug report, {when}\n\n== What happened ==\n{}\n\n== System ==\n{}",
         private(opts.what.trim()),
         private(&system_text(rows))
     );
@@ -435,7 +435,7 @@ pub fn dialog_body(ui: &mut egui::Ui, t: &crate::theme::Tokens, opts: &mut Repor
     ui.set_min_width(520.0);
     ui.label(
         egui::RichText::new(tr(
-            "LightCraft uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
+            "LightMason uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
         ))
         .color(t.text_dim),
     );
@@ -482,7 +482,7 @@ mod tests {
     use super::*;
 
     fn rows() -> Vec<(String, String)> {
-        vec![("Version".into(), "0.6.0".into()), ("Library".into(), "/Users/ann/Pictures/LightCraft Library".into())]
+        vec![("Version".into(), "0.6.0".into()), ("Library".into(), "/Users/ann/Pictures/LightMason Library".into())]
     }
 
     fn log(tail: &str) -> LogInfo {

@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-for want in '<UIRef Id="LightcraftUI" />' 'Value="InstallDirDlg"' '<Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />' \
-    'Key="Software\LightCraft" Name="InstallFolder"' 'Value="LaunchLightcraft"'; do
+for want in '<UIRef Id="LightMasonUI" />' 'Value="InstallDirDlg"' '<Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />' \
+    'Key="Software\LightMason" Name="InstallFolder"' 'Value="LaunchLightMason"'; do
   grep -qF "$want" packaging/windows/lightcraft.wxs || { echo "::error::lightcraft.wxs lost: $want" >&2; exit 1; }
 done
 grep -qF '<DialogRef Id="ExitDialog" />' packaging/windows/lightcraft.wxs \
@@ -25,12 +25,12 @@ for name in ("ai.storyteller.lightcraft.yml", "ai.storyteller.lightcraft.bundle.
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"
-print("LightCraft package identity ok")
+print("LightMason package identity ok")
 PYEOF
 
-# The macOS bundle must declare only file types LightCraft can open. It used to carry PhotoCraft's
-# `.pcraft` document type and imported PSB/QOI declarations, so Launch Services typed PhotoCraft
-# documents as LightCraft's and `.pcraft` had three claimant apps (issue #1951). plistlib parses the
+# The macOS bundle must declare only file types LightMason can open. It used to carry PhotoMason's
+# `.pcraft` document type and imported PSB/QOI declarations, so Launch Services typed PhotoMason
+# documents as LightMason's and `.pcraft` had three claimant apps (issue #1951). plistlib parses the
 # template as a property list too, which is the syntax check package.sh's `plutil -lint` repeats on
 # the substituted file.
 python3 - <<'PYEOF'
@@ -39,12 +39,12 @@ with open("packaging/macos/Info.plist.in", "rb") as source:
     plist = plistlib.load(source)
 for key, value in {
     "CFBundleIdentifier": "ai.storyteller.lightcraft",
-    "CFBundleExecutable": "LightCraft",
-    "CFBundleIconFile": "LightCraft",
+    "CFBundleExecutable": "LightMason",
+    "CFBundleIconFile": "LightMason",
     "LSMinimumSystemVersion": "11.0",
 }.items():
     assert plist.get(key) == value, f"Info.plist {key}: {plist.get(key)!r}, expected {value!r}"
-for key in ("CFBundleShortVersionString", "CFBundleVersion", "LightCraftVersion", "LightCraftBuildCommit"):
+for key in ("CFBundleShortVersionString", "CFBundleVersion", "LightMasonVersion", "LightMasonBuildCommit"):
     assert plist.get(key), f"Info.plist lost {key}"
 declared = set()
 for section in ("UTExportedTypeDeclarations", "UTImportedTypeDeclarations"):
@@ -62,6 +62,6 @@ unsupported = {name.lower() for name in declared} & {
     "ai.storyteller.lightcraft.qoi",
     "com.adobe.photoshop-large-image",
 }
-assert not unsupported, f"Info.plist declares types LightCraft cannot open: {sorted(unsupported)}"
-print("LightCraft macOS bundle types ok")
+assert not unsupported, f"Info.plist declares types LightMason cannot open: {sorted(unsupported)}"
+print("LightMason macOS bundle types ok")
 PYEOF

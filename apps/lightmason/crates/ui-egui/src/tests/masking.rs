@@ -1706,13 +1706,13 @@ fn edit_in_external_editor_opens_the_copy() {
     };
     let app = LightcraftApp::new(lightcraft_engine::Session::with_demo().with_fs(), services);
     let mut h = Headless::new(app, [1200.0, 800.0], 1.0);
-    h.app.ui.settings.external_editor = "PhotoCraft".into();
+    h.app.ui.settings.external_editor = "PhotoMason".into();
     let r = h.request("engine.execute", json!({"command": "photo.editInExternal", "params": {"dir": dir.to_string_lossy()}}), T);
     assert_eq!(r["ok"], true, "{r}");
     let calls = opened.lock().unwrap().clone();
     assert_eq!(calls.len(), 1);
     assert!(calls[0].0.ends_with("-Edit.tif") && std::path::Path::new(&calls[0].0).exists(), "{calls:?}");
-    assert_eq!(calls[0].1, "PhotoCraft");
+    assert_eq!(calls[0].1, "PhotoMason");
     let _ = std::fs::remove_dir_all(&dir);
     h.settle(SETTLE);
 }
@@ -1728,7 +1728,7 @@ fn edit_in_reports_an_editor_that_wont_open_without_failing() {
     let services = Services { png: None, open_with: Some(Box::new(|_: &str, _: &str| Err("the editor quit".into()))), ..Default::default() };
     let app = LightcraftApp::new(lightcraft_engine::Session::with_demo().with_fs(), services);
     let mut h = Headless::new(app, [1200.0, 800.0], 1.0);
-    h.app.ui.settings.external_editor = "PhotoCraft".into();
+    h.app.ui.settings.external_editor = "PhotoMason".into();
     let n = h.app.session.catalog.len();
     let r = h.request("engine.execute", json!({"command": "photo.editInExternal", "params": {"dir": dir.to_string_lossy()}}), T);
     assert_eq!(r["ok"], true, "{r}");
@@ -1740,7 +1740,7 @@ fn edit_in_reports_an_editor_that_wont_open_without_failing() {
     h.settle(SETTLE);
 }
 
-/// Edit in PhotoCraft: a PSD copy (what PhotoCraft saves back to), handed to "PhotoCraft" for
+/// Edit in PhotoCraft: a PSD copy (what PhotoCraft saves back to), handed to "PhotoMason" for
 /// the host to find; when the host can't find it, no copy is made.
 #[test]
 fn edit_in_photocraft_opens_a_psd_copy() {
@@ -1758,7 +1758,7 @@ fn edit_in_photocraft_opens_a_psd_copy() {
         })),
         check_editor: Some(Box::new(move |app: &str| {
             if app == crate::state::PHOTOCRAFT && !i.load(std::sync::atomic::Ordering::SeqCst) {
-                Err("PhotoCraft isn't installed".into())
+                Err("PhotoMason isn't installed".into())
             } else {
                 Ok(())
             }
@@ -1768,15 +1768,15 @@ fn edit_in_photocraft_opens_a_psd_copy() {
     let app = LightcraftApp::new(lightcraft_engine::Session::with_demo().with_fs(), services);
     let mut h = Headless::new(app, [1200.0, 800.0], 1.0);
     let n = h.app.session.catalog.len();
-    let params = json!({"command": "photo.editInPhotoCraft", "params": {"dir": dir.to_string_lossy()}});
+    let params = json!({"command": "photo.editInPhotoMason", "params": {"dir": dir.to_string_lossy()}});
     let r = h.request("engine.execute", params.clone(), T);
     assert_eq!(r["ok"], false, "{r}");
-    assert_eq!((h.app.session.catalog.len(), opened.lock().unwrap().len()), (n, 0), "no copy without PhotoCraft");
+    assert_eq!((h.app.session.catalog.len(), opened.lock().unwrap().len()), (n, 0), "no copy without PhotoMason");
     // and it says so, however it was asked for (menu, shortcut, context menu)
     let toast = h.app.ui.toast.as_ref().map(|t| t.0.clone()).unwrap_or_default();
     assert!(!toast.is_empty(), "the missing editor is reported");
     h.app.ui.toast = None;
-    let r = h.app.run("photo.editInPhotoCraft", json!({}));
+    let r = h.app.run("photo.editInPhotoMason", json!({}));
     assert!(r.is_err() && h.app.ui.toast.is_some(), "{r:?} {:?}", h.app.ui.toast);
     installed.store(true, std::sync::atomic::Ordering::SeqCst);
     let r = h.request("engine.execute", params, T);
@@ -1784,18 +1784,18 @@ fn edit_in_photocraft_opens_a_psd_copy() {
     let calls = opened.lock().unwrap().clone();
     assert_eq!(calls.len(), 1);
     assert!(calls[0].0.ends_with("-Edit.psd") && std::path::Path::new(&calls[0].0).exists(), "{calls:?}");
-    assert_eq!(calls[0].1, "PhotoCraft");
+    assert_eq!(calls[0].1, "PhotoMason");
     let d = lightcraft_codecs::decode(&std::fs::read(&calls[0].0).unwrap(), Default::default()).unwrap();
     assert_eq!(d.bit_depth, 16, "16-bit by default");
     // a portable copy: its path is what the host is given; the file follows the settings
     h.app.ui.settings.photocraft_path = "/opt/pc/photocraft".into();
     h.app.ui.settings.photocraft_file.format = crate::state::EditFormat::Tiff;
     h.app.ui.settings.photocraft_file.bit_depth = 8;
-    let r = h.request("engine.execute", json!({"command": "photo.editInPhotoCraft", "params": {"dir": dir.to_string_lossy()}}), T);
+    let r = h.request("engine.execute", json!({"command": "photo.editInPhotoMason", "params": {"dir": dir.to_string_lossy()}}), T);
     assert_eq!(r["ok"], true, "{r}");
     let last = opened.lock().unwrap().last().cloned().unwrap();
     assert!(last.0.ends_with(".tif") && last.1 == "/opt/pc/photocraft", "{last:?}");
-    assert!(crate::menus::ui_enabled(&h.app, "photo.editInPhotoCraft"));
+    assert!(crate::menus::ui_enabled(&h.app, "photo.editInPhotoMason"));
     let _ = std::fs::remove_dir_all(&dir);
     h.settle(SETTLE);
 }
@@ -1933,7 +1933,7 @@ fn open_original_refuses_anything_that_is_not_a_photo_file() {
     for (id, name) in bad.iter().zip(programs) {
         let r = h.request("engine.execute", json!({"command": "photo.openOriginalInExternal", "params": {"ids": [id.0]}}), T);
         assert_eq!(r["ok"], false, "{name} was opened: {r}");
-        assert!(r.to_string().contains("file types LightCraft reads"), "{name}: {r}");
+        assert!(r.to_string().contains("file types LightMason reads"), "{name}: {r}");
         // the menu item is greyed out for such a record, so it is never offered either
         exec(&mut h, "library.select", json!({"ids": [id.0]}));
         assert!(!crate::menus::ui_enabled(&h.app, "photo.openOriginalInExternal"), "{name} is offered in the menu");
@@ -1996,7 +1996,7 @@ fn edit_in_starts_only_the_editor_set_in_settings() {
     }
     exec(&mut h, "library.select", json!({"ids": [demo.0]}));
     let n = h.app.session.catalog.len();
-    for command in ["photo.editInExternal", "photo.editInPhotoCraft"] {
+    for command in ["photo.editInExternal", "photo.editInPhotoMason"] {
         let r = h.request("engine.execute", json!({"command": command, "params": {"dir": dir.to_string_lossy(), "app": "/bin/sh"}}), T);
         assert!(refused(&r), "{command}: {r}");
     }
@@ -2009,7 +2009,7 @@ fn edit_in_starts_only_the_editor_set_in_settings() {
     for (name, starts) in [
         ("DxO PhotoLab", "DxO PhotoLab"),
         (" DxO PhotoLab ", "DxO PhotoLab"),
-        (" photocraft", "PhotoCraft"),
+        (" photocraft", "PhotoMason"),
         ("", "DxO PhotoLab"),
         (" ", "DxO PhotoLab"),
     ] {
@@ -2026,15 +2026,15 @@ fn edit_in_starts_only_the_editor_set_in_settings() {
     assert_eq!(opened.lock().unwrap().last().map(|c| c.1.as_str()), Some("DxO PhotoLab"));
     // PhotoCraft named by a client is the one Settings has, wherever the user put it, and that
     // place names it too
-    h.app.ui.settings.photocraft_path = "/Volumes/Tools/PhotoCraft.app".into();
-    for name in ["PhotoCraft", " /Volumes/Tools/PhotoCraft.app"] {
+    h.app.ui.settings.photocraft_path = "/Volumes/Tools/PhotoMason.app".into();
+    for name in ["PhotoMason", " /Volumes/Tools/PhotoMason.app"] {
         batches.lock().unwrap().clear();
         exec(&mut h, "photo.openOriginalInExternal", json!({"ids": [a.0], "app": name}));
-        assert_eq!(batches.lock().unwrap().last().map(|b| b.1.as_str()), Some("/Volumes/Tools/PhotoCraft.app"), "{name:?}");
+        assert_eq!(batches.lock().unwrap().last().map(|b| b.1.as_str()), Some("/Volumes/Tools/PhotoMason.app"), "{name:?}");
     }
     // so it is when the Other editor is set to the name PhotoCraft too; with no `app` it is that editor as set
-    h.app.ui.settings.external_editor = "PhotoCraft".into();
-    for (name, starts) in [("PhotoCraft", "/Volumes/Tools/PhotoCraft.app"), ("", "PhotoCraft")] {
+    h.app.ui.settings.external_editor = "PhotoMason".into();
+    for (name, starts) in [("PhotoMason", "/Volumes/Tools/PhotoMason.app"), ("", "PhotoMason")] {
         let before = batches.lock().unwrap().len();
         exec(&mut h, "photo.openOriginalInExternal", json!({"ids": [a.0], "app": name}));
         let batches = batches.lock().unwrap();
@@ -2044,9 +2044,9 @@ fn edit_in_starts_only_the_editor_set_in_settings() {
     h.app.ui.settings.external_editor = "DxO PhotoLab".into();
     exec(&mut h, "library.select", json!({"ids": [demo.0]}));
     let before = opened.lock().unwrap().len();
-    exec(&mut h, "photo.editInPhotoCraft", json!({"dir": dir.to_string_lossy(), "app": "PhotoCraft"}));
-    assert_eq!(opened.lock().unwrap().len(), before + 1, "Edit in PhotoCraft started nothing");
-    assert_eq!(opened.lock().unwrap().last().map(|c| c.1.as_str()), Some("/Volumes/Tools/PhotoCraft.app"));
+    exec(&mut h, "photo.editInPhotoMason", json!({"dir": dir.to_string_lossy(), "app": "PhotoMason"}));
+    assert_eq!(opened.lock().unwrap().len(), before + 1, "Edit in PhotoMason started nothing");
+    assert_eq!(opened.lock().unwrap().last().map(|c| c.1.as_str()), Some("/Volumes/Tools/PhotoMason.app"));
     h.app.ui.settings.photocraft_path.clear();
 
     // nor can the settings be changed behind the user's back

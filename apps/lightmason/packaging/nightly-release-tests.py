@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression fixtures for LightCraft nightly workflows and signing policy."""
+"""Local regression fixtures for LightMason nightly workflows and signing policy."""
 import copy
 from decimal import Decimal
 import json
@@ -25,7 +25,7 @@ def security_bound_problem(maximum):
     return None
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64")
-# The pinned shared registry enables Windows, Linux and macOS for LightCraft.
+# The pinned shared registry enables Windows, Linux and macOS for LightMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
