@@ -877,7 +877,6 @@ enum ThemeAct {
 const NOTICES: &[(&str, &str)] = &[
     (tr_noop!("NOTICE"), include_str!("../NOTICE")),
     (tr_noop!("AniMason: MIT License"), include_str!("../LICENSE-MIT")),
-    (tr_noop!("AniMason: Apache License 2.0"), include_str!("../LICENSE-APACHE")),
     (tr_noop!("Font: Ubuntu Light (Ubuntu Font Licence 1.0)"), include_str!("../licenses/fonts/UFL-1.0-Ubuntu-font.txt")),
     (tr_noop!("Font: Hack (MIT, Bitstream Vera)"), include_str!("../licenses/fonts/LICENSE-Hack.txt")),
     (tr_noop!("Font: Noto Emoji (SIL OFL 1.1)"), include_str!("../licenses/fonts/OFL-1.1-NotoEmoji.txt")),
