@@ -50,6 +50,8 @@ jobs:
           python3 tools/fix_brand_paths.py
           python3 tools/fix_warnings.py
           python3 tools/install_logos.py
+          # Dual-licensed MIT OR Apache-2.0: keep MIT + NOTICE, drop Apache copy
+          rm -f apps/*/LICENSE-APACHE
 
       # fix_warnings.py adds GridMason's hayro-syntax patch; the lockfile
       # must match or the --locked Windows build refuses to start.
