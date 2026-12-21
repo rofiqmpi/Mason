@@ -53,8 +53,11 @@ jobs:
       - name: Verify no old brand asset paths remain in code
         run: |
           set -euo pipefail
-          if grep -rn "docs/brand" apps --include="*.rs" | grep -v "xtask" ; then
-            echo "docs/brand still referenced outside xtask"; exit 1
+          # Only real include_bytes! paths break the build; comment
+          # mentions are rewritten by fix_brand_paths.py and must not
+          # fail this check.
+          if grep -rnE 'include_bytes!\("[^"]*docs/brand' apps --include="*.rs" | grep -v "xtask" ; then
+            echo "docs/brand include_bytes! path still referenced outside xtask"; exit 1
           fi
           test ! -d apps/vectormason/docs/brand
           ls apps/vectormason/assets/app-icon/ | head
