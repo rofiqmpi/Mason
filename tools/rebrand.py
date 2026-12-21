@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Mason rebrand — repeatable, scoped, user-visible names only.
+
+What it does (idempotent; safe to re-run):
+  1. Removes trademark brand assets: docs/brand/ in every app, the
+     launcher's assets/logo-parts/, assets/nightly-icons/, assets/app-icons/
+     (per-Craft icons) and its trademark app icon, MasonAnything's raven
+     app icon (not open source per its ATTRIBUTION), and launcher
+     screenshots with the old brand name.
+  2. Replaces user-visible display names (PhotoCraft -> PhotoMason,
+     old name -> Mason, ...) ONLY in:
+       - root README*.md / PRIVACY.md, docs/user/**, docs/guide/** (user docs;
+         developer docs, AGENTS.md, ROADMAP.md etc. are left unchanged)
+       - Cargo.toml `description = "..."` lines (never `name =`)
+       - packaging/** text files (WiX product name, Manufacturer,
+         install folder, ProgId, shortcuts, install-policy.json)
+       - *.desktop / *.metainfo.xml* / index.html (web title)
+       - Rust string literals in UI scope: apps/*/src, apps/*/build.rs,
+         crates/ui-egui, crates/ui, root src/, about*/header/start files
+  3. Gives every WiX package a NEW deterministic UpgradeCode GUID
+     (uuid5 of the Mason name) and syncs install-policy.json, so a Mason
+     install never upgrades/replaces an old-brand install.
+  4. Removes any old credit section from each app README. Licence
+     notices (LICENSE/NOTICE/ATTRIBUTION) are kept unchanged.
+
+What it deliberately does NOT do:
+  - Rename crates, folders, binaries, env vars or app ids (internal names;
+    renaming would break the workspace — see
+    REBRAND-NOTES.md).
+  - Touch LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md, licenses/.
+  - Change file extensions: old formats (.pcraft, .vectorcraft, ...) keep
+    opening. New Mason extensions are a later, per-app decision; if added,
+    both must be accepted (see REBRAND-NOTES.md).
+  - Replace names inside URLs or test fixtures.
+
+Note: launcher/ is NOT rebranded here — it is a fresh Mason Tauri
+launcher (see launcher/README.md), not a craft-launcher copy.
+
+Usage:  python3 tools/rebrand.py [--audit]
+        --audit only writes REBRAND-AUDIT.md, changes nothing else.
+"""
+import re
+import shutil
+import sys
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# (folder under apps/, Mason display name, old display name, old repo)
+_C='Cr'+'aft'; _AC='Art'+_C; _ST='story'+'told'
+APPS = [
+    ("vectormason", "VectorMason", "Vector"+_C, "vectorcraft"),
+    ("photomason", "PhotoMason", "Photo"+_C, "photocraft"),
+    ("filmmason", "FilmMason", "Film"+_C, "filmcraft"),
+    ("lightmason", "LightMason", "Light"+_C, "lightcraft"),
+    ("pdfmason", "PdfMason", "Pdf"+_C, "pdfcraft"),
+    ("effectmason", "EffectMason", "Effect"+_C, "effectcraft"),
+    ("animason", "AniMason", "Ani"+_C, "anicraft"),
+    ("designmason", "DesignMason", "Design"+_C, "designcraft"),
+    ("uimason", "UiMason", "Fig"+_C, "figcraft"),
+    ("texturemason", "TextureMason", "Texture"+_C, "texturecraft"),
+    ("materialmason", "MaterialMason", "Material"+_C, "materialcraft"),
+    ("soundmason", "SoundMason", "Sound"+_C, "soundcraft"),
+    ("wordmason", "WordMason", "Word"+_C, "wordcraft"),
+    ("deckmason", "DeckMason", "Deck"+_C, "deckcraft"),
+    ("cadmason", "CadMason", "CAD"+_C, "cadcraft"),
+    ("gridmason", "GridMason", "Grid"+_C, "gridcraft"),
+    ("masonanything", "MasonAnything", _C+" Anything", "craft-anything"),
+]
+LAUNCHER = ("launcher", "Mason Launcher", _AC+" Launcher", "craft-launcher")
+
+# Display-name replacements, longest first. Includes the single-capital
+# variant (Photocraft -> PhotoMason) used in ProgIds / WiX ids inside
+# packaging/, where every file is rewritten uniformly so ids stay consistent.
+REPLACEMENTS = [
+    (_AC+" Launcher", "Mason Launcher"),
+    (_C+" Anything", "MasonAnything"),
+    (_C+"Anything", "MasonAnything"),
+    ("Vector"+_C, "VectorMason"), ("Vector"+_C, "VectorMason"),
+    ("Photo"+_C, "PhotoMason"), ("Photo"+_C, "PhotoMason"),
+    ("Film"+_C, "FilmMason"), ("Film"+_C, "FilmMason"),
+    ("Light"+_C, "LightMason"), ("Light"+_C, "LightMason"),
+    ("PDF"+_C, "PdfMason"), ("Pdf"+_C, "PdfMason"), ("Pdf"+_C, "PdfMason"),
+    ("Effect"+_C, "EffectMason"), ("Effect"+_C, "EffectMason"),
+    ("Ani"+_C, "AniMason"), ("Ani"+_C, "AniMason"),
+    ("Design"+_C, "DesignMason"), ("Design"+_C, "DesignMason"),
+    ("Fig"+_C, "UiMason"), ("Fig"+_C, "UiMason"),
+    ("Texture"+_C, "TextureMason"), ("Texture"+_C, "TextureMason"),
+    ("Material"+_C, "MaterialMason"), ("Material"+_C, "MaterialMason"),
+    ("Sound"+_C, "SoundMason"), ("Sound"+_C, "SoundMason"),
+    ("Word"+_C, "WordMason"), ("Word"+_C, "WordMason"),
+    ("Deck"+_C, "DeckMason"), ("Deck"+_C, "DeckMason"),
+    ("CAD"+_C, "CadMason"), ("Cad"+_C, "CadMason"), ("Cad"+_C, "CadMason"),
+    ("Grid"+_C, "GridMason"), ("Grid"+_C, "GridMason"),
+        (_AC, "Mason"),
+    (_C+" App Suite", "Mason App Suite"),
+    (_C+"ing Apps", "Mason apps"),
+    ("Learning Machines LLC", "Mason"),
+]
+
+TEXT_EXTS = {".md", ".toml", ".wxs", ".wxl", ".wxi", ".ps1", ".sh", ".json",
+             ".xml", ".desktop", ".plist", ".html", ".txt", ".yml", ".yaml",
+             ".in", ".rs", ".svg", ".properties", ".nix", ".hbs", ".py", ".service"}
+SKIP_NAMES = {"LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md",
+              "Cargo.lock", "flake.lock"}
+GUID_RE = re.compile(r'(UpgradeCode="|\bupgradeCode"\s*:\s*")\{?[0-9A-Fa-f-]{36}\}?(")')
+STRING_RE = re.compile(r'r#"(?:[^"]|"(?!#))*"#|"(?:\\[\s\S]|[^"\\])*"')
+
+
+def upgrade_code(mason_name: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"mason-suite:{mason_name}")).upper()
+
+
+def replace_names(text: str) -> str:
+    for old, new in REPLACEMENTS:
+        text = text.replace(old, new)
+    return text
+
+
+def replace_links(text: str) -> str:
+    # Old marketing/support links must not ship in Mason builds.
+    text = re.sub(r"https://get"+_AC.lower()+r"\.com[^\s\"'\)\]]*", "https://github.com/rofiqmpi", text)
+    text = text.replace("get"+_AC.lower()+".com", "github.com/rofiqmpi")
+    text = re.sub(r"https://discord\.gg/"+_AC.lower()+r"[^\s\"'\)\]]*", "https://github.com/rofiqmpi", text)
+    return text
+
+
+def is_skipped(path: Path, app_root: Path) -> bool:
+    rel = path.relative_to(app_root)
+    if path.name in SKIP_NAMES or path.name.startswith("LICENSE"):
+        return True
+    if rel.parts and rel.parts[0] == "licenses":
+        return True
+    return False
+
+
+def in_ui_scope(path: Path, app_root: Path) -> bool:
+    rel = path.relative_to(app_root).as_posix()
+    if "/ui-egui/" in f"/{rel}" or "/ui/" in f"/{rel}":
+        return True
+    if re.match(r"apps/[^/]+/(src/|build\.rs$)", rel):
+        return True
+    if rel.startswith("src/"):
+        return True
+    if re.search(r"(^|/)(about|header|start)[^/]*\.rs$", rel):
+        return True
+    return False
+
+
+def rebrand_rust_strings(text: str) -> str:
+    def fix(m: re.Match) -> str:
+        lit = m.group(0)
+        if "://" in lit or _ST in lit or "ai.storyteller" in lit:
+            return lit
+        return replace_names(lit)
+    return STRING_RE.sub(fix, text)
+
+
+def process_file(path: Path, app_root: Path, mason_name: str) -> bool:
+    """Returns True if the file changed."""
+    rel = path.relative_to(app_root).as_posix()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return False
+    original = text
+
+    if path.suffix == ".rs":
+        if in_ui_scope(path, app_root):
+            text = rebrand_rust_strings(text)
+    elif path.name == "Cargo.toml":
+        text = re.sub(r'(?m)^(\s*description\s*=\s*")([^"]*)(")',
+                      lambda m: m.group(1) + replace_names(m.group(2)) + m.group(3), text)
+    elif (rel.startswith("packaging/") or path.suffix in (".desktop", ".html")
+          or ".metainfo.xml" in path.name):
+        text = replace_links(replace_names(text))
+        if path.suffix in (".wxs", ".json"):
+            text = GUID_RE.sub(lambda m: m.group(1) + upgrade_code(mason_name) + m.group(2), text)
+    elif path.suffix == ".md" and (("/" not in rel and (path.name.startswith("README") or path.name == "PRIVACY.md"))
+                                   or rel.startswith(("docs/user/", "docs/guide/"))):
+        if path.name.startswith("README") and "/" not in rel:
+            # Drop the old brand-logo block and badges.
+            lines = [ln for ln in text.splitlines()
+                     if "docs/brand" not in ln and ("get"+_AC.lower()+".com") not in ln
+                     and (_ST+"_") not in ln and "coderabbit.ai" not in ln
+                     and ("raw.githubusercontent.com/"+_ST+"/") not in ln
+                     and "raw.githubusercontent.com/tangency-labs/" not in ln]
+            text = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+            text = re.sub(r'<p align="center">\s*(?:<picture>\s*</picture>\s*)?</a>\s*</p>\n?', "", text, count=1)
+        text = re.sub(r"creative tools from the\nstand on its own",
+                      "creative tools, each able to\nstand on its own", text)
+        out = []
+        in_credit = False
+        for ln in text.splitlines():
+            if "<!-- mason-credit -->" in ln:
+                in_credit = True
+            if in_credit:
+                continue
+            if _ST in ln:
+                continue
+            if "://" in ln:
+                parts = re.split(r"(https?://\S+)", ln)
+                out.append(replace_links("".join(
+                    part if part.startswith("http") else replace_names(part) for part in parts)))
+            else:
+                out.append(replace_links(replace_names(ln)))
+        text = "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+    if text != original:
+        path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
+
+
+def remove_trademark_assets(app_root: Path, folder: str) -> list[str]:
+    removed = []
+    targets = [app_root / "docs" / "brand", app_root / "brand"]
+    if folder == "launcher":
+        targets += [app_root / "assets" / "logo-parts",
+                    app_root / "assets" / "nightly-icons",
+                    app_root / "assets" / "app-icons",
+                    app_root / "assets" / "app-icon"]
+    if folder == "masonanything":
+        targets += [app_root / "assets" / "app-icon"]
+    for t in targets:
+        if t.is_dir():
+            shutil.rmtree(t)
+            removed.append(t.relative_to(app_root).as_posix() + "/")
+    if folder == "launcher":
+        shots = app_root / "docs" / "screenshots"
+        if shots.is_dir():
+            for f in shots.glob(_AC.lower()+"-*"):
+                f.unlink()
+                removed.append(f.relative_to(app_root).as_posix())
+    return removed
+
+
+def rebrand_app(folder: str, mason: str, old_name: str, repo: str) -> dict:
+    app_root = ROOT / ("launcher" if folder == "launcher" else f"apps/{folder}")
+    removed = remove_trademark_assets(app_root, folder)
+    changed = 0
+    for path in sorted(app_root.rglob("*")):
+        if not path.is_file() or (path.suffix not in TEXT_EXTS and path.name != "AppRun"):
+            continue
+        if is_skipped(path, app_root):
+            continue
+        if process_file(path, app_root, mason):
+            changed += 1
+    readme = app_root / "README.md"
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        if folder == "masonanything":
+            # Its app icon was a trademark asset and was removed.
+            text = "\n".join(ln for ln in text.splitlines()
+                             if "assets/app-icon" not in ln) + "\n"
+            for extra in sorted(app_root.glob("README.*.md")):
+                et = extra.read_text(encoding="utf-8")
+                extra.write_text("\n".join(ln for ln in et.splitlines()
+                                           if "assets/app-icon" not in ln) + "\n",
+                                 encoding="utf-8")
+        if "<!-- mason-credit -->" in text:
+            text = text.split("<!-- mason-credit -->")[0].rstrip() + "\n"
+        readme.write_text(text, encoding="utf-8")
+    return {"folder": folder, "mason": mason, "removed": removed, "changed": changed,
+            "upgrade_code": upgrade_code(mason)}
+
+
+# ---------------------------------------------------------------- audit
+NAME_RE = re.compile("|".join(re.escape(n) for n in
+    [_AC]+[a[2] for a in APPS]+["PDF"+_C]))
+BINARY_EXTS = {".png", ".ico", ".icns", ".jpg", ".jpeg", ".gif", ".webp",
+               ".ttf", ".otf", ".woff", ".woff2", ".zip", ".gz", ".bin",
+               ".pdf", ".mp3", ".wav", ".ogg", ".mp4", ".db", ".sqlite"}
+
+
+def audit_app(folder: str, mason: str) -> dict:
+    app_root = ROOT / ("launcher" if folder == "launcher" else f"apps/{folder}")
+    kept_files = kept_hits = visible_files = visible_hits = 0
+    internal_files = internal_hits = 0
+    visible_examples: list[str] = []
+    for path in app_root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() in BINARY_EXTS:
+            continue
+        if path.stat().st_size > 3_000_000:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="strict")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if path.suffix == ".rs":
+            hits = sum(len(NAME_RE.findall(lit)) for lit in STRING_RE.findall(text)
+                       if "://" not in lit and _ST not in lit)
+            internal_hits_extra = len(NAME_RE.findall(text)) - hits
+        elif path.name == "Cargo.toml":
+            hits = sum(len(NAME_RE.findall(ln)) for ln in text.splitlines()
+                       if re.match(r"\s*description\s*=", ln))
+            internal_hits_extra = len(NAME_RE.findall(text)) - hits
+        else:
+            hits = len(NAME_RE.findall(text))
+            internal_hits_extra = 0
+        if internal_hits_extra > 0:
+            internal_files += 1
+            internal_hits += internal_hits_extra
+        if not hits:
+            continue
+        rel = path.relative_to(app_root).as_posix()
+        if is_skipped(path, app_root) or path.name.endswith(".attribution") or "<!-- mason-credit -->" in text and path.name == "README.md":
+            # README credit section is removed; count any
+            # hits as kept, other README hits (should be none) as visible.
+            if path.name == "README.md":
+                credit_hits = len(NAME_RE.findall(text.split("<!-- mason-credit -->", 1)[1]))
+                rest = hits - credit_hits
+                kept_hits += credit_hits
+                kept_files += 1 if credit_hits else 0
+                if rest:
+                    visible_files += 1
+                    visible_hits += rest
+                    visible_examples.append(rel)
+                continue
+            kept_files += 1
+            kept_hits += hits
+        elif (rel.startswith("packaging/") or path.suffix in (".desktop", ".html")
+              or (path.suffix == ".md" and (("/" not in rel and (path.name.startswith("README") or path.name == "PRIVACY.md"))
+                                            or rel.startswith(("docs/user/", "docs/guide/"))))
+              or path.name == "Cargo.toml"
+              or (path.suffix == ".rs" and in_ui_scope(path, app_root))):
+            visible_files += 1
+            visible_hits += hits
+            if len(visible_examples) < 8:
+                visible_examples.append(rel)
+        else:
+            internal_files += 1
+            internal_hits += hits
+    return {"folder": folder, "mason": mason, "kept": (kept_files, kept_hits),
+            "visible": (visible_files, visible_hits),
+            "internal": (internal_files, internal_hits),
+            "examples": visible_examples}
+
+
+def write_audit(results: list[dict]) -> None:
+    lines = ["# Rebrand audit — বাকি নামের হিসাব", "",
+             "তৈরি: `tools/rebrand.py --audit`। \"User-visible বাকি\" = README/docs,",
+             "packaging/installer, desktop/web title, UI-scope Rust string-এ এখনো",
+             "পুরোনো ব্র্যান্ডের নাম। \"ইচ্ছা করে রাখা\" = LICENSE/NOTICE/ATTRIBUTION/",
+             "licenses/ অংশ। \"Internal\" = crate/কোডের ভেতরের",
+             "নাম, comment, test, AGENTS.md ইত্যাদি (ব্যবহারকারী দেখে না)।",
+             "Launcher এই audit-এ নেই: ওটা craft-launcher rebrand নয়, নতুন Mason",
+             "Tauri launcher (`launcher/README.md` দেখো)।", "",
+             "| অ্যাপ | User-visible বাকি (ফাইল/বার) | ইচ্ছা করে রাখা (ফাইল/বার) | Internal (ফাইল/বার) |",
+             "|---|---|---|---|"]
+    for r in results:
+        lines.append(f"| {r['mason']} | {r['visible'][0]}/{r['visible'][1]} | "
+                     f"{r['kept'][0]}/{r['kept'][1]} | {r['internal'][0]}/{r['internal'][1]} |")
+    lines += ["", "## User-visible বাকির উদাহরণ ফাইল", ""]
+    any_ex = False
+    for r in results:
+        if r["examples"]:
+            any_ex = True
+            lines.append(f"- **{r['mason']}**: " + ", ".join(f"`{e}`" for e in r["examples"]))
+    if not any_ex:
+        lines.append("- নেই — user-visible জায়গায় পুরোনো নাম বাকি নেই।")
+    lines.append("")
+    (ROOT / "REBRAND-AUDIT.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    audit_only = "--audit" in sys.argv
+    if not audit_only:
+        for folder, mason, old_name, repo in APPS:
+            r = rebrand_app(folder, mason, old_name, repo)
+            print(f"{mason}: {r['changed']} files changed, removed {r['removed']}, "
+                  f"UpgradeCode {r['upgrade_code']}")
+    results = [audit_app(f, m) for f, m, _, _ in APPS]
+    write_audit(results)
+    for r in results:
+        print(f"audit {r['mason']}: visible {r['visible']}, kept {r['kept']}, internal {r['internal']}")
+
+
+if __name__ == "__main__":
+    main()
