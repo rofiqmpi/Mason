@@ -8,7 +8,6 @@ version = "0.20.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/deckcraft"
 
 [workspace.dependencies]
 # OPC part-name primitives and package reader/writer.
@@ -50,8 +49,6 @@ thiserror = "2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 log = "0.4"
-proptest = "1"
-rayon = "1"
 unicode-bidi = "0.3"
 unicode-segmentation = "1"
 unicode-properties = { version = "0.1", features = ["general-category"] }
@@ -81,7 +78,6 @@ craft-metafile = { git = "https://github.com/storytold/craft-libs", rev = "c7f3c
 craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "c7f3ca30aba60683533097983e3a3a18eace6348", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
 # craft-update: app-specific pretend versions apply to startup and manual checks.
 craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "c7f3ca30aba60683533097983e3a3a18eace6348", features = ["ui"] }
-craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "c7f3ca30aba60683533097983e3a3a18eace6348", version = "=0.1.0" }
 # Interface translations: lookup, fallback, plurals and system-locale matching over the craft-i18n
 # catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (storytold/craft-i18n,
 # pinned in `craft-i18n.rev`). Same craft-libs rev as craft-ui.
