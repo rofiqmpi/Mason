@@ -22,6 +22,19 @@ What it does (idempotent; safe to re-run):
      install never upgrades/replaces an old-brand install.
   4. Removes any old credit section from each app README. Licence
      notices (LICENSE/NOTICE/ATTRIBUTION) are kept unchanged.
+  5. Renames asset/packaging FILES whose filename contains an old
+     display name (DesignCraftHidden1.ttf -> DesignMasonHidden1.ttf)
+     to match the Mason name already written into code strings, and
+     updates exact old-basename references in text files (licence /
+     attribution files excluded). Only assets/** and packaging/**
+     files, only display-name forms: lowercase package names
+     (anicraft.ico, ai.storyteller.anicraft.desktop) are internal
+     identifiers referenced by build/packaging scripts and are NOT
+     renamed. Crate dirs and Cargo.toml-referenced paths never move.
+  6. Repairs missing include_bytes!/include_str! targets under
+     assets/** (e.g. MasonAnything icon PNGs deleted with the old
+     trademark icon folder) from branding/<app>.<ext> when present.
+     --verify fails loudly listing every missing include target.
 
 What it deliberately does NOT do:
   - Rename crates, folders, binaries, env vars or app ids (internal names;
@@ -242,6 +255,242 @@ def repair_rust_identifiers(text: str) -> str:
         for kind, seg in _rust_segments(text))
 
 
+# ------------------------------------------------- include target scan
+# String replacement renamed old-brand names inside include paths but
+# not the files themselves (DesignMasonHidden1.ttf vs the file
+# DesignCraftHidden1.ttf), breaking builds. Scan every
+# include_bytes!/include_str! in code (lexer segments, so mentions in
+# comments/strings/test fixtures do not count), resolve literal and
+# concat!(env!("CARGO_MANIFEST_DIR"), ...) forms, and report missing
+# targets. Macro-parameter ($name) and env!("OUT_DIR") forms cannot be
+# resolved statically and are skipped as unresolved.
+_INCLUDE_RE = re.compile(r"\binclude_(?:bytes|str)!\s*\(")
+_STR_LIT_RE = re.compile(r'r(#+)"(.*?)"\1|"(?:\\.|[^"\\])*"', re.S)
+_ENV_RE = re.compile(r'env!\s*\(\s*"([^"]+)"\s*\)')
+
+
+def _manifest_dir(path: Path, app_root: Path):
+    d = path.parent
+    while True:
+        if (d / "Cargo.toml").is_file():
+            return d
+        if d == app_root or d.parent == d:
+            return None
+        d = d.parent
+
+
+def _include_arg(text: str, pos: int) -> str:
+    depth, i = 1, pos
+    while i < len(text) and depth:
+        if text[i] == '"':
+            m = _STR_LIT_RE.match(text, i)
+            if m:
+                i = m.end()
+                continue
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    return text[pos:i].strip()
+
+
+def include_targets(path: Path, app_root: Path, text: str, segments=None):
+    """Yield (line, target Path or None if unresolved, raw arg)."""
+    if segments is None:
+        segments = list(_rust_segments(text))
+    code_spans, offset = [], 0
+    for kind, seg in segments:
+        if kind == "code":
+            code_spans.append((offset, offset + len(seg)))
+        offset += len(seg)
+    for m in _INCLUDE_RE.finditer(text):
+        if not any(a <= m.start() < b for a, b in code_spans):
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        arg = _include_arg(text, m.end())
+        inner = arg
+        if inner.startswith("concat!"):
+            inner = inner[inner.find("(") + 1:inner.rfind(")")]
+        tokens, i, ok = [], 0, True
+        while i < len(inner):
+            if inner[i].isspace() or inner[i] == ",":
+                i += 1
+                continue
+            em = _ENV_RE.match(inner, i)
+            if em:
+                tokens.append(("env", em.group(1)))
+                i = em.end()
+                continue
+            sm = _STR_LIT_RE.match(inner, i)
+            if sm:
+                raw = sm.group(0)
+                val = sm.group(2) if raw.startswith("r") else \
+                    raw[1:-1].replace("\\\\", "\0").replace('\\"', '"').replace("\0", "\\")
+                tokens.append(("str", val))
+                i = sm.end()
+                continue
+            ok = False
+            break
+        if not ok or not tokens:
+            yield line, None, arg
+            continue
+        parts = []
+        for typ, val in tokens:
+            if typ == "env":
+                if val != "CARGO_MANIFEST_DIR":
+                    parts = None
+                    break
+                md = _manifest_dir(path, app_root)
+                if md is None:
+                    parts = None
+                    break
+                parts.append(str(md))
+            else:
+                parts.append(val)
+        if parts is None:
+            yield line, None, arg
+            continue
+        joined = "".join(parts)
+        target = Path(joined)
+        if not target.is_absolute():
+            target = path.parent / joined
+        yield line, Path(_normpath(target)), arg
+
+
+def _normpath(p: Path) -> str:
+    import os
+    return os.path.normpath(str(p))
+
+
+def missing_includes(app_root: Path):
+    """[(source rel, line, target Path)] for resolvable missing targets.
+
+    vendor/ is third-party code with feature-gated includes whose files
+    are deliberately not shipped; it is out of scope.
+    """
+    missing = []
+    for path in sorted(app_root.rglob("*.rs")):
+        if "vendor" in path.relative_to(app_root).parts:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for line, target, _arg in include_targets(path, app_root, text):
+            if target is not None and not target.exists():
+                missing.append((path.relative_to(app_root).as_posix(), line, target))
+    return missing
+
+
+# ------------------------------------------------------- asset renames
+# Only display-name forms (single token, e.g. DesignCraft, Soundcraft)
+# are renamed: those are what string replacement rewrote in code and
+# packaging text. Lowercase package names were never rewritten, so
+# their files must keep matching the scripts that reference them.
+_DISPLAY_KEYS = [old for old, _new in REPLACEMENTS if old.isalnum()]
+
+
+def rename_brand_assets(app_root: Path) -> list[tuple[str, str]]:
+    """Rename assets/** and packaging/** files with old display names.
+
+    Returns [(old rel, new rel)]. Never renames directories, licence /
+    attribution files, vendor files, or a file whose old basename is
+    referenced from any Cargo.toml in the app.
+    """
+    cargo_text = ""
+    for ct in app_root.rglob("Cargo.toml"):
+        if "vendor" in ct.relative_to(app_root).parts:
+            continue
+        try:
+            cargo_text += ct.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            pass
+    renames = []
+    for top in ("assets", "packaging"):
+        base = app_root / top
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.name in SKIP_NAMES \
+                    or path.name.startswith("LICENSE") \
+                    or path.name.endswith(".attribution"):
+                continue
+            if not any(k in path.name for k in _DISPLAY_KEYS):
+                continue
+            if path.name in cargo_text:
+                continue
+            new_name = replace_names(path.name)
+            if new_name == path.name:
+                continue
+            dest = path.with_name(new_name)
+            if dest.exists():
+                print(f"  rename skipped (target exists): {dest}")
+                continue
+            path.rename(dest)
+            renames.append((path.relative_to(app_root).as_posix(),
+                            dest.relative_to(app_root).as_posix()))
+    if renames:
+        _update_renamed_references(app_root, renames)
+    return renames
+
+
+def _update_renamed_references(app_root: Path, renames) -> None:
+    """Point exact old-basename references at the new filename.
+
+    Licence/attribution files (incl. ASSETS.md) are left untouched, so
+    a filename mentioned there may go stale; that is preferable to
+    editing attribution records.
+    """
+    pairs = [(Path(old).name, Path(new).name) for old, new in renames]
+    for path in sorted(app_root.rglob("*")):
+        if not path.is_file() or path.suffix not in TEXT_EXTS:
+            continue
+        rel = path.relative_to(app_root)
+        if "vendor" in rel.parts or "licenses" in rel.parts \
+                or path.name in SKIP_NAMES or path.name == "ASSETS.md" \
+                or path.name.startswith("LICENSE") \
+                or path.name.endswith(".attribution"):
+            continue
+        try:
+            if path.stat().st_size > 3_000_000:
+                continue
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        new_text = text
+        for old_base, new_base in pairs:
+            new_text = new_text.replace(old_base, new_base)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+
+
+def repair_missing_asset_includes(app_root: Path, folder: str) -> list[str]:
+    """Create missing assets/** include targets from branding/ art.
+
+    Covers icon files deleted with a trademark icon folder but still
+    include_bytes!-ed by code (MasonAnything). install_logos.py later
+    resizes/replaces icon slots in place. Returns created rel paths.
+    """
+    created = []
+    for _src, _line, target in missing_includes(app_root):
+        try:
+            rel = target.relative_to(app_root)
+        except ValueError:
+            continue
+        if not rel.parts or rel.parts[0] != "assets":
+            continue
+        source = ROOT / "branding" / f"{folder}{target.suffix.lower()}"
+        if target.suffix.lower() in (".png", ".svg", ".ico", ".icns") \
+                and source.is_file() and not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            created.append(rel.as_posix())
+    return created
+
+
 def process_file(path: Path, app_root: Path, mason_name: str) -> bool:
     """Returns True if the file changed."""
     rel = path.relative_to(app_root).as_posix()
@@ -329,6 +578,12 @@ def remove_trademark_assets(app_root: Path, folder: str) -> list[str]:
 def rebrand_app(folder: str, mason: str, old_name: str, repo: str) -> dict:
     app_root = ROOT / ("launcher" if folder == "launcher" else f"apps/{folder}")
     removed = remove_trademark_assets(app_root, folder)
+    renamed = rename_brand_assets(app_root)
+    for old, new in renamed:
+        print(f"  renamed asset: {old} -> {new}")
+    created = repair_missing_asset_includes(app_root, folder)
+    for rel in created:
+        print(f"  restored missing asset include: {rel}")
     changed = 0
     for path in sorted(app_root.rglob("*")):
         if not path.is_file() or (path.suffix not in TEXT_EXTS and path.name != "AppRun"):
@@ -353,6 +608,7 @@ def rebrand_app(folder: str, mason: str, old_name: str, repo: str) -> dict:
             text = text.split("<!-- mason-credit -->")[0].rstrip() + "\n"
         readme.write_text(text, encoding="utf-8")
     return {"folder": folder, "mason": mason, "removed": removed, "changed": changed,
+            "renamed": renamed, "created": created,
             "upgrade_code": upgrade_code(mason)}
 
 
@@ -474,18 +730,31 @@ def verify() -> int:
             continue
         # No renamed identifiers may remain in Rust code (strings and
         # comments may say Mason; code must use the real type names).
+        # Every resolvable include_bytes!/include_str! target must
+        # exist (vendor/ third-party feature-gated includes excluded;
+        # $macro-parameter and OUT_DIR forms are unresolved, skipped).
         for path in sorted(app_root.rglob("*.rs")):
             try:
                 text = path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
                 continue
-            for kind, seg in _rust_segments(text):
+            segments = list(_rust_segments(text))
+            for kind, seg in segments:
                 if kind == "code":
                     for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", seg):
                         if ident in IDENTIFIER_REPAIRS:
                             bad.append(f"apps/{folder}/{path.relative_to(app_root).as_posix()}: "
                                        f"damaged identifier {ident}")
                             break
+            if "vendor" not in path.relative_to(app_root).parts:
+                for line, target, _arg in include_targets(path, app_root, text, segments):
+                    if target is not None and not target.exists():
+                        try:
+                            shown = target.relative_to(ROOT).as_posix()
+                        except ValueError:
+                            shown = str(target)
+                        bad.append(f"apps/{folder}/{path.relative_to(app_root).as_posix()}:{line}: "
+                                   f"missing include target {shown}")
         for path in sorted(app_root.rglob("*")):
             if not path.is_file() or path.name.endswith(".attribution"):
                 continue
@@ -504,11 +773,15 @@ def verify() -> int:
                 if NAME_RE.search(ln):
                     bad.append(f"apps/{folder}/{rel}:{i}: {ln.strip()[:160]}")
     if bad:
-        print("OLD-BRAND STRINGS STILL PRESENT")
-        for b in bad[:40]:
+        print("VERIFY FAILED — old-brand strings, damaged identifiers, "
+              "or missing include targets:")
+        for b in bad[:60]:
             print(" ", b)
+        if len(bad) > 60:
+            print(f"  ... and {len(bad) - 60} more")
         return 1
-    print("verify: no old-brand names in user-visible identity files")
+    print("verify: no old-brand names in user-visible identity files, "
+          "no damaged identifiers, all include targets exist")
     return 0
 
 
