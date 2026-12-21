@@ -19,9 +19,9 @@ Tauri launcher (`launcher/README.md` দেখো)।
 | AniMason | 0/0 | 5/75 | 296/955 |
 | DesignMason | 0/0 | 3/11 | 223/1500 |
 | UiMason | 0/0 | 4/35 | 349/3028 |
-| TextureMason | 1/1 | 5/67 | 424/2924 |
-| MaterialMason | 0/0 | 4/102 | 289/2717 |
-| SoundMason | 0/0 | 4/56 | 144/505 |
+| TextureMason | 1/1 | 5/67 | 423/2921 |
+| MaterialMason | 0/0 | 4/102 | 288/2714 |
+| SoundMason | 0/0 | 4/56 | 143/500 |
 | WordMason | 0/0 | 3/824 | 255/1105 |
 | DeckMason | 0/0 | 3/51 | 134/481 |
 | CadMason | 0/0 | 3/102 | 322/1642 |
