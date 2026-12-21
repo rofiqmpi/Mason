@@ -100,11 +100,26 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "${{ matrix.name }} version $version"
 
+      # winresource/tauri-winres need icon.ico present before cargo runs;
+      # generate it from branding/<app>.png (idempotent).
+      - name: Ensure app icons
+        shell: pwsh
+        run: |
+          python -m pip install --quiet Pillow
+          python tools/ensure_icons.py "${{ matrix.id }}"
+          if ($LASTEXITCODE -ne 0) { throw "ensure_icons failed" }
+
       - name: cargo build --release
         shell: pwsh
         working-directory: ${{ matrix.dir }}
         run: |
-          $packages = @("${{ matrix.package }}") + @(${{ toJSON(matrix.extraPackages) }} | ConvertFrom-Json)
+          # NOTE: toJSON of an empty list is the literal [], which is a
+          # PowerShell ParserError if inlined unquoted. Parse from a
+          # quoted JSON string instead, and skip it when empty.
+          $extraJson = '${{ toJSON(matrix.extraPackages) }}'
+          $extra = @()
+          if ($extraJson -and $extraJson -ne '[]') { $extra = @($extraJson | ConvertFrom-Json) }
+          $packages = @("${{ matrix.package }}") + $extra | Where-Object { $_ }
           foreach ($pkg in $packages) {
             Write-Host "==> cargo build --release --locked -p $pkg"
             cargo build --release --locked -p $pkg
@@ -125,7 +140,10 @@ jobs:
           Copy-Item $mainExe "$stage/$name.exe"
 
           # Helper/worker exes keep their own names.
-          foreach ($pkg in @(${{ toJSON(matrix.extraPackages) }} | ConvertFrom-Json)) {
+          $extraJson = '${{ toJSON(matrix.extraPackages) }}'
+          $extra = @()
+          if ($extraJson -and $extraJson -ne '[]') { $extra = @($extraJson | ConvertFrom-Json) }
+          foreach ($pkg in $extra) {
             $helper = "${{ matrix.dir }}/target/release/$pkg.exe"
             if (Test-Path $helper) { Copy-Item $helper "$stage/$pkg.exe" }
             else { Write-Warning "helper exe not found: $helper" }
@@ -138,7 +156,7 @@ jobs:
           }
 
           # Runtime assets, if the app loads them next to the exe.
-          # TODO per app: confirm against upstream packaging/windows/package.ps1
+          # TODO per app: confirm against packaging/windows/package.ps1
           # which files the Windows package really needs, then trim this.
           if (Test-Path "${{ matrix.dir }}/assets") {
             Copy-Item "${{ matrix.dir }}/assets" "$stage/assets" -Recurse
