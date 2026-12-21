@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/anicraft-<version>-macos-$ARCH-nightly.zip   AniCraft Nightly.app, unsigned
+#   $DIST/anicraft-<version>-macos-$ARCH-nightly.zip   AniMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -37,8 +37,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/AniCraft"
-chmod 755 "$APP/Contents/MacOS/AniCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/AniMason"
+chmod 755 "$APP/Contents/MacOS/AniMason"
 cp "$ROOT/assets/app-icon/anicraft-nightly.icns" "$APP/Contents/Resources/anicraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

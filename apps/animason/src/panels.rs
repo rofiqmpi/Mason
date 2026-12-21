@@ -448,7 +448,7 @@ pub fn status_bar(app: &mut App, ui: &mut egui::Ui) {
             #[cfg(not(target_arch = "wasm32"))]
             if let Some(port) = crate::remote::port(app) {
                 ui.label(text(Type::Label, tr!("Remote control on (port {port})", port = port)).color(T.text_faint))
-                    .on_hover_text(tr!("An assistant can edit this document through a control port on this computer. Its edits appear here at once and undo like your own. Started with --control; close AniCraft to turn it off."));
+                    .on_hover_text(tr!("An assistant can edit this document through a control port on this computer. Its edits appear here at once and undo like your own. Started with --control; close AniMason to turn it off."));
                 ui.add_space(12.0);
             }
             // Agents in the open window (Let AI agents use this window, or the launcher's switch with the
@@ -461,12 +461,12 @@ pub fn status_bar(app: &mut App, ui: &mut egui::Ui) {
                     ui.add_space(12.0);
                 } else if status.port.is_some() {
                     ui.label(text(Type::Label, tr!("AI agents on")).color(T.text_faint))
-                        .on_hover_text(tr!("AI agents can edit this document while you let them (Preferences › Agents, or the ArtCraft Launcher's Settings › AI agents with the suite's AI-MCP flag). Their edits appear here at once and undo like your own. Only programs on this computer can connect."));
+                        .on_hover_text(tr!("AI agents can edit this document while you let them (Preferences › Agents, or the Mason Launcher's Settings › AI agents with the suite's AI-MCP flag). Their edits appear here at once and undo like your own. Only programs on this computer can connect."));
                     ui.add_space(12.0);
                 }
             }
             if let Some(a) = crate::autosave::status(app, now) {
-                ui.label(small(a)).on_hover_text(tr!("A recovery copy of your unsaved work. If AniCraft closes unexpectedly, the next start offers it back."));
+                ui.label(small(a)).on_hover_text(tr!("A recovery copy of your unsaved work. If AniMason closes unexpectedly, the next start offers it back."));
                 ui.add_space(12.0);
             }
             if wide {

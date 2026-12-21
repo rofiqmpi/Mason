@@ -415,8 +415,8 @@ pub fn config_dir_for(os: Os, portable: Option<&Path>, env: &dyn Fn(&str) -> Opt
         return Some(p.to_path_buf());
     }
     match os {
-        Os::Windows => env("APPDATA").map(|p| p.join("AniCraft")),
-        Os::Mac => env("HOME").map(|p| p.join("Library").join("Application Support").join("AniCraft")), // i18n-exempt: folder names
+        Os::Windows => env("APPDATA").map(|p| p.join("AniMason")),
+        Os::Mac => env("HOME").map(|p| p.join("Library").join("Application Support").join("AniMason")), // i18n-exempt: folder names
         // A web page has no folders: settings go to browser storage (`load_settings`).
         Os::Web => None,
         Os::Linux | Os::Other => env("XDG_CONFIG_HOME").or_else(|| env("HOME").map(|h| h.join(".config"))).map(|p| p.join("anicraft")),
@@ -562,13 +562,13 @@ pub fn guide_dir() -> PathBuf {
     let cache = match placement().portable.as_ref() {
         Some(data) => Some(data.join("Cache")), // i18n-exempt: a folder name
         None => match OS {
-            Os::Windows => env("LOCALAPPDATA").map(|p| p.join("AniCraft")),
-            Os::Mac => env("HOME").map(|p| p.join("Library").join("Caches").join("AniCraft")), // i18n-exempt: folder names
+            Os::Windows => env("LOCALAPPDATA").map(|p| p.join("AniMason")),
+            Os::Mac => env("HOME").map(|p| p.join("Library").join("Caches").join("AniMason")), // i18n-exempt: folder names
             Os::Web => None,
             Os::Linux | Os::Other => env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache"))).map(|p| p.join("anicraft")),
         },
     };
-    cache.unwrap_or_else(|| std::env::temp_dir().join("AniCraft")).join(format!("guide-{}", env!("CARGO_PKG_VERSION"))) // i18n-exempt: a folder name
+    cache.unwrap_or_else(|| std::env::temp_dir().join("AniMason")).join(format!("guide-{}", env!("CARGO_PKG_VERSION"))) // i18n-exempt: a folder name
 }
 
 /// Help › User Guide (ADR 0069): the book bundled in the app, written to [`guide_dir`] and
@@ -826,8 +826,8 @@ pub fn app_id() -> &'static str {
 /// translated (the channel is said in text, never only in the art).
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => tr_noop!("AniCraft"),
-        LaunchIdentity::NightlyV1 => tr_noop!("AniCraft Nightly"),
+        LaunchIdentity::Stable => tr_noop!("AniMason"),
+        LaunchIdentity::NightlyV1 => tr_noop!("AniMason Nightly"),
     }
 }
 
@@ -1154,7 +1154,7 @@ pub fn filters(cmd: &str) -> (&'static str, &'static [&'static str]) {
         "swatch.export" => (tr_noop!("Swatch file"), &["json"]),
         "swatch.import" => (tr_noop!("Swatch file or GIMP palette"), &["json", "gpl"]),
         "data.import_table" => (tr_noop!("Data table (CSV, TSV or JSON)"), &["csv", "tsv", "tab", "txt", "json"]),
-        _ => (tr_noop!("AniCraft document"), &["anicraft"]),
+        _ => (tr_noop!("AniMason document"), &["anicraft"]),
     }
 }
 
@@ -1462,8 +1462,8 @@ mod profile_tests {
         assert_ne!(APP_ID_NIGHTLY_PACKAGE, APP_ID_NIGHTLY);
         assert!(APP_ID_NIGHTLY_PACKAGE.starts_with(APP_ID));
         // The names differ too, so a window title or About pane always says the channel.
-        assert_eq!(name_for(LaunchIdentity::Stable), "AniCraft");
-        assert_eq!(name_for(LaunchIdentity::NightlyV1), "AniCraft Nightly");
+        assert_eq!(name_for(LaunchIdentity::Stable), "AniMason");
+        assert_eq!(name_for(LaunchIdentity::NightlyV1), "AniMason Nightly");
         // And the Nightly tiles are different art from stable's.
         assert_ne!(icon_png(LaunchIdentity::NightlyV1, false), icon_png(LaunchIdentity::Stable, false));
         assert_ne!(icon_png(LaunchIdentity::NightlyV1, true), icon_png(LaunchIdentity::Stable, true));
@@ -1481,7 +1481,7 @@ mod profile_tests {
         assert_eq!(identity(), LaunchIdentity::Stable);
         assert!(stable_services_allowed());
         assert_eq!(app_id(), APP_ID);
-        assert_eq!(name(), "AniCraft");
+        assert_eq!(name(), "AniMason");
     }
 }
 
@@ -1709,9 +1709,9 @@ mod tests {
     fn a_marker_beside_the_program_makes_each_layout_portable() {
         let none = files(&[]);
         // Windows zip: the marker next to anicraft.exe.
-        let zip = files(&["D:/Tools/AniCraft/anicraft-portable"]);
-        assert_eq!(portable_root_for(Os::Windows, Path::new("D:/Tools/AniCraft/anicraft.exe"), None, &zip), Some(PathBuf::from("D:/Tools/AniCraft")));
-        assert_eq!(portable_root_for(Os::Windows, Path::new("D:/Tools/AniCraft/anicraft.exe"), None, &none), None, "an installed copy has no marker");
+        let zip = files(&["D:/Tools/AniMason/anicraft-portable"]);
+        assert_eq!(portable_root_for(Os::Windows, Path::new("D:/Tools/AniMason/anicraft.exe"), None, &zip), Some(PathBuf::from("D:/Tools/AniMason")));
+        assert_eq!(portable_root_for(Os::Windows, Path::new("D:/Tools/AniMason/anicraft.exe"), None, &none), None, "an installed copy has no marker");
         // Linux tar.gz: the marker at the top, above bin/.
         let tar = files(&["/home/a b/anicraft-0.1.0-linux-x86_64/anicraft-portable"]);
         assert_eq!(portable_root_for(Os::Linux, Path::new("/home/a b/anicraft-0.1.0-linux-x86_64/bin/anicraft"), None, &tar), Some(PathBuf::from("/home/a b/anicraft-0.1.0-linux-x86_64")));
@@ -1719,14 +1719,14 @@ mod tests {
         assert_eq!(portable_root_for(Os::Linux, Path::new("/usr/bin/anicraft"), None, &tar), None);
         // macOS: next to AniCraft.app, not inside it.
         let mac = files(&["/Volumes/Stick/anicraft-portable"]);
-        assert_eq!(portable_root_for(Os::Mac, Path::new("/Volumes/Stick/AniCraft.app/Contents/MacOS/anicraft"), None, &mac), Some(PathBuf::from("/Volumes/Stick")));
-        let inside = files(&["/Volumes/Stick/AniCraft.app/Contents/MacOS/anicraft-portable"]);
-        assert_eq!(portable_root_for(Os::Mac, Path::new("/Volumes/Stick/AniCraft.app/Contents/MacOS/anicraft"), None, &inside), None, "never inside the signed bundle");
+        assert_eq!(portable_root_for(Os::Mac, Path::new("/Volumes/Stick/AniMason.app/Contents/MacOS/anicraft"), None, &mac), Some(PathBuf::from("/Volumes/Stick")));
+        let inside = files(&["/Volumes/Stick/AniMason.app/Contents/MacOS/anicraft-portable"]);
+        assert_eq!(portable_root_for(Os::Mac, Path::new("/Volumes/Stick/AniMason.app/Contents/MacOS/anicraft"), None, &inside), None, "never inside the signed bundle");
         // AppImage: next to the .AppImage file; the mounted image doesn't count.
         let img = files(&["/home/ana/Apps/anicraft-portable", "/tmp/.mount_AniCrXYZ/usr/bin/anicraft-portable"]);
         let exe = Path::new("/tmp/.mount_AniCrXYZ/usr/bin/anicraft");
-        assert_eq!(portable_root_for(Os::Linux, exe, Some(Path::new("/home/ana/Apps/AniCraft.AppImage")), &img), Some(PathBuf::from("/home/ana/Apps")));
-        assert_eq!(portable_root_for(Os::Linux, exe, Some(Path::new("/elsewhere/AniCraft.AppImage")), &img), None);
+        assert_eq!(portable_root_for(Os::Linux, exe, Some(Path::new("/home/ana/Apps/AniMason.AppImage")), &img), Some(PathBuf::from("/home/ana/Apps")));
+        assert_eq!(portable_root_for(Os::Linux, exe, Some(Path::new("/elsewhere/AniMason.AppImage")), &img), None);
         assert_eq!(portable_root_for(Os::Web, Path::new("/x/anicraft"), None, &files(&["/x/anicraft-portable"])), None);
     }
 
@@ -1737,11 +1737,11 @@ mod tests {
             "HOME" => Some(PathBuf::from("/home/ana")),
             _ => None,
         };
-        assert_eq!(config_dir_for(Os::Windows, None, &env), Some(PathBuf::from("C:/Users/ana/AppData/Roaming/AniCraft")));
-        assert_eq!(config_dir_for(Os::Mac, None, &env), Some(PathBuf::from("/home/ana/Library/Application Support/AniCraft")));
+        assert_eq!(config_dir_for(Os::Windows, None, &env), Some(PathBuf::from("C:/Users/ana/AppData/Roaming/AniMason")));
+        assert_eq!(config_dir_for(Os::Mac, None, &env), Some(PathBuf::from("/home/ana/Library/Application Support/AniMason")));
         assert_eq!(config_dir_for(Os::Linux, None, &env), Some(PathBuf::from("/home/ana/.config/anicraft")));
         assert_eq!(config_dir_for(Os::Web, None, &env), None);
-        let data = Path::new("D:/Tools/AniCraft/data");
+        let data = Path::new("D:/Tools/AniMason/data");
         for os in [Os::Windows, Os::Mac, Os::Linux] {
             assert_eq!(config_dir_for(os, Some(data), &env).as_deref(), Some(data), "{os:?}");
         }

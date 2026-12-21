@@ -1,6 +1,6 @@
 [package]
 name = "anicraft-lottie"
-description = "AniCraft Lottie import: Lottie and dotLottie animations into editable layers, drawing objects, symbols and motion tweens with their eases (ADR 0146)"
+description = "AniMason Lottie import: Lottie and dotLottie animations into editable layers, drawing objects, symbols and motion tweens with their eases (ADR 0146)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "anicraft-cli"
-description = "AniCraft L4: headless CLI, MCP server and the desktop app's live control channel"
+description = "AniMason L4: headless CLI, MCP server and the desktop app's live control channel"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

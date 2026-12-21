@@ -44,7 +44,7 @@ impl Agents {
     /// `switch` with `settings`.
     pub fn new(settings_dir: Option<PathBuf>, switch: AgentSwitch, settings: AgentSettings) -> Self {
         // i18n-exempt: the version string in the connection file, read by programs
-        let app = format!("AniCraft {}", env!("CARGO_PKG_VERSION"));
+        let app = format!("AniMason {}", env!("CARGO_PKG_VERSION"));
         Self {
             link: AgentLink::new(settings_dir.clone(), app),
             switch,
@@ -95,7 +95,7 @@ impl Agents {
     /// `anicraft-cli mcp` reads it; the link follows at the next frame. Nothing changes when it
     /// can't be saved, and the error says why.
     pub fn set_connect_agents(&mut self, on: bool) -> Result<(), String> {
-        let Some(dir) = self.settings_dir.as_deref() else { return Err(tr!("AniCraft has no settings folder.").to_string()) };
+        let Some(dir) = self.settings_dir.as_deref() else { return Err(tr!("AniMason has no settings folder.").to_string()) };
         cli_agents::save_connect_agents(dir, on)?;
         let saved = cli_agents::read_saved(dir);
         self.settings = saved.settings;
@@ -156,7 +156,7 @@ impl Agents {
             match req.method.as_str() {
                 "hello" => {
                     let _ =
-                        reply.send(result_reply(Ok(json!({"app": "AniCraft", "version": env!("CARGO_PKG_VERSION"), "protocol": control::PROTOCOL}))));
+                        reply.send(result_reply(Ok(json!({"app": "AniMason", "version": env!("CARGO_PKG_VERSION"), "protocol": control::PROTOCOL}))));
                 }
                 "tools.list" => {
                     let _ = reply.send(result_reply(Ok(mcp::tools())));

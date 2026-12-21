@@ -1,6 +1,6 @@
 [package]
 name = "anicraft-flamedia"
-description = "AniCraft L0: Animate's own bitmap and sound payloads (bin/*.dat in XFL packages, the Media streams of legacy .fla files), decoded with bounded memory"
+description = "AniMason L0: Animate's own bitmap and sound payloads (bin/*.dat in XFL packages, the Media streams of legacy .fla files), decoded with bounded memory"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

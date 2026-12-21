@@ -72,7 +72,7 @@ pub fn start_with(app: &mut App, mut d: Desktop, portable: bool) {
     d.entry = read_entry(app, &d);
     if matches!(d.entry, Entry::Other(_, false)) && app.run("desktop.integrate", d.params()).is_some() {
         d.entry = Entry::ThisCopy;
-        app.status_ok(tr!("The applications menu now starts this copy of AniCraft"));
+        app.status_ok(tr!("The applications menu now starts this copy of AniMason"));
     }
     d.offer = d.entry == Entry::None && !app.prefs.desktop_offered && !portable;
     app.desktop = Some(d);
@@ -82,7 +82,7 @@ pub fn start_with(app: &mut App, mut d: Desktop, portable: bool) {
 fn add(app: &mut App) {
     let Some(d) = app.desktop.clone() else { return };
     if app.run("desktop.integrate", d.params()).is_some() {
-        app.status_ok(tr!("AniCraft is in your applications menu, and opens .anicraft, .fla and .xfl files. Preferences › About removes it."));
+        app.status_ok(tr!("AniMason is in your applications menu, and opens .anicraft, .fla and .xfl files. Preferences › About removes it."));
     }
     let entry = read_entry(app, &d);
     if let Some(d) = app.desktop.as_mut() {
@@ -95,7 +95,7 @@ fn add(app: &mut App) {
 fn remove(app: &mut App) {
     let Some(d) = app.desktop.clone() else { return };
     if app.run("desktop.remove", json!({"data_home": d.data_home.display().to_string()})).is_some() {
-        app.status_ok(tr!("Removed AniCraft from the applications menu. Add it again here any time."));
+        app.status_ok(tr!("Removed AniMason from the applications menu. Add it again here any time."));
     }
     let entry = read_entry(app, &d);
     if let Some(d) = app.desktop.as_mut() {
@@ -122,7 +122,7 @@ pub fn offer(app: &mut App, ctx: &egui::Context) {
     egui::Area::new(egui::Id::unique("desktop_offer")).order(egui::Order::Foreground).anchor(egui::Align2::RIGHT_BOTTOM, [-16.0, -40.0]).show(ctx, |ui| {
         egui::Frame::popup(ui.style()).fill(T.panel_alt).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
             ui.set_width(340.0);
-            ui.label(text(Type::Label, tr!("Add AniCraft to your applications menu?")).strong());
+            ui.label(text(Type::Label, tr!("Add AniMason to your applications menu?")).strong());
             ui.add_space(4.0);
             ui.add(egui::Label::new(text(Type::Caption, tr!("Start it from the menu like any app, and open .anicraft, .fla and .xfl files by double-clicking them. Only your own data folder changes; Preferences › About removes it again."))).wrap());
             ui.add_space(8.0);
@@ -144,7 +144,7 @@ pub fn offer(app: &mut App, ctx: &egui::Context) {
         }
         Some(false) => {
             answered(app, ctx);
-            app.status_ok(tr!("You can add AniCraft to the applications menu any time in Preferences › About."));
+            app.status_ok(tr!("You can add AniMason to the applications menu any time in Preferences › About."));
         }
         None => {}
     }
@@ -171,9 +171,9 @@ pub fn about(app: &App, ui: &mut egui::Ui, label_w: f32) -> Option<Act> {
         let mode = if crate::platform::WEB {
             tr!("In the browser: settings are kept in this site's storage")
         } else if place.profile.is_some() {
-            tr!("Nightly: everything is kept in this preview's own profile, apart from AniCraft")
+            tr!("Nightly: everything is kept in this preview's own profile, apart from AniMason")
         } else if place.portable.is_some() {
-            tr!("Portable: everything is kept in the data folder beside AniCraft")
+            tr!("Portable: everything is kept in the data folder beside AniMason")
         } else {
             tr!("Installed: settings are kept in your user folder")
         };
@@ -200,7 +200,7 @@ pub fn about(app: &App, ui: &mut egui::Ui, label_w: f32) -> Option<Act> {
                     Entry::None => (tr!("Not added: this AppImage is not in your applications menu").to_string(), Some((tr!("Add to Menu"), Act::Add))),
                     Entry::ThisCopy => (tr!("Added: the menu starts this AppImage and it opens your .anicraft, .fla and .xfl files").to_string(), Some((tr!("Remove"), Act::Remove))),
                     Entry::Other(other, _) => (tr!("The menu starts another AppImage: {path}", path = other.display()), Some((tr!("Use This Copy"), Act::Add))),
-                    Entry::Foreign => (tr!("A menu entry of AniCraft's name that AniCraft didn't add is there; it is left as it is").to_string(), None),
+                    Entry::Foreign => (tr!("A menu entry of AniMason's name that AniMason didn't add is there; it is left as it is").to_string(), None),
                 };
                 ui.add(egui::Label::new(text(Type::Body, state)).wrap());
                 ui.horizontal(|ui| {
@@ -238,7 +238,7 @@ pub fn sample(tag: &str) -> Option<Desktop> {
     let root = std::env::temp_dir().join(format!("anicraft-shot-desktop-{tag}"));
     let apps = root.join("My Apps"); // i18n-exempt: a sample folder name
     std::fs::create_dir_all(&apps).ok()?;
-    let appimage = apps.join(format!("AniCraft-{}-x86_64.AppImage", env!("CARGO_PKG_VERSION")));
+    let appimage = apps.join(format!("AniMason-{}-x86_64.AppImage", env!("CARGO_PKG_VERSION")));
     std::fs::write(&appimage, b"").ok()?;
     Some(Desktop { appimage, data_home: root.join("share"), ..Default::default() })
 }
@@ -282,7 +282,7 @@ mod tests {
         let mut app = headless();
         let d = sample("moved-test").unwrap();
         let _ = std::fs::remove_dir_all(&d.data_home);
-        let old = d.appimage.with_file_name("AniCraft-old.AppImage");
+        let old = d.appimage.with_file_name("AniMason-old.AppImage");
         std::fs::write(&old, b"").unwrap();
         app.s.execute("desktop.integrate", &json!({"appimage": old.display().to_string(), "data_home": d.data_home.display().to_string(), "refresh": false})).unwrap();
         // The old one is still there: the user chooses.
@@ -357,7 +357,7 @@ mod tests {
         apply(&mut app, Act::Add);
         assert_eq!(app.desktop.as_ref().map(|d| d.entry.clone()), Some(Entry::ThisCopy));
         frames(&ctx, &mut app, 2, vec![]);
-        let other = d.appimage.with_file_name("AniCraft-other.AppImage");
+        let other = d.appimage.with_file_name("AniMason-other.AppImage");
         std::fs::write(&other, b"").unwrap();
         app.s.execute("desktop.integrate", &json!({"appimage": other.display().to_string(), "data_home": d.data_home.display().to_string(), "refresh": false})).unwrap();
         start_with(&mut app, d.clone(), false);

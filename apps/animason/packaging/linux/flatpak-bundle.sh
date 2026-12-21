@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a AniCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a AniMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/anicraft-<version>-linux-<arch>.flatpak
 #
@@ -51,7 +51,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> AniCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> AniMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -62,13 +62,13 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   sed -e "s#^Exec=anicraft\([[:space:]]\|$\)#Exec=anicraft-nightly\1#" \
       -e "s|^TryExec=anicraft$|TryExec=anicraft-nightly|" \
       -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=AniCraft$|Name=AniCraft Nightly|" \
+      -e "s|^Name=AniMason$|Name=AniMason Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.anicraft.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>AniCraft</name>|<name>AniCraft Nightly</name>|g" \
+      -e "s|<name>AniMason</name>|<name>AniMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e "s|<binary>anicraft</binary>|<binary>anicraft-nightly</binary>|g" \
@@ -124,7 +124,7 @@ if [[ "$TEST" = 1 ]]; then
   else
     # Nightly ships no MIME database (its metadata declares no association), so asking for that
     # folder would end the run under `set -e`; the launcher answers its version query instead.
-    flatpak run --command=anicraft-nightly "$FLATPAK_ID" --version | grep -qxF "AniCraft $VERSION (nightly-v1)"
+    flatpak run --command=anicraft-nightly "$FLATPAK_ID" --version | grep -qxF "AniMason $VERSION (nightly-v1)"
   fi
   flatpak run --command=sh "$FLATPAK_ID" -c "ls $SHARE_PATHS"
 fi

@@ -36,7 +36,7 @@ cp "$ROOT/assets/app-icon/anicraft-nightly.png" "$STAGE/anicraft-nightly.png"
 nightly_copy_notices "$STAGE"
 # The staged launcher answers the Launcher's version query from the staged binary, exactly as an
 # extracted copy does (no profile is created by a query).
-[[ "$("$STAGE/anicraft" --version)" == "AniCraft $VERSION (nightly-v1)" ]] ||
+[[ "$("$STAGE/anicraft" --version)" == "AniMason $VERSION (nightly-v1)" ]] ||
   nightly_die 'the archive launcher does not answer the prepared nightly version'
 # The private mktemp cwd is the helper authority root, not a CLI path parent.
 (cd "$NIGHTLY_WORK" && python3 "$ROOT/packaging/nightly-archive.py" linux stage archive.tar.gz)

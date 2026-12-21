@@ -356,7 +356,7 @@ fn manager(app: &mut App, ctx: &egui::Context) {
                 action = Some(("show", f.display().to_string()));
             }
         });
-        ui.label(text(Type::Caption, tr!("Plug-ins run sandboxed: they can change the open document through AniCraft's commands, never your files. An export format only reads the frames; AniCraft writes its file.")));
+        ui.label(text(Type::Caption, tr!("Plug-ins run sandboxed: they can change the open document through AniMason's commands, never your files. An export format only reads the frames; AniMason writes its file.")));
     });
     a11y::name_title_bar(&shown, title);
     app.show_plugins = open;

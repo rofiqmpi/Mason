@@ -234,7 +234,7 @@ fn run(attempt: startup::Attempt, file: Option<&Path>, shot: Option<PathBuf>, op
             // The previous Nightly session did not finish, or this window cannot record its own:
             // said once, in the status bar, as the recovery notes are.
             if nightly.previous_unclean {
-                a.status_err(tr!("The previous AniCraft Nightly session did not finish normally. The start-up log in Preferences › About says what it did last; no report has been sent."));
+                a.status_err(tr!("The previous AniMason Nightly session did not finish normally. The start-up log in Preferences › About says what it did last; no report has been sent."));
                 // The status bar holds one line, and a document's own report below replaces this one
                 // before the first frame: only a start with nothing to add counts as having said it.
                 if matches!(report, Opened::Quiet) {
@@ -242,7 +242,7 @@ fn run(attempt: startup::Attempt, file: Option<&Path>, shot: Option<PathBuf>, op
                 }
             } else if nightly.health_warning {
                 a.status_err(tr!(
-                    "AniCraft Nightly could not record its session health in its profile. You can still edit, but an abnormal exit is not noticed."
+                    "AniMason Nightly could not record its session health in its profile. You can still edit, but an abnormal exit is not noticed."
                 ));
             }
             // macOS has no code path after `run_native`: a clean quit finishes here.
@@ -279,7 +279,7 @@ fn run(attempt: startup::Attempt, file: Option<&Path>, shot: Option<PathBuf>, op
             a.open_panel(open.as_deref());
             match report {
                 // An imported document says what came across, as opening it from the menu does.
-                Opened::Imported(r) => a.status_ok(tr!("{report} Save to keep it as an AniCraft document.", report = r)),
+                Opened::Imported(r) => a.status_ok(tr!("{report} Save to keep it as an AniMason document.", report = r)),
                 Opened::Failed(name, e) => a.status_err(tr!("Could not open {name}: {e}", name = name, e = e)),
                 Opened::Quiet => {}
             }
@@ -426,17 +426,17 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// show it on. macOS gets the console line only (`refusal_dialog`).
 #[cfg(not(target_arch = "wasm32"))]
 fn report_launch_profile_error(error: &str) {
-    eprintln!("AniCraft launch profile: {error}");
+    eprintln!("AniMason launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("AniCraft launch profile: {error}");
+            eprintln!("AniMason launch profile: {error}");
             return;
         }
         let _ = rfd::MessageDialog::new()
-            .set_title(tr!("AniCraft Nightly"))
+            .set_title(tr!("AniMason Nightly"))
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -455,7 +455,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         && argv.len() == 1
         && argv.first().is_some_and(|arg| arg == "--version" || arg == "-V")
     {
-        let _ = writeln!(std::io::stdout(), "AniCraft {}", version_line()); // i18n-exempt: console text
+        let _ = writeln!(std::io::stdout(), "AniMason {}", version_line()); // i18n-exempt: console text
         return None;
     }
     let early = launch_profile::prepare_launch(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -465,7 +465,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // Plain `--version` / `-V`, or the Launcher's `--launch-profile nightly-v1 --profile-root
     // <dir> -- --version`: answered before root validation, process identity, IPC or any window.
     if early.is_version_query() {
-        let _ = writeln!(std::io::stdout(), "AniCraft {}", version_line()); // i18n-exempt: console text
+        let _ = writeln!(std::io::stdout(), "AniMason {}", version_line()); // i18n-exempt: console text
         return None;
     }
     let identity = if early.profile.is_nightly() { platform::LaunchIdentity::NightlyV1 } else { platform::LaunchIdentity::Stable };
@@ -518,11 +518,11 @@ fn main() -> eframe::Result {
                 words.push(word);
             }
             // After `--` every word is a file: one that is not Unicode is said and skipped.
-            Err(what) if after_delimiter => eprintln!("AniCraft could not read a file name on the command line: {what:?}"), // i18n-exempt: a console message
+            Err(what) if after_delimiter => eprintln!("AniMason could not read a file name on the command line: {what:?}"), // i18n-exempt: a console message
             // Before it the word could be an option or its value: dropping it would hand the next
             // word to the wrong option (a file name read as `--screenshot`'s output, say).
             Err(what) => {
-                eprintln!("AniCraft cannot read an option or its value that is not Unicode: {what:?}"); // i18n-exempt: a console message
+                eprintln!("AniMason cannot read an option or its value that is not Unicode: {what:?}"); // i18n-exempt: a console message
                 std::process::exit(2);
             }
         }
@@ -536,7 +536,7 @@ fn main() -> eframe::Result {
     };
     match args.print {
         Some(Print::Version) => {
-            println!("AniCraft {}", version_line());
+            println!("AniMason {}", version_line());
             return Ok(());
         }
         Some(Print::Help) => {
@@ -548,7 +548,7 @@ fn main() -> eframe::Result {
             // used, 1 with the reason when it is refused.
             match theme_file::read(&file) {
                 Ok(t) => {
-                    println!("{}: a theme AniCraft can use (base: {})", file.display(), theme_file::base_name(t.base)); // i18n-exempt: a console message
+                    println!("{}: a theme AniMason can use (base: {})", file.display(), theme_file::base_name(t.base)); // i18n-exempt: a console message
                     for n in &t.notes {
                         println!("  low contrast, not refused: {} is {:.2}:1 (3:1 or more reads better)", n.pair, n.ratio); // i18n-exempt: a console message
                     }

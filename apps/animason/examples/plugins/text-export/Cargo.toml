@@ -1,6 +1,6 @@
 [package]
 name = "anicraft-plugin-text-export"
-description = "Sample AniCraft exporter plug-in: the movie as readable text, one block per frame"
+description = "Sample AniMason exporter plug-in: the movie as readable text, one block per frame"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

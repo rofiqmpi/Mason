@@ -1,6 +1,6 @@
 [package]
 name = "anicraft-plugin-stepped-ease"
-description = "Sample AniCraft ease plug-in: stepped eases, plain and smooth"
+description = "Sample AniMason ease plug-in: stepped eases, plain and smooth"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

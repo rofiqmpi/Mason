@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="AniCraft Nightly",
-        CFBundleName="AniCraft Nightly",
+        CFBundleDisplayName="AniMason Nightly",
+        CFBundleName="AniMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="AniCraft",
+        CFBundleExecutable="AniMason",
         CFBundleIconFile="anicraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        AniCraftVersion=version,
-        AniCraftBuildCommit=commit,
+        AniMasonVersion=version,
+        AniMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

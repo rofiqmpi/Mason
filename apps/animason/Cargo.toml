@@ -106,7 +106,7 @@ todo = "warn"
 
 [package]
 name = "anicraft"
-description = "AniCraft desktop app: egui shell over the AniCraft engine"
+description = "AniMason desktop app: egui shell over the AniMason engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

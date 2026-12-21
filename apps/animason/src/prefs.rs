@@ -67,7 +67,7 @@ impl WindowBackend {
     /// The choice's name and what it is for, as Preferences lists it (English keys).
     pub fn describe(self) -> (&'static str, &'static str) {
         match self {
-            WindowBackend::Auto => (tr_noop!("Automatic"), tr_noop!("AniCraft tries the best way for this computer first, and the next one if a way doesn't work.")),
+            WindowBackend::Auto => (tr_noop!("Automatic"), tr_noop!("AniMason tries the best way for this computer first, and the next one if a way doesn't work.")),
             WindowBackend::Vulkan => (tr_noop!("Vulkan"), tr_noop!("Try this if the window flickers or goes black with another choice.")),
             WindowBackend::Dx12 => (tr_noop!("DirectX 12"), tr_noop!("Windows' own graphics: try this if the window flickers or goes black with another choice.")),
             WindowBackend::Metal => (tr_noop!("Metal"), tr_noop!("The Mac's own graphics.")),

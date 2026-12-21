@@ -1,10 +1,10 @@
 #!/bin/sh
-# The AniCraft Nightly launcher for the distro formats this app builds itself: the deb/rpm's
+# The AniMason Nightly launcher for the distro formats this app builds itself: the deb/rpm's
 # `/usr/bin/anicraft-nightly`, the AppImage's `AppRun`, the Arch handoff's `bin/anicraft` and the
 # Flatpak's `/app/bin/anicraft-nightly`. Those packages keep their own profile folder
 # (`XDG_DATA_HOME/anicraft-nightly/profile`) and their fixed placement rules; the plain nightly tar
 # the Launcher installs uses the canonical shared template in nightly-launch.sh instead.
-# AniCraft Nightly's launcher: one private profile and the flavor's launch protocol, for every
+# AniMason Nightly's launcher: one private profile and the flavor's launch protocol, for every
 # Linux nightly format. The real program never starts without
 #
 #   --launch-profile nightly-v1 --profile-root <this profile> -- <the person's arguments>
@@ -54,7 +54,7 @@ else
     "$here/usr/bin/anicraft") || :
 fi
 if [ -z "$real_bin" ]; then
-  echo 'anicraft-nightly: the AniCraft Nightly program is not where this launcher was installed' >&2
+  echo 'anicraft-nightly: the AniMason Nightly program is not where this launcher was installed' >&2
   exit 2
 fi
 
@@ -62,7 +62,7 @@ fi
 # profile root must be absolute, so a relative one would only make the program refuse to start.
 case "${XDG_DATA_HOME:-}" in
   /*) data_home=$XDG_DATA_HOME ;;
-  *) data_home="${HOME:?HOME is required to place the AniCraft Nightly profile}/.local/share" ;;
+  *) data_home="${HOME:?HOME is required to place the AniMason Nightly profile}/.local/share" ;;
 esac
 profile_root="$data_home/anicraft-nightly/profile"
 

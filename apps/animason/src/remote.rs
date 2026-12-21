@@ -62,7 +62,7 @@ fn start_at(app: &mut App, ctx: &egui::Context, port: u16, file: Option<PathBuf>
     let server = match control::listen(port, token.clone(), Arc::new(move || wake_ctx.request_repaint())) {
         Ok(s) => s,
         Err(e) => {
-            app.status_err(tr!("Remote control is off: port {port} is in use or not allowed ({reason}). Is another AniCraft already open with remote control?", port = port, reason = e));
+            app.status_err(tr!("Remote control is off: port {port} is in use or not allowed ({reason}). Is another AniMason already open with remote control?", port = port, reason = e));
             return;
         }
     };
@@ -151,7 +151,7 @@ pub fn finish(app: &mut App) {
     let Some(mut r) = app.remote.take() else { return };
     for req in r.waiting.drain(..) {
         // i18n-exempt: the protocol's English, read by the assistant (as MCP)
-        req.refuse("AniCraft is closing");
+        req.refuse("AniMason is closing");
     }
     // Dropping the agents link stops its server and removes its connection file.
     r.agents = None;

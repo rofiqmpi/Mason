@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package AniCraft for Windows.
+  Build, sign and package AniMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -9,7 +9,7 @@
                                                      anicraft-portable marker (ADR 0094)
     anicraft-<version>-windows-<arch>-symbols.zip    anicraft.pdb + anicraft_cli.pdb (optional, for profilers)
 
-  The installer registers .anicraft (AniCraft is its default app) and offers AniCraft under
+  The installer registers .anicraft (AniMason is its default app) and offers AniMason under
   "Open with" for .fla and .xfl. The binaries link the C runtime statically (+crt-static), so
   neither the MSI nor the portable zip needs the Visual C++ redistributable. Signing is
   delegated to sign.ps1, which warns and leaves files unsigned when no signing secrets are set.
@@ -64,7 +64,7 @@ $Dist = if ($env:DIST) { $env:DIST } else { Join-Path $Root 'dist\release' }
 $TargetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root 'target' }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
-Write-Output "AniCraft $Version for Windows $Arch ($Target)"
+Write-Output "AniMason $Version for Windows $Arch ($Target)"
 
 # The Nightly head is the app-owned GUI ZIP from nightly.ps1: no MSI, portable zip, symbols or
 # association, and no signing here (the trusted step signs it with sign.ps1 -Required).
@@ -104,7 +104,7 @@ foreach ($check in @(@('anicraft.exe', 2), @('anicraft-cli.exe', 3))) {
 }
 # A Nightly executable carries its own identity and version (build.rs): packaging it as stable
 # would ship a window id and a version the Launcher cannot match, so refuse before staging.
-if ((Get-Item -LiteralPath (Join-Path $Bin 'anicraft.exe')).VersionInfo.ProductName -eq 'AniCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'anicraft.exe')).VersionInfo.ProductName -eq 'AniMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable; use nightly.ps1 (package.ps1 -Nightly)'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -129,11 +129,11 @@ if ($env:CRAFT_FONTS_DIR) {
 }
 
 # ---- MSI ---------------------------------------------------------------------------------------
-# The setup wizard's art, drawn here from the app icon so the MSI shows AniCraft rather than
+# The setup wizard's art, drawn here from the app icon so the MSI shows AniMason rather than
 # WiX's stock bitmaps: a 493x58 banner across the top of the inner pages (the page title is drawn
 # over its left side, so that stays white) and a 493x312 backdrop for the Welcome and Finish pages
 # (their text sits on the right; the left 164 px are ours). Both must be 24-bit BMPs. The colours
-# are the icon's (assets/app-icon/README.md): Paper and the AniCraft yellow.
+# are the icon's (assets/app-icon/README.md): Paper and the AniMason yellow.
 function New-InstallerArt([string] $IconPng, [string] $BannerOut, [string] $DialogOut) {
   Add-Type -AssemblyName System.Drawing
   $paper = [System.Drawing.ColorTranslator]::FromHtml('#f2f1ee')
@@ -196,7 +196,7 @@ Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
 Copy-Item (Join-Path $Docs '*') $Portable
-Set-Content -LiteralPath (Join-Path $Portable 'anicraft-portable') -Encoding ascii -Value 'This copy of AniCraft is portable: it keeps its settings in the data folder here (ADR 0094). Delete this file to use the settings folder in your user profile instead.'
+Set-Content -LiteralPath (Join-Path $Portable 'anicraft-portable') -Encoding ascii -Value 'This copy of AniMason is portable: it keeps its settings in the data folder here (ADR 0094). Delete this file to use the settings folder in your user profile instead.'
 $Zip = Join-Path $Dist "anicraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $Portable '*') -DestinationPath $Zip
@@ -210,7 +210,7 @@ Remove-Item -Recurse -Force $Check -ErrorAction SilentlyContinue
 
 # ---- debug symbols -----------------------------------------------------------------------------
 # The MSVC linker writes a PDB beside each exe (anicraft.pdb, anicraft_cli.pdb). They ship as a
-# separate, optional download so profilers show AniCraft's function names for the released
+# separate, optional download so profilers show AniMason's function names for the released
 # binaries. Signing doesn't change the PDB signature an exe records, so they match the signed exes.
 $Outputs = @($Msi, $Zip)
 $Pdbs = @('anicraft.pdb', 'anicraft_cli.pdb' | ForEach-Object { Join-Path $Bin $_ })

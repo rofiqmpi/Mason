@@ -1,7 +1,7 @@
 {
   "id": "anicraft",
-  "name": "AniCraft",
-  "upgradeCode": "95D4D208-47EF-42CD-9127-28D9A7BA88A2",
+  "name": "AniMason",
+  "upgradeCode": "7AC29802-F826-5B46-99E4-B8DB2EDDC9E8",
   "sources": [
     "anicraft.wxs"
   ],
@@ -20,39 +20,39 @@
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Anicraft.Import\\shell\\open\\command",
+      "Software\\Classes\\AniMason.Import\\shell\\open\\command",
       "",
-      "\"[#AnicraftExe]\" \"%1\""
+      "\"[#AniMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.fla\\OpenWithProgids",
-      "Anicraft.Import",
+      "AniMason.Import",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.xfl\\OpenWithProgids",
-      "Anicraft.Import",
+      "AniMason.Import",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.lottie\\OpenWithProgids",
-      "Anicraft.Import",
+      "AniMason.Import",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\anicraft.exe",
       "FriendlyAppName",
-      "AniCraft"
+      "AniMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\anicraft.exe\\shell\\open\\command",
       "",
-      "\"[#AnicraftExe]\" \"%1\""
+      "\"[#AniMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -82,11 +82,11 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\anicraft.exe",
       "",
-      "[#AnicraftExe]"
+      "[#AniMasonExe]"
     ],
     [
       "-1",
-      "Software\\AniCraft",
+      "Software\\AniMason",
       "InstallDir",
       "[INSTALLFOLDER]"
     ]

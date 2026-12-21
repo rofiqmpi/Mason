@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# Shared setup for AniCraft's own native nightly archives; stable packaging does not source this
-# file. PhotoCraft's `packaging/nightly-common.sh`, with this app's names and its GUI build.
+# Shared setup for AniMason's own native nightly archives; stable packaging does not source this
+# file. PhotoMason's `packaging/nightly-common.sh`, with this app's names and its GUI build.
 
 nightly_die() { printf 'error: %s\n' "$*" >&2; exit 2; }
 
@@ -58,7 +58,7 @@ nightly_build_gui() {
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   # The line the flavor prints: the contract's `<App> <version> (nightly-v1)` (`src/main.rs`,
   # `src/build_flavor.rs`). The Launcher and the shared producer parse this same line.
-  [[ "$actual" == "AniCraft $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
+  [[ "$actual" == "AniMason $VERSION (nightly-v1)" ]] || nightly_die 'the built version/flavor is not the prepared identity'
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$ANICRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the version query'
 }
 

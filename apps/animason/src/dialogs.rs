@@ -655,7 +655,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                             State::Running { adapter, direct: true } => Some(tr!("Drawing on {adapter}, straight into the window.", adapter = adapter)),
                             State::Running { adapter, direct: false } => Some(tr!("Drawing on {adapter}, then copied to the window (slower: the window's graphics device can't be shared).", adapter = adapter)),
                             State::Failed(why) => Some(tr!("The graphics card can't draw the stage, so the CPU does: {why}", why = why)),
-                            State::Stopped { why, retry_at: Some(_) } => Some(tr!("The graphics card stopped drawing the stage, so the CPU does for now; AniCraft tries the graphics card again soon. It said: {why}", why = why)),
+                            State::Stopped { why, retry_at: Some(_) } => Some(tr!("The graphics card stopped drawing the stage, so the CPU does for now; AniMason tries the graphics card again soon. It said: {why}", why = why)),
                             State::Stopped { why, retry_at: None } => Some(tr!("The graphics card stopped drawing the stage, so the CPU does for the rest of this session. It said: {why}", why = why)),
                         };
                         if crate::gpu_stage::wanted(p.stage_renderer) != p.stage_renderer {
@@ -686,9 +686,9 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                                 }
                             });
                         });
-                        form_note(ui, LW, text(Type::Caption, tr!("A change takes effect the next time AniCraft starts. If a way doesn't work, AniCraft starts with the next one.")));
+                        form_note(ui, LW, text(Type::Caption, tr!("A change takes effect the next time AniMason starts. If a way doesn't work, AniMason starts with the next one.")));
                         if let Some(log) = crate::startup::log_path() {
-                            form_note(ui, LW, text(Type::Caption, tr!("If AniCraft has trouble starting, this start-up log says why (attach it to a bug report):")));
+                            form_note(ui, LW, text(Type::Caption, tr!("If AniMason has trouble starting, this start-up log says why (attach it to a bug report):")));
                             form_note(ui, LW, text(Type::Path, log.display().to_string()));
                         }
                     }
@@ -743,7 +743,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                         form_row(ui, LW, tr!("AI agents"), |ui| {
                             ui.vertical(|ui| {
                                 if mcp_flag {
-                                    ui.add(egui::Label::new(text(Type::Body, tr!("The ArtCraft Launcher's switch decides whether AI agents may use AniCraft (Settings › AI agents)."))).wrap());
+                                    ui.add(egui::Label::new(text(Type::Body, tr!("The Mason Launcher's switch decides whether AI agents may use AniMason (Settings › AI agents)."))).wrap());
                                 } else {
                                     let mut on = allowed;
                                     crate::theme::checkbox(ui, &mut on, text(Type::Body, tr!("Let AI agents use this window")));
@@ -764,7 +764,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                     form_row(ui, LW, tr!("File dialogs"), |ui| {
                         ui.vertical(|ui| {
                             crate::theme::checkbox(ui, &mut p.native_dialogs, text(Type::Body, tr!("Use the system's open and save dialogs")));
-                            form_note(ui, toggle_indent, text(Type::Caption, tr!("Turn off on Linux desktops without an XDG desktop portal; AniCraft then asks for a path instead.")));
+                            form_note(ui, toggle_indent, text(Type::Caption, tr!("Turn off on Linux desktops without an XDG desktop portal; AniMason then asks for a path instead.")));
                         });
                     });
                     ui.add_space(4.0);
@@ -774,7 +774,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                             form_note(
                                 ui,
                                 toggle_indent,
-                                text(Type::Caption, tr!("If AniCraft closes unexpectedly, the next start offers to restore it. Copies stay in the settings folder, never over your files, and go away when you save.")),
+                                text(Type::Caption, tr!("If AniMason closes unexpectedly, the next start offers to restore it. Copies stay in the settings folder, never over your files, and go away when you save.")),
                             );
                         });
                     });
@@ -876,8 +876,8 @@ enum ThemeAct {
 /// Titles are English keys, translated where they are drawn; the licence texts stay as written.
 const NOTICES: &[(&str, &str)] = &[
     (tr_noop!("NOTICE"), include_str!("../NOTICE")),
-    (tr_noop!("AniCraft: MIT License"), include_str!("../LICENSE-MIT")),
-    (tr_noop!("AniCraft: Apache License 2.0"), include_str!("../LICENSE-APACHE")),
+    (tr_noop!("AniMason: MIT License"), include_str!("../LICENSE-MIT")),
+    (tr_noop!("AniMason: Apache License 2.0"), include_str!("../LICENSE-APACHE")),
     (tr_noop!("Font: Ubuntu Light (Ubuntu Font Licence 1.0)"), include_str!("../licenses/fonts/UFL-1.0-Ubuntu-font.txt")),
     (tr_noop!("Font: Hack (MIT, Bitstream Vera)"), include_str!("../licenses/fonts/LICENSE-Hack.txt")),
     (tr_noop!("Font: Noto Emoji (SIL OFL 1.1)"), include_str!("../licenses/fonts/OFL-1.1-NotoEmoji.txt")),
@@ -901,7 +901,7 @@ fn licenses(app: &mut App, ctx: &egui::Context) {
         .default_width(680.0)
         .default_height(560.0)
         .show(ctx, |ui| {
-            ui.label(text(Type::Body, tr!("AniCraft is free software: MIT OR Apache-2.0, at your option.")).strong());
+            ui.label(text(Type::Body, tr!("AniMason is free software: MIT OR Apache-2.0, at your option.")).strong());
             ui.label(
                 text(Type::Body, tr!("It is an independent project, not affiliated with or endorsed by Adobe. Bundled fonts and Rust crates keep their own permissive licences, listed below."))
                     .color(T.text_dim),

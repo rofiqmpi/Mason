@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package AniCraft for Linux (<arch> is x86_64, aarch64 or riscv64):
+# Build and package AniMason for Linux (<arch> is x86_64, aarch64 or riscv64):
 #
 #   $DIST/anicraft-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
 #   $DIST/anicraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -8,7 +8,7 @@
 #   $DIST/anicraft-<version>-linux-<arch>.tar.gz          plain FHS-style tree (bin/, share/), portable
 #
 # Every format installs the desktop entry, the AppStream metainfo, the hicolor icons and the
-# MIME types (.anicraft is AniCraft's; .fla and .xfl open as an untitled import).
+# MIME types (.anicraft is AniMason's; .fla and .xfl open as an untitled import).
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 #
@@ -50,7 +50,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export ANICRAFT_MAINTAINER="${ANICRAFT_MAINTAINER:-AniCraft maintainers <anicraft@storyteller.ai>}"
+export ANICRAFT_MAINTAINER="${ANICRAFT_MAINTAINER:-AniMason maintainers <anicraft@storyteller.ai>}"
 IS_NIGHTLY=0
 BASENAME_VERSION="$VERSION"
 if [[ "${ANICRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
@@ -68,7 +68,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> AniCraft $VERSION for Linux $ARCH ($FORMATS, channel=${ANICRAFT_BUILD_CHANNEL:-stable})"
+echo "==> AniMason $VERSION for Linux $ARCH ($FORMATS, channel=${ANICRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p anicraft -p anicraft-cli --bins ${CROSS_TARGET:+--target "$CROSS_TARGET"})
@@ -139,7 +139,7 @@ has() { case " $FORMATS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 if has tar; then
   mkdir -p "$WORK/tar"
   cp -R "$STAGE/usr" "$WORK/tar/$BASENAME"
-  printf '%s\n' "This copy of AniCraft is portable: it keeps its settings in the data folder here (ADR 0094)." \
+  printf '%s\n' "This copy of AniMason is portable: it keeps its settings in the data folder here (ADR 0094)." \
     "Delete this file to use ~/.config/anicraft instead." >"$WORK/tar/$BASENAME/anicraft-portable"
   tar -C "$WORK/tar" -czf "$DIST/$BASENAME.tar.gz" "$BASENAME"
   echo "wrote $DIST/$BASENAME.tar.gz"
@@ -196,12 +196,12 @@ CLI_WRAPPER
     sed -e "s#^Exec=anicraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=anicraft$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=AniCraft$|Name=AniCraft Nightly|" \
+        -e "s|^Name=AniMason$|Name=AniMason Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>AniCraft</name>|<name>AniCraft Nightly</name>|g" \
+        -e "s|<name>AniMason</name>|<name>AniMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>anicraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -235,7 +235,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/AniCraft.AppDir"
+  APPDIR="$WORK/AniMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
@@ -243,7 +243,7 @@ if has appimage; then
     # starts it with the flavor's protocol and a profile of its own.
     install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=AniCraft$|Name=AniCraft Nightly|" \
+        -e "s|^Name=AniMason$|Name=AniMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
@@ -304,7 +304,7 @@ if has appimage; then
   # Update information: AppImageUpdate and the like read it from the file and fetch only the
   # blocks that changed in a newer release, through the .zsync published next to each AppImage.
   # A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/AniCraft}"
+  REPO="${GITHUB_REPOSITORY:-storytold/AniMason}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
     UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|anicraft-*-linux-$ARCH.AppImage.zsync"

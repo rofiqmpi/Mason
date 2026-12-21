@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch handoff without building or opening AniCraft.
+# Validate the staged Arch handoff without building or opening AniMason.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

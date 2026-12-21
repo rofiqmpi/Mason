@@ -7,11 +7,11 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>AniCraft</string>
+  <string>AniMason</string>
   <key>CFBundleName</key>
-  <string>AniCraft</string>
+  <string>AniMason</string>
   <key>CFBundleExecutable</key>
-  <string>AniCraft</string>
+  <string>AniMason</string>
   <key>CFBundleIdentifier</key>
   <string>ai.storyteller.anicraft</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -24,12 +24,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>AniCraftVersion</key>
+  <key>AniMasonVersion</key>
   <string>@VERSION@</string>
-  <key>AniCraftBuildCommit</key>
+  <key>AniMasonBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>AniCraft</string>
+  <string>AniMason</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. Big Sur is the first release on
@@ -43,23 +43,23 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © 2026 ArtCraft Team and the AniCraft contributors. MIT OR Apache-2.0.</string>
+  <string>Copyright © 2026 Mason Team and the AniMason contributors. MIT OR Apache-2.0.</string>
 
-  <!-- AniCraft's own format: a JSON document (crates/engine/src/format.rs). -->
+  <!-- AniMason's own format: a JSON document (crates/engine/src/format.rs). -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>ai.storyteller.anicraft.document</string>
       <key>UTTypeDescription</key>
-      <string>AniCraft Document</string>
+      <string>AniMason Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>AniCraft</string>
+      <string>AniMason</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -69,7 +69,7 @@
       </dict>
     </dict>
   </array>
-  <!-- Formats AniCraft opens as an untitled import (ADR 0009). Imported, so the system's own
+  <!-- Formats AniMason opens as an untitled import (ADR 0009). Imported, so the system's own
        declaration wins when another app declares them. -->
   <key>UTImportedTypeDeclarations</key>
   <array>
@@ -119,18 +119,18 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>AniCraft Document</string>
+      <string>AniMason Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>AniCraft</string>
+      <string>AniMason</string>
       <key>LSItemContentTypes</key>
       <array><string>ai.storyteller.anicraft.document</string></array>
     </dict>
     <dict>
-      <!-- Viewer: AniCraft reads these and never writes them back. -->
+      <!-- Viewer: AniMason reads these and never writes them back. -->
       <key>CFBundleTypeName</key>
       <string>Animation Document</string>
       <key>CFBundleTypeRole</key>

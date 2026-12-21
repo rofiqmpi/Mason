@@ -55,7 +55,7 @@ class Layout(unittest.TestCase):
         made = {}
         base = self.root / "layouts"
         # AppImage: AppRun at the AppDir root runs usr/bin/anicraft
-        appdir = base / "AniCraft.AppDir"
+        appdir = base / "AniMason.AppDir"
         made["appimage"] = (self.launcher(appdir / "AppRun"), self.script(appdir / "usr/bin/anicraft"))
         # Arch handoff: bin/anicraft runs bin/.anicraft-nightly/anicraft
         arch = base / "arch"
@@ -271,7 +271,7 @@ class InstallContract(unittest.TestCase):
         nightly = self.read("nightly.sh")
         self.assertIn('install -m755 "$NIGHTLY_GUI" "$STAGE/anicraft-bin"', nightly)
         self.assertIn('install -m755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/anicraft"', nightly)
-        self.assertIn('[[ "$("$STAGE/anicraft" --version)" == "AniCraft $VERSION (nightly-v1)"', nightly)
+        self.assertIn('[[ "$("$STAGE/anicraft" --version)" == "AniMason $VERSION (nightly-v1)"', nightly)
         archive = (HERE / "nightly-archive.py").read_text()
         self.assertIn('"anicraft-bin"', archive)
         self.assertNotIn('"anicraft-nightly",\n', archive)
@@ -304,26 +304,26 @@ class InstallContract(unittest.TestCase):
 
     def test_every_platform_checks_the_line_the_flavor_prints(self):
         # The contract's line is `<App> <version> (nightly-v1)`: the display name is not in it.
-        expected = 'AniCraft $VERSION (nightly-v1)'
+        expected = 'AniMason $VERSION (nightly-v1)'
         self.assertIn(f'"{expected}"', (HERE / "nightly-common.sh").read_text())
         self.assertIn(f'"{expected}"', (HERE / "linux/nightly.sh").read_text())
-        self.assertIn('"AniCraft $VERSION (nightly-v1)"', (HERE / "macos/nightly-verify.sh").read_text())
-        self.assertIn("AniCraft $ExpectedVersion (nightly-v1)", (HERE / "windows/nightly.ps1").read_text())
+        self.assertIn('"AniMason $VERSION (nightly-v1)"', (HERE / "macos/nightly-verify.sh").read_text())
+        self.assertIn("AniMason $ExpectedVersion (nightly-v1)", (HERE / "windows/nightly.ps1").read_text())
         workflow = (HERE.parent / ".github/workflows/nightly-builds.yml").read_text()
-        self.assertIn('"AniCraft $ANICRAFT_VERSION (nightly-v1)"', workflow)
-        self.assertIn('"AniCraft $env:ANICRAFT_VERSION (nightly-v1)"', workflow)
+        self.assertIn('"AniMason $ANICRAFT_VERSION (nightly-v1)"', workflow)
+        self.assertIn('"AniMason $env:ANICRAFT_VERSION (nightly-v1)"', workflow)
         for name in ("nightly-common.sh", "macos/nightly-verify.sh", "windows/nightly.ps1"):
-            self.assertNotIn("AniCraft Nightly $", (HERE / name).read_text(), name)
+            self.assertNotIn("AniMason Nightly $", (HERE / name).read_text(), name)
 
     def test_the_expected_line_is_the_one_the_flavor_composes(self):
         root = HERE.parent
         self.assertIn('BuildFlavor::NightlyV1 => format!("{stable} (nightly-v1)")', (root / "src/build_flavor.rs").read_text())
         # Both queries use the same form: the prepared version, never the display name.
-        self.assertIn('writeln!(std::io::stdout(), "AniCraft {}", version_line())', (root / "src/main.rs").read_text())
-        self.assertIn('println!("AniCraft {}", version_line())', (root / "src/main.rs").read_text())
+        self.assertIn('writeln!(std::io::stdout(), "AniMason {}", version_line())', (root / "src/main.rs").read_text())
+        self.assertIn('println!("AniMason {}", version_line())', (root / "src/main.rs").read_text())
         # The window title and the Windows ProductName keep the channel's display name.
-        self.assertIn('LaunchIdentity::NightlyV1 => tr_noop!("AniCraft Nightly")', (root / "src/platform.rs").read_text())
-        self.assertIn("if ($ProductName -ne 'AniCraft Nightly'", (HERE / "windows/nightly.ps1").read_text())
+        self.assertIn('LaunchIdentity::NightlyV1 => tr_noop!("AniMason Nightly")', (root / "src/platform.rs").read_text())
+        self.assertIn("if ($ProductName -ne 'AniMason Nightly'", (HERE / "windows/nightly.ps1").read_text())
 
     def test_the_window_class_is_the_desktop_entry_class(self):
         platform = (HERE.parent / "src/platform.rs").read_text()
@@ -411,7 +411,7 @@ class Template(unittest.TestCase):
         self.assertEqual(self.query()[-1], "--version", "the template never forwards -V")
 
     def test_the_launchers_own_profile_line_passes_through_untouched(self):
-        # The ArtCraft Launcher starts the entry point with its own profile pair and per-install root;
+        # The Mason Launcher starts the entry point with its own profile pair and per-install root;
         # the template hands that line to the GUI unchanged and the app's parser validates it.
         managed = str(self.root / "launcher root")
         for supplied in (["--launch-profile", "nightly-v1", "--profile-root", managed, "--"],

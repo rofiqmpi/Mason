@@ -64,7 +64,7 @@ impl Refusal {
             Refusal::TooLarge => tr!("The file is larger than {size} KB, so it is not a theme.", size = MAX_BYTES / 1024),
             Refusal::NotJson(e) => tr!("The file is not valid JSON: {e}", e = e),
             Refusal::NotATheme => tr!("The file has no \"anicraft_theme\" number, so it is not a theme.").into(),
-            Refusal::Newer(v) => tr!("The theme is in format {theirs}; this AniCraft reads format {ours}. Update AniCraft to use it.", theirs = v, ours = FORMAT),
+            Refusal::Newer(v) => tr!("The theme is in format {theirs}; this AniMason reads format {ours}. Update AniMason to use it.", theirs = v, ours = FORMAT),
             Refusal::UnknownKey(k) => tr!("\"{key}\" is not part of a theme file.", key = k),
             Refusal::BadText(k) => tr!("\"{key}\" must be a short line of text, up to {max} characters.", key = k, max = MAX_NAME),
             Refusal::BadBase(b) => tr!("The base \"{base}\" is not one of \"dark\", \"light\" or \"high-contrast\".", base = b),

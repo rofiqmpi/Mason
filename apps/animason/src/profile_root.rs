@@ -9,7 +9,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 
 /// Directory names used by the stable AniCraft build under OS config/data/cache directories.
-pub const STABLE_DIR_NAMES: &[&str] = &["anicraft", "AniCraft"];
+pub const STABLE_DIR_NAMES: &[&str] = &["anicraft", "AniMason"];
 
 /// Environment variables that would redirect one of AniCraft's profile folders outside the
 /// isolated nightly profile root.
@@ -27,7 +27,7 @@ pub const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Logs", "plugins", "Templ
 pub fn app_profile_spec() -> craft_nightly::AppProfileSpec {
     craft_nightly::AppProfileSpec {
         app_id: "anicraft",
-        display_name: "AniCraft",
+        display_name: "AniMason",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: crate::platform::APP_ID,
         nightly_package_id: crate::platform::APP_ID_NIGHTLY_PACKAGE,
@@ -58,12 +58,12 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         // The MSI's default folder (packaging/windows/anicraft.wxs): ProgramFiles64\ArtCraft\
         // AniCraft, which a per-user install makes %LOCALAPPDATA%\Programs\ArtCraft\AniCraft.
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("AniCraft")); // i18n-exempt: a path component
+            roots.push(local.join("Programs").join("Mason").join("AniMason")); // i18n-exempt: a path component
         }
         // i18n-exempt: these are Windows environment variable names.
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("AniCraft")); // i18n-exempt: a path component
+                roots.push(base.join("Mason").join("AniMason")); // i18n-exempt: a path component
             }
         }
         roots
@@ -80,12 +80,12 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications").join("AniCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications").join("AniMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library"); // i18n-exempt: a path component
             roots.push(library.join("Preferences").join("ai.storyteller.anicraft.plist")); // i18n-exempt: a path component
             roots.push(library.join("Saved Application State").join("ai.storyteller.anicraft.savedState")); // i18n-exempt: a path component
-            roots.push(home.join("Applications").join("AniCraft.app")); // i18n-exempt: a path component
+            roots.push(home.join("Applications").join("AniMason.app")); // i18n-exempt: a path component
         }
         roots
     }
@@ -137,7 +137,7 @@ mod tests {
     fn app_profile_spec_matches_anicraft_contract() {
         let spec = app_profile_spec();
         assert_eq!(spec.app_id, "anicraft");
-        assert_eq!(spec.display_name, "AniCraft");
+        assert_eq!(spec.display_name, "AniMason");
         assert_eq!(spec.stable_dir_names, STABLE_DIR_NAMES);
         assert_eq!(spec.stable_package_id, crate::platform::APP_ID);
         assert_eq!(spec.nightly_package_id, crate::platform::APP_ID_NIGHTLY_PACKAGE);
