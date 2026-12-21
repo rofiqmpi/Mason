@@ -1,7 +1,7 @@
 {
   "id": "figcraft",
-  "name": "FigCraft",
-  "upgradeCode": "7F8B9827-D065-41B7-A514-2A454B21F484",
+  "name": "UiMason",
+  "upgradeCode": "0D1E99A5-58FD-5F03-BC8E-9A5F8FE3B053",
   "sources": [
     "figcraft.wxs"
   ],
@@ -21,75 +21,75 @@
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Figcraft.Image\\shell\\open\\command",
+      "Software\\Classes\\UiMason.Image\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#UiMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.svg\\OpenWithProgids",
-      "Figcraft.Image",
+      "UiMason.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.png\\OpenWithProgids",
-      "Figcraft.Image",
+      "UiMason.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpg\\OpenWithProgids",
-      "Figcraft.Image",
+      "UiMason.Image",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jpeg\\OpenWithProgids",
-      "Figcraft.Image",
+      "UiMason.Image",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Figcraft.Sketch\\shell\\open\\command",
+      "Software\\Classes\\UiMason.Sketch\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#UiMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.sketch\\OpenWithProgids",
-      "Figcraft.Sketch",
+      "UiMason.Sketch",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Figcraft.Design\\shell\\open\\command",
+      "Software\\Classes\\UiMason.Design\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#UiMasonExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.fig\\OpenWithProgids",
-      "Figcraft.Design",
+      "UiMason.Design",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.jam\\OpenWithProgids",
-      "Figcraft.Design",
+      "UiMason.Design",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\figcraft.exe",
       "FriendlyAppName",
-      "FigCraft"
+      "UiMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\figcraft.exe\\shell\\open\\command",
       "",
-      "\"[#FigcraftExe]\" \"%1\""
+      "\"[#UiMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -143,11 +143,11 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\figcraft.exe",
       "",
-      "[#FigcraftExe]"
+      "[#UiMasonExe]"
     ],
     [
       "-1",
-      "Software\\FigCraft",
+      "Software\\UiMason",
       "InstallDir",
       "[INSTALLFOLDER]"
     ]

@@ -146,7 +146,7 @@ pub fn read(dir: &Path) -> Loaded {
         // A backup that couldn't be looked at under the lock is no first run: nothing is saved
         // that could replace it.
         Ok(None) if dir.join(BACKUP).try_exists().unwrap_or(true) => {
-            return Loaded::blocked(format!("{}: another FigCraft window is saving it", path.display()));
+            return Loaded::blocked(format!("{}: another UiMason window is saving it", path.display()));
         }
         Ok(None) => return Loaded::default(),
         Err(e) => {
@@ -208,7 +208,7 @@ pub fn write(dir: &Path, projects: &Projects, baseline: &mut Baseline, overwrite
     let fail = |e: &dyn std::fmt::Display| ProjectsNotSaved::Failed(format!("{}: {e}", path.display()));
     std::fs::create_dir_all(dir).map_err(|e| fail(&e))?;
     // Held from reading the file to replacing it, so two windows saving at once take turns.
-    let _lock = DiskFiles.lock(&path).ok_or_else(|| fail(&"another FigCraft window is saving it"))?;
+    let _lock = DiskFiles.lock(&path).ok_or_else(|| fail(&"another UiMason window is saving it"))?;
     let on_disk = read_capped(&path).map_err(|e| fail(&e))?;
     if on_disk != *baseline && !overwrite {
         return Err(ProjectsNotSaved::Changed);

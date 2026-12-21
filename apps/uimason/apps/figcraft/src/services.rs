@@ -46,7 +46,7 @@ pub struct Desktop {
 
 /// The settings folder's name in the platform folder, as it always was (the suite keeps existing
 /// folder names), and craft-settings' app id: `FIGCRAFT_CONFIG_DIR` names another folder.
-const APP_ID: &str = "FigCraft";
+const APP_ID: &str = "UiMason";
 
 /// Where the preferences, recovery copies and installed plugins live ([`settings_dir`]), or the
 /// Nightly's private profile.
@@ -328,7 +328,7 @@ fn watch_system_dark(dark: &AtomicU8, wake: &dyn Fn()) {
     }
 }
 
-/// The command that opens `file` in PhotoCraft: the program `CRAFT_PHOTOCRAFT_BIN` names (the
+/// The command that opens `file` in PhotoMason: the program `CRAFT_PHOTOCRAFT_BIN` names (the
 /// suite's override), else the one its installer registered (Windows), its app bundle (macOS) or
 /// `photocraft` on the `PATH`. `None` when it isn't installed.
 fn photocraft_command(file: &Path) -> Option<std::process::Command> {
@@ -939,7 +939,7 @@ impl Services for Desktop {
     fn open_in_photocraft(&mut self, path: &Path) -> bool {
         let Some(mut command) = photocraft_command(path) else { return false };
         match command.spawn() {
-            // Waited for off this thread so it leaves no zombie; PhotoCraft keeps running. A failure
+            // Waited for off this thread so it leaves no zombie; PhotoMason keeps running. A failure
             // after the start (macOS `open` refusing the bundle) can only be logged: the bundle was
             // found, so it is rare.
             Ok(mut child) => std::thread::Builder::new()
@@ -1067,11 +1067,11 @@ mod reveal_tests {
 
     use super::{registered_program, shown_by_portal};
 
-    /// Edit in PhotoCraft starts the program its installer registered to open files.
+    /// Edit in PhotoMason starts the program its installer registered to open files.
     #[test]
     fn the_registered_open_command_names_its_program() {
         assert_eq!(
-            registered_program(r#""C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe" "%1""#),
+            registered_program(r#""C:\Program Files\Mason\PhotoMason\photocraft.exe" "%1""#),
             Some(r"C:\Program Files\ArtCraft\PhotoCraft\photocraft.exe")
         );
         assert_eq!(registered_program(r"C:\Tools\photocraft.exe %1"), Some(r"C:\Tools\photocraft.exe"));

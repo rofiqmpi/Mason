@@ -260,7 +260,7 @@ mod tests {
             return;
         };
         let ctx = egui::Context::default();
-        let current = "FigCraft Current";
+        let current = "UiMason Current";
         pick(&ctx, current, true, vec![]);
         let typed = pick(&ctx, current, false, vec![egui::Event::Text(family.to_lowercase())]);
         assert!(typed.highlighted.is_none());

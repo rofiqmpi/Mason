@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use craft_nightly::AppProfileSpec;
 
 pub const APP_ID: &str = "figcraft";
-pub const DISPLAY_NAME: &str = "FigCraft";
-pub const STABLE_DIR_NAMES: &[&str] = &["FigCraft", "figcraft"];
+pub const DISPLAY_NAME: &str = "UiMason";
+pub const STABLE_DIR_NAMES: &[&str] = &["UiMason", "figcraft"];
 pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.figcraft";
 pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.figcraft.nightly";
 pub const FORBIDDEN_ENV_VARS: &[&str] = &["FIGCRAFT_CONFIG_DIR"];
@@ -16,7 +16,7 @@ pub const FORBIDDEN_ENV_VARS: &[&str] = &["FIGCRAFT_CONFIG_DIR"];
 pub const PORTABLE_MARKERS: &[&str] = &["portable"];
 pub const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Plugins", "Fonts", "logs"];
 /// The FigCraft executables a portable copy holds beside its marker.
-const PORTABLE_EXES: &[&str] = &["figcraft.exe", "figcraft", "FigCraft.app"];
+const PORTABLE_EXES: &[&str] = &["figcraft.exe", "figcraft", "UiMason.app"];
 
 /// The portable FigCraft copy that profile root `root` would lie in: the folder itself or an
 /// ancestor, as given or as its existing part resolves, holding the `portable` marker beside a
@@ -69,11 +69,11 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let mut roots = Vec::new();
         // The MSI's per-user folder (figcraft.wxs installs under ArtCraft).
         if let Some(local) = non_empty_abs(env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("FigCraft"));
+            roots.push(local.join("Programs").join("Mason").join("UiMason"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(env, key) {
-                roots.push(base.join("ArtCraft").join("FigCraft"));
+                roots.push(base.join("Mason").join("UiMason"));
             }
         }
         roots
@@ -81,12 +81,12 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/FigCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/UiMason.app")];
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.figcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.figcraft.savedState"));
-            roots.push(home.join("Applications/FigCraft.app"));
+            roots.push(home.join("Applications/UiMason.app"));
         }
         roots
     }
@@ -192,16 +192,16 @@ mod tests {
             "/usr/bin/figcraft",
             "/usr/local/bin/figcraft",
             "/opt/figcraft",
-            "/stable/config/FigCraft",
+            "/stable/config/UiMason",
             "/stable/config/figcraft",
-            "/stable/data/FigCraft",
+            "/stable/data/UiMason",
             "/stable/data/figcraft",
             "/home/tester/.var/app/ai.storyteller.figcraft",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
-        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("relative/state/FigCraft")));
-        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("FigCraft")));
+        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("relative/state/UiMason")));
+        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("UiMason")));
     }
 
     #[cfg(target_os = "macos")]
@@ -210,8 +210,8 @@ mod tests {
         let env: BTreeMap<&str, OsString> = [("HOME", "/Users/tester".into())].into_iter().collect();
         let spec = spec_with(|k| env.get(k).cloned());
         for expected in [
-            "/Applications/FigCraft.app",
-            "/Users/tester/Applications/FigCraft.app",
+            "/Applications/UiMason.app",
+            "/Users/tester/Applications/UiMason.app",
             "/Users/tester/Library/Preferences/ai.storyteller.figcraft.plist",
             "/Users/tester/Library/Saved Application State/ai.storyteller.figcraft.savedState",
         ] {
@@ -232,9 +232,9 @@ mod tests {
         .collect();
         let spec = spec_with(|k| env.get(k).cloned());
         for expected in [
-            r"C:\Users\tester\AppData\Local\Programs\ArtCraft\FigCraft",
-            r"C:\Program Files\ArtCraft\FigCraft",
-            r"C:\Program Files (x86)\ArtCraft\FigCraft",
+            r"C:\Users\tester\AppData\Local\Programs\Mason\UiMason",
+            r"C:\Program Files\Mason\UiMason",
+            r"C:\Program Files (x86)\Mason\UiMason",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
@@ -270,7 +270,7 @@ mod tests {
     #[test]
     fn a_portable_copy_and_its_config_folder_are_refused_before_any_probe() {
         let tmp = TempDir::new("portable-copy");
-        let copy = tmp.0.join("FigCraft Portable");
+        let copy = tmp.0.join("UiMason Portable");
         std::fs::create_dir_all(copy.join("config")).unwrap();
         std::fs::write(copy.join("portable"), b"stable portable marker").unwrap();
         std::fs::write(copy.join("figcraft.exe"), b"stable portable copy, never run").unwrap();
@@ -288,7 +288,7 @@ mod tests {
         let tmp = TempDir::new("foreign-marker");
         std::fs::write(tmp.0.join("portable"), b"another program's file").unwrap();
         assert_eq!(super::portable_copy_around(&tmp.0.join("nightly")), None);
-        std::fs::write(tmp.0.join("figcraft"), b"now a FigCraft copy").unwrap();
+        std::fs::write(tmp.0.join("figcraft"), b"now a UiMason copy").unwrap();
         assert_eq!(super::portable_copy_around(&tmp.0.join("nightly")), Some(tmp.0.clone()));
     }
 

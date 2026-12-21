@@ -10,7 +10,7 @@ if grep -rniE 'photoshop|psd|photocraft|vectorcraft|illustrator|adobe|figma' pac
   exit 1
 fi
 
-# The Linux MIME package claims FigCraft's types only, never every zip on the system: its <magic>
+# The Linux MIME package claims UiMason's types only, never every zip on the system: its <magic>
 # rules are evaluated directly (string matches, nested ones as "and"), no update-mime-database.
 python3 -I - <<'PYEOF'
 import io
@@ -66,7 +66,7 @@ parents = {mime.get("type"): {sub.get("type") for sub in mime.findall("m:sub-cla
            for mime in TYPES}
 for name in ("application/x-fig-design", "application/x-jam-board", "application/x-sketch"):
     assert "application/zip" in parents[name], f"{name} is not a sub-class of application/zip"
-print("FigCraft MIME package ok")
+print("UiMason MIME package ok")
 PYEOF
 
 # The Nightly's app-side synthetic suites: the icon containers and provenance, the macOS metadata
@@ -95,5 +95,5 @@ for name in ("ai.storyteller.figcraft.yml", "ai.storyteller.figcraft.bundle.yml"
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"
-print("FigCraft package identity ok")
+print("UiMason package identity ok")
 PYEOF

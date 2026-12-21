@@ -12,7 +12,7 @@ pub(super) struct CanvasPaste {
 
 impl egui::Plugin for CanvasPaste {
     fn debug_name(&self) -> &'static str {
-        "FigCraft canvas paste"
+        "UiMason canvas paste"
     }
 
     fn input_hook(&mut self, _ctx: &Context, input: &mut RawInput) {

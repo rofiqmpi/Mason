@@ -6,7 +6,7 @@ create_dmg() {
   # makehybrid -hfs synthesizes FinderInfo on resources (even plain .txt files), invalidating
   # strict bundle verification. create preserves the signed app's metadata. It attaches a
   # temporary device internally: retry transient "Resource busy" failures on release runners.
-  retry hdiutil create -ov -fs HFS+ -volname FigCraft -srcfolder "$stage" \
+  retry hdiutil create -ov -fs HFS+ -volname UiMason -srcfolder "$stage" \
     -format UDZO -imagekey zlib-level=9 "$image"
 }
 
@@ -75,22 +75,22 @@ verify_dmg_app() (
     local app="$1"
     # Require the app directory itself, not a link to a signed app outside the image.
     if [[ -L "$app" || ! -d "$app" ]]; then
-      echo "error: DMG has no FigCraft.app: $app" >&2
+      echo "error: DMG has no UiMason.app: $app" >&2
       return 1
     fi
     codesign --verify --deep --strict --verbose=2 "$app"
     if [[ -n "$arch" ]]; then
-      assert_macho_archs "$app/Contents/MacOS/FigCraft" "$arch"
+      assert_macho_archs "$app/Contents/MacOS/UiMason" "$arch"
     fi
     if [[ "$notarized" = 1 ]]; then
       retry xcrun stapler validate "$app"
       retry spctl --assess --type execute -vvv "$app"
     fi
-    # The ArtCraft Launcher registers FigCraft for agents only through the CLI beside the app.
+    # The Mason Launcher registers UiMason for agents only through the CLI beside the app.
     if [[ "${HAS_CLI:-0}" = 1 ]]; then
       local cli="$app/Contents/MacOS/figcraft-cli"
       if [[ -L "$cli" || ! -f "$cli" || ! -x "$cli" ]]; then
-        echo "error: FigCraft.app has no executable Contents/MacOS/figcraft-cli: $app" >&2
+        echo "error: UiMason.app has no executable Contents/MacOS/figcraft-cli: $app" >&2
         return 1
       fi
       if [[ -n "$arch" ]]; then
@@ -100,7 +100,7 @@ verify_dmg_app() (
     fi
   }
 
-  check_app "$check_work/mounted/FigCraft.app"
-  ditto "$check_work/mounted/FigCraft.app" "$check_work/copied/FigCraft.app"
-  check_app "$check_work/copied/FigCraft.app"
+  check_app "$check_work/mounted/UiMason.app"
+  ditto "$check_work/mounted/UiMason.app" "$check_work/copied/UiMason.app"
+  check_app "$check_work/copied/UiMason.app"
 )

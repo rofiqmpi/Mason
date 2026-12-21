@@ -20,7 +20,7 @@ def inline_scripts(path):
         r"^        run: \|\n((?:          .*\n|\n)+)", path.read_text(), re.MULTILINE)]
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for FigCraft.
+# The pinned shared registry enables Windows, Linux and macOS for UiMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -784,7 +784,7 @@ class NightlySignerBranchTrustClosure(unittest.TestCase):
         self.assertTrue(DISPATCHER.exists(), "automated scheduled cadence requires the completion dispatcher")
         dispatcher = DISPATCHER.read_text()
         nightly_name = re.findall(r"(?m)^name: (.+)$", (ROOT / ".github/workflows/nightly.yml").read_text())
-        self.assertEqual(nightly_name, ["FigCraft unsigned nightly"])
+        self.assertEqual(nightly_name, ["UiMason unsigned nightly"])
         self.assertIn(f"    workflows: [{nightly_name[0]}]\n", dispatcher)
         self.assertIn("    types: [completed]\n", dispatcher)
         self.assertIn("    branches: [main]\n", dispatcher)

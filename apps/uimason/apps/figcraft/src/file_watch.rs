@@ -313,7 +313,7 @@ mod tests {
         let path = dir.join("edit.png").to_string_lossy().into_owned();
         std::fs::write(&path, png(1)).unwrap();
         let id = session.execute("image.place", &json!({"path": path})).unwrap()["id"].clone();
-        session.execute("image.editInPhotoCraft", &json!({"ids": [id], "path": path})).unwrap();
+        session.execute("image.editInPhotoMason", &json!({"ids": [id], "path": path})).unwrap();
         let mut app = FigApp::new(session, Box::new(figcraft_ui_egui::NoServices));
         let fills = |app: &FigApp| app.session.doc().unwrap().node(figcraft_engine::params::id_of(&id).unwrap()).unwrap().fills.clone();
         let (mut watch, ctx) = (watcher(), egui::Context::default());

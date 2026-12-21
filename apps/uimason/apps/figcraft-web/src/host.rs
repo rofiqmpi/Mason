@@ -416,7 +416,7 @@ fn queue_open(fig: &mut FigApp, name: String, bytes: Vec<u8>, opened: figcraft_u
 fn open_bytes(name: &str, data: &FileData) -> Option<FromHost> {
     let name = crate::hostmode::open_name(name);
     let FileData::Bytes(array) = data else {
-        log::warn!("host file {name} came as a File; FigCraft reads bytes only; not opened");
+        log::warn!("host file {name} came as a File; UiMason reads bytes only; not opened");
         return None;
     };
     if figcraft_ui_egui::browser_can_read(&name, data.size()).is_err() {

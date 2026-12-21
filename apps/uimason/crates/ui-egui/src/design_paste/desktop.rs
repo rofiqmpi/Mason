@@ -226,7 +226,7 @@ pub(crate) fn preferences(app: &mut FigApp, ui: &mut egui::Ui) {
     ui.collapsing(tr("Clipboard images"), |ui| {
         super::appearances::controls(app, ui);
         let saved = path.is_file();
-        ui.label(tr("Pasted layers normally include links to their images. A Figma personal access token with file_content:read permission can recover expired links and fetch source-rendered appearances for adjusted image fills. FigCraft stores the token in your private settings folder."));
+        ui.label(tr("Pasted layers normally include links to their images. A Figma personal access token with file_content:read permission can recover expired links and fetch source-rendered appearances for adjusted image fills. UiMason stores the token in your private settings folder."));
         if ui.button(tr("Access token instructions")).clicked() {
             app.services.open_url("https://developers.figma.com/docs/rest-api/authentication/#personal-access-tokens");
         }

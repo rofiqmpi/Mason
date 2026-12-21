@@ -573,7 +573,7 @@ fn help_button(app: &mut FigApp, ui: &mut Ui, canvas: Rect, covered: Rect, t: &T
             (tr("Keyboard shortcuts"), "help.shortcuts"),
             (tr("Help page"), "help.page"),
             (tr("Check for updates…"), "help.checkForUpdates"),
-            (tr("About FigCraft"), "help.about"),
+            (tr("About UiMason"), "help.about"),
         ] {
             if c == "help.checkForUpdates" && !checks {
                 continue;

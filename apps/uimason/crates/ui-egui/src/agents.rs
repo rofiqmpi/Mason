@@ -25,7 +25,7 @@ use figcraft_engine::file_access::Roots;
 /// FigCraft's id in the ArtCraft Launcher's catalog and app list.
 pub const LAUNCHER_APP_ID: &str = "figcraft";
 /// The app's name in its default agent folder.
-const APP_NAME: &str = "FigCraft";
+const APP_NAME: &str = "UiMason";
 
 /// The folders agent requests may use now, read by the forwarder for each request.
 pub type Folders = Arc<Mutex<Arc<Roots>>>;

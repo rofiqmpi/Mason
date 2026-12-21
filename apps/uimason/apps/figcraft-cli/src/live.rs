@@ -26,9 +26,9 @@ use serde_json::Value;
 /// FigCraft's id in the ArtCraft Launcher's app list.
 pub const LAUNCHER_APP_ID: &str = "figcraft";
 /// The app's name in messages and its agent folder's name.
-const APP_NAME: &str = "FigCraft";
+const APP_NAME: &str = "UiMason";
 /// The settings folder's name in the platform folder, as the app has it (`services::APP_ID`).
-const SETTINGS_ID: &str = "FigCraft";
+const SETTINGS_ID: &str = "UiMason";
 
 /// The stable app's settings folder, resolved as the app does (`apps/figcraft/src/services.rs`):
 /// `FIGCRAFT_CONFIG_DIR`, a `portable` marker beside the executable, else `FigCraft` in the
@@ -185,11 +185,11 @@ impl LiveBackend {
             },
             move |w: &Window| {
                 let mut a =
-                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the FigCraft window at {}: {e}", w.addr()))?;
+                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the UiMason window at {}: {e}", w.addr()))?;
                 checks_within(&mut a)?;
                 let a = a.within(&roots);
                 let a = match timeout {
-                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the FigCraft window at {}: {e}", w.addr()))?,
+                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the UiMason window at {}: {e}", w.addr()))?,
                     None => a,
                 };
                 Ok(Arc::new(Mutex::new(a)))
@@ -228,7 +228,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open FigCraft window while agents may use it, otherwise headless".into()
+        "the open UiMason window while agents may use it, otherwise headless".into()
     }
 
     fn render_png(&mut self, ids: &[u64], scale: f64) -> Result<Vec<u8>, String> {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening FigCraft.
+# Validate the staged Arch launcher without building or opening UiMason.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

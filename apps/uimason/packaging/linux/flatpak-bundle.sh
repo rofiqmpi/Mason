@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a FigCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a UiMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/figcraft-<version>-linux-<arch>.flatpak
 #
@@ -52,7 +52,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> FigCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> UiMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -64,13 +64,13 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   # The window's app id is the flavor's (WindowId), which is not the bundle's own id.
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=FigCraft$|Name=FigCraft Nightly|" \
+      -e "s|^Name=UiMason$|Name=UiMason Nightly|" \
       -e "s|^StartupWMClass=.*|StartupWMClass=$FLATPAK_ID-v1|" \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>FigCraft</name>|<name>FigCraft Nightly</name>|g" \
+      -e "s|<name>UiMason</name>|<name>UiMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e "s|<binary>figcraft</binary>|<binary>figcraft-nightly</binary>|g" \

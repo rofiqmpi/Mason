@@ -11,7 +11,7 @@ import sys
 def package_site(site: Path, limit: int) -> None:
     modules = list(site.glob("figcraft-web-*_bg.wasm"))
     if len(modules) != 1:
-        raise ValueError(f"expected one FigCraft wasm module in {site}, found {len(modules)}")
+        raise ValueError(f"expected one UiMason wasm module in {site}, found {len(modules)}")
     wasm = modules[0]
     index = site / "index.html"
     html = index.read_text(encoding="utf-8")

@@ -288,7 +288,7 @@ fn an_image_layer_copied_in_figcraft_pastes_as_a_layer() {
     assert!(doc.contains(source));
     assert_eq!(doc.node(oval).unwrap().fills, fills);
     assert_ne!(w.app.session.selection(), vec![oval]);
-    assert_eq!(w.clip.borrow().svg_reads, 0, "FigCraft's copy stays in the layer clipboard");
+    assert_eq!(w.clip.borrow().svg_reads, 0, "UiMason's copy stays in the layer clipboard");
 }
 
 #[test]

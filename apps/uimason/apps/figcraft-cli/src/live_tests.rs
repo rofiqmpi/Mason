@@ -101,7 +101,7 @@ fn publish(dir: &Path, port: u16, token: &str) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    agents::write_connection(dir, &Connection::new(port, file, "FigCraft")).unwrap();
+    agents::write_connection(dir, &Connection::new(port, file, "UiMason")).unwrap();
 }
 
 /// Options confined to `dir`.
@@ -175,7 +175,7 @@ fn a_window_that_doesnt_check_the_roots_gets_no_call() {
     publish(&dir, window_of(TOKEN, &dir, Probe::HangsUp, ran.clone()), TOKEN);
     let error = LiveBackend::new(options(&dir, true)).call("document.inspect", json!({})).unwrap_err();
     assert!(!error.contains("older than"), "{error}");
-    assert!(error.contains("can't reach the FigCraft window"), "{error}");
+    assert!(error.contains("can't reach the UiMason window"), "{error}");
     assert!(ran.lock().unwrap().is_empty(), "the window ran {:?}", ran.lock().unwrap());
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -223,7 +223,7 @@ fn the_closed_app_choice_comes_from_the_saved_preferences() {
     saved("error");
     let mut backend = LiveBackend::new(options(&dir, true));
     let error = backend.call("engine.commands", json!({})).unwrap_err();
-    assert!(error.contains("FigCraft"), "says the app isn't open: {error}");
+    assert!(error.contains("UiMason"), "says the app isn't open: {error}");
 
     // Set to headless: a session without a window in the agent folders Preferences name.
     // (The command's own folders would win: none given.)

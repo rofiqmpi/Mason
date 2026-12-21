@@ -470,7 +470,7 @@ mod tests {
     fn doc_with_text() -> figcraft_engine::Session {
         figcraft_text::scan_system_fonts();
         let mut s = figcraft_engine::Session::new();
-        let made = s.execute("text.create", &serde_json::json!({"text": "Ag", "x": 0, "y": 0, "props": {"fontFamily": "FigCraft Missing Filter"}}));
+        let made = s.execute("text.create", &serde_json::json!({"text": "Ag", "x": 0, "y": 0, "props": {"fontFamily": "UiMason Missing Filter"}}));
         assert!(made.is_ok(), "{made:?}");
         s
     }
@@ -501,7 +501,7 @@ mod tests {
         let item = drawn_at(&shown, tr("In this file")).expect("its menu lists In this file");
         let (_, shown) = click(&ctx, doc, item);
         assert_eq!(ctx.data(|d| d.get_temp::<Filter>(Id::unique("font_filter"))), Some(Filter::InFile));
-        assert!(drawn_at(&shown, "FigCraft Missing Filter").is_some(), "the menu stays open, listing the file's fonts");
+        assert!(drawn_at(&shown, "UiMason Missing Filter").is_some(), "the menu stays open, listing the file's fonts");
         assert!(drawn_at(&shown, tr("Variable fonts")).is_none(), "the filter's menu closes");
         // A click outside closes the font menu as before.
         let (_, shown) = click(&ctx, doc, pos2(600.0, 500.0));
@@ -520,15 +520,15 @@ mod tests {
         let mut previewed = doc_with_text();
         let id = previewed.doc().unwrap().nodes().find(|n| matches!(n.kind, figcraft_doc::NodeKind::Text(_))).map(|n| n.id).unwrap();
         if let figcraft_doc::NodeKind::Text(t) = &mut previewed.doc_mut().unwrap().get_mut(id).unwrap().kind {
-            t.style.font_family = "FigCraft Previewed".into();
+            t.style.font_family = "UiMason Previewed".into();
         }
         let ctx = egui::Context::default();
         ctx.data_mut(|d| d.insert_temp(Id::unique("font_filter"), Filter::InFile));
         frame(&ctx, before.doc().unwrap(), vec![]);
         click(&ctx, before.doc().unwrap(), FIELD.center());
         let (_, shown) = frame(&ctx, previewed.doc().unwrap(), vec![]);
-        assert!(drawn_at(&shown, "FigCraft Missing Filter").is_some(), "the file's font stays listed");
-        assert!(drawn_at(&shown, "FigCraft Previewed").is_none(), "the previewed font doesn't join the list");
+        assert!(drawn_at(&shown, "UiMason Missing Filter").is_some(), "the file's font stays listed");
+        assert!(drawn_at(&shown, "UiMason Previewed").is_none(), "the previewed font doesn't join the list");
     }
 
     /// The filter's menu works from the keyboard: Tab to the dropdown, Enter opens it, Tab to a
@@ -551,7 +551,7 @@ mod tests {
         assert_eq!(ctx.data(|d| d.get_temp::<Filter>(Id::unique("font_filter"))), Some(Filter::InFile));
         assert_eq!(ctx.data(|d| d.get_temp::<bool>(Id::unique(FILTER_OPEN))), Some(false), "the filter's menu closes");
         assert!(drawn_at(&shown, tr("Variable fonts")).is_none());
-        assert!(drawn_at(&shown, "FigCraft Missing Filter").is_some(), "the font menu stays open on the new list");
+        assert!(drawn_at(&shown, "UiMason Missing Filter").is_some(), "the font menu stays open on the new list");
         // Focus is back in the search field: Down highlights the list's first family, and Enter
         // picks that one.
         let in_file = figcraft_engine::fonts::families(doc);

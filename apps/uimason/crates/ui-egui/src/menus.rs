@@ -292,7 +292,7 @@ pub fn invoke(app: &mut FigApp, id: &str) {
             let native_cut_only = id == "edit.cut" && !app.control_synthetic && !partial && !ids.is_empty() && plain.is_none() && svg.is_none();
             let ran = app.run(id, json!({}));
             if native_cut_only && ran.is_some() {
-                app.toast(tr("Cut to FigCraft’s clipboard. This selection could not be exported as SVG."));
+                app.toast(tr("Cut to UiMason’s clipboard. This selection could not be exported as SVG."));
             }
             // A partial copy put temporary layers on the engine clipboard; mirror their SVG.
             let refused = partial && ran.is_none();
@@ -545,7 +545,7 @@ pub fn available(id: &str) -> bool {
 /// Commands this platform can't run, left out of its menus: the browser can neither start another
 /// app nor see the file it saves, has no video encoder, and has no Agent tab to draw a vector with.
 fn platform_hides(id: &str) -> bool {
-    cfg!(target_arch = "wasm32") && matches!(id, "image.editInPhotoCraft" | "motion.export" | "vector.generate")
+    cfg!(target_arch = "wasm32") && matches!(id, "image.editInPhotoMason" | "motion.export" | "vector.generate")
 }
 
 /// Whether this build runs plugins. The browser version has no plugin runtime (#2720): its main
@@ -921,8 +921,8 @@ pub fn popups(app: &mut FigApp, ctx: &egui::Context) {
                     entries.insert(at + 1, (label, "component.combineVariants"));
                 }
                 if images && let Some(at) = entries.iter().position(|e| e.1 == "object.mask") {
-                    if crop && available("image.editInPhotoCraft") {
-                        entries.insert(at + 1, (tr("Edit in PhotoCraft"), "image.editInPhotoCraft"));
+                    if crop && available("image.editInPhotoMason") {
+                        entries.insert(at + 1, (tr("Edit in PhotoMason"), "image.editInPhotoMason"));
                     }
                     entries.insert(at + 1, (tr("Vectorize"), "image.vectorize"));
                     if crop {

@@ -275,7 +275,7 @@ mod output {
         let output = in_background(
             shared.clone(),
             wake,
-            || Client::from_env(c"FigCraft").map_err(|e| e.to_string()),
+            || Client::from_env(c"UiMason").map_err(|e| e.to_string()),
             start,
             |(_client, stream)| pollster::block_on(stream.delete()).map_err(|e| e.to_string()),
         )?;

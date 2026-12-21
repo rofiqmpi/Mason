@@ -387,7 +387,7 @@ impl FigApp {
                     {
                         self.services.reveal_path(path);
                         self.toast(crate::i18n::tr(
-                            "PhotoCraft couldn't be started, so the image is shown in its folder: save it from any image editor to update the layer.",
+                            "PhotoMason couldn't be started, so the image is shown in its folder: save it from any image editor to update the layer.",
                         ));
                     }
                 }

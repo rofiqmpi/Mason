@@ -30,8 +30,8 @@ fn the_context_menu_offers_vectorize_for_image_layers_and_runs_it() {
     assert_eq!(menu_shows(&mut u, vec![layer, copy], &labels), [true, false], "two images: vectorize, not crop");
     assert_eq!(menu_shows(&mut u, vec![layer], &labels), [true, true]);
 
-    assert_eq!(menu_shows(&mut u, vec![layer, copy], &["Edit in PhotoCraft"]), [false], "one image at a time");
-    assert_eq!(menu_shows(&mut u, vec![layer], &["Edit in PhotoCraft"]), [true]);
+    assert_eq!(menu_shows(&mut u, vec![layer, copy], &["Edit in PhotoMason"]), [false], "one image at a time");
+    assert_eq!(menu_shows(&mut u, vec![layer], &["Edit in PhotoMason"]), [true]);
 
     u.app.ui.context_menu = Some((Pos2::new(700.0, 300.0), vec![layer]));
     u.frame(vec![]);
@@ -50,11 +50,11 @@ fn edit_in_photocraft_without_photocraft_says_how_to_edit_the_file() {
     let (mut u, layer, _) = setup();
     u.app.ui.context_menu = Some((Pos2::new(700.0, 300.0), vec![layer]));
     u.frame(vec![]);
-    let at = text_center(&flat(&u.frame_output(vec![]).shapes), "Edit in PhotoCraft");
+    let at = text_center(&flat(&u.frame_output(vec![]).shapes), "Edit in PhotoMason");
     u.button(at, true);
     u.button(at, false);
     let paths = figcraft_engine::cmd::image::edit_paths(&u.app.session);
     assert!(matches!(paths.as_slice(), [p] if std::path::Path::new(p).is_file()), "the image is written and linked");
-    assert!(u.app.ui.toast.as_ref().is_some_and(|t| t.0.contains("PhotoCraft couldn't be started")), "the user is told");
+    assert!(u.app.ui.toast.as_ref().is_some_and(|t| t.0.contains("PhotoMason couldn't be started")), "the user is told");
     let _ = std::fs::remove_file(&paths[0]);
 }

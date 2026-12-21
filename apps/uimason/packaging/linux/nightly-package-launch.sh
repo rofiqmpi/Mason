@@ -1,10 +1,10 @@
 #!/bin/sh
-# The FigCraft Nightly launcher for the distro formats this app builds itself: the deb/rpm's
+# The UiMason Nightly launcher for the distro formats this app builds itself: the deb/rpm's
 # `usr/bin/figcraft-nightly`, the AppImage's, and the Arch handoff's `bin/figcraft`. @REAL_BIN@ is
 # substituted where each format installs the file, so those packages keep their own profile folder
 # (`XDG_DATA_HOME/figcraft-nightly/profile`) and the stable-XDG fence they export. The plain nightly
 # tar the Launcher installs uses the canonical shared template in nightly-launch.sh instead.
-# FigCraft Nightly launch wrapper, shared by every nightly Linux format (the flat .tar.gz, the Arch
+# UiMason Nightly launch wrapper, shared by every nightly Linux format (the flat .tar.gz, the Arch
 # handoff, the deb/rpm and the AppImage entry). It starts the GUI on the Launcher's nightly-v1
 # profile under a per-channel directory, so a nightly install never reads or writes the stable
 # app's settings, recovery copies, plugins, font store or session state.
@@ -25,7 +25,7 @@ esac
 config_base="${XDG_CONFIG_HOME:-${HOME:?HOME is required}/.config}"
 data_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
 # The bases in effect before the override below: the GUI's profile fence still refuses the stable
-# FigCraft folders under them (profile_root.rs reads FIGCRAFT_STABLE_<key>).
+# UiMason folders under them (profile_root.rs reads FIGCRAFT_STABLE_<key>).
 export FIGCRAFT_STABLE_XDG_CONFIG_HOME="$config_base"
 export FIGCRAFT_STABLE_XDG_DATA_HOME="$data_base"
 # Belt and braces for anything that still asks the process environment for a folder.

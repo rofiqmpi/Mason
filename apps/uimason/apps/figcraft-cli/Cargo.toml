@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "FigCraft command line: info, export, convert, render, scripted commands, MCP server, perf"
+description = "UiMason command line: info, export, convert, render, scripted commands, MCP server, perf"
 
 [lib]
 name = "figcraft_cli"

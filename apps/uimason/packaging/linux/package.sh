@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package FigCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package UiMason for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
 #   $DIST/figcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/figcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -55,7 +55,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export FIGCRAFT_MAINTAINER="${FIGCRAFT_MAINTAINER:-FigCraft maintainers <figcraft@storyteller.ai>}"
+export FIGCRAFT_MAINTAINER="${FIGCRAFT_MAINTAINER:-UiMason maintainers <figcraft@storyteller.ai>}"
 IS_NIGHTLY=0
 if [[ "${FIGCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -75,7 +75,7 @@ fi
 # would be unified into them. It runs here, so a cross build builds it for the host.
 HOST_TRIPLE="$(rustc -vV | sed -n 's/^host: //p')"
 
-echo "==> FigCraft $VERSION for Linux $ARCH ($FORMATS; ${BINS[*]}; channel=${FIGCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> UiMason $VERSION for Linux $ARCH ($FORMATS; ${BINS[*]}; channel=${FIGCRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked "${CARGO_PKGS[@]}" ${CROSS_TARGET:+--target "$CROSS_TARGET"})
@@ -122,7 +122,7 @@ if [[ "$IS_NIGHTLY" = 1 ]]; then
   sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.figcraft.nightly-v1|' \
       -e "s#^Exec=figcraft\([[:space:]]\|$\)#Exec=figcraft-nightly\1#" \
       -e "s|^TryExec=figcraft$|TryExec=figcraft-nightly|" \
-      -e "s|^Name=FigCraft$|Name=FigCraft Nightly|" \
+      -e "s|^Name=UiMason$|Name=UiMason Nightly|" \
       -e '/^MimeType=/d' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -138,7 +138,7 @@ mkdir -p "$STAGE/usr/share/metainfo"
 # rename them to the id they actually install (and the Flatpak's differs from the AppImage's).
 META_NIGHTLY=()
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  META_NIGHTLY=(-e "s|<name>FigCraft</name>|<name>FigCraft Nightly</name>|g"
+  META_NIGHTLY=(-e "s|<name>UiMason</name>|<name>UiMason Nightly</name>|g"
     -e 's|<binary>figcraft</binary>|<binary>figcraft-nightly</binary>|g'
     -e '/<mediatype>/d')
 fi
@@ -212,12 +212,12 @@ if has deb || has rpm; then
     sed -e "s#^Exec=figcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=figcraft$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=FigCraft$|Name=FigCraft Nightly|" \
+        -e "s|^Name=UiMason$|Name=UiMason Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>FigCraft</name>|<name>FigCraft Nightly</name>|g" \
+        -e "s|<name>UiMason</name>|<name>UiMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>figcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -265,7 +265,7 @@ if has appimage; then
     echo "no pinned AppImage runtime for $ARCH; build the AppImage on x86_64 or aarch64" >&2
     exit 2
   fi
-  APPDIR="$WORK/FigCraft.AppDir"
+  APPDIR="$WORK/UiMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
   # $XDG_DATA_HOME before launching, so Wayland compositors can resolve the window's
@@ -291,7 +291,7 @@ if has appimage; then
     mv "$APPDIR/AppRun.tmp" "$APPDIR/AppRun"
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=FigCraft$|Name=FigCraft Nightly|" \
+        -e "s|^Name=UiMason$|Name=UiMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"

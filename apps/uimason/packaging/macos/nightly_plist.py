@@ -19,10 +19,10 @@ MAX_TEMPLATE_BYTES = 256 * 1024
 
 IDENTIFIER = "ai.storyteller.figcraft.nightly"
 # This app's template keys: CFBundleExecutable, CFBundleIconFile and the version key are its own.
-EXECUTABLE = "FigCraft"
+EXECUTABLE = "UiMason"
 ICON = "figcraft-nightly"
-VERSION_KEY = "FigCraftVersion"
-COMMIT_KEY = "FigCraftBuildCommit"
+VERSION_KEY = "UiMasonVersion"
+COMMIT_KEY = "UiMasonBuildCommit"
 ASSOCIATIONS = ("CFBundleDocumentTypes", "CFBundleURLTypes", "UTExportedTypeDeclarations", "UTImportedTypeDeclarations")
 VERSION = re.compile(r"([0-9]+\.[0-9]+\.[0-9]+)-nightly\.([0-9]{8})\.[0-9]+\.[0-9]+\.g([0-9a-f]{12})\Z")
 
@@ -38,8 +38,8 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="FigCraft Nightly",
-        CFBundleName="FigCraft Nightly",
+        CFBundleDisplayName="UiMason Nightly",
+        CFBundleName="UiMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
         CFBundleExecutable=EXECUTABLE,
         CFBundleIconFile=ICON,

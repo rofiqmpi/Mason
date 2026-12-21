@@ -3,12 +3,12 @@
 # Stable packaging (package.sh, verify.sh) does not source this file. The text checks take tool output
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
-MAC_NIGHTLY_APP='FigCraft Nightly.app'
+MAC_NIGHTLY_APP='UiMason Nightly.app'
 MAC_NIGHTLY_ID='ai.storyteller.figcraft.nightly'
 # The GUI's file name inside the bundle (CFBundleExecutable / CFBundleIconFile name their own).
-MAC_NIGHTLY_EXE='FigCraft'
+MAC_NIGHTLY_EXE='UiMason'
 # The version key this app's Info.plist.in carries (package.sh substitutes it too).
-MAC_NIGHTLY_VERSION_KEY='FigCraftVersion'
+MAC_NIGHTLY_VERSION_KEY='UiMasonVersion'
 # The release environment's names, as stable release.yml passes them (packaging/macos/import-cert.sh).
 MAC_NIGHTLY_SECRETS=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
 
@@ -98,7 +98,7 @@ with zipfile.ZipFile(archive) as z:
 PY
 }
 
-# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin FigCraft
+# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin UiMason
 # executable, the Nightly identity and the exact version (no numeric fallback), no CLI, no links or special
 # files, no document or URL types.
 mac_nightly_check_bundle() {
@@ -109,7 +109,7 @@ mac_nightly_check_bundle() {
   entries="$(ls -A "$payload")"
   [[ "$entries" == "$MAC_NIGHTLY_APP" && -d "$app" && ! -L "$app" ]] || mac_nightly_die "the archive must hold exactly $MAC_NIGHTLY_APP"
   [[ -z "$(find "$payload" ! -type f ! -type d -print -quit)" ]] || mac_nightly_die 'the bundle contains links or special files'
-  [[ "$(ls -A "$app/Contents/MacOS")" == "$MAC_NIGHTLY_EXE" ]] || mac_nightly_die 'Contents/MacOS must hold only the FigCraft GUI (no CLI)'
+  [[ "$(ls -A "$app/Contents/MacOS")" == "$MAC_NIGHTLY_EXE" ]] || mac_nightly_die 'Contents/MacOS must hold only the UiMason GUI (no CLI)'
   [[ -f "$app/Contents/MacOS/$MAC_NIGHTLY_EXE" && -x "$app/Contents/MacOS/$MAC_NIGHTLY_EXE" ]] || mac_nightly_die 'missing executable GUI'
   [[ "$(lipo -archs "$app/Contents/MacOS/$MAC_NIGHTLY_EXE")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
   plist="$app/Contents/Info.plist"

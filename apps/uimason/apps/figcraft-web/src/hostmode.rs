@@ -99,6 +99,6 @@ mod tests {
     fn a_saved_shortcuts_file_never_becomes_the_document_s_file() {
         assert!(!save_as("figcraft.shortcuts.json", Some("Poster.figcraft")));
         assert!(!save_as("figcraft.shortcuts.json", Some("design.json")));
-        assert!(!save_as("FigCraft.Shortcuts.JSON", None));
+        assert!(!save_as("UiMason.Shortcuts.JSON", None));
     }
 }

@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets/app-icon"
 MASTER = ICONS / "figcraft-1024.png"
 
-PALETTE_FIELD = (0x02, 0xda, 0x96)  # FigCraft green, the committed field
+PALETTE_FIELD = (0x02, 0xda, 0x96)  # UiMason green, the committed field
 NIGHTLY_FIELD = (0x01, 0x96, 0x68)  # the same field, deeper: one third of the way to black
 MASTER_SIZE = 1024
 # Windows frames: 32bpp DIBs up to 128 px (what every resource compiler and Explorer accepts) and

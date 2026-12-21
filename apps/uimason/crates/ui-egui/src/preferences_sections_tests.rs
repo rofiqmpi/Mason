@@ -119,7 +119,7 @@ fn optional_controls_appear_once_with_their_sections() {
     u.app.agents =
         Some(crate::agents::Agents::new(None, "Test".into(), craft_automation::agents::AgentSwitch::fixed(false, false), Box::new(|_, _| None)));
     let nodes = nodes(&mut u);
-    let invite = top(unique(&nodes, "Open invite links in FigCraft", Role::CheckBox));
+    let invite = top(unique(&nodes, "Open invite links in UiMason", Role::CheckBox));
     assert!(top(unique(&nodes, "Collaboration", Role::Heading)) < invite && invite < top(unique(&nodes, "Files", Role::Heading)));
     let integrations = top(unique(&nodes, "Integrations", Role::Heading));
     for label in ["Clipboard images", "AI agents…"] {

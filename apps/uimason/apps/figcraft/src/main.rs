@@ -300,13 +300,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// X11/Wayland desktop (its release build has no console), and on standard error in every case (macOS
 /// included: a modal there before the event loop never appears). Always exits 2.
 fn report_launch_profile_error(error: &str) -> ! {
-    eprintln!("FigCraft launch profile: {error}");
+    eprintln!("UiMason launch profile: {error}");
     if refusal_dialog(build_flavor::COMPILED, desktop_session(), cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_identity() {
-            eprintln!("FigCraft launch profile: {error}");
+            eprintln!("UiMason launch profile: {error}");
         } else {
             let _ = rfd::MessageDialog::new()
-                .set_title("FigCraft Nightly")
+                .set_title("UiMason Nightly")
                 .set_description(error)
                 .set_level(rfd::MessageLevel::Error)
                 .set_buttons(rfd::MessageButtons::Ok)
@@ -347,7 +347,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // A bare version query must not resolve HOME or LOCALAPPDATA.
     if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "FigCraft {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "UiMason {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
         return None;
     }
     let launcher_delimited = nightly_build && has_launcher_delimiter(&argv);
@@ -356,7 +356,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         // Before root validation, logging, the update helper, fonts or any window: a runner reads
         // this line and the process ends. Nothing else may be printed here.
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "FigCraft {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "UiMason {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
         return None;
     }
     if let Err(error) = initialize_nightly_identity() {
@@ -421,7 +421,7 @@ fn main() -> eframe::Result {
     // answered before any startup effect (`prepare_launch`).
     if !nightly && args.iter().any(|a| a == "--version" || a == "-V") {
         println!(
-            "FigCraft {}{}",
+            "UiMason {}{}",
             env!("CARGO_PKG_VERSION"),
             option_env!("FIGCRAFT_BUILD_SHA").filter(|s| !s.is_empty()).map(|s| format!(" ({s})")).unwrap_or_default()
         );
@@ -437,7 +437,7 @@ fn main() -> eframe::Result {
     let roots = match args.roots() {
         Ok(r) => r.map(Arc::new),
         Err(e) => {
-            eprintln!("FigCraft: {e}");
+            eprintln!("UiMason: {e}");
             std::process::exit(2);
         }
     };
@@ -586,12 +586,12 @@ fn main() -> eframe::Result {
             control_server::serve_listener(listener, token, roots, q.clone(), slot.clone(), events.clone())
         }) {
             Ok(running) => {
-                eprintln!("FigCraft control server listening on 127.0.0.1:{}", running.port());
+                eprintln!("UiMason control server listening on 127.0.0.1:{}", running.port());
                 control = Some(running);
             }
             Err(e) => {
                 log::error!("control server: {e}");
-                eprintln!("FigCraft control server on port {p}: {e}");
+                eprintln!("UiMason control server on port {p}: {e}");
             }
         }
     }
@@ -664,9 +664,9 @@ fn main() -> eframe::Result {
     let nightly_notice = Arc::new(std::sync::atomic::AtomicBool::new(false));
     if previous_unclean || health_warning {
         let message = if previous_unclean {
-            "The previous FigCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+            "The previous UiMason Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
         } else {
-            "FigCraft Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
+            "UiMason Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
         };
         with_app(|fig| fig.toast(message));
     }
@@ -854,7 +854,7 @@ fn window_chrome(viewport: egui::ViewportBuilder, title_bar: figcraft_ui_egui::T
 /// window tiling).
 #[cfg(target_os = "macos")]
 fn macos_menu_layout() -> craft_menu::Layout {
-    // The build channel's name, so the Nightly's menus say "FigCraft Nightly".
+    // The build channel's name, so the Nightly's menus say "UiMason Nightly".
     let name = figcraft_ui_egui::channel::name();
     let mut bar = craft_menu::MenuBar::default();
     bar.menus.push(craft_menu::Menu::new(
@@ -1012,7 +1012,7 @@ mod macos_menu_tests {
             app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if Builtin::of(&it.command) == Some(Builtin::Quit))),
             "App menu keeps craft-menu's guarded Quit item"
         );
-        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About FigCraft");
+        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About UiMason");
 
         let window_menu = layout.bar.menu(MenuRole::Window).expect("macOS menu bar registers a Window menu for OS tiling");
         for kind in [Standard::Minimize, Standard::Zoom, Standard::BringAllToFront] {

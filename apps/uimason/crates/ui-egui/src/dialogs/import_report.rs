@@ -212,7 +212,7 @@ pub fn show(app: &mut FigApp, ctx: &egui::Context) {
                 tr("The exported file can't hold everything in this document yet. The notes list what was left out or changed in it; this document is unchanged.")
             } else {
                 tr(
-                    "FigCraft doesn't support every feature of these files yet. The notes list what was left out or changed in the imported copy; the original file is unchanged.",
+                    "UiMason doesn't support every feature of these files yet. The notes list what was left out or changed in the imported copy; the original file is unchanged.",
                 )
             };
             ui.label(

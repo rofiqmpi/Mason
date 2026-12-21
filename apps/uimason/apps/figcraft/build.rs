@@ -55,9 +55,9 @@ fn main() {
         if std::path::Path::new(ico).exists() {
             res.set_icon(ico);
         }
-        res.set("ProductName", if nightly { "FigCraft Nightly" } else { "FigCraft" })
-            .set("FileDescription", if nightly { "FigCraft Nightly interface design and prototyping" } else { "FigCraft" })
-            .set("CompanyName", "ArtCraft")
+        res.set("ProductName", if nightly { "UiMason Nightly" } else { "UiMason" })
+            .set("FileDescription", if nightly { "UiMason Nightly interface design and prototyping" } else { "UiMason" })
+            .set("CompanyName", "Mason")
             .set("OriginalFilename", "figcraft.exe")
             .set("InternalName", "figcraft");
         if nightly {

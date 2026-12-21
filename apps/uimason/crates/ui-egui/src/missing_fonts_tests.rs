@@ -39,7 +39,7 @@ fn opening_a_file_lists_its_missing_fonts_and_not_the_installed_ones() {
         return;
     }
     let installed = figcraft_text::family_names().into_iter().next();
-    let mut families = vec!["FigCraft Missing UI"];
+    let mut families = vec!["UiMason Missing UI"];
     families.extend(installed.as_deref());
     let path = saved("open", &families);
     let mut u = Ui::new(Session::new());
@@ -52,7 +52,7 @@ fn opening_a_file_lists_its_missing_fonts_and_not_the_installed_ones() {
     u.app.run_user("file.open", json!({"path": path}));
     std::fs::remove_file(&path).unwrap();
     u.frame(vec![]);
-    let family = json!({"family": "FigCraft Missing UI", "layers": 2, "source": null, "shownIn": stand_in("FigCraft Missing UI")});
+    let family = json!({"family": "UiMason Missing UI", "layers": 2, "source": null, "shownIn": stand_in("UiMason Missing UI")});
     assert_eq!(listed(&u), json!({"families": [family], "indexing": false, "consent": null}));
     u.frame(vec![]);
     let shown = u.frame_output(vec![]).shapes;
@@ -67,7 +67,7 @@ fn opening_a_file_lists_its_missing_fonts_and_not_the_installed_ones() {
 #[test]
 fn a_queued_missing_font_is_only_offered_on_the_tab_that_uses_it() {
     assert!(fonts_indexed());
-    let path = saved("inactive-tab", &["FigCraft Missing Background"]);
+    let path = saved("inactive-tab", &["UiMason Missing Background"]);
     let mut u = Ui::new(Session::new());
     u.app.run_user("file.open", json!({"path": path}));
     std::fs::remove_file(&path).unwrap();
@@ -85,7 +85,7 @@ fn a_queued_missing_font_is_only_offered_on_the_tab_that_uses_it() {
     assert_eq!(listed(&u), Value::Null);
     u.app.session.active = owner;
     u.frame(vec![]);
-    assert_eq!(listed(&u)["families"][0]["family"], "FigCraft Missing Background");
+    assert_eq!(listed(&u)["families"][0]["family"], "UiMason Missing Background");
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn it_waits_for_the_import_report_to_close() {
         eprintln!("skipped: system fonts opted out");
         return;
     }
-    let path = saved("report", &["FigCraft Missing Report"]);
+    let path = saved("report", &["UiMason Missing Report"]);
     let mut u = Ui::new(Session::new());
     u.app.run_user("file.open", json!({"path": path}));
     std::fs::remove_file(&path).unwrap();
@@ -153,7 +153,7 @@ fn it_waits_for_the_import_report_to_close() {
     assert_eq!(listed(&u), Value::Null, "the import report comes first");
     u.app.ui.import_report = None;
     u.frame(vec![]);
-    assert_eq!(listed(&u)["families"][0]["family"], "FigCraft Missing Report");
+    assert_eq!(listed(&u)["families"][0]["family"], "UiMason Missing Report");
 }
 
 #[test]
@@ -174,7 +174,7 @@ fn text_menu_shows_the_window_for_the_file_in_front_even_with_nothing_missing() 
 #[test]
 fn asked_for_before_the_fonts_are_indexed_it_lists_them_once_they_are() {
     assert!(fonts_indexed());
-    let path = saved("indexing", &["FigCraft Missing Indexing"]);
+    let path = saved("indexing", &["UiMason Missing Indexing"]);
     let mut u = Ui::new(Session::new());
     u.app.run("file.open", json!({"path": path}));
     std::fs::remove_file(&path).unwrap();
@@ -182,20 +182,20 @@ fn asked_for_before_the_fonts_are_indexed_it_lists_them_once_they_are() {
     let uid = u.app.session.ds().unwrap().uid;
     u.app.ui.missing_fonts = Some(crate::missing_fonts::Shown::new(uid, Vec::new(), true));
     u.frame(vec![]);
-    let family = json!({"family": "FigCraft Missing Indexing", "layers": 2, "source": null, "shownIn": stand_in("FigCraft Missing Indexing")});
+    let family = json!({"family": "UiMason Missing Indexing", "layers": 2, "source": null, "shownIn": stand_in("UiMason Missing Indexing")});
     assert_eq!(listed(&u), json!({"families": [family], "indexing": false, "consent": null}));
 }
 
 #[test]
 fn placing_images_or_clearing_recents_does_not_bring_it_back() {
     assert!(fonts_indexed());
-    let path = saved("place", &["FigCraft Missing Place"]);
+    let path = saved("place", &["UiMason Missing Place"]);
     let svg = std::env::temp_dir().join(format!("figcraft-missing-fonts-place-{}.svg", std::process::id()));
     std::fs::write(&svg, r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>"#).unwrap();
     let mut u = Ui::new(Session::new());
     u.app.run_user("file.open", json!({"path": path}));
     u.frame(vec![]);
-    assert_eq!(listed(&u)["families"][0]["family"], "FigCraft Missing Place");
+    assert_eq!(listed(&u)["families"][0]["family"], "UiMason Missing Place");
     u.app.ui.missing_fonts = None;
     // A placed SVG, the same file opened again (it only comes to the front), Clear recent.
     assert!(u.app.run_user("file.import", json!({"path": svg.to_string_lossy()})).is_some());
@@ -235,7 +235,7 @@ fn a_family_the_font_store_has_offers_download_and_asks_before_any_download() {
         eprintln!("skipped: these fonts are installed");
         return;
     };
-    let path = saved("download", &["FigCraft Missing Download", store]);
+    let path = saved("download", &["UiMason Missing Download", store]);
     let mut u = Ui::new(Session::new());
     u.app.run_user("file.open", json!({"path": path}));
     std::fs::remove_file(&path).unwrap();
@@ -243,7 +243,7 @@ fn a_family_the_font_store_has_offers_download_and_asks_before_any_download() {
     assert_eq!(
         listed(&u)["families"],
         json!([
-            {"family": "FigCraft Missing Download", "layers": 2, "source": null, "shownIn": stand_in("FigCraft Missing Download")},
+            {"family": "UiMason Missing Download", "layers": 2, "source": null, "shownIn": stand_in("UiMason Missing Download")},
             {"family": store, "layers": 1, "source": "Google Fonts", "shownIn": stand_in(store)}
         ])
     );
@@ -270,9 +270,9 @@ fn picking_a_font_the_store_has_opens_the_window_on_its_download() {
         return;
     };
     let mut u = Ui::new(Session::new());
-    u.app.run("text.create", json!({"text": "Hamburgefonstiv", "props": {"fontFamily": "FigCraft Missing Pick"}}));
+    u.app.run("text.create", json!({"text": "Hamburgefonstiv", "props": {"fontFamily": "UiMason Missing Pick"}}));
     // A family the store doesn't have, or one that is installed, opens nothing.
-    crate::missing_fonts::fetch(&mut u.app, "FigCraft Missing Pick");
+    crate::missing_fonts::fetch(&mut u.app, "UiMason Missing Pick");
     if let Some(installed) = figcraft_text::family_names().first() {
         crate::missing_fonts::fetch(&mut u.app, installed);
     }
@@ -326,7 +326,7 @@ fn opened_with_record(name: &str, family: &str, style: &str, record: figcraft_do
 #[test]
 fn a_font_installed_in_another_version_than_the_file_was_saved_with_is_listed() {
     let Some((family, style, _)) = identified_font() else { return };
-    let record = figcraft_doc::FontRecord { version: Some("FigCraft test version".into()), ..figcraft_doc::FontRecord::named(&family, &style) };
+    let record = figcraft_doc::FontRecord { version: Some("UiMason test version".into()), ..figcraft_doc::FontRecord::named(&family, &style) };
     // Nothing is missing, but opening the file still shows the window.
     let (listing, shown) = opened_with_record("versions", &family, &style, record);
     assert_eq!(listing["families"], json!([]));
@@ -341,12 +341,12 @@ fn another_face_of_the_same_version_shows_its_postscript_names() {
     let Some((family, style, here)) = identified_font() else { return };
     let record = figcraft_doc::FontRecord {
         version: here.version.clone(),
-        postscript: Some("FigCraftTest-Other".into()),
+        postscript: Some("UiMasonTest-Other".into()),
         ..figcraft_doc::FontRecord::named(&family, &style)
     };
     let (_, shown) = opened_with_record("faces", &family, &style, record);
     let here_ps = here.postscript.unwrap();
-    assert!(shown.iter().any(|t| t.contains("FigCraftTest-Other") && t.contains(&here_ps)), "{shown:?}");
+    assert!(shown.iter().any(|t| t.contains("UiMasonTest-Other") && t.contains(&here_ps)), "{shown:?}");
 }
 
 /// The open window names the stand-in a missing family draws in after it changes, also when no
@@ -357,7 +357,7 @@ fn the_open_window_follows_a_changed_stand_in() {
         eprintln!("skipped: system fonts opted out");
         return;
     }
-    let family = "FigCraft Missing Window Stand-in";
+    let family = "UiMason Missing Window Stand-in";
     let Some(target) = figcraft_text::family_names().into_iter().find(|f| figcraft_text::stand_in_family(family, "Regular").as_deref() != Some(f))
     else {
         eprintln!("skipped: no second font on this machine");

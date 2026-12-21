@@ -219,12 +219,12 @@ fn import_confirm_window(app: &mut FigApp, ctx: &Context) {
             let (heading, note) = if net.sends() {
                 (
                     tr("It asks permission to send data to and read from the web:"),
-                    trf("FigCraft makes each request for it ({methods}), without your cookies or sign-ins, and follows no redirects. It can send what is in your document to these hosts, and what it reads can reach your document. Import only plugins you trust.", &[("methods", &methods)]),
+                    trf("UiMason makes each request for it ({methods}), without your cookies or sign-ins, and follows no redirects. It can send what is in your document to these hosts, and what it reads can reach your document. Import only plugins you trust.", &[("methods", &methods)]),
                 )
             } else {
                 (
                     tr("It asks permission to read from the web:"),
-                    trf("FigCraft makes each request for it ({methods}), without your cookies or sign-ins, and follows no redirects. What it reads can reach your document. Import only plugins you trust.", &[("methods", &methods)]),
+                    trf("UiMason makes each request for it ({methods}), without your cookies or sign-ins, and follows no redirects. What it reads can reach your document. Import only plugins you trust.", &[("methods", &methods)]),
                 )
             };
             ui.label(RichText::new(heading).font(semibold(11.0)).color(t.text));
@@ -243,7 +243,7 @@ fn import_confirm_window(app: &mut FigApp, ctx: &Context) {
             ui.add_space(8.0);
             widgets::label(
                 ui,
-                tr("A server address alone lets it enable any library on that server. FigCraft connects to the server for it, and the library's components, styles and variables can reach your document. Import only plugins you trust."),
+                tr("A server address alone lets it enable any library on that server. UiMason connects to the server for it, and the library's components, styles and variables can reach your document. Import only plugins you trust."),
                 t.text_secondary,
             );
         }
@@ -989,7 +989,7 @@ fn confirm_window(app: &mut FigApp, ctx: &Context, t: &Tokens) {
                 widgets::label(
                     ui,
                     tr(
-                        "FigCraft makes each request for it, without your cookies or sign-ins, and follows no redirects. What it reads can reach your document. Install only plugins you trust.",
+                        "UiMason makes each request for it, without your cookies or sign-ins, and follows no redirects. What it reads can reach your document. Install only plugins you trust.",
                     ),
                     t.text_secondary,
                 );
@@ -997,12 +997,12 @@ fn confirm_window(app: &mut FigApp, ctx: &Context, t: &Tokens) {
             if !e.team_libraries.is_empty() {
                 widgets::label(
                     ui,
-                    tr("FigCraft connects to these servers for it, and the libraries' components, styles and variables can reach your document. Install only plugins you trust."),
+                    tr("UiMason connects to these servers for it, and the libraries' components, styles and variables can reach your document. Install only plugins you trust."),
                     t.text_secondary,
                 );
             }
             if e.hosts.is_empty() && e.team_libraries.is_empty() {
-                widgets::label(ui, tr("Plugins run in FigCraft's sandbox, without files, network or clock. Install only plugins you trust."), t.text_secondary);
+                widgets::label(ui, tr("Plugins run in UiMason's sandbox, without files, network or clock. Install only plugins you trust."), t.text_secondary);
             }
             ui.add_space(4.0);
             widgets::label(ui, &trf("SHA-256: {sha}…", &[("sha", &e.sha256.get(..16).unwrap_or_default())]), t.text_secondary);

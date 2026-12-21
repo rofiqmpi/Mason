@@ -3,7 +3,7 @@ name = "figcraft-agent"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "FigCraft's in-app agent: provider adapters, the tool-call loop and the bridge to the open window"
+description = "UiMason's in-app agent: provider adapters, the tool-call loop and the bridge to the open window"
 
 [lints]
 workspace = true
