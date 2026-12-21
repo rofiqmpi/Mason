@@ -48,7 +48,16 @@ jobs:
           set -euo pipefail
           python3 tools/rebrand.py
           python3 tools/fix_brand_paths.py
+          python3 tools/fix_warnings.py
           python3 tools/install_logos.py
+
+      # fix_warnings.py adds GridMason's hayro-syntax patch; the lockfile
+      # must match or the --locked Windows build refuses to start.
+      - name: Refresh GridMason lockfile for hayro-syntax patch
+        run: |
+          set -euo pipefail
+          cd apps/gridmason
+          cargo update -p hayro-syntax
 
       - name: Verify no old brand asset paths remain in code
         run: |
