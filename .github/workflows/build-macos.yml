@@ -1,0 +1,110 @@
+# Mason apps — macOS build check.
+#
+# Manual only (workflow_dispatch): pick one app id, a comma-separated
+# list (e.g. "vectormason,photomason"), or "all". Builds a universal
+# (Apple Silicon + Intel) .app in a DMG via each app's own
+# packaging/macos/package.sh.
+#
+# Signing: ad-hoc only (MACOS_SIGN_IDENTITY unset). No paid Apple
+# account, no notarization — Gatekeeper will warn on other Macs and
+# the user must right-click > Open once. That is accepted for now.
+#
+# Artifact-free: no artifact-upload action (storage exhausted). The
+# DMG is listed + hashed, then discarded, unless release_tag is given,
+# in which case it is uploaded straight to that GitHub Release.
+# Public repo => macOS minutes are free, but mac runners are scarce,
+# so max-parallel stays low.
+name: Build apps (macOS)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id, comma-separated ids, or 'all'"
+        required: true
+        default: "vectormason"
+        type: string
+      release_tag:
+        description: "Optional: existing release tag to upload DMGs to (empty = build check only)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write # only used when release_tag is given (gh release upload)
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect selected apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.detect.outputs.matrix }}
+      any: ${{ steps.detect.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: detect
+        shell: bash
+        env:
+          APP_INPUT: ${{ inputs.app }}
+        run: |
+          python3 .github/scripts/detect_changed.py \
+            --base "" --head "${{ github.sha }}" --app "$APP_INPUT"
+
+  build:
+    name: Build ${{ matrix.name }} (macOS)
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: macos-15
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust (stable, universal targets)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      # Cache is per-app so 17 apps do not evict each other.
+      # NOTE: if the app folder contains rust-toolchain.toml, rustup
+      # honours that channel when cargo runs inside the folder.
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+          shared-key: mason-${{ matrix.id }}-macos
+          cache-on-failure: true
+
+      # packaging/macos/package.sh builds both arches, assembles
+      # <AppName>.app, ad-hoc signs it and makes the DMG in $DIST.
+      - name: Package DMG (ad-hoc signed, not notarized)
+        shell: bash
+        env:
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIST"
+          bash "${{ matrix.dir }}/packaging/macos/package.sh" --arch universal
+          ls -lh "$DIST"
+          (cd "$DIST" && shasum -a 256 ./* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload to release (only if release_tag given)
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          # DMG + CLI zip if the packaging script produced one.
+          gh release upload "${{ inputs.release_tag }}" "$DIST"/*.dmg --clobber
+          for f in "$DIST"/*.zip; do
+            [ -e "$f" ] && gh release upload "${{ inputs.release_tag }}" "$f" --clobber
+          done
