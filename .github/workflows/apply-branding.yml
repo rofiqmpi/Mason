@@ -1,0 +1,87 @@
+# Mason — apply Mason branding (one-time, re-runnable for logo updates).
+#
+# Runs the branding scripts inside GitHub: display names, installer
+# identity, new UpgradeCodes, old brand assets removed, Mason logos
+# installed into every app's icon slots. Licence notices
+# (LICENSE/NOTICE/ATTRIBUTION) are never touched.
+# Each app is its own commit+push. Safe to re-run (idempotent).
+# After a successful run, delete this workflow and the one-time
+# import workflow from the repo (browser: open the file -> ... ->
+# Delete file), since the built-in token cannot modify workflows.
+name: Apply Mason branding
+
+"on":
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type BRAND to apply Mason branding to all apps"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mason-branding
+  cancel-in-progress: false
+
+jobs:
+  brand:
+    name: Apply Mason branding
+    if: inputs.confirm == 'BRAND'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow (logo resizing)
+        run: pip install --quiet Pillow
+
+      - name: Apply branding scripts
+        run: |
+          set -euo pipefail
+          python3 tools/rebrand.py
+          python3 tools/fix_brand_paths.py
+          python3 tools/install_logos.py
+
+      - name: Verify no old brand asset paths remain in code
+        run: |
+          set -euo pipefail
+          if grep -rn "docs/brand" apps --include="*.rs" | grep -v "xtask" ; then
+            echo "docs/brand still referenced outside xtask"; exit 1
+          fi
+          test ! -d apps/vectormason/docs/brand
+          ls apps/vectormason/assets/app-icon/ | head
+
+      - name: Commit per app + push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for app in vectormason photomason filmmason lightmason pdfmason \
+                     effectmason animason designmason uimason texturemason \
+                     materialmason soundmason wordmason deckmason cadmason \
+                     gridmason masonanything; do
+            git add "apps/$app"
+            if git diff --cached --quiet; then
+              echo "SKIP $app (no changes)"
+            else
+              git commit -m "Apply Mason branding to $app"
+              git push origin "HEAD:${GITHUB_REF_NAME}"
+              echo "OK $app"
+            fi
+          done
+          git add -A -- . ':!.github/workflows'
+          if git diff --cached --quiet; then
+            echo "No remaining changes"
+          else
+            git commit -m "Apply Mason branding (suite files)"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
