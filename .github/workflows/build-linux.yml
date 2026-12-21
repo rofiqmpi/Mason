@@ -1,0 +1,137 @@
+# Mason apps — Linux build check.
+#
+# Manual only (workflow_dispatch): pick one app id, a comma-separated
+# list (e.g. "vectormason,photomason"), or "all". Packages each app
+# via its own packaging/linux/package.sh: AppImage, .deb, .rpm and
+# .tar.gz (nfpm makes deb/rpm; the script downloads appimagetool).
+#
+# Runs on ubuntu-22.04 on purpose: glibc 2.35, so the binaries still
+# run on newer distros (same choice as upstream packaging notes).
+#
+# Artifact-free: no artifact-upload action (storage exhausted). The
+# packages are listed + hashed, then discarded, unless release_tag is
+# given, in which case they are uploaded straight to that Release.
+# Public repo => Actions minutes are free.
+name: Build apps (Linux)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id, comma-separated ids, or 'all'"
+        required: true
+        default: "vectormason"
+        type: string
+      release_tag:
+        description: "Optional: existing release tag to upload packages to (empty = build check only)"
+        required: false
+        default: ""
+        type: string
+      formats:
+        description: "Package formats for packaging/linux/package.sh"
+        required: false
+        default: "appimage deb rpm tar"
+        type: string
+
+permissions:
+  contents: write # only used when release_tag is given (gh release upload)
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect selected apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.detect.outputs.matrix }}
+      any: ${{ steps.detect.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: detect
+        shell: bash
+        env:
+          APP_INPUT: ${{ inputs.app }}
+        run: |
+          python3 .github/scripts/detect_changed.py \
+            --base "" --head "${{ github.sha }}" --app "$APP_INPUT"
+
+  build:
+    name: Build ${{ matrix.name }} (Linux)
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # GUI/audio system libraries the egui/winit apps link against
+      # (same set upstream CI installs, plus ALSA/udev for SoundMason
+      # and gamepad-style input). FUSE is for appimagetool.
+      - name: Install system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            pkg-config libxkbcommon-dev libwayland-dev libx11-dev \
+            libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers \
+            libgl1-mesa-dev libasound2-dev libudev-dev \
+            libfuse2 file desktop-file-utils zsync
+
+      # nfpm builds the .deb/.rpm; not in apt, use the upstream .deb.
+      - name: Install nfpm
+        shell: bash
+        env:
+          NFPM_VERSION: "2.41.3"
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/nfpm.deb \
+            "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
+          sudo dpkg -i /tmp/nfpm.deb
+          nfpm --version
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      # Cache is per-app so 17 apps do not evict each other.
+      # NOTE: if the app folder contains rust-toolchain.toml, rustup
+      # honours that channel when cargo runs inside the folder.
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+          shared-key: mason-${{ matrix.id }}-linux
+          cache-on-failure: true
+
+      - name: Package AppImage/deb/rpm/tar
+        shell: bash
+        env:
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIST"
+          bash "${{ matrix.dir }}/packaging/linux/package.sh" \
+            --formats "${{ inputs.formats }}"
+          ls -lh "$DIST"
+          (cd "$DIST" && sha256sum ./* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload to release (only if release_tag given)
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          for f in "$DIST"/*.AppImage "$DIST"/*.deb "$DIST"/*.rpm "$DIST"/*.tar.gz; do
+            [ -e "$f" ] && gh release upload "${{ inputs.release_tag }}" "$f" --clobber
+          done
