@@ -90,8 +90,8 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
 /// The ArtCraft wordmark, black on a light interface and white on a dark one: the one source of
 /// it, for the About dialog and the Import screen.
 pub(crate) fn wordmark() -> AboutImage {
-    AboutImage::svg("ArtCraft", include_bytes!("../../../../docs/brand/artcraft-logo.svg"))
-        .dark(include_bytes!("../../../../docs/brand/artcraft-logo-white.svg"))
+    AboutImage::svg("Mason", include_bytes!("../../../../assets/app-icon/filmcraft.svg"))
+        .dark(include_bytes!("../../../../assets/app-icon/filmcraft.svg"))
 }
 
 /// The name, version and links the dialog shows: the ArtCraft Discord first and accented, then
@@ -101,14 +101,14 @@ pub(crate) fn info() -> AboutInfo {
     let code = || IconId::new("code");
     AboutInfo::new(
         crate::os_window::name(),
-        tl!("A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.").to_owned(),
+        tl!("A clean-room, pure-Rust non-linear video editor. Part of the Mason family.").to_owned(),
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the ArtCraft Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+    .community(AboutLink::new(tl!("Join the Mason Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
         AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmCraft on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
+        AboutLink::new(tl!("FilmMason on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
         AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
         AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
     ])

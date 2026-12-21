@@ -32,10 +32,10 @@ pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the ArtCraft Discord…", DISCORD),
-    ("help.website", "ArtCraft Website", WEBSITE),
-    ("help.appPage", "FilmCraft on getartcraft.com", APP_PAGE),
-    ("help.github", "FilmCraft on GitHub", GITHUB),
+    ("help.discord", "Join the Mason Discord…", DISCORD),
+    ("help.website", "Mason Website", WEBSITE),
+    ("help.appPage", "FilmMason on getartcraft.com", APP_PAGE),
+    ("help.github", "FilmMason on GitHub", GITHUB),
     ("help.reportIssue", "Report an Issue…", ISSUES),
 ];
 
@@ -63,8 +63,8 @@ pub fn menu_hint(command: &str) -> Option<String> {
             "help.revealLogFiles" => tl!("Saves this session's log and shows it in your file manager."),
             "help.systemCompatibilityReport" => tl!("Shows a report on this computer."),
             "help.systemInfo" => tl!("Shows this computer's details to copy into a bug report."),
-            "app.about" => tl!("Shows the version, community links and credits in a FilmCraft window."),
-            "app.checkForUpdates" => tl!("Looks for a newer FilmCraft release and offers to update."),
+            "app.about" => tl!("Shows the version, community links and credits in a FilmMason window."),
+            "app.checkForUpdates" => tl!("Looks for a newer FilmMason release and offers to update."),
             _ => return None,
         }
         .to_string(),

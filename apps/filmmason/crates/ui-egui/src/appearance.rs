@@ -852,7 +852,7 @@ mod tests {
     /// The tokens of `theme` in `mode` with FilmCraft's pins, resolved as the window resolves them.
     fn tokens(theme: &str, mode: Mode) -> craft::theme::Tokens {
         use craft::theme::{AppId, Appearance, Contrast, TextSize, builtins, resolve};
-        let app = AppId::parse(APP_ID).expect("FilmCraft's app id has the id form");
+        let app = AppId::parse(APP_ID).expect("FilmMason's app id has the id form");
         let themes = builtins();
         let system = craft::ui::runtime::env::system_appearance(&egui::Context::default());
         let env = root_env(&chosen(theme, mode), &system, DEFAULT_HIGHLIGHT);

@@ -789,7 +789,7 @@ fn shared_picker_preserves_exact_hex_and_incomplete_input_until_confirmation() {
     let original_color = marker_draft(&d).custom;
     d.click("markerProperties.addColor");
     d.frames(12);
-    assert_eq!(element_value(&mut d, "markerColor.hex"), "#010203", "FilmCraft writes the # in the field (HexPrefix::Hash)");
+    assert_eq!(element_value(&mut d, "markerColor.hex"), "#010203", "FilmMason writes the # in the field (HexPrefix::Hash)");
     d.set_text("markerColor.hex", "01");
     d.frames(12);
     assert_eq!(element_value(&mut d, "markerColor.hex"), "01");

@@ -143,7 +143,7 @@ def caller_pin(name):
 
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for FilmCraft.
+# The pinned shared registry enables Windows, Linux and macOS for FilmMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -463,7 +463,7 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^    - cron: '([^']+)'$", nightly_events), ["0 3 * * *"])
         producer_name = re.findall(r"(?m)^name: (.+)$", nightly)
         dispatcher = DISPATCHER.read_text()
-        self.assertEqual(producer_name, ["FilmCraft unsigned nightly"])
+        self.assertEqual(producer_name, ["FilmMason unsigned nightly"])
         self.assertIn("workflows: [" + producer_name[0] + "]", dispatcher)
 
     def test_signer_serialization_contract_is_enforced(self):
@@ -986,7 +986,7 @@ class LinuxNightlyTarTemplate(unittest.TestCase):
         package = (ROOT / "packaging/linux/package.sh").read_text()
         # Stable keeps Dylan's `ln -s usr/bin/filmcraft AppRun`: installing the script there would
         # write desktop entries and icons on every stable start, which is new stable behaviour.
-        section = package[package.index('  APPDIR="$WORK/FilmCraft.AppDir"'):]
+        section = package[package.index('  APPDIR="$WORK/FilmMason.AppDir"'):]
         nightly, stable = section.split("\n  else\n", 1)
         self.assertIn('install -Dm755 "$HERE/AppRun" "$APPDIR/AppRun"', nightly, "the Nightly installs the AppRun script")
         self.assertNotIn("ln -s usr/bin/filmcraft", nightly, "a Nightly AppRun must not be a symlink")

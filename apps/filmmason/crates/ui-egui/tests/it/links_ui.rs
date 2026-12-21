@@ -44,9 +44,9 @@ fn community_links_everywhere() {
     {
         use egui_kittest::kittest::Queryable as _;
         for (label, url) in [
-            ("Join the ArtCraft Discord", links::DISCORD),
+            ("Join the Mason Discord", links::DISCORD),
             ("getartcraft.com", links::WEBSITE),
-            ("FilmCraft on getartcraft.com", links::APP_PAGE),
+            ("FilmMason on getartcraft.com", links::APP_PAGE),
             ("Source code on GitHub", links::GITHUB),
             ("Report an issue", links::ISSUES),
         ] {

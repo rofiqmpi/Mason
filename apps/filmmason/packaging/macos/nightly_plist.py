@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="FilmCraft Nightly",
-        CFBundleName="FilmCraft Nightly",
+        CFBundleDisplayName="FilmMason Nightly",
+        CFBundleName="FilmMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="FilmCraft",
+        CFBundleExecutable="FilmMason",
         CFBundleIconFile="filmcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        FilmCraftVersion=version,
-        FilmCraftBuildCommit=commit,
+        FilmMasonVersion=version,
+        FilmMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

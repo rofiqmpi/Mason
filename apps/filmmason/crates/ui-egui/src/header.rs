@@ -156,7 +156,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
             let discord = Button::new("Discord")
                 .icon(IconId::new("chat"))
                 .variant(Variant::Custom(DISCORD_PILL))
-                .tooltip(tl!("Join the ArtCraft Discord (discord.gg/artcraft)").to_string())
+                .tooltip(tl!("Join the Mason Discord (discord.gg/artcraft)").to_string())
                 .automation_key("header.discord")
                 .show(ui);
             if clicked(&discord) {

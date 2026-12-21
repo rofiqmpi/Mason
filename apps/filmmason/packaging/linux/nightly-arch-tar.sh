@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage the FilmCraft Nightly-only handoff for the Arch packager.
+# Stage the FilmMason Nightly-only handoff for the Arch packager.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"

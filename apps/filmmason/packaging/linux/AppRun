@@ -1,5 +1,5 @@
 #!/bin/sh
-# FilmCraft AppImage entry point (packaging/linux/AppRun; installed by package.sh).
+# FilmMason AppImage entry point (packaging/linux/AppRun; installed by package.sh).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's app_id
 # (ai.storyteller.filmcraft) and looking up an installed .desktop file. An AppImage installs

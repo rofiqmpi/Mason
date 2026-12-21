@@ -90,7 +90,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let ctx = egui::Context::default();
         let settings = Integrations::default();
-        let mut agents = Agents::new(AgentLink::new(Some(dir.path().to_path_buf()), "FilmCraft test"), AgentSwitch::fixed(true, true));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.path().to_path_buf()), "FilmMason test"), AgentSwitch::fixed(true, true));
         let requests = agents.sync(&settings, &ctx).requests.expect("the started server hands over its requests");
         let port = agents.status().port.expect("listening while the switch allows");
         assert!(read_connection(dir.path()).unwrap().is_some_and(|c| c.port == port));
@@ -127,7 +127,7 @@ mod tests {
     fn without_the_flag_the_apps_own_setting_lets_agents_in() {
         let dir = tempfile::tempdir().unwrap();
         let ctx = egui::Context::default();
-        let mut agents = Agents::new(AgentLink::new(Some(dir.path().to_path_buf()), "FilmCraft test"), AgentSwitch::fixed(false, true));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.path().to_path_buf()), "FilmMason test"), AgentSwitch::fixed(false, true));
         let mut settings = Integrations::default();
         agents.sync(&settings, &ctx);
         assert_eq!(agents.status().port, None, "nothing listens by default, whatever the launcher says");
@@ -135,7 +135,7 @@ mod tests {
 
         settings.connect_agents = true;
         agents.sync(&settings, &ctx);
-        let port = agents.status().port.expect("listening once agents are on in FilmCraft");
+        let port = agents.status().port.expect("listening once agents are on in FilmMason");
         assert!(read_connection(dir.path()).unwrap().is_some_and(|c| c.port == port), "and plain `mcp` can find the window");
 
         settings.connect_agents = false;

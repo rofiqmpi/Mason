@@ -1,7 +1,7 @@
 {
   "id": "filmcraft",
-  "name": "FilmCraft",
-  "upgradeCode": "31E6FB14-9DBC-41DD-B24B-26B71FB31B62",
+  "name": "FilmMason",
+  "upgradeCode": "248FAA9E-9DA1-538E-82CC-FBCBAA5E5551",
   "sources": [
     "filmcraft.wxs"
   ],
@@ -20,7 +20,7 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\filmcraft.exe",
       "",
-      "[#FilmcraftExe]"
+      "[#FilmMasonExe]"
     ]
   ],
   "mode": "dualScope"

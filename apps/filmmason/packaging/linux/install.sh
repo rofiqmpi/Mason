@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
   echo 'Usage: ./install.sh [--prefix /absolute/path]'
-  echo 'Installs FilmCraft and its desktop integration into ~/.local by default.'
+  echo 'Installs FilmMason and its desktop integration into ~/.local by default.'
   echo 'For all users: sudo ./install.sh --prefix /usr/local'
 }
 fail() { echo "error: $*" >&2; exit 1; }
@@ -36,13 +36,13 @@ done
 nightly=0
 if [[ -f "$source_dir/bin/filmcraft-bin" ]]; then
   nightly=1
-  product='FilmCraft Nightly'
+  product='FilmMason Nightly'
   launcher=filmcraft-nightly
   cli=filmcraft-nightly-cli
   doc=filmcraft-nightly
   desktop_id="$app_id.nightly-v1"
 else
-  product=FilmCraft
+  product=FilmMason
   launcher=filmcraft
   cli=filmcraft-cli
   doc=filmcraft
@@ -80,7 +80,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     # outside the install is Stable's.
     case "$line" in
       MimeType=*) continue ;;
-      "Name=FilmCraft") line="Name=$product" ;;
+      "Name=FilmMason") line="Name=$product" ;;
       "Icon=$app_id") line="Icon=$desktop_id" ;;
     esac
   fi

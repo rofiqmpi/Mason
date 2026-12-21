@@ -501,7 +501,7 @@ mod tests {
         session.execute("file.openDemoProject", json!({})).unwrap();
         let ctx = egui::Context::default();
         // jobs run as they are submitted, so a pass's comparison has finished before the next pump
-        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmCraft", version: "0" })
+        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmMason", version: "0" })
             .jobs(Arc::new(craft::host::InlineJobs))
             .install(&ctx);
         let (first, item, start, source_in, duration) = {
@@ -550,7 +550,7 @@ mod tests {
     fn fx_badges_hold_text_contrast_on_default_clip_fills_in_every_look() {
         use craft::theme::{AppId, Appearance, Contrast, Mode, Size, TextSize, ThemeId, builtins, contrast_ratio, over, resolve, text_contrast_min};
         use filmcraft_engine::settings::LabelPrefs;
-        let app = AppId::parse(crate::appearance::APP_ID).expect("FilmCraft's app id has the id form");
+        let app = AppId::parse(crate::appearance::APP_ID).expect("FilmMason's app id has the id form");
         let themes = builtins();
         let prefs = LabelPrefs::default();
         let d = &prefs.defaults;

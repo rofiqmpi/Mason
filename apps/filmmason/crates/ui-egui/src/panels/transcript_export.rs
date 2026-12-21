@@ -93,7 +93,7 @@ impl FormOwner for Owner {
             return Accepted::Close;
         }
         // an agent can open another project or sequence while the panel is up
-        let opened = |app: &FilmcraftApp| (app.session.document_epoch, app.session.state.active_sequence);
+        let opened = |app: &FilmMasonApp| (app.session.document_epoch, app.session.state.active_sequence);
         let asked = opened(app);
         app.pick_ui(request, move |app, picked| {
             let Some(path) = picked.first_path().map(|p| p.to_string_lossy().into_owned()) else { return };
@@ -107,7 +107,7 @@ impl FormOwner for Owner {
     }
 }
 
-fn export(app: &mut FilmcraftApp, answered: &str, chosen: Format, mut params: Map<String, Value>) {
+fn export(app: &mut FilmMasonApp, answered: &str, chosen: Format, mut params: Map<String, Value>) {
     let (path, format) = destination(answered, chosen);
     if path != answered {
         match app.session.services.file_size(&path) {
