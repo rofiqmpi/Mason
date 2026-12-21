@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression checks for DeckCraft nightly workflow and policy contracts."""
+"""Local regression checks for DeckMason nightly workflow and policy contracts."""
 import copy
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 SIGNER_BRANCH = "nightly-signer"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for DeckCraft.
+# The pinned shared registry enables Windows, Linux and macOS for DeckMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -215,7 +215,7 @@ class TrustedSourcePreparation(unittest.TestCase):
                          "nightly schedule must stay pinned to 01:00 UTC")
         producer_name = re.findall(r"(?m)^name: (.+)$", producer)
         dispatch = (ROOT / ".github/workflows/nightly-dispatch.yml").read_text()
-        self.assertEqual(producer_name, ["DeckCraft unsigned nightly"])
+        self.assertEqual(producer_name, ["DeckMason unsigned nightly"])
         self.assertIn(f"    workflows: [{producer_name[0]}]\n", dispatch)
         self.assertIn("    types: [completed]\n", dispatch)
         self.assertIn("    branches: [main]\n", dispatch)

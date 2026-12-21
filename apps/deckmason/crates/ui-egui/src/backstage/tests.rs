@@ -441,7 +441,7 @@ fn save_as_to_an_unwritable_extension_is_refused() {
 
     h.state_mut().save_as_dialog("deckcraft");
 
-    assert!(files.file(Path::new("other.pptm")).is_none(), "nothing is written under a type DeckCraft can't write");
+    assert!(files.file(Path::new("other.pptm")).is_none(), "nothing is written under a type DeckMason can't write");
     assert!(files.written().is_empty());
     let status = h.state().status.as_ref().map(|(msg, _)| msg.clone()).unwrap_or_default();
     assert!(status.contains("file type"), "the status says why: {status}");
@@ -1046,7 +1046,7 @@ fn native_powerpoint_save_as_supplies_the_source_folder_only_for_powerpoint_docu
     h.run_steps(3);
     let request = files.requests().last().cloned().unwrap();
     assert_eq!(request.file_name.as_deref(), Some("Standalone.deckcraft"));
-    assert!(request.directory.is_none(), "standalone DeckCraft Save As keeps the picker fallback");
+    assert!(request.directory.is_none(), "standalone DeckMason Save As keeps the picker fallback");
 }
 
 #[test]

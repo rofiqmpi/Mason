@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a DeckCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a DeckMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/deckcraft-<version>-linux-<arch>.flatpak
 #
@@ -51,7 +51,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> DeckCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> DeckMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -69,7 +69,7 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   # (`$APP_ID.nightly-v1`) that every other Linux format's desktop entry is renamed to, so
   # StartupWMClass names the window id: that is what ties this launcher to the running window.
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=DeckCraft$|Name=DeckCraft Nightly|" \
+      -e "s|^Name=DeckMason$|Name=DeckMason Nightly|" \
       -e "s#^Exec=deckcraft\\([[:space:]]\\|$\\)#Exec=deckcraft-nightly\\1#" \
       -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.deckcraft.nightly-v1|' \
@@ -77,7 +77,7 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>DeckCraft</name>|<name>DeckCraft Nightly</name>|g" \
+      -e "s|<name>DeckMason</name>|<name>DeckMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e '/<mediatype>/d' \

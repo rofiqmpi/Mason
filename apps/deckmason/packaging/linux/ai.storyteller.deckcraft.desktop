@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=DeckCraft
+Name=DeckMason
 GenericName=Presentation
 Comment=Create and present slide decks
 Exec=deckcraft %F

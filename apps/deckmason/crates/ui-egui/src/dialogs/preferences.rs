@@ -242,7 +242,7 @@ impl AgentsPart {
     fn show(&mut self, ui: &mut Ui) -> bool {
         if !self.mcp_flag {
             craft::ui::display::Text::new(tl!(
-                "Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
+                "Agents use DeckMason without a window. The Mason Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
             ))
             .shade(craft::ui::display::Shade::Muted)
             .show(ui);
@@ -319,7 +319,7 @@ impl PreferencesModel for PreferencesDialog {
         let mut pages = vec![page];
         #[cfg(not(target_arch = "wasm32"))]
         if self.agents.is_some() {
-            let keywords = "agents AI MCP ArtCraft Launcher control port folders";
+            let keywords = "agents AI MCP Mason Launcher control port folders";
             pages.push(PageSpec::custom(crate::agents::PAGE, crate::agents::PAGE_TITLE).keywords(keywords).resettable(false));
         }
         pages
@@ -662,7 +662,7 @@ mod agents_ok_tests {
         });
         let agents = crate::agents::Agents::new(
             Some(base.join("settings")),
-            "DeckCraft test".into(),
+            "DeckMason test".into(),
             AgentSwitch::fixed(true, false),
             AgentSettings::default(),
             save,

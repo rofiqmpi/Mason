@@ -1,7 +1,7 @@
 {
   "id": "deckcraft",
-  "name": "DeckCraft",
-  "upgradeCode": "6F9C69E7-7825-40D2-BF26-C274DA676425",
+  "name": "DeckMason",
+  "upgradeCode": "595961D6-2B34-5DDF-90F3-4AE4EDBAF6C6",
   "sources": [
     "deckcraft.wxs"
   ],
@@ -20,13 +20,13 @@
       "-1",
       "Software\\Classes\\Applications\\deckcraft.exe",
       "FriendlyAppName",
-      "DeckCraft"
+      "DeckMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\deckcraft.exe\\shell\\open\\command",
       "",
-      "\"[#DeckcraftExe]\" \"%1\""
+      "\"[#DeckMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -55,26 +55,26 @@
     [
       "-1",
       "Software\\Classes\\.pptx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "DeckMason.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.potx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "DeckMason.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.ppsx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "DeckMason.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\deckcraft.exe",
       "",
-      "[#DeckcraftExe]"
+      "[#DeckMasonExe]"
     ]
   ],
   "mode": "dualScope"

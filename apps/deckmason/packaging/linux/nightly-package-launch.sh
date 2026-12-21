@@ -1,10 +1,10 @@
 #!/bin/sh
-# The DeckCraft Nightly launcher for the distro formats this app builds itself: the deb/rpm's
+# The DeckMason Nightly launcher for the distro formats this app builds itself: the deb/rpm's
 # `bin/deckcraft-nightly`, the AppImage's `AppRun` and `usr/bin/deckcraft-nightly`, the Arch handoff's
 # `bin/deckcraft`, and the flat distro tree. Those packages keep their own profile folder
 # (`XDG_DATA_HOME/deckcraft-nightly/…`), and this file is unchanged by the shared template: the
 # plain nightly tar is the only artifact the canonical file below applies to.
-# The DeckCraft Nightly launcher every Linux format ships: the plain nightly tar's `deckcraft`, the
+# The DeckMason Nightly launcher every Linux format ships: the plain nightly tar's `deckcraft`, the
 # distro tree's `bin/deckcraft-nightly`, the AppImage's `AppRun`, the Arch handoff's `bin/deckcraft`
 # and the Flatpak's `/app/bin/deckcraft-nightly`. A nightly build refuses to start without
 # `--launch-profile nightly-v1 --profile-root <dir>`, and the profile is its only data root, so
@@ -41,7 +41,7 @@ if [ -z "$real" ] && [ "$here" = /usr/bin ] && [ -f /usr/lib/deckcraft-nightly/d
   real=/usr/lib/deckcraft-nightly/deckcraft
 fi
 if [ -z "$real" ]; then
-  echo "deckcraft-nightly: no DeckCraft binary beside $self" >&2
+  echo "deckcraft-nightly: no DeckMason binary beside $self" >&2
   exit 2
 fi
 

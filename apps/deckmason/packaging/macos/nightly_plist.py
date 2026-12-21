@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="DeckCraft Nightly",
-        CFBundleName="DeckCraft Nightly",
+        CFBundleDisplayName="DeckMason Nightly",
+        CFBundleName="DeckMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="DeckCraft",
+        CFBundleExecutable="DeckMason",
         CFBundleIconFile="deckcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        DeckCraftVersion=version,
-        DeckCraftBuildCommit=commit,
+        DeckMasonVersion=version,
+        DeckMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

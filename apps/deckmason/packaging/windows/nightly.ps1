@@ -45,7 +45,7 @@ function Get-NightlySourceState([string] $RepositoryRoot) {
 }
 
 function Assert-NightlyFlavor([string] $ProductName, [string] $VersionOutput, [string] $ExpectedVersion) {
-  if ($ProductName -ne 'DeckCraft Nightly' -or $VersionOutput -cne "DeckCraft $ExpectedVersion (nightly-v1)") {
+  if ($ProductName -ne 'DeckMason Nightly' -or $VersionOutput -cne "DeckMason $ExpectedVersion (nightly-v1)") {
     throw 'the executable is not the compiled nightly-v1 flavor'
   }
 }
@@ -80,7 +80,7 @@ Assert-NightlySource $Version $env:DECKCRAFT_BUILD_SHA $env:DECKCRAFT_BUILD_DATE
 $oldChannel = $env:DECKCRAFT_BUILD_CHANNEL
 try {
   # DECKCRAFT_VERSION is the prepared identity the build script embeds; there is no separate
-  # version-override variable (DeckCraft's format layer uses the Cargo version).
+  # version-override variable (DeckMason's format layer uses the Cargo version).
   $env:DECKCRAFT_BUILD_CHANNEL = 'nightly-v1'
   $env:DECKCRAFT_REQUIRE_WINRES = '1'
   $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
@@ -106,7 +106,7 @@ $VersionInfo = (Get-Item -LiteralPath $Exe).VersionInfo
 $ProductName = $VersionInfo.ProductName
 if ($VersionInfo.ProductVersion -cne $Version) { throw 'nightly PE ProductVersion differs from the feed identity' }
 # Check the embedded build flavor before invoking even the side-effect-free version query.
-if ($ProductName -ne 'DeckCraft Nightly') { throw 'nightly executable is missing the embedded build flavor' }
+if ($ProductName -ne 'DeckMason Nightly') { throw 'nightly executable is missing the embedded build flavor' }
 $VersionOutput = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'nightly --version query failed' }
 Assert-NightlyFlavor $ProductName $VersionOutput $Version

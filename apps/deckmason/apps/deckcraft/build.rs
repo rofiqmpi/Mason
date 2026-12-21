@@ -6,7 +6,7 @@
 //! into an error (for release builds).
 //!
 //! `DECKCRAFT_BUILD_CHANNEL=nightly-v1` selects the Nightly flavor: `cfg(deckcraft_nightly_v1)`,
-//! the deeper nightly icon, `ProductName "DeckCraft Nightly"` and the exact prepared
+//! the deeper nightly icon, `ProductName "DeckMason Nightly"` and the exact prepared
 //! `DECKCRAFT_VERSION` as ProductVersion (the Launcher checks ProductVersion, not FileVersion).
 
 #[path = "src/build_channel.rs"]
@@ -50,10 +50,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "DeckCraft Nightly" } else { "DeckCraft" })
-        .set("FileDescription", if nightly { "DeckCraft Nightly presentations" } else { "DeckCraft presentations" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the DeckCraft authors. MIT OR Apache-2.0.")
+        .set("ProductName", if nightly { "DeckMason Nightly" } else { "DeckMason" })
+        .set("FileDescription", if nightly { "DeckMason Nightly presentations" } else { "DeckMason presentations" })
+        .set("CompanyName", "Mason")
+        .set("LegalCopyright", "Copyright (c) the DeckMason authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "deckcraft.exe")
         .set("InternalName", "deckcraft");
     if nightly {

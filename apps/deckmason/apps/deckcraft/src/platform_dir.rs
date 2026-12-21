@@ -8,9 +8,9 @@ use std::path::PathBuf;
 /// The platform's settings directory. Read from the environment every call, so tests can vary it.
 pub fn platform_dir(env: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
-        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/DeckCraft"))
+        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/DeckMason"))
     } else if cfg!(windows) {
-        env("APPDATA").map(|a| PathBuf::from(a).join("DeckCraft"))
+        env("APPDATA").map(|a| PathBuf::from(a).join("DeckMason"))
     } else {
         // An empty or relative XDG_CONFIG_HOME is ignored, as the XDG Base Directory spec says.
         env("XDG_CONFIG_HOME")

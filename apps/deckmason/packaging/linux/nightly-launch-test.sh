@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate both Nightly Linux launchers without building or opening DeckCraft.
+# Validate both Nightly Linux launchers without building or opening DeckMason.
 #
 # The flat nightly tar's `deckcraft` is the canonical shared template
 # (`packaging/linux/nightly-launch.sh`, rendered from craft-common-actions's
@@ -61,7 +61,7 @@ expect "$flat/deckcraft" "$(tar_argv; printf '<%s>\n' 'deck with spaces.pptx' '-
 # Both version spellings reach the GUI as one plain `--version`.
 expect "$flat/deckcraft" "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$tar_profile" --version)" --version
 expect "$flat/deckcraft" "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$tar_profile" --version)" -V
-# The ArtCraft Launcher starts the entry point with its own profile pair; the template hands that
+# The Mason Launcher starts the entry point with its own profile pair; the template hands that
 # line to the GUI unchanged.
 launcher_line=(--launch-profile nightly-v1 --profile-root "$work/launcher root" -- deck.pptx)
 expect "$flat/deckcraft" "$(printf '<%s>\n' "${launcher_line[@]}")" "${launcher_line[@]}"
@@ -86,7 +86,7 @@ env -u XDG_DATA_HOME -u HOME "$flat/deckcraft" book.pptx >/dev/null 2>&1 || stat
 [[ "$status" -ne 0 ]] || { echo 'the tar launcher started without a data folder' >&2; exit 1; }
 
 # ---- the AppImage: AppRun at the mount root, the GUI and the entry's copy in usr/bin ----
-appdir="$work/DeckCraft.AppDir"
+appdir="$work/DeckMason.AppDir"
 recorder "$appdir/usr/bin/deckcraft-bin"
 cp "$package_launcher" "$appdir/AppRun"
 chmod 755 "$appdir/AppRun"

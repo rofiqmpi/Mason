@@ -8,7 +8,7 @@ use craft_nightly::AppProfileSpec;
 /// Canonical application identifier for DeckCraft nightly profile isolation.
 pub const APP_ID: &str = "deckcraft";
 
-const STABLE_DIR_NAMES: &[&str] = &["DeckCraft", "deckcraft"];
+const STABLE_DIR_NAMES: &[&str] = &["DeckMason", "deckcraft"];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Dictionaries", crate::LOG_DIR];
 
 /// Builds DeckCraft's [`AppProfileSpec`] for `craft-nightly`, preserving DeckCraft's exact
@@ -21,7 +21,7 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "DeckCraft",
+        display_name: "DeckMason",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: "ai.storyteller.deckcraft",
         nightly_package_id: "ai.storyteller.deckcraft.nightly",
@@ -49,23 +49,23 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = Vec::new();
         // The MSI's default per-user and per-machine folders (install-policy.wxi).
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("DeckCraft"));
+            roots.push(local.join("Programs").join("Mason").join("DeckMason"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("DeckCraft"));
+                roots.push(base.join("Mason").join("DeckMason"));
             }
         }
         roots
     }
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/DeckCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/DeckMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.deckcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.deckcraft.savedState"));
-            roots.push(home.join("Applications/DeckCraft.app"));
+            roots.push(home.join("Applications/DeckMason.app"));
         }
         roots
     }
@@ -130,8 +130,8 @@ mod tests {
     fn spec_preserves_deckcraft_isolation_constants() {
         let s = spec();
         assert_eq!(s.app_id, "deckcraft");
-        assert_eq!(s.display_name, "DeckCraft");
-        assert_eq!(s.stable_dir_names, &["DeckCraft", "deckcraft"]);
+        assert_eq!(s.display_name, "DeckMason");
+        assert_eq!(s.stable_dir_names, &["DeckMason", "deckcraft"]);
         assert_eq!(s.stable_package_id, "ai.storyteller.deckcraft");
         assert_eq!(s.nightly_package_id, "ai.storyteller.deckcraft.nightly");
         assert_eq!(s.profile_root_env, None);
@@ -152,13 +152,13 @@ mod tests {
         let roots = extra_forbidden_roots(|key| env.get(key).cloned());
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\ArtCraft\DeckCraft")));
-            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\DeckCraft")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Mason\DeckMason")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\Mason\DeckMason")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&PathBuf::from("/Applications/DeckCraft.app")));
-            assert!(roots.contains(&PathBuf::from("/home/me/Applications/DeckCraft.app")));
+            assert!(roots.contains(&PathBuf::from("/Applications/DeckMason.app")));
+            assert!(roots.contains(&PathBuf::from("/home/me/Applications/DeckMason.app")));
             assert!(roots.contains(&PathBuf::from("/home/me/Library/Preferences/ai.storyteller.deckcraft.plist")));
             assert!(roots.contains(&PathBuf::from("/home/me/Library/Saved Application State/ai.storyteller.deckcraft.savedState")));
         }

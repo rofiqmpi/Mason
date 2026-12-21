@@ -24,9 +24,9 @@ impl Misplaced {
     pub fn message(&self) -> &'static str {
         match self {
             Self::Volume => {
-                "DeckCraft is running from a mounted volume or disk image: drag it to Applications, eject the volume and reopen it to make it the default app"
+                "DeckMason is running from a mounted volume or disk image: drag it to Applications, eject the volume and reopen it to make it the default app"
             }
-            Self::Translocated => "DeckCraft is running from a temporary location: move it to Applications and reopen it to make it the default app",
+            Self::Translocated => "DeckMason is running from a temporary location: move it to Applications and reopen it to make it the default app",
         }
     }
 }
@@ -55,21 +55,21 @@ mod tests {
     #[test]
     /// A disk image or any other mounted volume is no place to make an app the default from.
     fn a_mounted_volume_is_misplaced() {
-        assert_eq!(exe("/Volumes/DeckCraft/DeckCraft.app/Contents/MacOS/DeckCraft"), Some(Misplaced::Volume));
+        assert_eq!(exe("/Volumes/DeckMason/DeckMason.app/Contents/MacOS/DeckMason"), Some(Misplaced::Volume));
     }
 
     #[test]
     /// Gatekeeper's temporary App Translocation path is misplaced.
     fn a_translocated_app_is_misplaced() {
-        let p = "/private/var/folders/ab/xyz/T/AppTranslocation/6F1B/d/DeckCraft.app/Contents/MacOS/DeckCraft";
+        let p = "/private/var/folders/ab/xyz/T/AppTranslocation/6F1B/d/DeckMason.app/Contents/MacOS/DeckMason";
         assert_eq!(exe(p), Some(Misplaced::Translocated));
     }
 
     #[test]
     /// Applications folders and a development build raise no hint.
     fn installed_apps_are_fine() {
-        assert_eq!(exe("/Applications/DeckCraft.app/Contents/MacOS/DeckCraft"), None);
-        assert_eq!(exe("/Users/a/Applications/DeckCraft.app/Contents/MacOS/DeckCraft"), None);
+        assert_eq!(exe("/Applications/DeckMason.app/Contents/MacOS/DeckMason"), None);
+        assert_eq!(exe("/Users/a/Applications/DeckMason.app/Contents/MacOS/DeckMason"), None);
         assert_eq!(exe("/Users/a/src/deckcraft/target/release/deckcraft"), None);
     }
 
