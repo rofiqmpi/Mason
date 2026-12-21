@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the launcher inside the flat Nightly tar without building or opening EffectCraft.
+# Validate the launcher inside the flat Nightly tar without building or opening EffectMason.
 #
 # That launcher is the canonical shared template (craft-common-actions scripts/nightly-launcher.sh.in),
 # which the nightly producer accepts byte for byte: it starts `effectcraft-bin` beside itself on the
@@ -42,7 +42,7 @@ expect "$(profile 'project with spaces.ec' '--other-name.ec')" 'project with spa
 # Both version spellings reach the GUI as one plain `--version`: the template never forwards `-V`.
 expect "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$XDG_DATA_HOME/$identity" --version)" --version
 expect "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$XDG_DATA_HOME/$identity" --version)" -V
-# The ArtCraft Launcher starts the entry point with its own profile pair and per-install root; the
+# The Mason Launcher starts the entry point with its own profile pair and per-install root; the
 # template hands that line to the GUI unchanged.
 supplied=(--launch-profile nightly-v1 --profile-root "$work/launcher-root" --version)
 expect "$(printf '<%s>\n' "${supplied[@]}")" "${supplied[@]}"

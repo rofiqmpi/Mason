@@ -85,9 +85,9 @@ fn brand_and_home(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
     let brand = Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0));
     paint_logo(p, brand);
     let bresp = ui.interact(brand, egui::Id::unique("brand"), Sense::click());
-    app.auto.add_response("header.about", &bresp, "About EffectCraft");
+    app.auto.add_response("header.about", &bresp, "About EffectMason");
     widgets::focus_outline(ui, &bresp, &t);
-    if bresp.on_hover_text(tr("About EffectCraft")).clicked() {
+    if bresp.on_hover_text(tr("About EffectMason")).clicked() {
         app.dialog = Some(Dialog::About);
     }
     x += 32.0;
@@ -357,8 +357,8 @@ fn discord_button(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
     }
     crate::a11y::button(&dresp, tr("Discord"), ui.is_enabled());
     widgets::focus_outline(ui, &dresp, &app.tokens);
-    app.auto.add_response("header.discord", &dresp, "Join the ArtCraft Discord");
-    if dresp.on_hover_text(tr("Join the ArtCraft community on Discord")).clicked() {
+    app.auto.add_response("header.discord", &dresp, "Join the Mason Discord");
+    if dresp.on_hover_text(tr("Join the Mason community on Discord")).clicked() {
         let _ = app.session.execute("help.discord", json!({}));
     }
 }
@@ -366,7 +366,7 @@ fn discord_button(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
 fn community_links(app: &mut EffectcraftApp, ui: &mut egui::Ui, mut rx: f32, cy: f32) -> f32 {
     let t = app.tokens;
     for (id, icon, tip, cmd) in
-        [("hdr-github", Icon::Code, "EffectCraft on GitHub", "help.github"), ("hdr-web", Icon::Globe, "EffectCraft on getartcraft.com", "help.appPage")]
+        [("hdr-github", Icon::Code, "EffectMason on GitHub", "help.github"), ("hdr-web", Icon::Globe, "EffectMason on getartcraft.com", "help.appPage")]
     {
         let r = Rect::from_min_max(pos2(rx - 26.0, cy - 13.0), pos2(rx, cy + 13.0));
         if widgets::icon_button(ui, r, icon, false, &t, egui::Id::unique(id)).on_hover_text(tip).clicked() {
@@ -958,11 +958,10 @@ fn run_workspace_command(app: &mut EffectcraftApp, ui: &egui::Ui, id: &str) {
     }
 }
 
-/// The ArtCraft mark as supplied in `docs/brand` (the README's and getartcraft.com's logo; used
-/// unmodified, see `docs/brand/LICENSE-brand.txt`).
-static ARTCRAFT_MARK: &[u8] = include_bytes!("../../../docs/brand/artcraft-mark.png");
+/// The Mason mark (EffectMason app-icon artwork).
+static ARTCRAFT_MARK: &[u8] = include_bytes!("../../../assets/app-icon/effectcraft-1024.png");
 
-/// The ArtCraft mark in `r` (decoded once into a mipmapped texture, so it stays crisp from the
+/// The Mason mark in `r` (decoded once into a mipmapped texture, so it stays crisp from the
 /// 24 px Tools bar to the About dialog). Nothing is drawn if it can't be decoded.
 pub fn paint_logo(p: &egui::Painter, r: Rect) {
     let ctx = p.ctx();

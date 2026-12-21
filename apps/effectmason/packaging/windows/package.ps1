@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package EffectCraft for Windows.
+  Build, sign and package EffectMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -59,7 +59,7 @@ if (-not $Nightly) {
   if (-not $env:EFFECTCRAFT_BUILD_DATE) { $env:EFFECTCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "EffectCraft $Version for Windows $Arch ($Target)"
+Write-Output "EffectMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -96,7 +96,7 @@ foreach ($check in @(@('effectcraft.exe', 2), @('effectcraft-cli.exe', 3))) {
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'effectcraft.exe')).VersionInfo.ProductName -eq 'EffectCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'effectcraft.exe')).VersionInfo.ProductName -eq 'EffectMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
@@ -132,7 +132,7 @@ foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'
   if (Test-Path $p) { Copy-Item $p $Portable }
 }
 # portable.txt beside effectcraft.exe switches on portable mode: settings, shortcuts and recovery
-# files go to EffectCraftData\ next to the exe instead of %APPDATA% (#993; see app_dirs.rs).
+# files go to EffectMasonData\ next to the exe instead of %APPDATA% (#993; see app_dirs.rs).
 Copy-Item (Join-Path $PSScriptRoot 'portable.txt') $Portable
 $Zip = Join-Path $Dist "effectcraft-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue

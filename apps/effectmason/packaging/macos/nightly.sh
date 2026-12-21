@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/effectcraft-<version>-macos-$ARCH-nightly.zip   EffectCraft Nightly.app, unsigned
+#   $DIST/effectcraft-<version>-macos-$ARCH-nightly.zip   EffectMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -37,8 +37,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/EffectCraft"
-chmod 755 "$APP/Contents/MacOS/EffectCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/EffectMason"
+chmod 755 "$APP/Contents/MacOS/EffectMason"
 cp "$ROOT/assets/app-icon/effectcraft-nightly.icns" "$APP/Contents/Resources/effectcraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

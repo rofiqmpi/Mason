@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/effectcraft-<version>-macos-<arch>.dmg          EffectCraft.app on a drag-to-Applications DMG
+#   $DIST/effectcraft-<version>-macos-<arch>.dmg          EffectMason.app on a drag-to-Applications DMG
 #   $DIST/effectcraft-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
@@ -39,7 +39,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/EffectCraft.app"
+APP="$WORK/EffectMason.app"
 DMG="$DIST/effectcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/effectcraft-cli-$VERSION-macos-$ARCH.zip"
 
@@ -52,7 +52,7 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> EffectCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> EffectMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -126,15 +126,15 @@ notarize() {
   fi
 }
 
-# ---- EffectCraft.app ----------------------------------------------------------------------------
+# ---- EffectMason.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/effectcraft" "$APP/Contents/MacOS/EffectCraft"
-# The CLI too, beside the app: the ArtCraft Launcher finds `effectcraft-cli` next to the app's
+cp "$WORK/bin/effectcraft" "$APP/Contents/MacOS/EffectMason"
+# The CLI too, beside the app: the Mason Launcher finds `effectcraft-cli` next to the app's
 # executable and registers `effectcraft-cli mcp` for agents.
 cp "$WORK/bin/effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli"
-cp "$ROOT/assets/app-icon/effectcraft.icns" "$APP/Contents/Resources/EffectCraft.icns"
+cp "$ROOT/assets/app-icon/effectcraft.icns" "$APP/Contents/Resources/EffectMason.icns"
 # Required embedded-font notices are independent of optional font inputs.
 cp "$ROOT/NOTICE" "$APP/Contents/Resources/NOTICE"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
@@ -146,13 +146,13 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code; sign it before sealing the app bundle.
 sign --options runtime --identifier ai.storyteller.effectcraft-cli "$APP/Contents/MacOS/effectcraft-cli"
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/EffectCraft"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/EffectMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/EffectCraft-notarize.zip"
-  notarize "$WORK/EffectCraft-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/EffectMason-notarize.zip"
+  notarize "$WORK/EffectMason-notarize.zip"
   stapler_retry staple "$APP"
   stapler_retry validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -162,7 +162,7 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/EffectCraft.app"
+ditto "$APP" "$STAGE/EffectMason.app"
 ln -s /Applications "$STAGE/Applications"
 # Finder window layout: background, icon size and positions (packaging/macos/dmg/README.md).
 # The background is rendered from its SVG (1x + 2x in one HiDPI TIFF), so no bitmap is committed.
@@ -182,8 +182,8 @@ cp "$HERE/dmg/dmg-layout.DS_Store" "$STAGE/.DS_Store"
 rm -f "$DMG"
 # `hdiutil create -srcfolder` writes the files as they are. `makehybrid -hfs` gave every file a
 # com.apple.FinderInfo, which `codesign --verify --strict` rejects as "Finder information, or
-# similar detritus" on the app in the image and on a copy installed from it (as VectorCraft's
-# storytold/vectorcraft#1085 and PdfCraft's storytold/pdfcraft#823). `create` attaches a device
+# similar detritus" on the app in the image and on a copy installed from it (as VectorMason's
+# storytold/vectorcraft#1085 and PdfMason's storytold/pdfcraft#823). `create` attaches a device
 # while it copies, which fails now and then on CI runners ("Resource busy"), so it gets a few
 # tries. The volume name has no version: .DS_Store finds the background through an alias that
 # includes it.
@@ -200,7 +200,7 @@ hdiutil_retry() {
     sleep $((attempt * 10))
   done
 }
-hdiutil_retry create create -srcfolder "$STAGE" -volname "EffectCraft" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG"
+hdiutil_retry create create -srcfolder "$STAGE" -volname "EffectMason" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG"
 sign "$DMG"
 codesign --verify --strict --verbose=2 "$DMG"
 # The app inside the image must still pass --strict, so a makehybrid-style regression can't ship.
@@ -208,7 +208,7 @@ MOUNT="$WORK/dmg-check"
 rm -rf "$MOUNT"
 mkdir -p "$MOUNT"
 hdiutil_retry attach attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
-if ! codesign --verify --strict --deep --verbose=2 "$MOUNT/EffectCraft.app"; then
+if ! codesign --verify --strict --deep --verbose=2 "$MOUNT/EffectMason.app"; then
   hdiutil_retry detach detach "$MOUNT" >/dev/null || true
   exit 1
 fi

@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="EffectCraft Nightly",
-        CFBundleName="EffectCraft Nightly",
+        CFBundleDisplayName="EffectMason Nightly",
+        CFBundleName="EffectMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="EffectCraft",
+        CFBundleExecutable="EffectMason",
         CFBundleIconFile="effectcraft-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        EffectCraftVersion=version,
-        EffectCraftBuildCommit=commit,
+        EffectMasonVersion=version,
+        EffectMasonBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

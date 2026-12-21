@@ -1,5 +1,5 @@
 #!/bin/sh
-# EffectCraft Nightly handoff for the Arch packager: the hidden binary is the real GUI, and this
+# EffectMason Nightly handoff for the Arch packager: the hidden binary is the real GUI, and this
 # launcher gives it the Nightly profile. The Nightly build refuses EFFECTCRAFT_CONFIG_DIR, so the
 # profile is passed as the Launcher's own protocol; a version query (or an already selected
 # profile) passes through, because after `--` both would be file names.

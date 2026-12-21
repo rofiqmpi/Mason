@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local nightly workflow and policy contract regression tests for EffectCraft."""
+"""Local nightly workflow and policy contract regression tests for EffectMason."""
 import copy
 import json
 from pathlib import Path
@@ -127,7 +127,7 @@ def job_conditions(jobs):
 
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for EffectCraft.
+# The pinned shared registry enables Windows, Linux and macOS for EffectMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -811,7 +811,7 @@ class NightlySignerBranchTrustClosure(unittest.TestCase):
         dispatch = DISPATCHER.read_text()
         (_, dispatch_guard), = job_conditions(dispatch.split("\njobs:\n", 1)[1])
         self.assertFalse(literal_off(dispatch_guard), "nightly-dispatch.yml must be active for scheduled nightlies")
-        self.assertIn("workflows: [EffectCraft unsigned nightly]", dispatch)
+        self.assertIn("workflows: [EffectMason unsigned nightly]", dispatch)
         self.assertIn("refs/heads/" + SIGNER_BRANCH, dispatch)
         self.assertIn("https://api.github.com/repos/storytold/effectcraft/actions/workflows/nightly-sign.yml/dispatches",
                       dispatch)

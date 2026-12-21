@@ -1,7 +1,7 @@
 {
   "id": "effectcraft",
-  "name": "EffectCraft",
-  "upgradeCode": "AACA8593-C6ED-40A8-BA6C-CB325D8529F9",
+  "name": "EffectMason",
+  "upgradeCode": "EB5EA3B7-1800-5FDB-9A7C-6021B6BAA639",
   "sources": [
     "effectcraft.wxs",
     "installer-ui.wxs"
@@ -19,7 +19,7 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\effectcraft.exe",
       "",
-      "[#EffectcraftExe]"
+      "[#EffectMasonExe]"
     ],
     [
       "-1",
@@ -29,13 +29,13 @@
     ],
     [
       "-1",
-      "Software\\EffectCraft",
+      "Software\\EffectMason",
       "DesktopShortcut",
       "[DESKTOPSHORTCUT]"
     ],
     [
       "-1",
-      "Software\\EffectCraft",
+      "Software\\EffectMason",
       "DesktopShortcut",
       "1"
     ]

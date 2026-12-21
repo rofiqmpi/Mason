@@ -1114,7 +1114,7 @@ fn picked_projects_report_every_error() {
     assert!(app.dialog.is_none() && app.session.project.items.is_empty());
 
     // The blocking dialog (Windows), whose callers drop the result: the status line still has both.
-    let mut app = EffectcraftApp::new(effectcraft_engine::Session::default());
+    let mut app = EffectMasonApp::new(effectcraft_engine::Session::default());
     let ctx = egui::Context::default();
     app.hooks.pick_files = Some(Box::new(move |_: &[&str]| paths.clone()));
     let _ = invoke(&mut app, &ctx, "file.import", json!({}));
@@ -1127,7 +1127,7 @@ fn picked_projects_report_every_error() {
 /// it waits for the answer.
 #[test]
 fn a_picked_project_with_losses_asks_and_the_next_waits() {
-    let mut app = EffectcraftApp::new(effectcraft_engine::Session::default());
+    let mut app = EffectMasonApp::new(effectcraft_engine::Session::default());
     let dir = std::env::temp_dir().join(format!("ec-picked-losses-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

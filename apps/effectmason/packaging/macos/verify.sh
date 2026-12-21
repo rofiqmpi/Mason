@@ -2,10 +2,10 @@
 # Check the macOS release artifacts package.sh wrote, as users download them, without running them:
 #
 #   $DIST/effectcraft-<version>-macos-<arch>.dmg       image checksum and signature; holds exactly
-#                                                     EffectCraft.app and the /Applications link
-#     EffectCraft.app (in the image, mounted read-only) passes `codesign --verify --strict --deep`;
+#                                                     EffectMason.app and the /Applications link
+#     EffectMason.app (in the image, mounted read-only) passes `codesign --verify --strict --deep`;
 #                                                     the version, bundle ID and architectures of
-#                                                     EffectCraft and the bundled effectcraft-cli
+#                                                     EffectMason and the bundled effectcraft-cli
 #   $DIST/effectcraft-cli-<version>-macos-<arch>.zip   holds effectcraft-cli for the same
 #                                                     architectures, version and signature intact
 #
@@ -40,7 +40,7 @@ esac
 
 DMG="$DIST/effectcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/effectcraft-cli-$VERSION-macos-$ARCH.zip"
-APP_NAME=EffectCraft.app
+APP_NAME=EffectMason.app
 SIGNED=0
 NOTARIZED=0
 if [[ "${MACOS_SIGN_IDENTITY:--}" != "-" ]]; then
@@ -219,11 +219,11 @@ echo "==> $APP_NAME (in the DMG)"
 [[ -d "$APP" && ! -L "$APP" ]] || die "$APP_NAME in the DMG is not a bundle directory"
 plist() { plutil -extract "$1" raw -o - "$APP/Contents/Info.plist" 2>/dev/null || true; }
 [[ "$(plist CFBundleIdentifier)" == ai.storyteller.effectcraft ]] || die "$APP_NAME has bundle ID '$(plist CFBundleIdentifier)'"
-[[ "$(plist CFBundleExecutable)" == EffectCraft ]] || die "$APP_NAME has executable '$(plist CFBundleExecutable)'"
-[[ "$(plist EffectCraftVersion)" == "$VERSION" ]] || die "$APP_NAME is version '$(plist EffectCraftVersion)', not $VERSION"
+[[ "$(plist CFBundleExecutable)" == EffectMason ]] || die "$APP_NAME has executable '$(plist CFBundleExecutable)'"
+[[ "$(plist EffectMasonVersion)" == "$VERSION" ]] || die "$APP_NAME is version '$(plist EffectMasonVersion)', not $VERSION"
 [[ "$(plist CFBundleShortVersionString)" == "${VERSION%%-*}" ]] \
   || die "$APP_NAME has CFBundleShortVersionString '$(plist CFBundleShortVersionString)', not ${VERSION%%-*}"
-for bin in EffectCraft effectcraft-cli; do
+for bin in EffectMason effectcraft-cli; do
   [[ -f "$APP/Contents/MacOS/$bin" && -x "$APP/Contents/MacOS/$bin" && ! -L "$APP/Contents/MacOS/$bin" ]] \
     || die "$APP_NAME has no executable Contents/MacOS/$bin"
   check_archs "$APP_NAME/Contents/MacOS/$bin" "$APP/Contents/MacOS/$bin"
@@ -232,7 +232,7 @@ done
 codesign --verify --strict --deep --verbose=2 "$APP"
 check_release_signature "$APP_NAME" "$APP" ai.storyteller.effectcraft
 check_release_signature "$APP_NAME's effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli" ai.storyteller.effectcraft-cli
-check_banner_version "$APP_NAME's EffectCraft" "$APP/Contents/MacOS/EffectCraft" effectcraft
+check_banner_version "$APP_NAME's EffectMason" "$APP/Contents/MacOS/EffectMason" effectcraft
 check_banner_version "$APP_NAME's effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli" effectcraft-cli
 if [[ "$NOTARIZED" = 1 ]]; then
   retry xcrun stapler validate "$APP" || fail "no notarization ticket stapled to $APP_NAME"
@@ -250,7 +250,7 @@ elif [[ "$SIGNED" = 1 ]]; then
 else
   result="signature intact; Developer ID and notarization not required (ad-hoc build)"
 fi
-echo "==> verified $ARCH ($WANT_ARCHS), EffectCraft $VERSION: $result"
+echo "==> verified $ARCH ($WANT_ARCHS), EffectMason $VERSION: $result"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   echo "- macOS \`$(basename "$DMG")\` ($APP_NAME inside), \`$(basename "$CLI_ZIP")\`: $result" >>"$GITHUB_STEP_SUMMARY"
 fi

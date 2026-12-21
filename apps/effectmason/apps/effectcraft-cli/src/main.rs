@@ -158,9 +158,9 @@ const USAGE: &str = "usage: effectcraft-cli <info|commands|exec|run|props|get|se
                                            per-step ok/error and the first failure; exits 1 when a step
                                            fails, an expectation is not met or a command panics
   mcp [--headless] [--when-closed launch|headless|error]
-                                           MCP server (JSON-RPC over stdio): the open EffectCraft window while the
-                                           ArtCraft Launcher's Settings > AI agents switch lets agents use it, else
-                                           a session without a window; when EffectCraft is closed, the choice in
+                                           MCP server (JSON-RPC over stdio): the open EffectMason window while the
+                                           Mason Launcher's Settings > AI agents switch lets agents use it, else
+                                           a session without a window; when EffectMason is closed, the choice in
                                            Settings > AI Agents (or --when-closed); --headless never uses the window
       [--autosave]                         headless only: preserves unsaved headless work
       [--automation-read-root DIR] [--automation-write-root DIR]
@@ -713,7 +713,7 @@ fn run(cmd: &str, args: &Args, json_out: bool) -> Result<(), Failure> {
                 emit(&info, true);
             } else {
                 say!(
-                    "EffectCraft {} ({}), {} commands, {} effects",
+                    "EffectMason {} ({}), {} commands, {} effects",
                     info["version"].as_str().unwrap_or(""),
                     info["mode"].as_str().unwrap_or(""),
                     info["commands"],
@@ -934,7 +934,7 @@ fn mcp_backend(args: &Args) -> Result<Backend, Failure> {
             return usage_err("--bridge drives one running app: it can't be combined with --headless or --when-closed");
         }
         note!(
-            "effectcraft-cli: `mcp --bridge` is deprecated and will be removed: plain `mcp` finds the open EffectCraft window by itself while the ArtCraft Launcher's Settings > AI agents switch lets agents use EffectCraft"
+            "effectcraft-cli: `mcp --bridge` is deprecated and will be removed: plain `mcp` finds the open EffectMason window by itself while the Mason Launcher's Settings > AI agents switch lets agents use EffectMason"
         );
     } else if headless && when_closed.is_some() {
         return usage_err("--when-closed is for a session that may use the open window: --headless, --autosave and the project options always run without it");
@@ -942,14 +942,14 @@ fn mcp_backend(args: &Args) -> Result<Backend, Failure> {
     let config_dir = effectcraft_host::config_dir();
     if config_dir.is_none() && when_closed.is_some_and(|w| w != craft_control::agents::WhenAppClosed::Headless) {
         return Err(Failure::Error(
-            "--when-closed launch and error need EffectCraft's settings folder to find the open window, and there is none: set EFFECTCRAFT_CONFIG_DIR, or use --when-closed headless".into(),
+            "--when-closed launch and error need EffectMason's settings folder to find the open window, and there is none: set EFFECTCRAFT_CONFIG_DIR, or use --when-closed headless".into(),
         ));
     }
     // With agents let in, a session that can't read the agent settings mustn't quietly run
     // without their folders.
     if config_dir.is_none() && args.opt("--bridge").is_none() && !headless && when_closed.is_none() && agents::allowed_now() {
         return Err(Failure::Error(
-            "EffectCraft has no settings folder, so plain mcp can't read the agent settings: set EFFECTCRAFT_CONFIG_DIR, or use --headless with --automation-read-root / --automation-write-root".into(),
+            "EffectMason has no settings folder, so plain mcp can't read the agent settings: set EFFECTCRAFT_CONFIG_DIR, or use --headless with --automation-read-root / --automation-write-root".into(),
         ));
     }
     let (true, Some(config_dir)) = (args.opt("--bridge").is_none() && !headless, config_dir) else {
@@ -1723,7 +1723,7 @@ fn adv3d_bench_comp(p: &mut effectcraft_engine::project::Project) -> Option<Item
     }
     add(p, &comp, LayerSource::Text, &|l| {
         l.switches.three_d = true;
-        let doc = TextDoc { text: "EffectCraft".into(), size: 180.0, fill: [0.95, 0.75, 0.2, 1.0], apply_fill: true, ..Default::default() };
+        let doc = TextDoc { text: "EffectMason".into(), size: 180.0, fill: [0.95, 0.75, 0.2, 1.0], apply_fill: true, ..Default::default() };
         set(l, "text/sourceText", Value::Text(Box::new(doc)));
         let mut next = 900_000u64;
         l.props.children.push(build::extrusion_geometry_options(&mut Ids(&mut next)).into());

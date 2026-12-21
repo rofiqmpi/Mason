@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Fragment>
-    <UI Id="EffectcraftUI">
+    <UI Id="EffectMasonUI">
       <TextStyle Id="EcText" FaceName="Segoe UI" Size="9" />
       <TextStyle Id="EcTitle" FaceName="Segoe UI" Size="12" Bold="yes" />
       <Property Id="DefaultUIFont" Value="EcText" />
