@@ -1,0 +1,188 @@
+{
+  "_comment": "Mason suite registry. Single source of truth for CI. 'package'/'extraPackages' are the current (upstream) Cargo package names; update them here when rebranding renames a package. 'dir' is the folder inside this repo.",
+  "apps": [
+    {
+      "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ",
+      "descriptionEn": "Vector illustration editor",
+      "dir": "apps/vectormason",
+      "extraPackages": [
+        "vectorcraft-plugin-worker"
+      ],
+      "id": "vectormason",
+      "name": "VectorMason",
+      "package": "vectorcraft",
+      "upstream": "vectorcraft"
+    },
+    {
+      "descriptionBn": "ছবি সম্পাদনার অ্যাপ",
+      "descriptionEn": "Photo editor",
+      "dir": "apps/photomason",
+      "extraPackages": [],
+      "id": "photomason",
+      "name": "PhotoMason",
+      "package": "photocraft",
+      "upstream": "photocraft"
+    },
+    {
+      "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ",
+      "descriptionEn": "Video editor",
+      "dir": "apps/filmmason",
+      "extraPackages": [],
+      "id": "filmmason",
+      "name": "FilmMason",
+      "package": "filmcraft",
+      "upstream": "filmcraft"
+    },
+    {
+      "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা",
+      "descriptionEn": "Photo library and RAW developer",
+      "dir": "apps/lightmason",
+      "extraPackages": [],
+      "id": "lightmason",
+      "name": "LightMason",
+      "package": "lightcraft",
+      "upstream": "lightcraft"
+    },
+    {
+      "descriptionBn": "PDF পড়া ও সম্পাদনা",
+      "descriptionEn": "PDF tools",
+      "dir": "apps/pdfmason",
+      "extraPackages": [
+        "pdfcraft-ocr-worker"
+      ],
+      "id": "pdfmason",
+      "name": "PdfMason",
+      "package": "pdfcraft",
+      "upstream": "pdfcraft"
+    },
+    {
+      "descriptionBn": "মোশন গ্রাফিক্স ও ইফেক্ট",
+      "descriptionEn": "Motion graphics and VFX",
+      "dir": "apps/effectmason",
+      "extraPackages": [],
+      "id": "effectmason",
+      "name": "EffectMason",
+      "package": "effectcraft",
+      "upstream": "effectcraft"
+    },
+    {
+      "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
+      "descriptionEn": "2D animation editor",
+      "dir": "apps/animason",
+      "extraPackages": [],
+      "id": "animason",
+      "name": "AniMason",
+      "package": "anicraft",
+      "upstream": "anicraft"
+    },
+    {
+      "descriptionBn": "পেজ লেআউট ও ডিজাইন",
+      "descriptionEn": "Page layout design",
+      "dir": "apps/designmason",
+      "extraPackages": [],
+      "id": "designmason",
+      "name": "DesignMason",
+      "package": "designcraft",
+      "upstream": "designcraft"
+    },
+    {
+      "descriptionBn": "UI ডিজাইনের অ্যাপ",
+      "descriptionEn": "UI design editor",
+      "dir": "apps/uimason",
+      "extraPackages": [],
+      "id": "uimason",
+      "name": "UiMason",
+      "package": "figcraft",
+      "upstream": "figcraft"
+    },
+    {
+      "descriptionBn": "3D টেক্সচার আঁকার অ্যাপ",
+      "descriptionEn": "3D texture painting",
+      "dir": "apps/texturemason",
+      "extraPackages": [],
+      "id": "texturemason",
+      "name": "TextureMason",
+      "package": "texturecraft",
+      "upstream": "texturecraft"
+    },
+    {
+      "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল বানানোর অ্যাপ",
+      "descriptionEn": "Procedural materials",
+      "dir": "apps/materialmason",
+      "extraPackages": [],
+      "id": "materialmason",
+      "name": "MaterialMason",
+      "package": "materialcraft",
+      "upstream": "materialcraft"
+    },
+    {
+      "descriptionBn": "অডিও সম্পাদনার অ্যাপ",
+      "descriptionEn": "Audio editor",
+      "dir": "apps/soundmason",
+      "extraPackages": [],
+      "id": "soundmason",
+      "name": "SoundMason",
+      "package": "soundcraft",
+      "upstream": "soundcraft"
+    },
+    {
+      "descriptionBn": "লেখালেখির অ্যাপ",
+      "descriptionEn": "Word processor",
+      "dir": "apps/wordmason",
+      "extraPackages": [],
+      "id": "wordmason",
+      "name": "WordMason",
+      "package": "wordcraft",
+      "upstream": "wordcraft"
+    },
+    {
+      "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ",
+      "descriptionEn": "Presentations",
+      "dir": "apps/deckmason",
+      "extraPackages": [],
+      "id": "deckmason",
+      "name": "DeckMason",
+      "package": "deckcraft",
+      "upstream": "deckcraft"
+    },
+    {
+      "descriptionBn": "CAD নকশা আঁকার অ্যাপ",
+      "descriptionEn": "CAD drafting",
+      "dir": "apps/cadmason",
+      "extraPackages": [],
+      "id": "cadmason",
+      "name": "CadMason",
+      "package": "cadcraft",
+      "upstream": "cadcraft"
+    },
+    {
+      "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা",
+      "descriptionEn": "Spreadsheet",
+      "dir": "apps/gridmason",
+      "extraPackages": [],
+      "id": "gridmason",
+      "name": "GridMason",
+      "package": "gridcraft",
+      "upstream": "gridcraft"
+    },
+    {
+      "descriptionBn": "নতুন সফটওয়্যার খোঁজা ও বানানো",
+      "descriptionEn": "Software exploration and creation",
+      "dir": "apps/masonanything",
+      "extraPackages": [],
+      "id": "masonanything",
+      "name": "MasonAnything",
+      "package": "craft-anything",
+      "upstream": "craft-anything"
+    }
+  ],
+  "launcher": {
+    "descriptionBn": "Mason অ্যাপ বেছে install করার launcher",
+    "descriptionEn": "Launcher to install Mason apps",
+    "dir": "launcher",
+    "id": "launcher",
+    "name": "Mason",
+    "upstream": null,
+    "_note": "Mason's own Tauri launcher (package mason-launcher); not imported from upstream"
+  }
+}
