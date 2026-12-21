@@ -1093,7 +1093,7 @@ pub(super) fn save_file(app: &mut PhotocraftApp, suggested: &str, text: String, 
 /// Writes the bindings and sets of the dialog (or of an import) to the preferences in one
 /// `edit.keyboardShortcuts` call: the one writer of the shortcut preferences. An action's function
 /// key belongs to the action, not to a set, so the preferences' own stay whatever set was chosen.
-pub(crate) fn save_keys(app: &mut PhotoMasonApp, keymap: &Keymap, profiles: &Profiles) -> Result<Value, String> {
+pub(crate) fn save_keys(app: &mut PhotocraftApp, keymap: &Keymap, profiles: &Profiles) -> Result<Value, String> {
     let (mut set, mut alternates) = keymap_defs::overrides_to_prefs(keymap.overrides());
     let prefs = app.session.prefs();
     let is_action = |id: &String| id.starts_with(photocraft_engine::actions_cmds::PLAY_SHORTCUT_PREFIX);
@@ -1124,7 +1124,7 @@ pub(crate) fn save_keys(app: &mut PhotoMasonApp, keymap: &Keymap, profiles: &Pro
 /// Writes the Menus tab's draft to the preferences: the menus in use as the tab has always written
 /// them, and, once the Set row touched them, the saved sets and the one in use through `edit.menus`
 /// — the params slice 1 added, which check the set names, colours and hideable ids.
-fn save_menus(app: &mut PhotoMasonApp, menus: &mut MenusDraft) -> Result<Value, String> {
+fn save_menus(app: &mut PhotocraftApp, menus: &mut MenusDraft) -> Result<Value, String> {
     // Resolve file operations before committing the saved sets. The live menus still reflect
     // the user's edits, so a failed Save reopens as modified and can be retried.
     let errors = write_set_files(app, menus);
@@ -1159,7 +1159,7 @@ fn save_menus(app: &mut PhotoMasonApp, menus: &mut MenusDraft) -> Result<Value, 
 }
 
 /// Apply the queued file changes at OK, keeping the previous saved copy for failed operations.
-fn write_set_files(app: &mut PhotoMasonApp, menus: &mut MenusDraft) -> String {
+fn write_set_files(app: &mut PhotocraftApp, menus: &mut MenusDraft) -> String {
     let Some(dir) = sets_folder(app) else { return String::new() };
     let mut refused_write = Vec::new();
     // The two queues carry no order of their own, so they are resolved at OK. The writes are
@@ -1273,7 +1273,7 @@ fn write_set_files(app: &mut PhotoMasonApp, menus: &mut MenusDraft) -> String {
 /// Takes a deleted set's file away as the Delete question says: to the system's trash, where the user
 /// can put it back. Without a trash service (tests that install none) the file is removed. A file
 /// that is already gone is no failure.
-fn take_set_file(app: &mut PhotoMasonApp, path: &Path) -> Result<(), String> {
+fn take_set_file(app: &mut PhotocraftApp, path: &Path) -> Result<(), String> {
     if !path.exists() {
         return Ok(());
     }
@@ -1288,26 +1288,26 @@ fn take_set_file(app: &mut PhotoMasonApp, path: &Path) -> Result<(), String> {
 /// app has no settings folder at all — the web build, whose `Services` holds no store, and tests that
 /// open the dialog without one. Without it the row keeps its sets in the preferences only.
 #[cfg(target_arch = "wasm32")]
-fn sets_folder(_: &PhotoMasonApp) -> Option<std::path::PathBuf> {
+fn sets_folder(_: &PhotocraftApp) -> Option<std::path::PathBuf> {
     None
 }
 
 /// The same on the desktop: the folder of the opened settings store, `menu_sets::SETS_DIR` inside it.
 #[cfg(not(target_arch = "wasm32"))]
-fn sets_folder(app: &PhotoMasonApp) -> Option<std::path::PathBuf> {
+fn sets_folder(app: &PhotocraftApp) -> Option<std::path::PathBuf> {
     app.services.settings.as_ref().and_then(|(store, _)| store.dir()).map(menu_sets::folder)
 }
 
 /// A Menus-tab set line for the app's status line. The framework draws its in-dialog bars only on its
 /// own tab, so the Menus tab's set problems are said there, as slice 2 established.
-fn set_line(app: &mut PhotoMasonApp, subject: &str, error: &str) {
+fn set_line(app: &mut PhotocraftApp, subject: &str, error: &str) {
     app.ui.status = crate::i18n::fmt(subject, &[("error", error)]);
     app.ui.status_error = true;
 }
 
 /// The same line for several set problems at once: the first one in full, and how many more there
 /// were. One problem is said as before; none at all says nothing.
-fn set_lines(app: &mut PhotoMasonApp, subject: &str, errors: &[String]) {
+fn set_lines(app: &mut PhotocraftApp, subject: &str, errors: &[String]) {
     if let Some(said) = set_lines_text(subject, errors) {
         app.ui.status = said;
         app.ui.status_error = true;
@@ -1325,7 +1325,7 @@ fn set_lines_text(subject: &str, errors: &[String]) -> Option<String> {
 /// menu-sets folder when the app has one, so the dialog starts there as measured (#14450). The
 /// extension is part of the name: `ask_set_name` takes the stem, so only `.MNU` is stripped and a
 /// dotted set name (`Web.v2 Copy`) keeps its dots.
-fn suggested_set_file(app: &PhotoMasonApp, draft: &MenusDraft) -> String {
+fn suggested_set_file(app: &PhotocraftApp, draft: &MenusDraft) -> String {
     let name = draft.copy_name();
     match sets_folder(app) {
         Some(dir) => dir.join(&name).to_string_lossy().into_owned(),
@@ -1339,7 +1339,7 @@ fn suggested_set_file(app: &PhotoMasonApp, draft: &MenusDraft) -> String {
 /// file's name without its extension names the set, and the file itself is written there: a saved set
 /// lives as a `.mnu` file, so a set the dialog answered with is stored with the preferences and in
 /// that file (#14450).
-fn ask_set_name(app: &mut PhotoMasonApp, state: &mut DialogState, suggested: &str, session: u64) {
+fn ask_set_name(app: &mut PhotocraftApp, state: &mut DialogState, suggested: &str, session: u64) {
     let asked = app.pick_save(suggested, move |app, path| {
         let stem = Path::new(&path).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
         // The engine's own name rules: a name it would refuse (empty, overlong, the built-in one)
@@ -1422,7 +1422,7 @@ fn ask_switch_set(app: &mut PhotocraftApp, target: &str, session: u64) {
 /// The Delete question for the set `name` (#14450): the measured text naming the set, [Yes] [No].
 /// Yes removes the set, No (and Escape, and the close action) keeps it. The reference shows no
 /// "Don't show again" box here, so this question has none.
-fn ask_delete_set(app: &mut PhotoMasonApp, name: &str) {
+fn ask_delete_set(app: &mut PhotocraftApp, name: &str) {
     let message = crate::i18n::fmt(tl!(DELETE_ASK), &[("name", name)]);
     let prompt = StandardPrompt::custom(message)
         .title(tl!(BOX_TITLE).to_owned())
@@ -1437,7 +1437,7 @@ fn ask_delete_set(app: &mut PhotoMasonApp, name: &str) {
 /// keeps set and edits; a ticked "Don't show again" goes to the dialog preferences. The Delete
 /// question: Yes removes the set it named, anything else keeps it. `false` for another family's
 /// answer.
-pub(crate) fn answer(app: &mut PhotoMasonApp, _ctx: &egui::Context, answer: &mut PromptAnswer) -> bool {
+pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut PromptAnswer) -> bool {
     if let Some(SetSwitch { target, session: asked }) = answer.take_tag::<SetSwitch>() {
         let (choice, skip) = (answer.choice, answer.skip);
         // The dialog can have closed while the box waited (its Cancel, `ui.dialog.cancel`): the
@@ -1571,7 +1571,7 @@ pub(crate) struct MenusLists<'r> {
 /// with its own rows (not the dock's Float, Close and Move Panel To), the panel's name as its title, each item's id
 /// `panel:<panel>/<command>` ([`MenuCustomization::panel_item_id`]). A row of a flyout submenu is listed under the
 /// panel as "Submenu › Item": the ids of submenus are the application menus'.
-pub(crate) fn panel_menu_rows(app: &PhotoMasonApp, ctx: &egui::Context) -> Vec<Row> {
+pub(crate) fn panel_menu_rows(app: &PhotocraftApp, ctx: &egui::Context) -> Vec<Row> {
     use craft::ui::menu::PanelRow;
     /// The label of the command-less submenu row keyed `part` among `rows` (built in English), at any depth.
     fn keyed_submenu_label(rows: &[PanelRow], part: &str) -> Option<String> {
@@ -1960,7 +1960,7 @@ fn menu_color_swatch(c: &str) -> Option<[u8; 3]> {
 /// Test hook: adds `binding` to `command` in the open dialog's draft keymap, as the dialog's own edit does.
 #[cfg(test)]
 pub(crate) fn assign(
-    app: &mut PhotoMasonApp,
+    app: &mut PhotocraftApp,
     command: &CommandRef,
     binding: craft::keymap::Binding,
     policy: craft::keymap::Policy,
@@ -1973,7 +1973,7 @@ pub(crate) fn assign(
 /// key in the dialog does.
 #[cfg(test)]
 pub(crate) fn rebind(
-    app: &mut PhotoMasonApp,
+    app: &mut PhotocraftApp,
     command: &CommandRef,
     binding: craft::keymap::Binding,
     policy: craft::keymap::Policy,
@@ -1985,7 +1985,7 @@ pub(crate) fn rebind(
 /// Test hook: sets a dialog field, as the user editing it would: `area` picks the Shortcuts For
 /// category, `search` types in the search field.
 #[cfg(test)]
-pub(crate) fn set_field(app: &mut PhotoMasonApp, ctx: &egui::Context, field: &str, value: serde_json::Value) -> Result<(), String> {
+pub(crate) fn set_field(app: &mut PhotocraftApp, ctx: &egui::Context, field: &str, value: serde_json::Value) -> Result<(), String> {
     let Some(mut session) = app.prefs_rt.shortcuts.take() else { return Err("the dialog is closed".to_owned()) };
     let options = options(app.prefs_rt.apply_to_all_commands, &session.keymap);
     let builtins = builtins();
@@ -2000,13 +2000,13 @@ pub(crate) fn set_field(app: &mut PhotoMasonApp, ctx: &egui::Context, field: &st
 
 /// Test hook: picks the Shortcuts For category `key`, as the dropdown does.
 #[cfg(test)]
-pub(crate) fn set_area(app: &mut PhotoMasonApp, ctx: &egui::Context, key: &str) -> Result<(), String> {
+pub(crate) fn set_area(app: &mut PhotocraftApp, ctx: &egui::Context, key: &str) -> Result<(), String> {
     set_field(app, ctx, "area", json!(key))
 }
 
 /// Test hook: types `text` in the dialog's search field.
 #[cfg(test)]
-pub(crate) fn search(app: &mut PhotoMasonApp, ctx: &egui::Context, text: &str) -> Result<(), String> {
+pub(crate) fn search(app: &mut PhotocraftApp, ctx: &egui::Context, text: &str) -> Result<(), String> {
     set_field(app, ctx, "search", json!(text))
 }
 
