@@ -429,11 +429,11 @@ fn command_ids_and_undo_phrases_come_from_pdfcraft_s_own_rows() {
 #[test]
 fn language_persists_and_invalid_input_keeps_current_language() {
     let ctx = egui::Context::default();
-    let mut app = crate::PdfMasonApp::for_unit_tests();
+    let mut app = crate::PdfCraftApp::for_unit_tests();
     assert_eq!(app.language, AUTO);
     assert!(app.set_option(&ctx, "language", "xx").is_err());
     // Settings written before the system-locale default (no key) follow the system.
-    let mut legacy = crate::PdfMasonApp::for_unit_tests();
+    let mut legacy = crate::PdfCraftApp::for_unit_tests();
     legacy.apply_settings(&crate::settings::import_json("{}").0);
     assert_eq!(legacy.language, AUTO);
     needs_catalogs!();
@@ -441,7 +441,7 @@ fn language_persists_and_invalid_input_keeps_current_language() {
     assert_eq!(app.language, "ja");
     assert!(app.set_option(&ctx, "language", "xx").is_err());
     assert_eq!(app.language, "ja");
-    let mut restored = crate::PdfMasonApp::for_unit_tests();
+    let mut restored = crate::PdfCraftApp::for_unit_tests();
     restored.apply_settings(&app.settings_snapshot());
     assert_eq!(restored.language, "ja");
     restored.apply_settings(&crate::settings::import_json(r#"{"language":"xx"}"#).0);
@@ -530,10 +530,10 @@ fn hebrew_is_registered_and_persists() {
     let rtl: Vec<&str> = Lang::all().filter(|l| l.rtl()).map(|l| l.code()).collect();
     assert_eq!(rtl, ["he", "ar", "ckb", "fa"]);
     let ctx = egui::Context::default();
-    let mut app = crate::PdfMasonApp::for_unit_tests();
+    let mut app = crate::PdfCraftApp::for_unit_tests();
     app.set_option(&ctx, "language", "HE").unwrap();
     assert_eq!(app.language, "he");
-    let mut restored = crate::PdfMasonApp::for_unit_tests();
+    let mut restored = crate::PdfCraftApp::for_unit_tests();
     restored.apply_settings(&app.settings_snapshot());
     assert_eq!(restored.language, "he");
     assert_eq!(trn(he, 1, "Delete {n} field", "Delete {n} fields"), "מחיקת שדה 1");
@@ -577,7 +577,7 @@ fn arabic_catalog_stays_logical() {
     needs_catalogs!();
     let ar = arabic();
     assert_eq!(tr(ar, "Save as…"), "حفظ باسم…");
-    assert_eq!(tr(ar, "About PdfCraft"), "حول PdfCraft");
+    assert_eq!(tr(ar, "About PdfMason"), "حول PdfMason");
     assert_eq!(tr(ar, "Name:"), "الاسم:");
     assert_eq!(tr(ar, "Issued by: "), "صادرة عن: ");
     // Placeholders survive in their logical positions.
@@ -623,7 +623,7 @@ fn unused_id_rows() -> String {
                 continue;
             }
             let Some(command) = pdfcraft_engine::commands::command(&id) else {
-                out.push(format!("{}: @id {id:?} names a command PdfCraft doesn't have", lang.code()));
+                out.push(format!("{}: @id {id:?} names a command PdfMason doesn't have", lang.code()));
                 continue;
             };
             if !same_shape(&translation, command.label) {

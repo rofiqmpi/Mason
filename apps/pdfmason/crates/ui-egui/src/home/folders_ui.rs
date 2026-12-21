@@ -227,7 +227,7 @@ fn cloud_drive(folder: &str) -> String {
     if account.is_empty() { provider.to_string() } else { format!("{provider} · {account}") }
 }
 
-impl PdfMasonApp {
+impl PdfCraftApp {
     /// File ▸ Pin folder to Home…: choose a folder whose newest PDFs Home lists.
     pub fn pin_folder_dialog(&mut self) {
         #[cfg(not(target_arch = "wasm32"))]
@@ -352,7 +352,7 @@ impl PdfMasonApp {
 /// A running scan requests its own repaint on completion. An unfocused window schedules no
 /// wake-up, so it never keeps a sleeping disk or synced folder busy; regaining focus repaints
 /// and lists again when due.
-impl PdfMasonApp {
+impl PdfCraftApp {
     pub fn schedule_pinned_rescan(&self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         if !self.pinned.folders.is_empty()
