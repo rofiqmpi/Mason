@@ -1,0 +1,18 @@
+# Rust build output (per app + launcher) — never commit
+target/
+**/target/
+
+# Local packaging output from CI scripts
+dist/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+
+
+
+
+
+
