@@ -42,6 +42,16 @@ def main() -> int:
     with open(args.registry, encoding="utf-8") as f:
         apps = json.load(f)["apps"]
 
+    # Fail here, clearly, rather than emitting an empty package that
+    # breaks the Windows build step. extraPackages is always a list.
+    for a in apps:
+        if not a.get("package"):
+            print(f"apps.json: {a.get('id')} has empty package",
+                  file=sys.stderr)
+            return 1
+        if not isinstance(a.get("extraPackages"), list):
+            a["extraPackages"] = []
+
     if args.app == "all":
         selected = apps
     elif args.app:
