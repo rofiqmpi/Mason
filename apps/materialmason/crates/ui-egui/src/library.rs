@@ -486,7 +486,7 @@ fn filter_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
         Divider::horizontal().show(ui);
         let missing = app.ui.library_show_missing;
-        if MenuItem::new(tr("Show nodes not in MaterialCraft yet")).check(missing).show(ui).ran {
+        if MenuItem::new(tr("Show nodes not in MaterialMason yet")).check(missing).show(ui).ran {
             app.ui.library_show_missing = !missing;
         }
         let other = app.ui.library_show_other;
@@ -1106,7 +1106,7 @@ fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &Arc<Vec<LibraryEntry
                         BadgeSlot::EndTop,
                         BadgeKind::Glyph(IconId::new("clock")),
                         Tone::Neutral,
-                        Some(tr("Not in MaterialCraft yet").into()),
+                        Some(tr("Not in MaterialMason yet").into()),
                     ));
                 }
 

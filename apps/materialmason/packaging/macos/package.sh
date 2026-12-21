@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/materialcraft-<version>-macos-<arch>.dmg          MaterialCraft.app on a drag-to-Applications DMG
+#   $DIST/materialcraft-<version>-macos-<arch>.dmg          MaterialMason.app on a drag-to-Applications DMG
 #                                                           (the CLI inside too: Contents/MacOS/materialcraft-cli)
 #   $DIST/materialcraft-cli-<version>-macos-<arch>.zip      the headless CLI
 #
@@ -40,7 +40,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/MaterialCraft.app"
+APP="$WORK/MaterialMason.app"
 DMG="$DIST/materialcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/materialcraft-cli-$VERSION-macos-$ARCH.zip"
 
@@ -53,7 +53,7 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> MaterialCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> MaterialMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -112,15 +112,15 @@ notarize() {
   fi
 }
 
-# ---- MaterialCraft.app ----------------------------------------------------------------------------
+# ---- MaterialMason.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/materialcraft" "$APP/Contents/MacOS/MaterialCraft"
-# The CLI too, beside the app's executable: the ArtCraft Launcher finds `materialcraft-cli` next to it
+cp "$WORK/bin/materialcraft" "$APP/Contents/MacOS/MaterialMason"
+# The CLI too, beside the app's executable: the Mason Launcher finds `materialcraft-cli` next to it
 # and registers `materialcraft-cli mcp` for agents, which starts the app beside it when it is closed.
 cp "$WORK/bin/materialcraft-cli" "$APP/Contents/MacOS/materialcraft-cli"
-cp "$ROOT/assets/app-icon/materialcraft.icns" "$APP/Contents/Resources/MaterialCraft.icns"
+cp "$ROOT/assets/app-icon/materialcraft.icns" "$APP/Contents/Resources/MaterialMason.icns"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${MATERIALCRAFT_BUILD_SHA:-unknown}/g" \
   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
@@ -133,13 +133,13 @@ copy_docs "$APP/Contents/Resources"
 # The bundled CLI is nested executable code, signed as the standalone CLI is (its own identifier,
 # hardened runtime), before the app's executable and the bundle are sealed.
 sign --options runtime --identifier ai.storyteller.materialcraft-cli "$APP/Contents/MacOS/materialcraft-cli"
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/MaterialCraft"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/MaterialMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/MaterialCraft-notarize.zip"
-  notarize "$WORK/MaterialCraft-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/MaterialMason-notarize.zip"
+  notarize "$WORK/MaterialMason-notarize.zip"
   xcrun stapler staple "$APP"
   xcrun stapler validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -149,12 +149,12 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/MaterialCraft.app"
+ditto "$APP" "$STAGE/MaterialMason.app"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG" "$WORK/raw.dmg"
 # makehybrid + convert builds the image without attaching a device, unlike `create -srcfolder`,
 # which is flaky on CI runners ("Resource busy") and hangs in sandboxed sessions.
-hdiutil makehybrid -hfs -hfs-volume-name "MaterialCraft $VERSION" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
+hdiutil makehybrid -hfs -hfs-volume-name "MaterialMason $VERSION" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
 hdiutil convert "$WORK/raw.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 rm -f "$WORK/raw.dmg"
 sign "$DMG"

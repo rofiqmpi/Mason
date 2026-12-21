@@ -64,7 +64,7 @@ pub(crate) const EXPLORER_RESOURCE: &[Row] = &[it(RESOURCE, "Add to graph", "gra
 /// Linking keeps a resource outside the package; MaterialCraft only embeds resources so far
 pub(crate) const EXPLORER_LINK: &[Row] =
     &[sub(PACKAGE, "Link", "Bitmap", EXPLORER_UNAVAILABLE, None), sub(PACKAGE, "Link", "Vector graphics", EXPLORER_UNAVAILABLE, None)];
-pub(crate) const EXPLORER_SEND_TO: &[Row] = &[sub(PACKAGE, "Send to", "TextureCraft", "file.sendToTextureCraft", None)];
+pub(crate) const EXPLORER_SEND_TO: &[Row] = &[sub(PACKAGE, "Send to", "TextureMason", "file.sendToTextureMason", None)];
 /// Explorer actions that wrap engine commands or the operating system: computing every output,
 /// showing the package file and opening the packages it depends on
 pub(crate) const EXPLORER_COMPUTE: &str = "ui.explorer.computeOutputs";
@@ -143,7 +143,7 @@ pub const CATALOG: &[Row] = &[
     it("File", "Import vector graphics...", "file.importVector", None),
     it("File", "Export outputs...", "ui.export", Some("Ctrl+B")),
     it("File", "Export material...", "file.exportMaterial", None),
-    it("File", "Send to TextureCraft", "file.sendToTextureCraft", None),
+    it("File", "Send to TextureMason", "file.sendToTextureMason", None),
     sep("File"),
     it("File", "Reload resources", "ui.reloadResources", None),
     sep("File"),
@@ -205,14 +205,14 @@ pub const CATALOG: &[Row] = &[
     it("Help", "Troubleshooting...", "ui.help.troubleshooting", None),
     sep("Help"),
     it("Help", "All Craft apps...", "ui.help.apps", None),
-    it("Help", "ArtCraft website...", "ui.help.website", None),
+    it("Help", "Mason website...", "ui.help.website", None),
     sep("Help"),
     it("Help", "Home screen...", "ui.home", None),
     it("Help", "What's new...", "ui.help.news", None),
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for updates...", "ui.help.checkForUpdates", None),
-    it("Help", "About MaterialCraft...", "ui.about", None),
+    it("Help", "About MaterialMason...", "ui.about", None),
 ];
 
 fn is_ui(id: &str) -> bool {

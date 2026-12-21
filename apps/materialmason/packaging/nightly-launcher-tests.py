@@ -116,7 +116,7 @@ class Launcher(unittest.TestCase):
                 # A version query is asked in the Launcher's own form, so the GUI answers first.
                 for flag in ("--version", "-V"):
                     self.assertEqual(self.recording(installed, flag, env=env), [*tokens, "--version"])
-                # The ArtCraft Launcher names its own profile and per-install root: passed unchanged.
+                # The Mason Launcher names its own profile and per-install root: passed unchanged.
                 launcher_argv = ["--launch-profile", "nightly-v1", "--profile-root", str(self.root / "launcher root"), "--", "graph.mcraft"]
                 self.assertEqual(self.recording(installed, *launcher_argv, env=env), launcher_argv)
 
@@ -140,7 +140,7 @@ class Launcher(unittest.TestCase):
         apprun = (LINUX / "AppRun").read_text(encoding="utf-8")
         self.assertIn(f"DESK_ID={STABLE_DESK_ID}\n", apprun)
         nightly = apprun.replace(f"DESK_ID={STABLE_DESK_ID}\n", f"DESK_ID={NIGHTLY_DESK_ID}\n")
-        appdir = self.root / "MaterialCraft.AppDir"
+        appdir = self.root / "MaterialMason.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
         shutil.copy(self.real, appdir / "usr/bin" / "materialcraft")
         (appdir / "AppRun").write_text(nightly, encoding="utf-8")
@@ -149,7 +149,7 @@ class Launcher(unittest.TestCase):
         self.assert_starts_the_profile(appdir / "AppRun", {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_stable_apprun_still_starts_plainly(self):
-        appdir = self.root / "MaterialCraft.AppDir"
+        appdir = self.root / "MaterialMason.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
         shutil.copy(self.real, appdir / "usr/bin" / "materialcraft")
         shutil.copy(LINUX / "AppRun", appdir / "AppRun")

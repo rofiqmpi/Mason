@@ -1,10 +1,10 @@
 # Windows installation
 
 When you run the MSI directly, it defaults to **Only for me**. It installs under
-`%LOCALAPPDATA%\Programs\ArtCraft\MaterialCraft` without requiring administrator permission.
-Choose **Everyone** to install under `Program Files\ArtCraft\MaterialCraft` with elevation.
+`%LOCALAPPDATA%\Programs\Mason\MaterialMason` without requiring administrator permission.
+Choose **Everyone** to install under `Program Files\Mason\MaterialMason` with elevation.
 The x86 installer uses the 32-bit Program Files folder on 64-bit Windows. A fresh
-ArtCraft Launcher installation defaults to **Everyone** and requests elevation.
+Mason Launcher installation defaults to **Everyone** and requests elevation.
 Issue #391 is addressed for direct and explicitly requested per-user MSI installs.
 
 For a silent per-user install, pass `ALLUSERS=2 MSIINSTALLPERUSER=1` to `msiexec`.
@@ -21,8 +21,8 @@ copy in a different Windows account is outside the installer’s search.
 An in-app update uses the shared Craft updater. A machine-wide copy updates in its current
 scope. An eligible per-user copy can move to a machine-wide installation, with a per-user
 reinstall attempted if the move fails. The default per-user folder moves under
-`Program Files\ArtCraft`. A custom folder inside the user profile keeps per-user scope.
-The MSI and updater use the same scope policy as [PhotoCraft v0.24.6][reference].
+`Program Files\Mason`. A custom folder inside the user profile keeps per-user scope.
+The MSI and updater use the same scope policy as [PhotoMason v0.24.6][reference].
 
 Start Menu and `.mcraft` registration follow the selected context. Uninstall removes
 program files and registrations and leaves user data in place.

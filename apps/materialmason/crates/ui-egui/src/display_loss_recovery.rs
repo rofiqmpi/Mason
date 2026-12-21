@@ -84,13 +84,13 @@ impl MaterialCraftApp {
             && let Some(notify) = self.display_loss.notify.take()
         {
             use crate::i18n::{tr, trf};
-            let mut message = tr("MaterialCraft lost its graphics device and will close.").to_owned();
+            let mut message = tr("MaterialMason lost its graphics device and will close.").to_owned();
             if saved > 0 {
                 message.push_str("\n\n");
                 message.push_str(&trf("Open the recovered .mcraft files in the subfolders of {folder}", &[("folder", &root.display())]));
             } else if failed > 0 {
                 message.push_str("\n\n");
-                message.push_str(&trf("MaterialCraft tried to save recovery copies in {folder}.", &[("folder", &root.display())]));
+                message.push_str(&trf("MaterialMason tried to save recovery copies in {folder}.", &[("folder", &root.display())]));
             }
             if failed > 0 {
                 message.push_str("\n\n");

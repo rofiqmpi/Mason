@@ -247,7 +247,7 @@ const AGENT_FILE_METHODS: [&str; 5] = ["package.open", "package.save", "bitmap.i
 
 /// Menu items that write a package's own file, or hand it to another program, without asking where.
 #[cfg(not(target_arch = "wasm32"))]
-const WRITES_OWN_FILE: [&str; 3] = ["file.save", "file.saveAll", "file.sendToTextureCraft"];
+const WRITES_OWN_FILE: [&str; 3] = ["file.save", "file.saveAll", "file.sendToTextureMason"];
 
 /// UI state that names files and folders on this computer (the recent list, the Export window's
 /// destinations): an agent's `ui.set` may not change it.

@@ -7,11 +7,11 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>MaterialCraft</string>
+  <string>MaterialMason</string>
   <key>CFBundleName</key>
-  <string>MaterialCraft</string>
+  <string>MaterialMason</string>
   <key>CFBundleExecutable</key>
-  <string>MaterialCraft</string>
+  <string>MaterialMason</string>
   <key>CFBundleIdentifier</key>
   <string>ai.storyteller.materialcraft</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -24,12 +24,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>MaterialCraftVersion</key>
+  <key>MaterialMasonVersion</key>
   <string>@VERSION@</string>
-  <key>MaterialCraftBuildCommit</key>
+  <key>MaterialMasonBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>MaterialCraft</string>
+  <string>MaterialMason</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. Big Sur is the first release on
@@ -43,23 +43,23 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the MaterialCraft contributors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the MaterialMason contributors. MIT OR Apache-2.0.</string>
 
-  <!-- MaterialCraft's own package format (a zip container). -->
+  <!-- MaterialMason's own package format (a zip container). -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>ai.storyteller.materialcraft.package</string>
       <key>UTTypeDescription</key>
-      <string>MaterialCraft Package</string>
+      <string>MaterialMason Package</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>MaterialCraft</string>
+      <string>MaterialMason</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -74,13 +74,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>MaterialCraft Package</string>
+      <string>MaterialMason Package</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>MaterialCraft</string>
+      <string>MaterialMason</string>
       <key>LSItemContentTypes</key>
       <array><string>ai.storyteller.materialcraft.package</string></array>
     </dict>

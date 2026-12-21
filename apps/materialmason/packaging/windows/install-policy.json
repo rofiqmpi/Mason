@@ -1,7 +1,7 @@
 {
   "id": "materialcraft",
-  "name": "MaterialCraft",
-  "upgradeCode": "89DE105E-B6C8-4261-ADBE-25BCFA3A0C91",
+  "name": "MaterialMason",
+  "upgradeCode": "F1D3E171-C7F9-5185-96CA-C67D77756EA6",
   "sources": [
     "materialcraft.wxs"
   ],
@@ -19,13 +19,13 @@
       "-1",
       "Software\\Classes\\Applications\\materialcraft.exe",
       "FriendlyAppName",
-      "MaterialCraft"
+      "MaterialMason"
     ],
     [
       "-1",
       "Software\\Classes\\Applications\\materialcraft.exe\\shell\\open\\command",
       "",
-      "\"[#MaterialCraftExe]\" \"%1\""
+      "\"[#MaterialMasonExe]\" \"%1\""
     ],
     [
       "-1",
@@ -37,11 +37,11 @@
       "-1",
       "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\materialcraft.exe",
       "",
-      "[#MaterialCraftExe]"
+      "[#MaterialMasonExe]"
     ],
     [
       "-1",
-      "Software\\MaterialCraft",
+      "Software\\MaterialMason",
       "InstallDir",
       "[INSTALLFOLDER]"
     ]

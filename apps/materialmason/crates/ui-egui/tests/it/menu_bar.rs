@@ -36,7 +36,7 @@ fn choose(harness: &mut Harness<'static, MaterialCraftApp>, menu: &str, item: &s
 fn about_lists_the_contributor_missing_from_the_empty_credits() {
     let mut harness = harness();
 
-    choose(&mut harness, "Help", "About MaterialCraft");
+    choose(&mut harness, "Help", "About MaterialMason");
     harness.get_by_label("Contributors").click();
     harness.run_steps(4);
 

@@ -20,8 +20,8 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with_env(env: &impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "MaterialCraft",
-        stable_dir_names: &["materialcraft", "MaterialCraft"],
+        display_name: "MaterialMason",
+        stable_dir_names: &["materialcraft", "MaterialMason"],
         stable_package_id: "ai.storyteller.materialcraft",
         nightly_package_id: "ai.storyteller.materialcraft.nightly",
         profile_root_env: None,
@@ -47,13 +47,13 @@ fn add_windows_install_roots(roots: &mut Vec<PathBuf>, env: &impl Fn(&str) -> Op
     // Keep the legacy machine folder fenced when it is still in use
     for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
         if let Some(program_files) = non_empty_abs(env, key) {
-            roots.push(program_files.join("MaterialCraft"));
-            roots.push(program_files.join("ArtCraft").join("MaterialCraft"));
+            roots.push(program_files.join("MaterialMason"));
+            roots.push(program_files.join("Mason").join("MaterialMason"));
         }
     }
 
     if let Some(local_app_data) = non_empty_abs(env, "LOCALAPPDATA") {
-        roots.push(local_app_data.join("Programs").join("ArtCraft").join("MaterialCraft"));
+        roots.push(local_app_data.join("Programs").join("Mason").join("MaterialMason"));
     }
 }
 
@@ -62,7 +62,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
     // Stable Documents/MaterialCraft holds autosaves and exported documents
     if let Some(home) = non_empty_abs(env, "USERPROFILE").or_else(|| non_empty_abs(env, "HOME")) {
-        roots.push(home.join("Documents").join("MaterialCraft"));
+        roots.push(home.join("Documents").join("MaterialMason"));
     }
 
     #[cfg(target_os = "windows")]
@@ -84,9 +84,9 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.materialcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.materialcraft.savedState"));
-            roots.push(home.join("Applications/MaterialCraft.app"));
+            roots.push(home.join("Applications/MaterialMason.app"));
         }
-        roots.push(PathBuf::from("/Applications/MaterialCraft.app"));
+        roots.push(PathBuf::from("/Applications/MaterialMason.app"));
     }
 
     roots

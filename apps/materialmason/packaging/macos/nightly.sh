@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/materialcraft-<version>-macos-$ARCH-nightly.zip   MaterialCraft Nightly.app, unsigned
+#   $DIST/materialcraft-<version>-macos-$ARCH-nightly.zip   MaterialMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -37,8 +37,8 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/MaterialCraft"
-chmod 755 "$APP/Contents/MacOS/MaterialCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/MaterialMason"
+chmod 755 "$APP/Contents/MacOS/MaterialMason"
 cp "$ROOT/assets/app-icon/materialcraft-nightly.icns" "$APP/Contents/Resources/materialcraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

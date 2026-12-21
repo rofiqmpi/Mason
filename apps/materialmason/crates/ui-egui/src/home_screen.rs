@@ -55,7 +55,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
             // Home starts with the newest packages and does not save these choices
             let (mut view, mut sort) = (RecentView::List, RecentSort::Opened);
             StartScreen::new(Bind::bound(&mut view), Bind::bound(&mut sort), &recent)
-                .home_layout(tr("Welcome to MaterialCraft"), &footer_links)
+                .home_layout(tr("Welcome to MaterialMason"), &footer_links)
                 .layout(StartLayout::Greeting)
                 .new_label(tr("New graph..."))
                 .open_label(tr("Open package..."))

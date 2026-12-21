@@ -41,12 +41,12 @@ fn version() -> String {
     let short = BUILD_SHA.get(..7).unwrap_or(BUILD_SHA);
     // A Nightly answers with its exact feed identity and channel, as the Launcher expects.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
-        return format!("MaterialCraft {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
+        return format!("MaterialMason {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
     }
     match (short.is_empty(), date.is_empty()) {
-        (true, true) => format!("MaterialCraft {BUILT_VERSION}"),
-        (true, false) => format!("MaterialCraft {BUILT_VERSION} ({date})"),
-        _ => format!("MaterialCraft {BUILT_VERSION} ({short} {date})"),
+        (true, true) => format!("MaterialMason {BUILT_VERSION}"),
+        (true, false) => format!("MaterialMason {BUILT_VERSION} ({date})"),
+        _ => format!("MaterialMason {BUILT_VERSION} ({short} {date})"),
     }
 }
 
@@ -93,7 +93,7 @@ fn parse_args(argv: &[std::ffi::OsString]) -> Result<Option<Args>, String> {
         }
     }
     if launch_profile::current().is_nightly() && args.control.is_some() {
-        return Err("MaterialCraft Nightly does not open the automation control server".into());
+        return Err("MaterialMason Nightly does not open the automation control server".into());
     }
     Ok(Some(args))
 }
@@ -163,18 +163,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("MaterialCraft launch profile: {error}");
+    eprintln!("MaterialMason launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("MaterialCraft launch profile: {error}");
+            eprintln!("MaterialMason launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("MaterialCraft Nightly")
+            .set_title("MaterialMason Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -278,7 +278,7 @@ fn agents(ctx: &egui::Context, dir: Option<std::path::PathBuf>, control: Option<
     let save_dir = dir.clone();
     let save: materialcraft_ui_egui::agents::SaveFn = Box::new(move |settings| match &save_dir {
         Some(dir) => write_settings(dir, settings),
-        None => Err("MaterialCraft has no settings folder, so the agent settings can't be saved".into()),
+        None => Err("MaterialMason has no settings folder, so the agent settings can't be saved".into()),
     });
     let agents = materialcraft_ui_egui::agents::Agents::new(dir, version(), switch, settings, save);
     match control {
@@ -412,16 +412,16 @@ fn main() {
             }
             if previous_nightly_unclean || session_health_warning {
                 let message = if previous_nightly_unclean {
-                    "The previous MaterialCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+                    "The previous MaterialMason Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
                 } else {
-                    "MaterialCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
+                    "MaterialMason Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
                 };
                 app.toast(message, false);
                 exit_notice.store(previous_nightly_unclean, std::sync::atomic::Ordering::Relaxed);
             }
 
             Ok(Box::new(app.with_display_loss_recovery(|message| {
-                let _ = rfd::MessageDialog::new().set_title("MaterialCraft").set_description(message).set_level(rfd::MessageLevel::Error).show();
+                let _ = rfd::MessageDialog::new().set_title("MaterialMason").set_description(message).set_level(rfd::MessageLevel::Error).show();
             })))
         }),
     );
@@ -442,7 +442,7 @@ mod tests {
     #[test]
     fn mac_bundles_keep_their_own_icon_and_standalone_runs_leave_a_margin() {
         use std::path::Path;
-        let bundled = Path::new("/Applications/MaterialCraft Nightly.app/Contents/MacOS/materialcraft");
+        let bundled = Path::new("/Applications/MaterialMason Nightly.app/Contents/MacOS/materialcraft");
         let standalone = Path::new("target/release/materialcraft");
 
         for nightly in [false, true] {

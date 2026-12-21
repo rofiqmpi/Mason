@@ -48,8 +48,8 @@ fn failed_profile_preparation_does_not_start_with_stable() {
 fn materialcraft_profile_spec_preserves_fencing_configuration() {
     let spec = spec();
     assert_eq!(spec.app_id, "materialcraft");
-    assert_eq!(spec.display_name, "MaterialCraft");
-    assert_eq!(spec.stable_dir_names, &["materialcraft", "MaterialCraft"]);
+    assert_eq!(spec.display_name, "MaterialMason");
+    assert_eq!(spec.stable_dir_names, &["materialcraft", "MaterialMason"]);
     assert_eq!(spec.stable_package_id, "ai.storyteller.materialcraft");
     assert_eq!(spec.nightly_package_id, "ai.storyteller.materialcraft.nightly");
     assert_eq!(spec.profile_root_env, None);
@@ -70,7 +70,7 @@ fn extra_forbidden_roots_include_documents_and_platform_boundaries() {
         env.insert("ProgramFiles".into(), fixture.path().join("ProgramFiles").into_os_string());
     }
     let spec = spec_with_env(&|key| env.get(key).cloned());
-    assert!(spec.extra_forbidden_roots.contains(&home.join("Documents").join("MaterialCraft")));
+    assert!(spec.extra_forbidden_roots.contains(&home.join("Documents").join("MaterialMason")));
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/materialcraft")));
@@ -82,12 +82,12 @@ fn extra_forbidden_roots_include_documents_and_platform_boundaries() {
     {
         assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/ai.storyteller.materialcraft.plist")));
         assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/ai.storyteller.materialcraft.savedState")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MaterialCraft.app")));
-        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/MaterialCraft.app")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MaterialMason.app")));
+        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/MaterialMason.app")));
     }
     #[cfg(target_os = "windows")]
     {
-        assert!(spec.extra_forbidden_roots.contains(&fixture.path().join("ProgramFiles").join("MaterialCraft")));
+        assert!(spec.extra_forbidden_roots.contains(&fixture.path().join("ProgramFiles").join("MaterialMason")));
     }
 }
 
@@ -127,7 +127,7 @@ fn nightly_profile_creates_reopens_and_enforces_folder_only_entries() {
 #[test]
 fn stable_documents_and_extra_forbidden_roots_are_fenced() {
     let fixture = Fixture::new();
-    let documents = fixture.path().join("home/Documents/MaterialCraft");
+    let documents = fixture.path().join("home/Documents/MaterialMason");
     std::fs::create_dir_all(documents.join("autosave")).unwrap();
     std::fs::write(documents.join("autosave/1.mcraft"), b"stable autosave bytes").unwrap();
 
@@ -174,9 +174,9 @@ fn nightly_refuses_stable_windows_install_folders() {
     };
 
     let machine_bases = [program_files_64, program_files_native, program_files_32];
-    let legacy_roots = machine_bases.iter().map(|base| base.join("MaterialCraft"));
-    let suite_roots = machine_bases.iter().map(|base| base.join("ArtCraft").join("MaterialCraft"));
-    let user_root = local_app_data.join("Programs").join("ArtCraft").join("MaterialCraft");
+    let legacy_roots = machine_bases.iter().map(|base| base.join("MaterialMason"));
+    let suite_roots = machine_bases.iter().map(|base| base.join("Mason").join("MaterialMason"));
+    let user_root = local_app_data.join("Programs").join("Mason").join("MaterialMason");
     let mut admitted_paths = Vec::new();
 
     for stable_root in legacy_roots.chain(suite_roots).chain([user_root]) {

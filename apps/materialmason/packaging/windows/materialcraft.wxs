@@ -1,57 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  MaterialCraft MSI. See package.ps1 for WiX 5.0.2 and UI extension setup.
+  MaterialMason MSI. See package.ps1 for WiX 5.0.2 and UI extension setup.
 
     wix build materialcraft.wxs -arch x64 -ext WixToolset.UI.wixext -d Version=1.2.3 -d BinDir=... -d DocsDir=... -d IconPath=... -o out.msi
 
   Running this MSI directly defaults to the current account. See INSTALLATION.md for Launcher
   installs, updates, and the selected-context folder policy.
 
-  UpgradeCode is MaterialCraft's for good: generated once (2026-10-14), never change it, or new
+  UpgradeCode is MaterialMason's for good: generated once (2026-10-14), never change it, or new
   versions install beside old ones instead of replacing them.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <!-- Preserve the v0.5.0 x64 and arm64 component identities and let WiX generate the x86 identities -->
   <?if $(sys.BUILDARCH) = x86 ?>
-  <?define MaterialCraftAppGuid="*" ?>
-  <?define MaterialCraftCliGuid="*" ?>
+  <?define MaterialMasonAppGuid="*" ?>
+  <?define MaterialMasonCliGuid="*" ?>
   <?else?>
-  <?define MaterialCraftAppGuid="8B577EC5-2CD5-5CDE-9D8D-24FB1FABB2A7" ?>
-  <?define MaterialCraftCliGuid="16C48BE4-7183-5A92-853B-72A4C2DD92DE" ?>
+  <?define MaterialMasonAppGuid="8B577EC5-2CD5-5CDE-9D8D-24FB1FABB2A7" ?>
+  <?define MaterialMasonCliGuid="16C48BE4-7183-5A92-853B-72A4C2DD92DE" ?>
   <?endif?>
   <Package
-      Name="MaterialCraft"
-      Manufacturer="Learning Machines LLC"
+      Name="MaterialMason"
+      Manufacturer="Mason"
       Version="$(var.Version)"
-      UpgradeCode="89DE105E-B6C8-4261-ADBE-25BCFA3A0C91"
+      UpgradeCode="F1D3E171-C7F9-5185-96CA-C67D77756EA6"
       Scope="perUserOrMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="MaterialCraft procedural material designer" Manufacturer="Learning Machines LLC" />
+    <SummaryInformation Description="MaterialMason procedural material designer" Manufacturer="Mason" />
     <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
 
     <!-- Numeric MSI versions must allow same-version upgrades to replace successive prereleases -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of MaterialCraft is already installed." />
+        DowngradeErrorMessage="A newer version of MaterialMason is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- ICE50 requires the advertised shortcut's cached icon filename to end in .exe -->
-    <Icon Id="MaterialCraftIcon.exe" SourceFile="$(var.IconPath)" />
-    <Property Id="ARPPRODUCTICON" Value="MaterialCraftIcon.exe" />
-    <Property Id="ARPURLINFOABOUT" Value="https://getartcraft.com/apps/materialcraft" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://getartcraft.com/apps/materialcraft" />
-    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+    <Icon Id="MaterialMasonIcon.exe" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="MaterialMasonIcon.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rofiqmpi" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/rofiqmpi" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/rofiqmpi" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="ArtCraft">
-        <Directory Id="INSTALLFOLDER" Name="MaterialCraft" />
+      <Directory Id="CraftSuiteFolder" Name="Mason">
+        <Directory Id="INSTALLFOLDER" Name="MaterialMason" />
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
 
-    <Feature Id="Main" Title="MaterialCraft" Level="1">
-      <ComponentGroupRef Id="MaterialCraftFiles" />
-      <ComponentGroupRef Id="MaterialCraftDocumentation" />
+    <Feature Id="Main" Title="MaterialMason" Level="1">
+      <ComponentGroupRef Id="MaterialMasonFiles" />
+      <ComponentGroupRef Id="MaterialMasonDocumentation" />
     </Feature>
 
     <!-- Use the standard folder-selection UI after scope selection and skip the licence page -->
@@ -63,34 +63,34 @@
   </Package>
 
   <Fragment>
-    <ComponentGroup Id="MaterialCraftDocumentation" Directory="INSTALLFOLDER">
+    <ComponentGroup Id="MaterialMasonDocumentation" Directory="INSTALLFOLDER">
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
-    <ComponentGroup Id="MaterialCraftFiles" Directory="INSTALLFOLDER">
-      <Component Id="MaterialCraftApp" Guid="$(var.MaterialCraftAppGuid)">
-        <File Id="MaterialCraftExe" Source="$(var.BinDir)\materialcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="MaterialCraft"
-              Description="MaterialCraft procedural material designer" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
-              Icon="MaterialCraftIcon.exe" IconIndex="0" />
+    <ComponentGroup Id="MaterialMasonFiles" Directory="INSTALLFOLDER">
+      <Component Id="MaterialMasonApp" Guid="$(var.MaterialMasonAppGuid)">
+        <File Id="MaterialMasonExe" Source="$(var.BinDir)\materialcraft.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="MaterialMason"
+              Description="MaterialMason procedural material designer" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+              Icon="MaterialMasonIcon.exe" IconIndex="0" />
         </File>
 
-        <!-- MaterialCraft owns the .mcraft association -->
-        <ProgId Id="MaterialCraft.Package" Description="MaterialCraft Package" Icon="MaterialCraftExe" IconIndex="0">
+        <!-- MaterialMason owns the .mcraft association -->
+        <ProgId Id="MaterialMason.Package" Description="MaterialMason Package" Icon="MaterialMasonExe" IconIndex="0">
           <Extension Id="mcraft" ContentType="application/x-materialcraft">
-            <Verb Id="open" Command="Open" TargetFile="MaterialCraftExe" Argument="&quot;%1&quot;" />
+            <Verb Id="open" Command="Open" TargetFile="MaterialMasonExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
 
-        <!-- Register MaterialCraft for Open with and the Run dialog -->
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\materialcraft.exe" Name="FriendlyAppName" Value="MaterialCraft" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\materialcraft.exe\shell\open\command" Value="&quot;[#MaterialCraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <!-- Register MaterialMason for Open with and the Run dialog -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\materialcraft.exe" Name="FriendlyAppName" Value="MaterialMason" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\materialcraft.exe\shell\open\command" Value="&quot;[#MaterialMasonExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\materialcraft.exe\SupportedTypes" Name=".mcraft" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\materialcraft.exe" Value="[#MaterialCraftExe]" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\MaterialCraft" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\materialcraft.exe" Value="[#MaterialMasonExe]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\MaterialMason" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
 
-      <Component Id="MaterialCraftCli" Guid="$(var.MaterialCraftCliGuid)">
-        <File Id="MaterialCraftCliExe" Source="$(var.BinDir)\materialcraft-cli.exe" KeyPath="yes" />
+      <Component Id="MaterialMasonCli" Guid="$(var.MaterialMasonCliGuid)">
+        <File Id="MaterialMasonCliExe" Source="$(var.BinDir)\materialcraft-cli.exe" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>

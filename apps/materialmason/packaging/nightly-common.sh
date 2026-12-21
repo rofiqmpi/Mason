@@ -34,8 +34,8 @@ nightly_init() {
 
 # Compile only: macOS runs the version query after signing (packaging/macos/nightly-verify.sh). The
 # flavor's `build.rs` compiles the nightly channel from MATERIALCRAFT_BUILD_CHANNEL and embeds
-# MATERIALCRAFT_VERSION (it does not read a PhotoCraft-style `_OVERRIDE_VERSION`), so both are passed
-# explicitly rather than inherited, and MaterialCraft has no optional codec feature to add.
+# MATERIALCRAFT_VERSION (it does not read a PhotoMason-style `_OVERRIDE_VERSION`), so both are passed
+# explicitly rather than inherited, and MaterialMason has no optional codec feature to add.
 nightly_compile_gui() {
   # The guard sits here as well as in the entrypoints: no caller may compile with signing material.
   nightly_refuse_signing_env
@@ -46,14 +46,14 @@ nightly_compile_gui() {
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$MATERIALCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
 
-# The flavor prints exactly what it is -- `MaterialCraft <prepared version> (nightly-v1)` -- so the
+# The flavor prints exactly what it is -- `MaterialMason <prepared version> (nightly-v1)` -- so the
 # check compares that line, not a substring a stable binary could also print. The Launcher's query
 # form is answered from the same parse before any root is validated, so it must leave the root
 # uncreated.
 nightly_build_gui() {
   nightly_compile_gui
   local actual expected query_root
-  expected="MaterialCraft $VERSION (nightly-v1)"
+  expected="MaterialMason $VERSION (nightly-v1)"
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   [[ "$actual" == "$expected" ]] || nightly_die "the built identity is not the prepared nightly: $actual"
   query_root="$NIGHTLY_WORK/launcher-query-profile"

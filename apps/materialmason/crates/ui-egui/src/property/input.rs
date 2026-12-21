@@ -277,7 +277,7 @@ pub(super) fn install_decimal_point_runtime(ctx: &egui::Context) {
     let (i18n, problems) = craft_i18n::I18n::from_owned(std::iter::empty(), &[]);
     assert!(problems.is_empty(), "{problems:?}");
     i18n.set_format(craft_i18n::Format::from_tag("en-US"));
-    let info = craft_host::AppInfo { id: "materialcraft", name: "MaterialCraft", version: materialcraft_engine::VERSION };
+    let info = craft_host::AppInfo { id: "materialcraft", name: "MaterialMason", version: materialcraft_engine::VERSION };
     let host = std::sync::Arc::new(craft_host::Host::builder(info).i18n(std::sync::Arc::new(i18n)).build());
 
     craft_ui::shell::embed::before_input(ctx, |_| {

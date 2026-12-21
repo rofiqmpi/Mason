@@ -43,7 +43,7 @@ fn release() -> craft_update::Release {
     craft_update::Release {
         tag: "v99.0.0".into(),
         version: craft_update::parse_version("99.0.0"),
-        name: "MaterialCraft 99.0.0".into(),
+        name: "MaterialMason 99.0.0".into(),
         html_url: "https://github.com/storytold/materialcraft/releases/tag/v99.0.0".into(),
         ..Default::default()
     }
@@ -210,7 +210,7 @@ fn a_nightly_build_has_no_updater_and_points_at_the_launcher() {
     let ctx = egui::Context::default();
     menus::invoke(&mut app, &ctx, COMMAND);
     assert!(!app.updates_rt.check_requested, "no check may start without an updater");
-    assert_eq!(app.status, crate::i18n::tr("Updates are managed by ArtCraft Launcher"));
+    assert_eq!(app.status, crate::i18n::tr("Updates are managed by Mason Launcher"));
     // A frame without an updater must not panic or touch the pins file.
     tick(&mut app, &ctx);
 }

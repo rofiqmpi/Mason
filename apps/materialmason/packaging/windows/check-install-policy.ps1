@@ -84,8 +84,8 @@ try {
   if ($template -match '^(x64|Arm64)') {
     $components = @{}
     foreach ($row in (Read-Rows $database 'SELECT `Component`, `ComponentId` FROM `Component`' 2)) { $components[$row[0]] = $row[1] }
-    if ($components['MaterialCraftApp'] -ne '{8B577EC5-2CD5-5CDE-9D8D-24FB1FABB2A7}' -or
-        $components['MaterialCraftCli'] -ne '{16C48BE4-7183-5A92-853B-72A4C2DD92DE}') {
+    if ($components['MaterialMasonApp'] -ne '{8B577EC5-2CD5-5CDE-9D8D-24FB1FABB2A7}' -or
+        $components['MaterialMasonCli'] -ne '{16C48BE4-7183-5A92-853B-72A4C2DD92DE}') {
       throw 'The published machine-scope executable component identities must not change.'
     }
   }
@@ -95,7 +95,7 @@ try {
     $directories[$row[0]] = @($row[1], $row[2])
   }
   if ($directories['INSTALLFOLDER'][0] -ne 'CraftSuiteFolder' -or
-      $directories['CraftSuiteFolder'][1] -ne 'ArtCraft') { throw 'Expected the app under the ArtCraft suite folder.' }
+      $directories['CraftSuiteFolder'][1] -ne 'Mason') { throw 'Expected the app under the Mason suite folder.' }
 
   $programs = $directories['CraftSuiteFolder'][0]
   if ($programs -eq 'ProgramFiles6432Folder') { $programs = $directories[$programs][0] }
@@ -185,7 +185,7 @@ try {
   $machineRoot = if ($template -match '^Intel') {
     if (Get-SessionProperty $session 'VersionNT64') { ${env:ProgramFiles(x86)} } else { $env:ProgramFiles }
   } elseif ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
-  $machineFolder = (Join-Path $machineRoot "ArtCraft\$($policy.name)") + '\'
+  $machineFolder = (Join-Path $machineRoot "Mason\$($policy.name)") + '\'
 
   foreach ($scope in @('1', '')) {
     Set-SessionProperty $session 'ALLUSERS' $scope
@@ -198,14 +198,14 @@ try {
     }
 
     $folder = Get-SessionProperty $session 'INSTALLFOLDER'
-    $wanted = if ($scope -eq '1') { $machineFolder } else { (Join-Path $env:LOCALAPPDATA "Programs\ArtCraft\$($policy.name)") + '\' }
+    $wanted = if ($scope -eq '1') { $machineFolder } else { (Join-Path $env:LOCALAPPDATA "Programs\Mason\$($policy.name)") + '\' }
     if ($folder -ine $wanted) { throw "Wizard default folder for ALLUSERS='$scope' is '$folder', expected '$wanted'." }
   }
 
   # Replay full UI in order because remembered folders must take precedence over defaults
   $uiFolderActions = @(Read-Rows $database 'SELECT `Action`, `Sequence`, `Condition` FROM `InstallUISequence`' 3 |
     Where-Object { $_[0] -match '^Craft(Restore|Default)' } | Sort-Object { [int]$_[1] })
-  $userDefault = (Join-Path $env:LOCALAPPDATA "Programs\ArtCraft\$($policy.name)") + '\'
+  $userDefault = (Join-Path $env:LOCALAPPDATA "Programs\Mason\$($policy.name)") + '\'
 
   foreach ($case in @(
       @('1', 'D:\Remembered user app', 'E:\Remembered machine app', '', 'E:\Remembered machine app'),

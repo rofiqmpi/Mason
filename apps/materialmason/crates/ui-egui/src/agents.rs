@@ -290,7 +290,7 @@ mod tests {
     }
 
     fn agents_with(dir: &Path, switch: AgentSwitch, settings: AgentPrefs) -> Agents {
-        Agents::new(Some(dir.to_path_buf()), "MaterialCraft test".into(), switch, settings, Box::new(|_| Ok(()))).with_default_folder(Some(dir.join("Agents")))
+        Agents::new(Some(dir.to_path_buf()), "MaterialMason test".into(), switch, settings, Box::new(|_| Ok(()))).with_default_folder(Some(dir.join("Agents")))
     }
 
     /// Guards the agent rule for the commands an agent's last input step fired (review on #347): they run a frame after

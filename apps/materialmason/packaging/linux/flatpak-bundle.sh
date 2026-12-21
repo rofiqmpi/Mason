@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a MaterialCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a MaterialMason Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/materialcraft-<version>-linux-<arch>.flatpak
 #
@@ -11,7 +11,7 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `materialcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.MaterialCraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/ai.storyteller.MaterialMason.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -26,7 +26,7 @@ fi
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 # The OCI repository serves only the latest stable release, so a prerelease bundle gets no update
 # source: Flatpak would otherwise replace it with that older stable build.
-OCI_REPO=oci+https://getartcraft.com
+OCI_REPO=oci+https://github.com/rofiqmpi
 if [[ "$VERSION" == *-* ]]; then OCI_REPO=""; fi
 
 TEST=1
@@ -55,7 +55,7 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> MaterialCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> MaterialMason $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
@@ -85,13 +85,13 @@ WRAPPER
   NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=MaterialCraft$|Name=MaterialCraft Nightly|" \
+      -e "s|^Name=MaterialMason$|Name=MaterialMason Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.materialcraft.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>MaterialCraft</name>|<name>MaterialCraft Nightly</name>|g" \
+      -e "s|<name>MaterialMason</name>|<name>MaterialMason Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       -e '/<mediatype>application\/x-materialcraft<\/mediatype>/d' \
@@ -106,9 +106,9 @@ WRAPPER
       -e 's|- install -Dm755 bin/materialcraft /app/bin/materialcraft|- install -Dm755 bin/materialcraft-bin /app/libexec/materialcraft\n      - install -Dm755 bin/materialcraft /app/bin/materialcraft|' \
       -e '\|# .mcraft, plus mesh types|d' \
       -e '\|share/mime/packages|d' \
-      "$HERE/flatpak/ai.storyteller.MaterialCraft.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/ai.storyteller.MaterialMason.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/ai.storyteller.MaterialCraft.bundle.yml" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/ai.storyteller.MaterialMason.bundle.yml" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
@@ -126,7 +126,7 @@ if [[ -n "${SIGNING_FPR:-}" ]]; then
   if [[ "${OCI_SIGNATURES_READY:-}" != 1 ]]; then OCI_REPO=""; fi
 fi
 # --runtime-repo lets `flatpak install` fetch the freedesktop runtime from Flathub if missing.
-# --repo-url makes the installed origin update from the ArtCraft OCI repository.
+# --repo-url makes the installed origin update from the Mason OCI repository.
 flatpak build-bundle --runtime-repo="$FLATHUB" ${OCI_REPO:+--repo-url="$OCI_REPO"} "${GPG_KEYS[@]}" "$WORK/repo" "$OUT" "$FLATPAK_ID" "$FLATPAK_BRANCH"
 echo "wrote $OUT"
 if [[ "$OCI" = 1 ]]; then

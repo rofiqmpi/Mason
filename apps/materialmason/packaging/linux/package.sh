@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package MaterialCraft for Linux (x86_64, aarch64 or cross-compiled riscv64):
+# Build and package MaterialMason for Linux (x86_64, aarch64 or cross-compiled riscv64):
 #
 #   $DIST/materialcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/materialcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -43,7 +43,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export MATERIALCRAFT_MAINTAINER="${MATERIALCRAFT_MAINTAINER:-MaterialCraft maintainers <materialcraft@storyteller.ai>}"
+export MATERIALCRAFT_MAINTAINER="${MATERIALCRAFT_MAINTAINER:-MaterialMason maintainers <materialcraft@storyteller.ai>}"
 IS_NIGHTLY=0
 if [[ "${MATERIALCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -63,7 +63,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> MaterialCraft $VERSION for Linux $ARCH ($FORMATS, channel=${MATERIALCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> MaterialMason $VERSION for Linux $ARCH ($FORMATS, channel=${MATERIALCRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p materialcraft -p materialcraft-cli ${CROSS_TARGET:+--target "$CROSS_TARGET"})
@@ -188,12 +188,12 @@ WRAPPER
     sed -e "s#^Exec=materialcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=materialcraft$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=MaterialCraft$|Name=MaterialCraft Nightly|" \
+        -e "s|^Name=MaterialMason$|Name=MaterialMason Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>MaterialCraft</name>|<name>MaterialCraft Nightly</name>|g" \
+        -e "s|<name>MaterialMason</name>|<name>MaterialMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>materialcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -224,7 +224,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/MaterialCraft.AppDir"
+  APPDIR="$WORK/MaterialMason.AppDir"
   cp -R "$STAGE" "$APPDIR"
   mv "$APPDIR/usr/share/doc" "$WORK/doc-unused"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
@@ -244,7 +244,7 @@ if has appimage; then
     mv "$APPDIR/AppRun.tmp" "$APPDIR/AppRun"
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=MaterialCraft$|Name=MaterialCraft Nightly|" \
+        -e "s|^Name=MaterialMason$|Name=MaterialMason Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"

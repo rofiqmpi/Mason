@@ -27,7 +27,7 @@ pub(crate) enum CliError {
     #[error("{0}")]
     Serve(std::io::Error),
     /// `--when-closed` decides what happens while MaterialCraft is closed; a session without the window never asks
-    #[error("--when-closed decides what happens while MaterialCraft is closed, and this session works without a window (--headless, or no settings folder)")]
+    #[error("--when-closed decides what happens while MaterialMason is closed, and this session works without a window (--headless, or no settings folder)")]
     WhenClosedWithoutWindow,
     /// Plain `mcp` without the window needs both folders, as `--headless` does
     #[error("headless MCP requires both --automation-read-root and --automation-write-root")]

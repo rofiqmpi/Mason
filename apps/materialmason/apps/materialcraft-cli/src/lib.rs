@@ -67,7 +67,7 @@ where
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if let Some(argument) = nightly_protocol_argument(&args) {
-        outln!(err, "error: {argument} is the MaterialCraft Nightly GUI's protocol; this tool has no such channel");
+        outln!(err, "error: {argument} is the MaterialMason Nightly GUI's protocol; this tool has no such channel");
         return 2;
     }
 
@@ -302,7 +302,7 @@ fn workspace(roots: &RootArgs) -> Result<Filesystem, CliError> {
 }
 
 /// What `--bridge` says on stderr while it still works.
-const BRIDGE_DEPRECATED: &str = "materialcraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Edit > Preferences > AI Agents > Let AI agents use this window in MaterialCraft (with the suite's AI-MCP flag, ArtCraft Launcher > Settings > AI agents instead) and run plain `materialcraft-cli mcp`, which finds the open window by itself";
+const BRIDGE_DEPRECATED: &str = "materialcraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Edit > Preferences > AI Agents > Let AI agents use this window in MaterialMason (with the suite's AI-MCP flag, Mason Launcher > Settings > AI agents instead) and run plain `materialcraft-cli mcp`, which finds the open window by itself";
 
 /// `mcp`: `--bridge` (deprecated) drives an app started with `--control`. Otherwise plain `mcp`
 /// uses the open window where agents may reach it, which needs the app's settings folder to publish

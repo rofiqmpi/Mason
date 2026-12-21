@@ -47,7 +47,7 @@ impl MaterialCraftApp {
 /// Help > Check for updates: the next frame starts a check whose outcome the result dialog shows
 pub(crate) fn check(app: &mut MaterialCraftApp) {
     if app.updates_rt.updater.is_none() {
-        app.toast(crate::i18n::tr("Updates are managed by ArtCraft Launcher"), false);
+        app.toast(crate::i18n::tr("Updates are managed by Mason Launcher"), false);
         return;
     }
     app.updates_rt.check_requested = true;
@@ -150,7 +150,7 @@ pub(crate) fn scripted_status(app: &mut MaterialCraftApp, status: &str, version:
         let release = craft_update::Release {
             tag: format!("v{version}"),
             version: craft_update::parse_version(version),
-            name: format!("MaterialCraft {version}"),
+            name: format!("MaterialMason {version}"),
             html_url: format!("https://github.com/storytold/materialcraft/releases/tag/v{version}"),
             ..Default::default()
         };

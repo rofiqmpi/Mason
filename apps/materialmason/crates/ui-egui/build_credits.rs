@@ -12,7 +12,7 @@ pub(super) fn write_embedded_credits() -> Result<(), Box<dyn std::error::Error>>
 
     let json: Value = serde_json::from_str(&std::fs::read_to_string(snapshot)?)?;
     if json["repo"] != "storytold/materialcraft" || json["schema"] != 1 {
-        return Err("expected a version-1 MaterialCraft contributor snapshot".into());
+        return Err("expected a version-1 MaterialMason contributor snapshot".into());
     }
 
     let people = std::fs::read_to_string(preferences)?.parse()?;
@@ -45,7 +45,7 @@ fn rows<'a>(json: &'a Value, field: &str) -> &'a [Value] {
 fn generate_source(json: &Value, people: &toml::Table) -> Result<String, String> {
     let contributors = rows(json, "contributors");
     if contributors.is_empty() {
-        return Err("expected at least one MaterialCraft contributor".into());
+        return Err("expected at least one MaterialMason contributor".into());
     }
 
     let mut output = String::new();

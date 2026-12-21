@@ -88,7 +88,7 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
     }
 
     let blurb =
-        format!("{} {}", tr("Node-based procedural materials, built in pure Rust."), tr("An open-source Crafting App by the ArtCraft team and community."));
+        format!("{} {}", tr("Node-based procedural materials, built in pure Rust."), tr("An open-source Crafting App by the Mason team and community."));
     let info = AboutInfo::new(crate::os_window::name_for(identity), blurb, version).links(links).built_with("MIT OR Apache-2.0");
 
     let mut open = true;
@@ -114,7 +114,7 @@ pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let (failed, placeholders) = app.session.cook_failures();
     lines.extend(failed.into_iter().map(|(id, error)| (EventLevel::Error, format!("node {}: {error}", id.0))));
     if placeholders > 0 {
-        let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)"));
+        let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes MaterialMason doesn't have yet (see the warnings above)"));
         lines.push((EventLevel::Warning, text));
     }
 
@@ -160,12 +160,12 @@ pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
 pub const OPEN_EXTS: &[&str] = &["sbs", "mcraft", "mcmat"];
 
 pub(crate) fn package_filters(open: bool, archive: bool) -> Vec<(&'static str, &'static [&'static str])> {
-    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialCraft Project (*.mcraft)", &["mcraft"])];
+    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialMason Project (*.mcraft)", &["mcraft"])];
     if archive {
         filters.reverse();
     }
     if open {
-        filters.push(("MaterialCraft Material (*.mcmat)", &["mcmat"]));
+        filters.push(("MaterialMason Material (*.mcmat)", &["mcmat"]));
         filters.insert(0, ("All formats (*.sbs *.mcraft *.mcmat)", OPEN_EXTS));
     }
     filters
@@ -263,9 +263,9 @@ pub fn file_action(app: &mut MaterialCraftApp, id: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         "file.saveAll" => save_all(app),
         #[cfg(not(target_arch = "wasm32"))]
-        "file.sendToTextureCraft" => {
-            if app.run("file.sendToTextureCraft", json!({})).is_some() {
-                app.toast(tr("Sent to TextureCraft: find it on the shelf under My smart materials"), false);
+        "file.sendToTextureMason" => {
+            if app.run("file.sendToTextureMason", json!({})).is_some() {
+                app.toast(tr("Sent to TextureMason: find it on the shelf under My smart materials"), false);
             }
         }
         #[cfg(target_arch = "wasm32")]

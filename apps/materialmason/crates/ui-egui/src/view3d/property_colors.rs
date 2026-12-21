@@ -283,7 +283,7 @@ pub(crate) fn windows(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let document = app.session.document_id;
     let state = &mut app.view3d.property_colors;
     state.pick.tick(ui.ctx(), document);
-    ScreenColorPicker::new(&mut state.pick, "MaterialCraft").show(ui);
+    ScreenColorPicker::new(&mut state.pick, "MaterialMason").show(ui);
     let env = Env::of(ui);
     if let Some(message) = state.pick.take_status(&env.words::<ScreenPickerWords>()) {
         app.toast(env.view().resolve(&message.text).as_str(), true);

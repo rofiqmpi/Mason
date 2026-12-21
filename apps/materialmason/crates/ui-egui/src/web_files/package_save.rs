@@ -74,7 +74,7 @@ impl PackageSave {
             RadioGroup::new(tr("Format"), Bind::bound(&mut form.archive)).show(ui, |ui, _| {
                 Stack::new().show(ui, |ui, _| {
                     Radio::new(false).label(tr("SBS XML Package (*.sbs)")).detail(tr("Downloads the SBS and resources together in a ZIP.")).show(ui);
-                    Radio::new(true).label(tr("MaterialCraft Project (*.mcraft)")).show(ui);
+                    Radio::new(true).label(tr("MaterialMason Project (*.mcraft)")).show(ui);
                 });
             });
             true

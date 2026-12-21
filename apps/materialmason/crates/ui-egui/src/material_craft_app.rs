@@ -315,7 +315,7 @@ impl MaterialCraftApp {
     /// The Host's services every app shares: the app's identity and icon (the update dialogs show both) and the
     /// translation catalog in the current language.
     fn host_builder() -> craft_host::HostBuilder {
-        craft_host::Host::builder(craft_host::AppInfo { id: "materialcraft", name: "MaterialCraft", version: materialcraft_engine::VERSION })
+        craft_host::Host::builder(craft_host::AppInfo { id: "materialcraft", name: "MaterialMason", version: materialcraft_engine::VERSION })
             .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png"))
             .i18n(i18n::host_i18n())
             .lang(i18n::lang())

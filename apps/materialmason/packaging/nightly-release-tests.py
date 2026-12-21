@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression checks for MaterialCraft nightly workflows and signing policy."""
+"""Local regression checks for MaterialMason nightly workflows and signing policy."""
 import copy
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
-# The pinned shared registry enables Windows, Linux and macOS for MaterialCraft.
+# The pinned shared registry enables Windows, Linux and macOS for MaterialMason.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -240,7 +240,7 @@ class TrustedSourcePreparation(unittest.TestCase):
                 self.assertEqual(triggers, expected, "schedule/activation needs explicit review")
         producer = (ROOT / ".github/workflows/nightly.yml").read_text()
         self.assertEqual(re.findall(r"(?m)^    - cron: '([^']+)'$", producer), ["30 4 * * *"],
-                         "MaterialCraft nightly runs at 04:30 UTC")
+                         "MaterialMason nightly runs at 04:30 UTC")
 
     def test_signer_serialization_contract_is_enforced(self):
         assert_nightly_serialization((ROOT / ".github/workflows/nightly-sign.yml").read_text())

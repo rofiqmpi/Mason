@@ -14,7 +14,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 # Fake AppDir with the real AppRun, .desktop template, icons, and a stub binary.
-APPDIR="$TMP/MaterialCraft.AppDir"
+APPDIR="$TMP/MaterialMason.AppDir"
 mkdir -p "$APPDIR/usr/bin"
 install -Dm755 "$HERE/AppRun" "$APPDIR/AppRun"
 install -Dm644 "$HERE/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
@@ -97,7 +97,7 @@ out="$(APPIMAGE="$odd" "$APPDIR/AppRun" x)" || fail "launch with an odd path exi
 
 # 10. The Nightly AppImage is this script with its desktop id rewritten: it starts the flavor's
 #     profile and integrates under the nightly id, so both entries can coexist on the host.
-NIGHTLY="$TMP/MaterialCraftNightly.AppDir"
+NIGHTLY="$TMP/MaterialMasonNightly.AppDir"
 cp -R "$APPDIR" "$NIGHTLY"
 sed "s/^DESK_ID=$APP_ID$/DESK_ID=$APP_ID.nightly-v1/" "$NIGHTLY/AppRun" >"$NIGHTLY/AppRun.tmp"
 mv "$NIGHTLY/usr/share/applications/$APP_ID.desktop" "$NIGHTLY/usr/share/applications/$APP_ID.nightly-v1.desktop"

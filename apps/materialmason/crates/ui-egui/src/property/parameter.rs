@@ -457,7 +457,7 @@ pub(crate) fn param_row_with(
         Value::Text(mut text) if parameter.id == "fontdata" => {
             let mut entries = vec![
                 Entry::new(String::new(), tr("None").to_string()),
-                Entry::new(materialcraft_engine::nodes::atomic::BUILTIN_STROKE_FONT.to_owned(), tr("Built-in stroke font (MaterialCraft only)").to_string()),
+                Entry::new(materialcraft_engine::nodes::atomic::BUILTIN_STROKE_FONT.to_owned(), tr("Built-in stroke font (MaterialMason only)").to_string()),
             ];
             entries.extend(
                 app.session

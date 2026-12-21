@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build, sign and package MaterialCraft for Windows.
+  Build, sign and package MaterialMason for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
@@ -64,7 +64,7 @@ if (-not $Nightly) {
   if (-not $env:MATERIALCRAFT_BUILD_DATE) { $env:MATERIALCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "MaterialCraft $Version for Windows $Arch ($Target)"
+Write-Output "MaterialMason $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -116,7 +116,7 @@ foreach ($check in @(@('materialcraft.exe', 2), @('materialcraft-cli.exe', 3))) 
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($header.Subsystem)"
 }
 
-if ((Get-Item -LiteralPath (Join-Path $Bin 'materialcraft.exe')).VersionInfo.ProductName -eq 'MaterialCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'materialcraft.exe')).VersionInfo.ProductName -eq 'MaterialMason Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 
