@@ -1,0 +1,155 @@
+use super::{DesignApp, UiRequest, Value, canvas, dialogs, json, menus};
+
+impl DesignApp {
+    /// THE entry point for every action (menus, shortcuts, palette, panels, control channel).
+    pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        if let Some(r) = menus::run_ui(self, id, &params) {
+            return r;
+        }
+        if dialogs::runs_history(id, &params) {
+            dialogs::end_preview_before_history(self, id);
+        }
+        // Only user-initiated runs touch the system clipboard, never the control channel's.
+        let system_clipboard = !self.in_control && !self.control_input_frame.load(std::sync::atomic::Ordering::Relaxed);
+        let (mut params, dropped) = match self.paste_input(id, params, system_clipboard) {
+            Ok(input) => input,
+            Err(done) => return done,
+        };
+        // Vector art copied in another app (Illustrator, VectorCraft, Figma) is SVG markup on the
+        // system clipboard: with no insertion point it pastes as editable paths where text would go.
+        let typing = self.session.active().is_some_and(|d| d.selection.text.is_some());
+        let id = match params.as_object_mut() {
+            Some(o) if id == "edit.paste" && !typing && o.get("text").and_then(Value::as_str).is_some_and(designcraft_engine::cmd::is_svg_markup) => {
+                if let Some(svg) = o.remove("text") {
+                    o.insert("svg".into(), svg);
+                }
+                "edit.pasteSvg"
+            }
+            _ => id,
+        };
+        // Copied objects paste on the spread in view.
+        if matches!(id, "edit.paste" | "edit.pasteInPlace" | "edit.pasteSvg")
+            && let Some(spread) = canvas::current_spread(self)
+            && let Some(p) = params.as_object_mut()
+        {
+            p.entry("spread").or_insert(json!(spread));
+        }
+        let r = self.session.execute(id, &params).map_err(|e| e.to_string());
+        self.after_engine();
+        // Where a save or an open gave the document its file, that path is resolved once here, in
+        // the I/O path that just ran (#2712): resolving can block on an unreachable share, and the
+        // export-name proposal reads the cache alone rather than paying that on the UI thread. A
+        // save also moves the name remembered while the document had none to that file's key, so a
+        // pre-save export's name is proposed after the save and nothing is left under the uid for
+        // another file to pick up.
+        if r.is_ok() && matches!(id, "file.save" | "file.saveAs" | "file.open" | "file.openIdml" | "file.openBytes") {
+            self.cache_pdf_export_file_key();
+            if matches!(id, "file.save" | "file.saveAs") {
+                self.settle_pdf_export_name();
+            }
+        }
+        // The file was written, but the Book could not record its table of contents as current.
+        if let Ok(v) = &r
+            && let Some(warning) = v.get("bookTocWarning").and_then(Value::as_str)
+        {
+            let file = self.session.active().map(|st| st.doc.title.clone()).unwrap_or_default();
+            if self.quitting.is_none() {
+                self.show_warnings("Book Table of Contents", &file, &json!({"warnings": [warning]}));
+            } else {
+                self.status(format!("{file}: {warning}"));
+            }
+        }
+        if matches!(id, "toc.generate" | "toc.update") && r.as_ref().is_ok_and(|v| v["pendingSave"] == true) {
+            let page = self.session.active().and_then(|st| {
+                let toc = st.doc.tocs.iter().find(|t| t.scope == designcraft_doc::TocScope::EntireBook)?;
+                let frame = st.doc.story(toc.story)?.frames.first()?;
+                st.doc.page_of_item(*frame)
+            });
+            if let Some(page) = page {
+                canvas::go_to_page(self, page);
+            }
+            self.ui.status.clear();
+        }
+        match &r {
+            Err(e) => self.status(e.clone()),
+            // What was copied goes to the system clipboard too, whichever way Copy was chosen.
+            Ok(v) if system_clipboard && matches!(id, "edit.copy" | "edit.cut") => self.copy_to_system_clipboard(v),
+            // Under control it goes to the control clipboard, never the user's.
+            Ok(v) if matches!(id, "edit.copy" | "edit.cut") => self.copy_to_control_clipboard(v),
+            Ok(v) if matches!(id, "edit.paste" | "edit.pasteInPlace" | "edit.pasteInto" | "edit.pasteSvg") => {
+                self.paste_notice(&dropped, v.get("warnings"))
+            }
+            Ok(_) => {}
+        }
+        if r.is_ok() && matches!(id, "file.open" | "file.openIdml" | "file.openBytes") {
+            if self.ui.dialog.as_ref().is_some_and(|d| d.id == "findFont") {
+                self.ui.dialog = None;
+            }
+            match self.session.execute("font.list", &json!({})) {
+                Ok(fonts)
+                    if fonts.as_array().is_some_and(|fonts| {
+                        fonts.iter().any(|f| f["inStylesOnly"] != true && (f["missing"] == true || f["styleMissing"] == true))
+                    }) =>
+                {
+                    self.ui.dialog = Some(dialogs::Dialog::new("findFont", json!({"_fonts": fonts, "onOpen": true})));
+                }
+                Err(e) => self.status(e.to_string()),
+                _ => {}
+            }
+        }
+        if r.is_ok()
+            && matches!(
+                id,
+                "font.replace"
+                    | "font.reload"
+                    | "edit.undo"
+                    | "edit.redo"
+                    | "edit.history.go"
+                    | "edit.history.delete"
+                    | "edit.history.clear"
+                    | "edit.history.newDocument"
+            )
+            && let Some(dialog) = self.ui.dialog.as_mut().filter(|d| d.id == "findFont")
+        {
+            dialog.fields.remove("_fonts");
+        }
+        r
+    }
+
+    /// Handle requests produced by tools/commands (dialogs, view changes, file pickers).
+    pub fn after_engine(&mut self) {
+        let reqs = std::mem::take(&mut self.session.ui_requests);
+        for r in reqs {
+            let was_find = self.ui.dialog.as_ref().is_some_and(|d| d.id == "findChange");
+            match r {
+                UiRequest::Dialog { id, params } if id == "colorTheme" => dialogs::open_color_theme(self, params),
+                UiRequest::Dialog { id, params } if id == "frameSize" => {
+                    let d = dialogs::frame_size_dialog(self, params);
+                    dialogs::replace_dialog(self, d);
+                }
+                UiRequest::Dialog { id, params } => dialogs::replace_dialog(self, dialogs::Dialog::new(&id, params)),
+                UiRequest::View { params } => canvas::apply_view_request(self, &params),
+                UiRequest::Pick { purpose, params } => {
+                    let _ = params;
+                    let _ = self.pick_and_open(&purpose);
+                }
+            }
+            // Release only when the request actually replaces Find, including a native PDF picker.
+            if was_find && self.ui.dialog.as_ref().is_none_or(|d| d.id != "findChange") {
+                self.session.reset_find_scope();
+            }
+        }
+        canvas::apply_view_shifts(self);
+        // New documents get a fitted view.
+        if let Some(st) = self.session.active() {
+            let uid = st.uid;
+            self.views.entry(uid).or_default();
+        }
+        crate::panels::pages::reconcile_selection(self);
+    }
+
+    pub fn select_tool(&mut self, id: &str) {
+        let _ = self.run("tool.select", json!({"tool": id}));
+        self.ui.flyout = None;
+    }
+}
