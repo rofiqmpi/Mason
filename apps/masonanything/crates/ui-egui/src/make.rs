@@ -496,7 +496,7 @@ fn sign_in(app: &mut CraftApp, ui: &mut Ui, url: Option<&str>, from_request: boo
             let hint = tr(if saved {
                 "The window opens with the saved sign-in; what you leave when you close it replaces it. To use another account, sign out on the site there first."
             } else {
-                "A browser window opens: sign in there yourself, then close it. Craft Anything never sees your password. The sign-in is kept on this computer and used when this site is studied."
+                "A browser window opens: sign in there yourself, then close it. MasonAnything never sees your password. The sign-in is kept on this computer and used when this site is studied."
             });
             let free = app.creating.is_none();
             let busy = tr("Wait until the new project is made.");
