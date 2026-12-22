@@ -119,6 +119,12 @@ const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS
 let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
 if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all"; // migrates old "auto"
 const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
+/* Web versions run from GitHub Pages: every Mason app under
+   docs/apps/<id>/ of the Mason repo; PenFight stays on its own
+   repo's Pages site. */
+const webUrlFor = (id) => id === "penfight"
+  ? "https://rofiqmpi.github.io/PenFight/"
+  : `https://rofiqmpi.github.io/Mason/apps/${id}/`;
 const ACCENTS = {
   vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
   lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
@@ -332,11 +338,11 @@ function launcherDownloadItems() {
     ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
   ];
 }
-function appDownloadItems(ownUrl) {
+function appDownloadItems(ownUrl, appId) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
   return [["windows","Windows"],["macos","macOS"],["linux","Linux"],
     ["android","Android"],["ios","iOS"],["web","Web"]]
-    .map(([k, label]) => [k, label, k === ownPlatform() && ownUrl ? ownUrl : rel]);
+    .map(([k, label]) => [k, label, k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel]);
 }
 function attachDownloadMenu(btn, items) {
   if (!btn) return btn;
@@ -544,7 +550,7 @@ function renderCard(app) {
     actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
       if (invoke) runAction(() => invoke("open_url", { url: app.downloadUrl }));
       else window.open(app.downloadUrl, "_blank", "noopener");
-    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl)));
+    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl, app.id)));
   } else if (desktopOnly || app.installable === false) {
     actions.append(button(s.downloadLauncher, "btn-primary", () => openDesktopDownloads(app)));
   } else if (app.status !== "available") {
@@ -553,7 +559,7 @@ function renderCard(app) {
     const url = app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
       : "https://github.com/rofiqmpi/Mason/releases";
-    actions.append(attachDownloadMenu(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")), appDownloadItems(url)));
+    actions.append(attachDownloadMenu(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")), appDownloadItems(url, app.id)));
   } else if (app.updateAvailable) {
     actions.append(button(s.update, "btn-primary", () =>
       runAction(() => startInstall(app, "update_app")), isBusy || previewOnly));
@@ -819,11 +825,11 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
+      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";
-      const navFiles = compactMode ? {windows:["Windows","https://github.com/rofiqmpi/Mason/releases"],macos:["macOS","https://github.com/rofiqmpi/Mason/releases"],linux:["Linux","https://github.com/rofiqmpi/Mason/releases"],android:["Android","https://github.com/rofiqmpi/Mason/releases"],ios:["iOS","https://github.com/rofiqmpi/Mason/releases"],web:["Web","https://github.com/rofiqmpi/Mason/releases"]} : files;
+      const navFiles = compactMode ? {windows:["Windows","https://github.com/rofiqmpi/Mason/releases"],macos:["macOS","https://github.com/rofiqmpi/Mason/releases"],linux:["Linux","https://github.com/rofiqmpi/Mason/releases"],android:["Android","https://github.com/rofiqmpi/Mason/releases"],ios:["iOS","https://github.com/rofiqmpi/Mason/releases"],web:["Web",webUrlFor(studioMode ? "masonstudio" : detailApp.id)]} : files;
       for (const [key, [label, url]] of Object.entries(navFiles)) {
         if (!compactMode && key === ownPlatform()) continue;
         const a = document.createElement("a");
@@ -1169,7 +1175,7 @@ hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
 const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
-$("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open("https://github.com/rofiqmpi/Mason/releases", "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
+$("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open(webUrlFor(section === "studio" ? "masonstudio" : (detailApp && detailApp.id)), "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
 const _goStudio = $("go-studio"); if (_goStudio) _goStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });

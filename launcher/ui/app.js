@@ -104,6 +104,12 @@ function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{deta
 let filter = "all";       // source: all | mason | community
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
 const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
+/* Web versions run from GitHub Pages: every Mason app under
+   docs/apps/<id>/ of the Mason repo; PenFight stays on its own
+   repo's Pages site. */
+const webUrlFor = (id) => id === "penfight"
+  ? "https://rofiqmpi.github.io/PenFight/"
+  : `https://rofiqmpi.github.io/Mason/apps/${id}/`;
 let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
 if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all";
 const ACCENTS = {
@@ -323,11 +329,11 @@ function launcherDownloadItems() {
     ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
   ];
 }
-function appDownloadItems(ownUrl) {
+function appDownloadItems(ownUrl, appId) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
   return [["windows","Windows"],["macos","macOS"],["linux","Linux"],
     ["android","Android"],["ios","iOS"],["web","Web"]]
-    .map(([k, label]) => [k, label, k === ownPlatform() && ownUrl ? ownUrl : rel]);
+    .map(([k, label]) => [k, label, k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel]);
 }
 function attachDownloadMenu(btn, items) {
   if (!btn) return btn;
@@ -531,7 +537,7 @@ function renderCard(app) {
     actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
       if (invoke) { if (app.isLauncher) inAppUpdateLauncher(); else inAppInstallApp(app); }
       else window.open(app.downloadUrl, "_blank", "noopener");
-    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl)));
+    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl, app.id)));
   } else if (desktopOnly || app.installable === false) {
     actions.append(button(s.downloadLauncher, "btn-primary", () => openDesktopDownloads(app)));
   } else if (app.status !== "available") {
@@ -868,7 +874,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
       dl.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
       dl.textContent = (state.launcherUpdateVersion ? "UPDATE LAUNCHER · v" + v : "DOWNLOAD LAUNCHER · v" + v);
-      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href) : launcherDownloadItems());
+      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems());
       dl.onclick = invoke ? (e) => { e.preventDefault();
         if (detailMode) inAppInstallApp(detailApp);
         else if (studioMode) inAppInstallApp({ id: "masonstudio", installedVersion: null });
@@ -1130,7 +1136,7 @@ if (appWindow) {
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; render(); });
-$("hero-explore") && $("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open("https://github.com/rofiqmpi/Mason/releases", "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
+$("hero-explore") && $("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open(webUrlFor(section === "studio" ? "masonstudio" : (detailApp && detailApp.id)), "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-launcher").addEventListener("click", () => {
   section = "launcher"; $("tab-menu").hidden = true;
   $("tab-more").setAttribute("aria-expanded", "false"); render();
