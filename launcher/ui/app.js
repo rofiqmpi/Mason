@@ -7,8 +7,8 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download",
-    searchMobile: "মোবাইল অ্যাপ, গেম খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Launcher Download করুন",
+    searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
     sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "Community" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "Community" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "Community" }, launcherFilters: { all: "সব Launcher", mason: "Mason", community: "Community" }, more: "আরো",
@@ -35,7 +35,7 @@ const STRINGS = {
     yes: "হ্যাঁ, করুন", no: "না",
     uninstalled: (name) => `${name} uninstall হয়েছে ✓`,
     rolledBack: (name, v) => `${name} v${v}-এ ফিরে গেছে ✓`,
-    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।", emptyGames: "এই platform-এর জন্য এখনো কোনো গেম নেই।",
+    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।", emptyGames: "এই platform-এর জন্য এখনো কোনো গেম নেই।", emptyMobile: "এখনো কোনো মোবাইল অ্যাপ নেই।",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "এইমাত্র Mason API ও GitHub দিয়ে check করা হয়েছে",
     checkedMinutes: (n) => `${n} মিনিট আগে Mason API ও GitHub দিয়ে check করা হয়েছে`,
@@ -47,8 +47,8 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download",
-    searchMobile: "Search mobile apps, games", searchDesktop: "Search desktop apps",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher",
+    searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
     sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "More",
@@ -75,7 +75,7 @@ const STRINGS = {
     yes: "Yes", no: "Cancel",
     uninstalled: (name) => `${name} uninstalled ✓`,
     rolledBack: (name, v) => `${name} rolled back to v${v} ✓`,
-    empty: "No apps in this list.", emptyFonts: "No fonts yet.", emptyGames: "No games for this platform yet.",
+    empty: "No apps in this list.", emptyFonts: "No fonts yet.", emptyGames: "No games for this platform yet.", emptyMobile: "No mobile apps yet.",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "Checked just now using Mason API and GitHub",
     checkedMinutes: (n) => `Checked ${n} minute${n === 1 ? "" : "s"} ago using Mason API and GitHub`,
@@ -144,22 +144,27 @@ const ownPlatform = () => {
   return "windows";
 };
 const launcherItems = () => {
+  // Inside the launcher, its own platform card is already installed:
+  // show Installed / Current Version, or Update when a newer one exists.
+  // (The website still shows Download for every platform.)
   const v = (state && state.launcherVersion) || null;
+  const update = (state && state.launcherUpdateVersion) || null;
+  const dl = update || v || "latest";
   const provided = (state && state.launcherDownloads) || {};
   const mk = (id, os, file, url) => ({
-    id, name: "Mason", icon: "assets/mason.png", source: "mason",
+    id, name: "Mason", icon: "assets/mason.png", source: "mason", isLauncher: true,
     descriptionBn: `${os}-এর জন্য Mason Launcher`, descriptionEn: `Mason Launcher for ${os}`,
-    status: "available", latestVersion: v, installedVersion: null,
-    previousVersion: null, updateAvailable: false, sizeBytes: null,
+    status: "available", latestVersion: update || v, installedVersion: v,
+    previousVersion: null, updateAvailable: !!update, sizeBytes: null,
     downloadUrl: url || `${RELEASE_BASE}/${file}`,
   });
   // Launcher shows only this device's own platform; the website lists all.
   const all = {
-    windows: mk("launcher-windows", "Windows", `Mason-Setup-${v || "latest"}.exe`, provided.windows),
-    macos: mk("launcher-macos", "macOS", `Mason-Launcher-${v || "latest"}-macos-universal.dmg`, provided.macos),
-    linux: mk("launcher-linux", "Linux", `Mason-Launcher-${v || "latest"}-linux-x86_64.AppImage`, provided.linux),
-    android: mk("launcher-android", "Android", `Mason-Launcher-${v || "latest"}-android.apk`, provided.android),
-    ios: mk("launcher-ios", "iOS", `Mason-Launcher-${v || "latest"}-ios.ipa`, provided.ios),
+    windows: mk("launcher-windows", "Windows", `Mason-Setup-${dl}.exe`, provided.windows),
+    macos: mk("launcher-macos", "macOS", `Mason-Launcher-${dl}-macos-universal.dmg`, provided.macos),
+    linux: mk("launcher-linux", "Linux", `Mason-Launcher-${dl}-linux-x86_64.AppImage`, provided.linux),
+    android: mk("launcher-android", "Android", `Mason-Launcher-${dl}-android.apk`, provided.android),
+    ios: mk("launcher-ios", "iOS", `Mason-Launcher-${dl}-ios.ipa`, provided.ios),
   };
   return [all[ownPlatform()] || all.windows];
 };
@@ -168,8 +173,8 @@ const currentItems = () => {
   if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
   if (section === "launcher") return launcherItems();
-  // Mobile (Android/iOS): mobile apps plus games such as PenFight.
-  if (section === "mobile") return [...(state.mobileApps || []), ...platformGames()];
+  // Mobile first screen is Apps only; games live in the Games category.
+  if (section === "mobile") return state.mobileApps || [];
   // Desktop (Windows/macOS/Linux): the desktop app list.
   return state.apps;
 };
@@ -346,7 +351,7 @@ function renderCard(app) {
     if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
     menu.append(b);
   };
-  if (!desktopOnly && app.installedVersion && app.previousVersion) {
+  if (!desktopOnly && !app.isLauncher && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
       runAction(async () => {
         if (!(await confirmDialog(s.confirmRollback(app.name, app.previousVersion)))) return;
@@ -355,7 +360,7 @@ function renderCard(app) {
         await loadState(false);
       }), isBusy || previewOnly);
   }
-  if (!desktopOnly && app.installedVersion) {
+  if (!desktopOnly && !app.isLauncher && app.installedVersion) {
     menuItem(s.uninstall, () =>
       runAction(async () => {
         if (!(await confirmDialog(s.confirmUninstall(app.name)))) return;
@@ -399,13 +404,16 @@ function renderCard(app) {
     size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
     actions.append(size);
   }
-  if (app.downloadUrl) {
-    actions.append(button(s.download, "btn-primary", () => {
+  if (app.downloadUrl && app.installedVersion && !app.updateAvailable) {
+    // Own launcher card: already installed, no Download button.
+    actions.append(button(s.filters.installed, "btn-primary", null, true));
+  } else if (app.downloadUrl) {
+    actions.append(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
       if (invoke) runAction(() => invoke("open_url", { url: app.downloadUrl }));
       else window.open(app.downloadUrl, "_blank", "noopener");
     }));
   } else if (desktopOnly || app.installable === false) {
-    actions.append(button(s.install, "btn-primary", () => openDesktopDownloads(app)));
+    actions.append(button(s.downloadLauncher, "btn-primary", () => openDesktopDownloads(app)));
   } else if (app.status !== "available") {
     actions.append(button(s.comingSoon, "btn-primary", null, true));
   } else if (!app.installedVersion) {
@@ -512,7 +520,8 @@ function render() {
   for (const app of visible) cardsEl.append(renderCard(app));
   $("empty-line").hidden = visible.length > 0;
   $("empty-line").textContent = section === "fonts" ? s.emptyFonts
-    : section === "games" ? s.emptyGames : s.empty;
+    : section === "games" ? s.emptyGames
+    : section === "mobile" ? s.emptyMobile : s.empty;
 
   $("footer-info").textContent = checkedText();
   $("footer-info").title = s.footer(state.launcherVersion);
