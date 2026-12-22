@@ -55,7 +55,7 @@
   /* Icons are spread over ALL orbits, not one: four orbit bands
      (fractions of orbitRadius), each icon rides its own band. */
   var BANDS = [0.58, 0.78, 0.98, 1.18];
-  var ORBIT_SPEED = 0.00038; /* rad/ms, counter-clockwise */
+  var ORBIT_SPEED = 0.00009; /* rad/ms, counter-clockwise */
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
     var el = document.createElement("button");
@@ -134,8 +134,9 @@
        thick + dark -> stays thick for a stretch -> gradually thin
        + light again. That whole effect travels from the very start
        of the orbit (centre point) to its outer end, then repeats
-       from the centre. Arms are staggered so the flow is always
-       visible somewhere. No tick marks, no dots. */
+       from the centre. All six arms run the effect together, in
+       the same phase, so every line thickens/darkens at once.
+       No tick marks, no dots. */
     var segScale = gap / 80;
     var RISE = 260 * segScale, PLATEAU = 180 * segScale, FALL = 260 * segScale;
     var SEG_LEN = RISE + PLATEAU + FALL;
@@ -144,7 +145,7 @@
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
       var prev = { x: cx, y: cy };
-      var frac = ((time / PERIOD) + a / ARMS) % 1;
+      var frac = (time / PERIOD) % 1; /* same phase on all 6 arms */
       var frontS = frac * (arcMax + SEG_LEN); /* leading edge */
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
@@ -183,8 +184,15 @@
     var gap = lineGap(), k = spiralK();
     var rot = -time * 0.000012;
     var R = orbitRadius();
+    var hov = null;
+    icons.forEach(function (i) { if (i.hovered) hov = i; });
     icons.forEach(function (item) {
-      if (!item.hovered && dt > 0) {
+      /* Hover blocks only the hovered icon and the ones near it
+         (same orbit / neighbouring lines within ~280px); every
+         other icon keeps travelling. */
+      var blocked = item.hovered || (hov && item.pos && hov.pos &&
+        Math.hypot(item.pos.x - hov.pos.x, item.pos.y - hov.pos.y) < 280);
+      if (!blocked && dt > 0) {
         /* Counter-clockwise along the orbit: angle decreases, so at
            the top icons travel right-to-left, on the right side up. */
         /* inner orbits turn a little faster, outer a little slower */
@@ -210,6 +218,7 @@
       }
       var pos = { x: cx + Math.cos(item.angle) * r,
                   y: cy + Math.sin(item.angle) * r };
+      item.pos = pos;
       /* Cycle effect: pop in big, ride a set distance, slowly fade
          transparent, hide, pop in again. */
       var scale, opacity, blur = 0;
@@ -280,15 +289,12 @@
       var dt = Math.min(Math.max((now || 0) - lastNow, 0), 50);
       lastNow = now || 0;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
-      /* Hover freeze: while any icon is hovered, animation time
-         stops — that icon, every icon on its orbit and every icon
-         on the neighbouring lines all stay stuck; none can catch
-         up or pass by. Movement resumes when the hover ends. */
-      var anyHovered = icons.some(function (i) { return i.hovered; });
-      if (!anyHovered && !reduced) animTime += dt;
+      /* Hover blocks only nearby icons (see updateIcons); the
+         rings and all other icons keep moving. */
+      if (!reduced) animTime += dt;
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);
       updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : animTime,
-        (reduced || anyHovered) ? 0 : dt);
+        reduced ? 0 : dt);
     } catch (e) { /* keep the hero usable even if a frame fails */ }
     if (!reduced) raf = requestAnimationFrame(frame);
   }
