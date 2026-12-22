@@ -209,7 +209,8 @@ const categories = () =>
     ? state.categories : DEFAULT_CATEGORIES;
 const extraCategories = () =>
   categories().filter((c) => c && c.id && c.header !== true &&
-    !["apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(c.id));
+    !["home","apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(String(c.id).toLowerCase()) &&
+    String(c.label || "").trim().toLowerCase() !== "support");
 const isExtraCategory = (id) => extraCategories().some((c) => c.id === id);
 function renderMoreMenu() {
   const menu = $("tab-menu"); if (!menu) return;
@@ -785,7 +786,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   }
   const moreBtn = $("tab-more");
   renderMoreMenu();
-  if (moreBtn) { const _inMore = ["games","fonts","support"].includes(section) || isExtraCategory(section); moreBtn.textContent = s.more + " \u25be"; moreBtn.classList.toggle("active", _inMore); }
+  if (moreBtn) { const _inMore = ["games","fonts"].includes(section) || isExtraCategory(section); moreBtn.textContent = s.more + " \u25be"; moreBtn.classList.toggle("active", _inMore); }
   const platformBtn = $("platform-btn");
   if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
 

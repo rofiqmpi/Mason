@@ -830,7 +830,10 @@ impl MasonApp {
                                     let mut cats: Vec<String> = Vec::new();
                                     for a in m.apps.iter().chain(m.games.iter()).chain(m.fonts.iter()) {
                                         if let Some(c) = &a.category {
-                                            if !cats.contains(c) {
+                                            // Header tabs (incl. SUPPORT) and the
+                                            // fixed More entries never repeat here.
+                                            let known = ["home", "apps", "games", "fonts", "studio", "support"];
+                                            if !known.contains(&c.to_lowercase().as_str()) && !cats.contains(c) {
                                                 cats.push(c.clone());
                                             }
                                         }
