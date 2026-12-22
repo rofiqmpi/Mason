@@ -166,7 +166,7 @@ jobs:
           if ! grep -q '^resources[[:space:]]*=' launcher-egui/Cargo.toml; then
             sed -i '/^\[package\.metadata\.android\]$/a resources = "android/res"' launcher-egui/Cargo.toml
           fi
-          grep -A3 '^\[package.metadata.android\]' launcher-egui/Cargo.toml
+          grep -A3 '^\[package.metadata.android\]' launcher-egui/Cargo.toml; mkdir -p ~/.android; test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"; grep -q 'signing.release' launcher-egui/Cargo.toml || { echo '[package.metadata.android.signing.release]' >> launcher-egui/Cargo.toml; echo "path = \"$HOME/.android/debug.keystore\"" >> launcher-egui/Cargo.toml; echo 'keystore_password = "android"' >> launcher-egui/Cargo.toml; echo 'key_alias = "androiddebugkey"' >> launcher-egui/Cargo.toml; echo 'key_password = "android"' >> launcher-egui/Cargo.toml; }
       - name: Build APK with cargo-apk
         working-directory: launcher-egui
         run: cargo apk build --release --lib
