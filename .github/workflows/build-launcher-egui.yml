@@ -190,3 +190,62 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
         run: gh release upload "$TAG" dist/* --clobber
+
+  # iOS unsigned IPA: no signing identity in CI; re-sign before installing.
+  ios:
+    name: egui iOS (unsigned IPA)
+    needs: ensure-release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - name: Read version
+        id: version
+        run: |
+          v=$(sed -n 's/^version = "\([^"]*\)"/\1/p' launcher-egui/Cargo.toml | head -n1)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
+      - name: Build iOS binary
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        run: cargo build --release --locked --manifest-path launcher-egui/Cargo.toml --target aarch64-apple-ios --bin mason-launcher-egui
+      - name: Package unsigned IPA
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          app="Payload/Mason Launcher.app"
+          plist="$app/Info.plist"
+          mkdir -p "$app" dist
+          cp launcher-egui/target/aarch64-apple-ios/release/mason-launcher-egui "$app/Mason Launcher"
+          chmod +x "$app/Mason Launcher"
+          plutil -create xml1 "$plist"
+          plutil -insert CFBundleDevelopmentRegion -string en "$plist"
+          plutil -insert CFBundleDisplayName -string "Mason Launcher" "$plist"
+          plutil -insert CFBundleExecutable -string "Mason Launcher" "$plist"
+          plutil -insert CFBundleIdentifier -string io.github.rofiqmpi.mason "$plist"
+          plutil -insert CFBundleInfoDictionaryVersion -string 6.0 "$plist"
+          plutil -insert CFBundleName -string "Mason Launcher" "$plist"
+          plutil -insert CFBundlePackageType -string APPL "$plist"
+          plutil -insert CFBundleShortVersionString -string "$VERSION" "$plist"
+          plutil -insert CFBundleVersion -string 1 "$plist"
+          plutil -insert LSRequiresIPhoneOS -bool true "$plist"
+          plutil -insert MinimumOSVersion -string 15.0 "$plist"
+          plutil -insert UIDeviceFamily -json '[1,2]' "$plist"
+          plutil -insert UILaunchScreen -json '{}' "$plist"
+          plutil -insert UISupportedInterfaceOrientations -json '["UIInterfaceOrientationPortrait","UIInterfaceOrientationLandscapeLeft","UIInterfaceOrientationLandscapeRight"]' "$plist"
+          plutil -lint "$plist"
+          ipa="dist/Mason-Launcher-egui-$VERSION-ios-unsigned.ipa"
+          zip -qry "$ipa" Payload
+          ls -lh dist
+          unzip -l "$ipa"
+      - name: Upload to release (no workflow artifacts)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" dist/* --clobber
+        
