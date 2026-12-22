@@ -91,11 +91,19 @@ jobs:
           shared-key: mason-${{ matrix.id }}-web
           cache-on-failure: true
 
+      - name: Add 8GB swap
+        run: |
+          sudo fallocate -l 8G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
       - name: Package web zip (trunk build --release)
         shell: bash
         env:
           DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
-          CARGO_BUILD_JOBS: "2"
+          CARGO_BUILD_JOBS: "1"
         run: |
           set -euo pipefail
           mkdir -p "$DIST"
