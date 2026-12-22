@@ -29,10 +29,11 @@
      hero text like the reference screenshot. Radius is a fraction of
      the larger hero dimension so rings stay perfectly circular. */
   var RINGS = [
-    { r: 0.205, speed: 0.00062 },
-    { r: 0.315, speed: 0.00076 },
-    { r: 0.435, speed: 0.00052 },
-    { r: 0.565, speed: 0.00044 },
+    { r: 0.34, speed: 0.00038 },
+    { r: 0.46, speed: 0.00038 },
+    { r: 0.58, speed: 0.00038 },
+    { r: 0.72, speed: 0.00038 },
+    { r: 0.88, speed: 0.00038 },
   ];
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
@@ -44,12 +45,12 @@
     el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
-    var ring = idx % RINGS.length;
-    var perRing = Math.ceil(arr.length / RINGS.length);
-    var slot = Math.floor(idx / RINGS.length);
+    var ring = 2;
+    var perRing = arr.length;
+    var slot = idx;
     var item = {
       el: el, label: a[1], ring: ring,
-      angle: (slot / perRing) * Math.PI * 2 + ring * 0.55,
+      angle: -Math.PI/2 + (slot / perRing) * Math.PI * 2,
       hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
     el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); });
@@ -164,7 +165,7 @@
   }
 
   function updateIcons(cx, cy) {
-    var half = vw <= 640 ? 31 : 40;
+    var half = vw <= 640 ? 36 : 44;
     icons.forEach(function (item) {
       var ring = RINGS[item.ring];
       /* Counter-clockwise: angle decreases, so at the top of the ring
@@ -176,10 +177,11 @@
          then shrink, fade and blur out through the left edge —
          smooth fade/scale, never a sudden pop. The return along the
          bottom stays barely visible. */
-      var presence = 1; /* icons ride the full perimeter, all around */
-      var scale = item.hovered ? 1.12 : 1;
-      var opacity = 0.97;
-      var blur = 0;
+      var topness = Math.max(0, -Math.sin(item.angle));
+      var presence = topness;
+      var scale = (0.72 + topness * 0.28) * (item.hovered ? 1.08 : 1);
+      var opacity = 0.25 + topness * 0.75;
+      var blur = (1 - topness) * 2.5;
       item.el.style.opacity = opacity.toFixed(2);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
       item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));

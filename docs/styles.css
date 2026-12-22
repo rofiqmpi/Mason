@@ -380,7 +380,7 @@ button:hover svg,a:hover svg{color:#fff}
 .full-page-body{padding:14px}
 
 /* ---------- Launcher screen: orbital spiral hero ---------- */
-.orbital-hero{position:relative;overflow:hidden;height:calc(100dvh - 85px - 42px);min-height:520px;background:#f3f2ee}
+.orbital-hero{position:relative;overflow:hidden;height:calc(100dvh - 68px);min-height:640px;background:#f3f2ee}
 html[data-theme="dark"] .orbital-hero{background:var(--bg)}
 .orbital-hero[hidden]{display:none!important}
 #orbital-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
@@ -394,11 +394,11 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 .orbit-icon.is-hovered .orbit-tag{opacity:1}
 .orbital-center{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none}
 .orbital-center>*{pointer-events:auto}
-.orbital-title{margin:0 0 14px;font-size:clamp(3rem,7.5vw,5.5rem);font-weight:900;letter-spacing:-.04em;line-height:.96;text-transform:uppercase;color:var(--text)}
-.orbital-tagline{margin:0 0 10px;font-size:clamp(1.15rem,2.2vw,1.55rem);font-weight:700;color:var(--text)}
-.orbital-sub{margin:0 auto 26px;max-width:460px;color:var(--muted);font-size:.98rem;line-height:1.6}
+.orbital-title{margin:0 0 14px;font-size:clamp(3.4rem,8vw,7rem);font-weight:900;letter-spacing:-.04em;line-height:.96;text-transform:uppercase;color:var(--text)}
+.orbital-tagline{margin:0 0 10px;font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:700;color:var(--text)}
+.orbital-sub{margin:0 auto 26px;max-width:560px;color:var(--muted);font-size:1.05rem;line-height:1.6}
 .orbital-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-.orbital-btn{display:inline-block;padding:14px 24px;border:1px solid var(--text);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .15s ease,background-color .16s ease,color .16s ease}
+.orbital-btn{display:inline-block;padding:17px 30px;border:1px solid var(--text);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .15s ease,background-color .16s ease,color .16s ease}
 .orbital-btn:hover{background:#111!important;color:#fff!important;border-color:#111!important;transform:translateY(-2px)}
 .orbital-btn-primary{background:var(--text);color:var(--bg)}
 .orbital-platforms{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:22px}
@@ -437,3 +437,6 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 .land-footer nav{display:flex;flex-direction:column;gap:9px}.land-footer h4{margin:0 0 6px;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
 .land-footer a,.land-footer span,.land-foot-brand p{color:var(--muted)}
 @media(max-width:760px){.land-section{padding:52px 18px}.land-footer{grid-template-columns:1fr 1fr;padding:40px 18px}}
+
+.orbit-icon{width:88px;height:88px}
+@media(max-width:640px){.orbit-icon{width:72px;height:72px}.orbital-hero{min-height:560px}}
