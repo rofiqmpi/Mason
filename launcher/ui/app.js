@@ -716,7 +716,20 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       if (_sl) { _sl.hidden = !compactMode; if (compactMode && window.MASON_LOGOS) _sl.src = (detailMode ? (window.MASON_LOGOS[detailApp.id] || detailApp.icon || "") : window.MASON_LOGOS.masonstudio) || _sl.src; }
       if (_om) _om.style.display = compactMode ? "none" : "";
       if (_tt) { _tt.textContent = detailMode ? detailApp.name : studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", compactMode); }
-      $("hero-tagline").textContent = detailMode ? (lang==="bn" ? detailApp.descriptionBn : detailApp.descriptionEn) : studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
+      { const _tag = $("hero-tagline");
+        const _txt = detailMode ? (lang==="bn" ? detailApp.descriptionBn : detailApp.descriptionEn) : studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
+        /* Accent only a few headline words in italic serif; other
+           languages / detail descriptions stay plain. */
+        const _accent = detailMode ? [] : studioMode ? ["images", "video"] : ["tools", "launcher"];
+        _tag.textContent = "";
+        _txt.split(/(\s+)/).forEach(part => {
+          const bare = part.replace(/[^A-Za-z]/g, "").toLowerCase();
+          if (_accent.includes(bare)) {
+            const sp = document.createElement("span");
+            sp.className = "headline-accent"; sp.textContent = part;
+            _tag.append(sp);
+          } else _tag.append(document.createTextNode(part));
+        }); }
       $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
       const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.4";
       const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
