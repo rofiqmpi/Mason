@@ -1,0 +1,58 @@
+name: Build launcher (iOS)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag to upload to (e.g. v0.1.0); empty = build only"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Tauri 2 unsigned iOS IPA
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Rust stable with iOS targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+
+      - name: Install Tauri CLI
+        uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
+
+      - name: Initialize iOS project
+        working-directory: launcher
+        run: cargo tauri ios init
+
+      - name: Build unsigned IPA
+        working-directory: launcher
+        run: cargo tauri ios build --no-sign
+
+      - name: List IPA
+        run: |
+          find launcher/src-tauri/gen/apple -name '*.ipa' -type f -print -exec ls -lh {} \; -exec shasum -a 256 {} \;
+          test -n "$(find launcher/src-tauri/gen/apple -name '*.ipa' -type f -print -quit)"
+
+      - name: Upload IPA to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          files=()
+          while IFS= read -r -d '' file; do files+=("$file"); done < <(find launcher/src-tauri/gen/apple -name '*.ipa' -type f -print0)
+          test "${#files[@]}" -gt 0
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
