@@ -88,7 +88,7 @@
   });
 
   var vw = 0, vh = 0, dpr = 1;
-  var exclude = { x: 340, y: 250 }; /* centre text keep-out ellipse */
+  var exclude = { x: 340, y: 250, cx: 0, cy: 0 }; /* centre text keep-out ellipse */
   function resize() {
     /* Hero height is exactly 100dvh (CSS); pull it up behind the
        header by the header's exact measured height so the effect
@@ -115,8 +115,9 @@
       }
       if (x1 > x0) {
         var ih = vw <= 640 ? 31 : 38;
-        exclude.x = (x1 - x0) / 2 + ih + 22;
+        exclude.x = Math.min((x1 - x0) / 2 + ih + 22, vw / 2 - ih - 2);
         exclude.y = (y1 - y0) / 2 + ih + 22;
+        exclude.cx = (x0 + x1) / 2; exclude.cy = (y0 + y1) / 2;
       }
     }
     canvas.width = Math.floor(vw * dpr);
@@ -377,12 +378,13 @@
          push it straight out along its angle to the ellipse edge,
          so icons always travel around the outside of the text. */
       var fx = pos.x + item.repelX, fy = pos.y + item.repelY;
-      var nx = (fx - cx) / exclude.x, ny = (fy - cy) / exclude.y;
+      var ecx = exclude.cx || cx, ecy = exclude.cy || cy;
+      var nx = (fx - ecx) / exclude.x, ny = (fy - ecy) / exclude.y;
       var nd = nx * nx + ny * ny;
       if (nd < 1) {
         var push = nd > 0.0001 ? 1 / Math.sqrt(nd) : 1;
-        if (nd <= 0.0001) { fx = cx + exclude.x; fy = cy; }
-        else { fx = cx + (fx - cx) * push; fy = cy + (fy - cy) * push; }
+        if (nd <= 0.0001) { fx = ecx + exclude.x; fy = ecy; }
+        else { fx = ecx + (fx - ecx) * push; fy = ecy + (fy - ecy) * push; }
       }
       item.pos = { x: fx, y: fy };
       item.el.style.transform =
