@@ -711,3 +711,9 @@ body{padding-bottom:calc(42px + var(--sab))}
 @media(max-width:980px){.support-grid{grid-template-columns:1fr 1fr}.support-cols{grid-template-columns:1fr}}
 @media(max-width:760px){.support-page{padding:42px 18px 64px}.support-grid{grid-template-columns:1fr 1fr;gap:10px}.support-card{padding:16px}.support-req-row b{min-width:78px}}
 @media(max-width:430px){.support-grid{grid-template-columns:1fr}}
+
+/* Studio orbital screen + shared site footer (Home/Support/Studio) */
+.studio-logo-hero{width:112px;height:112px;border-radius:18%;display:block;margin:0 auto 18px}
+.studio-logo-hero[hidden]{display:none}
+.orbital-title.studio-title{font-size:clamp(2.6rem,6.5vw,5.2rem);text-transform:none;letter-spacing:-.02em}
+.land-footer[hidden]{display:none!important}

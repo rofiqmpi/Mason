@@ -535,3 +535,13 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 .lineup-btn:hover{background:#111;color:#fff;border-color:#111}
 .lineup-btn-primary{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 .lineup-btn-primary:hover{background:#2f5fe8;border-color:#2f5fe8}
+
+/* Studio orbital screen + shared site footer (Home/Support/Studio) */
+.studio-logo-hero{width:112px;height:112px;border-radius:18%;display:block;margin:0 auto 18px}
+.studio-logo-hero[hidden]{display:none}
+.orbital-title.studio-title{font-size:clamp(2.6rem,6.5vw,5.2rem);text-transform:none;letter-spacing:-.02em}
+.land-footer[hidden]{display:none!important}
+.land-footer{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;padding:56px max(28px,calc((100vw - 1180px)/2));border-top:1px solid var(--border);background:var(--surface)}
+.land-footer nav{display:flex;flex-direction:column;gap:9px}.land-footer h4{margin:0 0 6px;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.land-footer a,.land-footer span,.land-foot-brand p{color:var(--muted)}
+@media(max-width:760px){.land-footer{grid-template-columns:1fr 1fr;padding:40px 18px}}

@@ -564,6 +564,13 @@ const SUPPORT_ICONS = {
   buoy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/>',
 };
 const supportIcon = (name) => '<span class="row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SUPPORT_ICONS[name] + '</svg></span>';
+/* Site footer only on Home, Support and Studio screens. */
+function syncSiteFooter() {
+  const f = $("site-footer"); if (!f) return;
+  const show = ["launcher", "support", "studio"].includes(section) && !$("search").value.trim();
+  f.hidden = !show;
+  if (show) { const fm = $("foot-m"); if (fm && window.MASON_LOGOS) fm.src = window.MASON_LOGOS["mason-m"] || fm.src; }
+}
 function renderSupport() {
   const page = $("support-page"); if (!page) return;
   const L = SUPPORT_STRINGS[lang] ? lang : "en";
@@ -625,6 +632,7 @@ function renderSupport() {
 }
 
 function render() {
+  syncSiteFooter();
   const s = t();
   document.documentElement.lang = lang;
   $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
@@ -634,7 +642,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     : section === "launcher" ? s.searchLauncher
     : section === "mobile" ? s.searchMobile
     : section === "desktop" ? s.searchDesktop : s.search;
-  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher",s.tabLauncher],["tab-support","support",s.tabSupport||"SUPPORT"]]) {
+  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher",s.tabLauncher],["tab-support","support",s.tabSupport||"SUPPORT"],["tab-studio","studio",s.tabStudio||"STUDIO"]]) {
     const el = $(id); if (!el) continue; el.textContent = label;
     const active = section === key || (key === "apps" && (section === "mobile" || section === "desktop"));
     el.classList.toggle("active", active);
@@ -667,7 +675,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   /* Launcher screen: orbital hero with one centred Download Launcher
      for the visitor's OS, instead of many launcher cards. */
   const heroEl = $("orbital-hero");
-  const showHero = section === "launcher" && !$("search").value.trim();
+  const showHero = (section === "launcher" || section === "studio") && !$("search").value.trim();
   if (heroEl) {
     heroEl.hidden = !showHero;
     document.querySelector(".toolbar").hidden = showHero;
@@ -675,8 +683,13 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     $("status-line").hidden = showHero;
     if (showHero) $("empty-line").hidden = true;
     if (showHero) {
-      $("hero-tagline").textContent = s.heroTagline || "";
-      $("hero-sub").textContent = s.heroSub || "";
+      const studioMode = section === "studio";
+      const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
+      if (_sl) { _sl.hidden = !studioMode; if (studioMode && window.MASON_LOGOS) _sl.src = window.MASON_LOGOS.masonstudio || _sl.src; }
+      if (_om) _om.style.display = studioMode ? "none" : "";
+      if (_tt) { _tt.textContent = studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", studioMode); }
+      $("hero-tagline").textContent = studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
+      $("hero-sub").textContent = studioMode ? "Stage your scene in 2D and 3D, then generate with the latest image and video models. Bring your own API key." : (s.heroSub || "");
       $("hero-explore").textContent = s.exploreApps || "Explore Mason Apps";
       const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
       const provided = (state && state.launcherDownloads) || {};
@@ -690,7 +703,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = s.downloadLauncher;
+      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; }
+
       const nav = $("hero-platforms");
       nav.innerHTML = "";
       for (const [key, [label, url]] of Object.entries(files)) {
@@ -1007,6 +1021,7 @@ $("platform-btn").addEventListener("click", (e) => {
 hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
+const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
 $("hero-explore").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
