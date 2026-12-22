@@ -42,8 +42,8 @@ jobs:
 
       - name: List packages
         run: |
-          find launcher/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print -exec ls -lh {} \; -exec sha256sum {} \;
-          for ext in AppImage deb rpm; do test -n "$(find launcher/src-tauri/target/release/bundle -name "*.$ext" -type f -print -quit)"; done
+          find launcher/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print -exec ls -lh {} \; -exec sha256sum {} \;
+          for ext in AppImage deb rpm; do test -n "$(find launcher/target/release/bundle -name "*.$ext" -type f -print -quit)"; done
 
       - name: Upload packages to release
         if: inputs.release_tag != ''
@@ -51,6 +51,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          mapfile -t files < <(find launcher/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \))
+          mapfile -t files < <(find launcher/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \))
           test "${#files[@]}" -ge 3
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber

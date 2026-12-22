@@ -33,13 +33,16 @@ jobs:
         with:
           tool: tauri-cli@2
 
+      - name: Install iOS tools (ARM native, no Rosetta)
+        run: arch -arm64 brew install xcodegen cocoapods || true
+
       - name: Initialize iOS project
         working-directory: launcher
-        run: cargo tauri ios init
+        run: arch -arm64 cargo tauri ios init --ci
 
       - name: Build unsigned IPA
         working-directory: launcher
-        run: cargo tauri ios build --no-sign
+        run: arch -arm64 cargo tauri ios build --no-sign --ci
 
       - name: List IPA
         run: |
