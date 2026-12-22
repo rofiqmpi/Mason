@@ -1,4 +1,4 @@
-/* Mason orbital hero: large flat concentric circular rings (hairline pale
+/* Mason orbital hero: two large flat concentric rings (hairline pale
    gray, tick marks and dots) on a warm off-white field, Mason app
    icons travelling counter-clockwise along the rings (at the top they
    move right-to-left) in a spaced train — small, faint and blurred at
@@ -28,13 +28,15 @@
   /* Flat concentric circles (not 3D ellipses), centred behind the
      hero text like the reference screenshot. Radius is a fraction of
      the larger hero dimension so rings stay perfectly circular. */
-  var RINGS = [
-    { r: 0.34, speed: 0.00038 },
-    { r: 0.46, speed: 0.00038 },
-    { r: 0.58, speed: 0.00038 },
-    { r: 0.72, speed: 0.00038 },
-    { r: 0.88, speed: 0.00038 },
-  ];
+  /* Measured from the reference screenshot (1920px wide): only TWO
+     large rings, ~195px apart, 1px pale lines. */
+  var RING_GAP = 195;
+  function ringRadii() {
+    if (vw <= 640) { var m = Math.max(300, vw * 0.78); return [m, m + 140]; }
+    var inner = Math.max(300, Math.min(vw * 0.42, vh * 0.62));
+    return [inner, inner + RING_GAP];
+  }
+  var RINGS = [{ speed: 0.00038 }, { speed: 0.00038 }];
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
     var el = document.createElement("button");
@@ -45,7 +47,7 @@
     el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
-    var ring = 2;
+    var ring = 1; /* icons ride the outer ring */
     var perRing = arr.length;
     var slot = idx;
     var item = {
@@ -106,29 +108,47 @@
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "105,102,96";
-    /* Spiral arms from the centre point, thin pale lines; along each
-       arm a thicker, darker stretch flows outward over time. */
-    var ARMS = 90;
-    var maxR = Math.max(vw, vh) * 0.72;
-    var rot = -time * 0.00008; /* counter-clockwise */
+    /* Measured from the desktop screenshot: SIX spiral arms only,
+       one end of each meeting at the centre point, large gaps
+       between arms, thin pale lines. Along each arm a thicker,
+       darker stretch (comet) flows slowly outward — that flowing
+       stretch is what makes the spiral look like it is rotating. */
+    var ARMS = 6;
+    var maxR = Math.max(vw, vh) * 0.78;
+    var rot = -time * 0.000012; /* very slow counter-clockwise drift */
+    var armLen = maxR * 1.35;
     for (var a = 0; a < ARMS; a++) {
-      var base = (a / ARMS) * Math.PI * 2 + rot;
-      var SEG = 60, prev = {x: cx, y: cy};
+      var base = (a / ARMS) * Math.PI * 2 + rot + 0.35;
+      var SEG = 140, prev = { x: cx, y: cy };
+      /* comet centre travels outward along the arm, offset per arm */
+      var cometT = ((time * 0.000028) + a / ARMS) % 1;
       for (var i = 1; i <= SEG; i++) {
         var t = i / SEG;
-        var r = Math.pow(t, 1.35) * maxR;
-        var ang = base + t * 2.4;
-        var pt = {x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r};
-        /* flowing band: phase moves outward with time, offset per arm */
-        var phase = Math.sin(t * 9 - time * 0.0016 + a * 0.7);
-        var band = Math.pow(Math.max(0, phase), 6);
-        ctx.strokeStyle = "rgba(" + ink + "," + (0.05 + t * 0.10 + band * 0.45).toFixed(3) + ")";
-        ctx.lineWidth = 0.6 + band * 2.2;
+        var r = Math.pow(t, 1.18) * maxR;
+        var ang = base + t * 2.15;
+        var pt = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
+        /* distance along arm from comet centre, in px */
+        var dPx = Math.abs(t - cometT) * armLen;
+        var comet = Math.exp(-(dPx * dPx) / (2 * 95 * 95)); /* ~200px fade */
+        var alpha = 0.16 + t * 0.14 + comet * 0.5;
+        ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = 1 + comet * 4.2; /* 1px line, ~5px comet head */
+        ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        /* tick mark every ~60px of arm, perpendicular to the arm */
+        if (i % 9 === 0 && t > 0.18) {
+          var dx = pt.x - prev.x, dy = pt.y - prev.y;
+          var dl = Math.hypot(dx, dy) || 1;
+          var nx = -dy / dl, ny = dx / dl;
+          ctx.strokeStyle = "rgba(" + ink + ",0.30)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pt.x - nx * 5, pt.y - ny * 5);
+          ctx.lineTo(pt.x + nx * 5, pt.y + ny * 5);
+          ctx.stroke();
+        }
         prev = pt;
       }
-      ctx.fillStyle = "rgba(" + ink + ",0.35)";
-      ctx.beginPath(); ctx.arc(prev.x, prev.y, a % 6 === 0 ? 2.2 : 1.2, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -139,17 +159,18 @@
       /* Counter-clockwise: angle decreases, so at the top of the ring
          icons travel right-to-left. Hover pauses that icon. */
       if (!item.hovered) item.angle -= ring.speed * 16.7;
-      var iconR = Math.max(vw, vh) * 0.42; var p = {x: cx + Math.cos(item.angle) * iconR, y: cy + Math.sin(item.angle) * iconR};
+      var iconR = ringRadii()[1]; var p = {x: cx + Math.cos(item.angle) * iconR, y: cy + Math.sin(item.angle) * iconR};
       /* Journey: icons enter small, faint and blurred from the
          right / top-right edge, grow large and sharp at top-centre,
          then shrink, fade and blur out through the left edge —
          smooth fade/scale, never a sudden pop. The return along the
          bottom stays barely visible. */
-      var topness = Math.max(0, -Math.sin(item.angle));
-      var presence = topness;
-      var scale = (0.72 + topness * 0.28) * (item.hovered ? 1.08 : 1);
-      var opacity = 0.55 + topness * 0.45;
-      var blur = (1 - topness) * 2.5;
+      var sinA = Math.sin(item.angle);
+      var bottomness = Math.max(0, (sinA - 0.25) / 0.75);
+      var presence = 1 - bottomness;
+      var scale = (1 - bottomness * 0.22) * (item.hovered ? 1.08 : 1);
+      var opacity = 1 - bottomness * 0.55;
+      var blur = bottomness * 2.5;
       item.el.style.opacity = opacity.toFixed(2);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
       item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));
