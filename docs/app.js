@@ -767,6 +767,14 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
         b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
         la.append(b);
       }
+      /* 18th lineup icon: Mason Studio, if not already listed (rows 6/6/4/2) */
+      if (!state.apps.some(a => a.id === "masonstudio")) {
+      const sb = document.createElement("button"); sb.type = "button"; sb.className = "landing-app";
+      const simg = document.createElement("img"); simg.alt = ""; simg.src = (window.MASON_LOGOS || {}).masonstudio || "";
+      const snm = document.createElement("b"); snm.textContent = "Studio";
+      sb.append(simg, snm);
+      sb.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0,0); });
+      la.append(sb); }
       const items=[...la.children];
       const cols=()=>Math.max(1,items.filter(x=>x.offsetTop===items[0].offsetTop).length);
       items.forEach((el,i)=>{
