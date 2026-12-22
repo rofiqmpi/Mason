@@ -253,7 +253,7 @@ jobs:
           SectionEnd
           "@
           Set-Content "mason-setup.nsi" $nsi -Encoding utf8
-          makensis mason-setup.nsi
+          & "C:\Program Files (x86)\NSIS\makensis.exe" mason-setup.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
           Compress-Archive -Path "$stage/*" `
             -DestinationPath "dist/Mason-Launcher-$env:VERSION-win64.zip" -Force
