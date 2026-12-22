@@ -44,7 +44,7 @@ pub async fn worldlabs_login_window_open(
 
   let url = WebviewUrl::External(START_URL.clone());
 
-  let window = WebviewWindowBuilder::new(app, WORLDLABS_LOGIN_WINDOW_NAME, url)
+  let window_builder = WebviewWindowBuilder::new(app, WORLDLABS_LOGIN_WINDOW_NAME, url)
       //.user_agent(openai_sora_client::credentials::USER_AGENT)
       .on_new_window(move |url, features| {
         // WorldLabs needs popups as they (1) don't have a distinct login page
@@ -52,8 +52,7 @@ pub async fn worldlabs_login_window_open(
         // open a popup to Google. It still works, but it's annoying.
         NewWindowResponse::Allow
       })
-      .always_on_top(false)
-      .title("Login to WorldLabs")
+            .title("Login to WorldLabs")
       .center()
       .resizable(true)
       .visible(true)
@@ -61,8 +60,10 @@ pub async fn worldlabs_login_window_open(
       .min_inner_size(800.0, 800.0)
       .focused(true)
       .devtools(true)
-      .build()?;
-
+      ;
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let window_builder = window_builder.always_on_top(false);
+  let window = window_builder.build()?;
   let webview = window.get_webview(WORLDLABS_LOGIN_WINDOW_NAME)
       .ok_or_else(|| anyhow!("no webview found"))?;
 
