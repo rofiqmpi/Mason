@@ -47,6 +47,7 @@ default-members = ["crates/desktop/artcraft"]
 
 [workspace.package]
 publish = false
+license = "MIT"
 
 [workspace.dependencies]
 artcraft_api_defs = { path = "crates/api_clients/artcraft/artcraft_api_defs" }
