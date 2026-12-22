@@ -11,7 +11,7 @@
   <title>Mason — Apps, Games & Launcher</title>
   <meta name="description" content="Download the Mason Launcher and Mason apps for Windows, macOS, Linux, Android, iOS, Web and FreeBSD." />
   <link rel="icon" href="https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/mason.png" />
-  <link rel="stylesheet" href="styles.css?v=20261222-1640-dropdown-v56" />
+  <link rel="stylesheet" href="styles.css?v=20261222-1650-support-v57" />
 </head>
 <body>
   <header class="topbar">
@@ -19,7 +19,7 @@
       <span class="brand-word" aria-hidden="true"><img class="brand-m" id="brand-m" alt="" />ASON</span>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">HOME</button><button class="tab" type="button" onclick="document.getElementById('tab-apps').click()">SUPPORT</button>
+      <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">HOME</button><button class="tab" type="button" role="tab" aria-selected="false" id="tab-support">SUPPORT</button>
       <button class="tab" type="button" id="tab-studio" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">STUDIO</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-apps">MASON APPS</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">GAMES</button>
@@ -95,6 +95,9 @@
       <nav><h4>Platforms</h4><span>Windows · macOS · Linux</span><span>Android · iOS · Web</span><span>No subscription required</span></nav>
     </footer>
   </div>
+
+
+  <section id="support-page" class="support-page" hidden aria-label="Support"></section>
 
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
@@ -201,6 +204,6 @@
   <script src="logos.js?v=20261222-1545-icons-final-v43"></script>
   <script src="i18n.js?v=20261222-1327-gap80-v27"></script>
   <script src="orbital.js?v=20261222-1630-orbital-perf-v53"></script>
-  <script src="app.js?v=20261222-1640-dropdown-v56"></script>
+  <script src="app.js?v=20261222-1650-support-v57"></script>
 </body>
 </html>

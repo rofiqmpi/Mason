@@ -7,7 +7,7 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", tabSupport: "সাপোর্ট", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
@@ -97,7 +97,7 @@ const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
-let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop"].includes(sectionParam) ? sectionParam
+let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "apps";
 let filter = "all";       // source: all | mason | community
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
@@ -471,6 +471,144 @@ const categoryFilters = (s) => section === "games" ? s.gameFilters
   : section === "fonts" ? s.fontFilters
   : section === "launcher" ? s.launcherFilters : s.sourceFilters;
 
+/* support-v57: own Support screen (FAQ, install/update help, requirements, contact) */
+const SUPPORT_STRINGS = {
+  en: {
+    kicker: "Support", titleA: "How can we", titleB: "help?", lead: "Download, install and update help for the Mason Launcher and every Mason app — plus answers to the questions people ask most.",
+    cards: [
+      ["download", "Download help", "Get the launcher for Windows, macOS, Linux, Android or iOS.", "download"],
+      ["refresh", "Install & update", "Apps install and update from inside the launcher, in one place.", "faq-install"],
+      ["monitor", "System requirements", "Check what your device needs before you install.", "requirements"],
+      ["message", "Contact & report a bug", "Open a GitHub issue and we will look into it.", "issues"],
+    ],
+    faqTitle: "Frequently asked questions",
+    faq: [
+      ["Is Mason free?", "Yes. The launcher and the Mason apps are free to use, with no subscription required."],
+      ["How do I install an app?", "Download the Mason Launcher for your device, open it, choose an app and press Install. The launcher downloads, verifies and installs it for you."],
+      ["How do updates work?", "The launcher checks for new versions when it opens and when you return to it. If an update is available you will see a notice — tap it to download the new version. Your installed apps and files stay untouched."],
+      ["The update notice did not appear. What should I do?", "Fully close the Mason app (remove it from recents) and open it again, or press the refresh button. Very old versions without the update checker need one manual install of the newest launcher."],
+      ["macOS says the app cannot be opened. Why?", "The macOS build is not signed with a paid Apple certificate, so Gatekeeper warns the first time. Right-click the app, choose Open, and confirm — you only need to do this once."],
+      ["Android blocks the install. What now?", "Allow installs from your browser or file manager when Android asks, then open the downloaded APK again. This is normal for apps installed outside the Play Store."],
+      ["Can I install desktop apps on my phone?", "Desktop apps need a computer. On your phone you can browse the catalogue and install mobile apps and games; use the Desktop tab to get the launcher for your computer."],
+      ["If I uninstall an app, do I lose my work?", "No. Uninstalling removes the app only — your saved files and settings are kept, and you can roll back to the previous version from the card menu."],
+      ["I found a bug. Where do I report it?", "Open an issue on GitHub with your device, the app name and what happened. Screenshots help us fix it faster."],
+    ],
+    reqTitle: "System requirements",
+    req: [
+      ["Windows", "Windows 10 or 11, 64-bit"],
+      ["macOS", "macOS 11 or newer, Intel or Apple Silicon"],
+      ["Linux", "64-bit, AppImage / .deb / .rpm"],
+      ["Android", "Android 8 or newer"],
+      ["iOS", "iOS 15 or newer (sideload build)"],
+      ["Memory", "4 GB RAM recommended; storage depends on the apps you install"],
+    ],
+    contactTitle: "Still stuck?",
+    contactText: "Tell us what happened on GitHub Issues — include your device, the app and a screenshot if you can. For downloads, every launcher version is on the releases page.",
+    issuesBtn: "Open GitHub Issues", releasesBtn: "All downloads",
+  },
+  bn: {
+    kicker: "সাপোর্ট", titleA: "কীভাবে", titleB: "সাহায্য করতে পারি?", lead: "Mason Launcher আর সব Mason অ্যাপের download, install ও update-এর সাহায্য — আর সবচেয়ে বেশি জিজ্ঞেস করা প্রশ্নের উত্তর।",
+    cards: [
+      ["download", "Download সাহায্য", "Windows, macOS, Linux, Android বা iOS-এর জন্য launcher নিন।", "download"],
+      ["refresh", "Install ও update", "অ্যাপ install ও update হয় launcher-এর ভেতর থেকেই, এক জায়গায়।", "faq-install"],
+      ["monitor", "System requirement", "Install-এর আগে আপনার device-এ কী লাগবে দেখে নিন।", "requirements"],
+      ["message", "যোগাযোগ ও bug জানানো", "GitHub-এ issue খুলুন, আমরা দেখে নেব।", "issues"],
+    ],
+    faqTitle: "সাধারণ প্রশ্ন",
+    faq: [
+      ["Mason কি ফ্রি?", "হ্যাঁ। Launcher আর Mason অ্যাপগুলো ফ্রি, কোনো subscription লাগে না।"],
+      ["অ্যাপ install করব কীভাবে?", "আপনার device-এর জন্য Mason Launcher download করুন, খুলুন, অ্যাপ বেছে Install চাপুন। Launcher নিজেই download, যাচাই আর install করে দেবে।"],
+      ["Update কীভাবে হয়?", "Launcher খুললে আর ফিরে এলে নতুন version check করে। Update থাকলে notice দেখাবে — চাপলেই নতুন version download হবে। Install করা অ্যাপ আর ফাইল অক্ষত থাকবে।"],
+      ["Update-এর notice আসেনি, কী করব?", "Mason অ্যাপটা পুরোপুরি বন্ধ করে (recents থেকে সরিয়ে) আবার খুলুন, অথবা refresh বাটন চাপুন। অনেক পুরনো version-এ update checker না থাকলে একবার হাতে নতুন launcher install করতে হবে।"],
+      ["macOS-এ অ্যাপ খুলছে না কেন?", "macOS build-এ paid Apple certificate-এর sign নেই, তাই প্রথমবার Gatekeeper সতর্ক করে। অ্যাপে right-click করে Open বেছে নিশ্চিত করুন — একবারই করতে হবে।"],
+      ["Android install আটকে দিচ্ছে, এখন?", "Android জিজ্ঞেস করলে browser বা file manager থেকে install-এর অনুমতি দিন, তারপর download করা APK আবার খুলুন। Play Store-এর বাইরের অ্যাপে এটা স্বাভাবিক।"],
+      ["ফোনে desktop অ্যাপ install করা যাবে?", "Desktop অ্যাপের জন্য কম্পিউটার লাগবে। ফোনে catalogue দেখা আর mobile অ্যাপ ও গেম install করা যাবে; Desktop tab থেকে কম্পিউটারের launcher নিন।"],
+      ["Uninstall করলে কাজ হারাব?", "না। Uninstall শুধু অ্যাপটা সরায় — save করা ফাইল ও settings থেকে যায়, আর card menu থেকে আগের version-এ ফিরতেও পারবেন।"],
+      ["Bug পেয়েছি, কোথায় জানাব?", "GitHub-এ issue খুলে device, অ্যাপের নাম আর কী হয়েছে লিখুন। Screenshot দিলে তাড়াতাড়ি ঠিক করা যায়।"],
+    ],
+    reqTitle: "System requirement",
+    req: [
+      ["Windows", "Windows 10 বা 11, 64-bit"],
+      ["macOS", "macOS 11 বা নতুন, Intel বা Apple Silicon"],
+      ["Linux", "64-bit, AppImage / .deb / .rpm"],
+      ["Android", "Android 8 বা নতুন"],
+      ["iOS", "iOS 15 বা নতুন (sideload build)"],
+      ["Memory", "4 GB RAM ভালো; storage নির্ভর করে কোন অ্যাপ install করবেন তার উপর"],
+    ],
+    contactTitle: "তবু আটকে আছেন?",
+    contactText: "GitHub Issues-এ কী হয়েছে জানান — device, অ্যাপের নাম আর পারলে screenshot দিন। Download-এর জন্য সব launcher version releases page-এ আছে।",
+    issuesBtn: "GitHub Issues খুলুন", releasesBtn: "সব download",
+  },
+};
+const SUPPORT_ICONS = {
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  buoy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/>',
+};
+const supportIcon = (name) => '<span class="row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SUPPORT_ICONS[name] + '</svg></span>';
+function renderSupport() {
+  const page = $("support-page"); if (!page) return;
+  const L = SUPPORT_STRINGS[lang] ? lang : "en";
+  if (page.dataset.lang === L && page.children.length) return;
+  page.dataset.lang = L;
+  const s = SUPPORT_STRINGS[L];
+  page.innerHTML = "";
+  const kicker = document.createElement("p"); kicker.className = "support-kicker"; kicker.textContent = s.kicker;
+  const h = document.createElement("h2"); h.textContent = s.titleA + " ";
+  const acc = document.createElement("span"); acc.className = "support-accent"; acc.textContent = s.titleB; h.append(acc);
+  const lead = document.createElement("p"); lead.className = "support-lead"; lead.textContent = s.lead;
+  const grid = document.createElement("div"); grid.className = "support-grid";
+  for (const [icon, title, text, action] of s.cards) {
+    const card = document.createElement(action === "issues" ? "a" : "button");
+    card.className = "support-card"; card.type = "button";
+    if (action === "issues") { card.href = "https://github.com/rofiqmpi/Mason/issues"; card.rel = "noopener"; }
+    card.innerHTML = supportIcon(icon) + "<b></b><p></p>";
+    card.querySelector("b").textContent = title;
+    card.querySelector("p").textContent = text;
+    if (action === "download") card.addEventListener("click", () => { section = "launcher"; render(); window.scrollTo(0, 0); });
+    if (action === "faq-install") card.addEventListener("click", () => { const d = page.querySelectorAll(".support-faq details")[1]; if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+    if (action === "requirements") card.addEventListener("click", () => { const r = page.querySelector(".support-req-wrap"); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    grid.append(card);
+  }
+  const cols = document.createElement("div"); cols.className = "support-cols";
+  const left = document.createElement("div");
+  const fh = document.createElement("h3"); fh.textContent = s.faqTitle; left.append(fh);
+  const faq = document.createElement("div"); faq.className = "support-faq";
+  for (const [q, a] of s.faq) {
+    const d = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.innerHTML = "<span></span><span class=\"row-chev\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + SUPPORT_ICONS.chev + "</svg></span>";
+    sum.querySelector("span").textContent = q;
+    const ans = document.createElement("div"); ans.className = "support-answer"; ans.textContent = a;
+    d.append(sum, ans); faq.append(d);
+  }
+  left.append(faq);
+  const right = document.createElement("div");
+  const reqWrap = document.createElement("div"); reqWrap.className = "support-req-wrap";
+  const rh = document.createElement("h3"); rh.textContent = s.reqTitle; reqWrap.append(rh);
+  const req = document.createElement("div"); req.className = "support-req";
+  for (const [name, text] of s.req) {
+    const row = document.createElement("div"); row.className = "support-req-row";
+    row.innerHTML = "<b></b><span></span>";
+    row.querySelector("b").textContent = name;
+    row.querySelector("span").textContent = text;
+    req.append(row);
+  }
+  reqWrap.append(req); right.append(reqWrap);
+  const contact = document.createElement("div"); contact.className = "support-contact";
+  const ch = document.createElement("h3"); ch.textContent = s.contactTitle;
+  const cp = document.createElement("p"); cp.textContent = s.contactText;
+  const actions = document.createElement("div"); actions.className = "support-actions";
+  const issues = document.createElement("a"); issues.className = "lineup-btn lineup-btn-primary"; issues.href = "https://github.com/rofiqmpi/Mason/issues"; issues.rel = "noopener"; issues.textContent = s.issuesBtn;
+  const releases = document.createElement("a"); releases.className = "lineup-btn"; releases.href = "https://github.com/rofiqmpi/Mason/releases"; releases.rel = "noopener"; releases.textContent = s.releasesBtn;
+  actions.append(issues, releases); contact.append(ch, cp, actions); right.append(contact);
+  cols.append(left, right);
+  page.append(kicker, h, lead, grid, cols);
+}
+
 function render() {
   const s = t();
   document.documentElement.lang = lang;
@@ -481,8 +619,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     : section === "launcher" ? s.searchLauncher
     : section === "mobile" ? s.searchMobile
     : section === "desktop" ? s.searchDesktop : s.search;
-  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher",s.tabLauncher]]) {
-    const el = $(id); el.textContent = label;
+  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher",s.tabLauncher],["tab-support","support",s.tabSupport||"SUPPORT"]]) {
+    const el = $(id); if (!el) continue; el.textContent = label;
     const active = section === key || (key === "apps" && (section === "mobile" || section === "desktop"));
     el.classList.toggle("active", active);
     el.setAttribute("aria-selected", String(active));
@@ -520,6 +658,23 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     platformMenu.append(o);
   }
 
+  const supportPage = $("support-page");
+  const showSupport = section === "support" && !$("search").value.trim();
+  if (supportPage) { supportPage.hidden = !showSupport; if (showSupport) renderSupport(); }
+  if (showSupport) {
+    document.querySelector(".toolbar").style.display = "none";
+    $("status-line").style.display = "none";
+    $("cards").style.display = "none";
+    $("empty-line").hidden = true;
+    const _landing = $("landing"); if (_landing) _landing.hidden = true;
+    const _hero = $("orbital-hero"); if (_hero) _hero.hidden = true;
+    if (window.MasonOrbital) window.MasonOrbital.stop();
+    $("footer-info").textContent = checkedText();
+    return;
+  }
+  document.querySelector(".toolbar").style.display = "";
+  $("status-line").style.display = "";
+  $("cards").style.display = "";
   if (!state) return;
   const updateBanner = $("launcher-update-banner");
   updateBanner.hidden = !state.launcherUpdateVersion;
@@ -788,6 +943,7 @@ $("tab-launcher").addEventListener("click", () => {
   section = "launcher"; $("tab-menu").hidden = true;
   $("tab-more").setAttribute("aria-expanded", "false"); render();
 });
+const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
 $("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 hoverDropdown($("tab-more"), () => openDropdown($("tab-menu"), $("tab-more")), () => $("tab-menu"));
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
@@ -879,3 +1035,4 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
     panel.addEventListener("mouseleave", closeSoon);
   }
 }
+
