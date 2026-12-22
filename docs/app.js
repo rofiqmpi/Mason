@@ -550,7 +550,7 @@ const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = `${s.downloadLauncher} · ${own[0]}`;
+      dl.textContent = s.downloadLauncher;
       const nav = $("hero-platforms");
       nav.innerHTML = "";
       for (const [key, [label, url]] of Object.entries(files)) {

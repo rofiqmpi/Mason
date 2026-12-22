@@ -446,3 +446,6 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
   .toast{bottom:calc(140px + var(--sab));max-width:calc(100vw - 28px - var(--sal) - var(--sar))}
   .full-page{max-height:calc(100dvh - var(--sat) - var(--sab) - 120px)}
 }
+
+/* center-m-bigger-v45: hero M larger, synced with website */
+.orbital-m{height:.90em;vertical-align:-.04em}
