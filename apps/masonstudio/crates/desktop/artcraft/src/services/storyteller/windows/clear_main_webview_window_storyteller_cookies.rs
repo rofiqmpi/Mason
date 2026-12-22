@@ -1,9 +1,15 @@
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use crate::core::windows::main_window::constants::MAIN_WINDOW_NAME;
 use errors::AnyhowResult;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use log::warn;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri::webview::Cookie;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use tauri::Manager;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn clear_main_webview_window_storyteller_cookies(app: &AppHandle) -> AnyhowResult<()> {
   let main_webview_window = app.get_webview_window(MAIN_WINDOW_NAME)
       .ok_or_else(|| anyhow::anyhow!("Main window not found"))?;
@@ -28,7 +34,14 @@ pub fn clear_main_webview_window_storyteller_cookies(app: &AppHandle) -> AnyhowR
   Ok(())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub fn clear_main_webview_window_storyteller_cookies(_app: &AppHandle) -> AnyhowResult<()> {
+  // Tauri cookie access is desktop-only; nothing to clear on mobile.
+  Ok(())
+}
+
 // TODO: This will need to handle local development, too.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_cookies_to_delete(cookies: Vec<Cookie>) -> Vec<Cookie> {
   cookies.into_iter()
       .filter(|cookie| {

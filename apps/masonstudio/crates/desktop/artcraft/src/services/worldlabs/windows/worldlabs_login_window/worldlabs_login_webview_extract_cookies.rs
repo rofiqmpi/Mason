@@ -1,10 +1,13 @@
 use cookie_store::cookie_store::CookieStore;
 use errors::AnyhowResult;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use once_cell::sync::Lazy;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use reqwest::Url;
 use tauri::webview::Cookie;
 use tauri::WebviewWindow;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 static ROOT_COOKIE_URL: Lazy<Url> = Lazy::new(|| {
   Url::parse("https://worldlabs.ai").expect("URL should parse")
 });
@@ -21,6 +24,7 @@ pub fn worldlabs_login_webview_extract_cookies(webview: &WebviewWindow) -> Anyho
   Ok(cookie_store)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_all_worldlabs_cookies(webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
   //let www_cookies = webview.cookies_for_url(WWW_COOKIE_URL.clone())?;
   let root_cookies = webview.cookies_for_url(ROOT_COOKIE_URL.clone())?;
@@ -36,4 +40,10 @@ fn get_all_worldlabs_cookies(webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie
   //}
 
   Ok(all_cookies)
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn get_all_worldlabs_cookies(_webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
+  // Tauri cookie extraction is desktop-only; mobile has no cookie access.
+  Ok(Vec::new())
 }

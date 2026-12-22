@@ -1,11 +1,15 @@
 use errors::AnyhowResult;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use once_cell::sync::Lazy;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use reqwest::Url;
 use tauri::webview::Cookie;
 use tauri::WebviewWindow;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 const CHAT_GPT_ROOT_COOKIE_URL_STR: &str = "https://chatgpt.com";
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 static CHAT_GPT_ROOT_COOKIE_URL: Lazy<Url> = Lazy::new(|| {
   Url::parse(CHAT_GPT_ROOT_COOKIE_URL_STR).expect("URL should parse")
 });
@@ -22,7 +26,14 @@ pub fn extract_sora_webview_cookies(webview: &WebviewWindow) -> AnyhowResult<Str
   Ok(cookie_string)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_all_chatgpt_cookies(webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
   let cookies = webview.cookies_for_url(CHAT_GPT_ROOT_COOKIE_URL.clone())?;
   Ok(cookies)
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn get_all_chatgpt_cookies(_webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
+  // Tauri cookie extraction is desktop-only; mobile has no cookie access.
+  Ok(Vec::new())
 }

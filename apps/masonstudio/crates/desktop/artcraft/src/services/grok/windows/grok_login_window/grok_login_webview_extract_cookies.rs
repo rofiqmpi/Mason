@@ -1,8 +1,9 @@
 use cookie_store::cookie_store::CookieStore;
 use errors::AnyhowResult;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use once_cell::sync::Lazy;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use reqwest::Url;
-use std::collections::HashSet;
 use tauri::webview::Cookie;
 use tauri::WebviewWindow;
 
@@ -10,6 +11,7 @@ use tauri::WebviewWindow;
 //  Url::parse("https://www.grok.com").expect("URL should parse")
 //});
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 static ROOT_COOKIE_URL: Lazy<Url> = Lazy::new(|| {
   Url::parse("https://grok.com").expect("URL should parse")
 });
@@ -26,6 +28,7 @@ pub fn grok_login_webview_extract_cookies(webview: &WebviewWindow) -> AnyhowResu
   Ok(cookie_store)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_all_grok_cookies(webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
   //let www_cookies = webview.cookies_for_url(WWW_COOKIE_URL.clone())?;
   let root_cookies = webview.cookies_for_url(ROOT_COOKIE_URL.clone())?;
@@ -41,4 +44,10 @@ fn get_all_grok_cookies(webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
   //}
 
   Ok(all_cookies)
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn get_all_grok_cookies(_webview: &WebviewWindow) -> AnyhowResult<Vec<Cookie>> {
+  // Tauri cookie extraction is desktop-only; mobile has no cookie access.
+  Ok(Vec::new())
 }
