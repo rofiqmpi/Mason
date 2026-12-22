@@ -1,0 +1,29 @@
+name: Cleanup Temp
+on: workflow_dispatch
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete completed runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Before total: $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=1" --jq .total_count)"
+          deleted=0
+          while :; do
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=completed&per_page=100" --jq '.workflow_runs[].id')
+            if [ -z "$ids" ]; then break; fi
+            for id in $ids; do
+              if [ "$id" != "$GITHUB_RUN_ID" ]; then
+                echo "Deleting $id"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id" || true
+                deleted=$((deleted+1))
+              fi
+            done
+          done
+          echo "Deleted: $deleted"
+          echo "After total: $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=1" --jq .total_count)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '.workflow_runs[] | "\(.id) \(.status) \(.conclusion) \(.name)"'
