@@ -275,6 +275,61 @@ function openDesktopDownloads(app) {
   $("desktop-download-overlay").hidden = false;
   $("desktop-download-close").focus();
 }
+
+/* Download buttons: hover shows a platform dropdown, click still
+   downloads directly for the visitor's own OS. */
+function launcherDownloadItems() {
+  const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
+  const provided = (state && state.launcherDownloads) || {};
+  return [
+    ["windows", "Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
+    ["macos", "macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
+    ["linux", "Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
+    ["android", "Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
+    ["ios", "iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
+    ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
+  ];
+}
+function appDownloadItems(ownUrl) {
+  const rel = "https://github.com/rofiqmpi/Mason/releases";
+  return [["windows","Windows"],["macos","macOS"],["linux","Linux"],
+    ["android","Android"],["ios","iOS"],["web","Web"]]
+    .map(([k, label]) => [k, label, k === ownPlatform() && ownUrl ? ownUrl : rel]);
+}
+function attachDownloadMenu(btn, items) {
+  if (!btn) return btn;
+  let wrap = btn.parentElement && btn.parentElement.classList.contains("dl-wrap")
+    ? btn.parentElement : null;
+  if (!wrap) {
+    wrap = document.createElement("span");
+    wrap.className = "dl-wrap";
+    if (btn.parentElement) btn.parentElement.insertBefore(wrap, btn);
+    wrap.append(btn);
+  }
+  let menu = wrap.querySelector(".dl-menu");
+  if (!menu) {
+    menu = document.createElement("span");
+    menu.className = "dl-menu";
+    menu.setAttribute("role", "menu");
+    wrap.append(menu);
+  }
+  menu.innerHTML = "";
+  for (const [key, label, url] of items) {
+    const a = document.createElement("a");
+    a.className = "dl-menu-item" + (key === ownPlatform() ? " is-own" : "");
+    a.href = url; a.rel = "noopener";
+    a.innerHTML = "<span></span><small></small>";
+    a.querySelector("span").textContent = label;
+    a.querySelector("small").textContent = key === ownPlatform() ? "Your device" : "Download";
+    a.addEventListener("click", (e) => {
+      if (invoke) { e.preventDefault(); runAction(() => invoke("open_url", { url })); }
+    });
+    menu.append(a);
+  }
+  btn.setAttribute("aria-haspopup", "true");
+  return wrap;
+}
+
 function closeDesktopDownloads() { $("desktop-download-overlay").hidden = true; }
 
 function formatMB(bytes) {
@@ -444,10 +499,10 @@ function renderCard(app) {
     // Own launcher card: already installed, no Download button.
     actions.append(button(s.filters.installed, "btn-primary", null, true));
   } else if (app.downloadUrl) {
-    actions.append(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
+    actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
       if (invoke) runAction(() => invoke("open_url", { url: app.downloadUrl }));
       else window.open(app.downloadUrl, "_blank", "noopener");
-    }));
+    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl)));
   } else if (desktopOnly || app.installable === false) {
     actions.append(button(s.downloadLauncher, "btn-primary", () => openDesktopDownloads(app)));
   } else if (app.status !== "available") {
@@ -456,7 +511,7 @@ function renderCard(app) {
     const url = app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
       : "https://github.com/rofiqmpi/Mason/releases";
-    actions.append(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")));
+    actions.append(attachDownloadMenu(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")), appDownloadItems(url)));
   } else if (app.updateAvailable) {
     actions.append(button(s.update, "btn-primary", () =>
       runAction(() => startInstall(app, "update_app")), isBusy || previewOnly));
@@ -721,7 +776,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; }
+      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";

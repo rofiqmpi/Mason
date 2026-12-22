@@ -657,3 +657,24 @@ img,svg,canvas{max-width:100%}
   .launch-app{padding:0 8px;font-size:9.5px}
   .tab{font-size:10px}
 }
+
+/* download-menu-v73: hover platform dropdown on download buttons;
+   click still downloads for the visitor's own OS */
+.dl-wrap{position:relative;display:inline-flex}
+.dl-menu{position:absolute;top:calc(100% + 1px);left:0;z-index:60;min-width:230px;
+  display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);
+  box-shadow:0 14px 34px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-5px);
+  transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.dl-menu-item{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:11px 15px;color:var(--text);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+.dl-menu-item small{font-size:11px;font-weight:500;color:var(--muted)}
+.dl-menu-item.is-own small{color:#2f5fe8;font-weight:700}
+.dl-menu-item:hover{background:#111!important;color:#fff!important}
+.dl-menu-item:hover small{color:rgba(255,255,255,.75)}
+@media(hover:hover){
+  .dl-wrap:hover .dl-menu,.dl-wrap:focus-within .dl-menu{opacity:1;visibility:visible;transform:none}
+}
+.card-actions .dl-wrap{flex:1;display:flex}
+.card-actions .dl-wrap .btn-primary{flex:1;width:100%}
+.card-actions .dl-menu{left:auto;right:0}
+@media(max-width:760px){.dl-menu{min-width:210px}}
