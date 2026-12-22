@@ -404,6 +404,7 @@ function renderCard(app) {
     document.querySelectorAll(".menu").forEach((m) => { if (m !== menu) m.hidden = true; });
     toggleDropdown(menu, menuBtn);
   });
+  hoverDropdown(menuBtn, () => openDropdown(menu, menuBtn), () => menu);
   card.append(menuBtn, menu);
 
   const progressWrap = document.createElement("div");
@@ -692,14 +693,56 @@ function toggleDropdown(el, anchor) {
   if (wasHidden) placeDropdown(el, anchor); else el.hidden = true;
   return wasHidden;
 }
+
+// Every dropdown opens on hover (mouse); click still toggles for touch.
+// Moving the mouse away closes it after a short grace period so the
+// pointer can travel from the button into the menu.
+const HOVER_DROPDOWNS = matchMedia("(hover:hover) and (pointer:fine)").matches;
+function closeAllDropdowns(except) {
+  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
+    if (el !== except) el.hidden = true;
+  });
+  for (const id of ["settings-page", "notifications-page"]) {
+    const p = $(id); if (p && p !== except) p.hidden = true;
+  }
+}
+function openDropdown(el, anchor) {
+  closeAllDropdowns(el);
+  el.hidden = false;
+  placeDropdown(el, anchor);
+  anchor.setAttribute("aria-expanded", "true");
+}
+function hoverDropdown(btn, open, getMenu) {
+  if (!HOVER_DROPDOWNS || !btn) return;
+  let timer = null;
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  const closeSoon = () => {
+    cancel();
+    timer = setTimeout(() => {
+      const menu = getMenu && getMenu();
+      if (menu) menu.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }, 250);
+  };
+  btn.addEventListener("mouseenter", () => {
+    cancel(); open();
+    const menu = getMenu && getMenu();
+    if (menu && !menu.dataset.hoverBound) {
+      menu.dataset.hoverBound = "1";
+      menu.addEventListener("mouseenter", cancel);
+      menu.addEventListener("mouseleave", closeSoon);
+    }
+  });
+  btn.addEventListener("mouseleave", closeSoon);
+}
+
 addEventListener("resize", () => {
   document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
     if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
   });
 });
 
-$("lang-toggle").addEventListener("click", (e) => {
-  e.stopPropagation();
+function openLangMenu() {
   let menu = $("lang-menu");
   if (!menu) {
     menu = document.createElement("div"); menu.id = "lang-menu"; menu.className = "lang-menu"; menu.hidden = true;
@@ -711,8 +754,15 @@ $("lang-toggle").addEventListener("click", (e) => {
     document.body.append(menu);
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
-  toggleDropdown(menu, $("lang-toggle"));
+  openDropdown(menu, $("lang-toggle"));
+}
+$("lang-toggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("lang-menu");
+  if (m && !m.hidden) { m.hidden = true; $("lang-toggle").setAttribute("aria-expanded", "false"); }
+  else openLangMenu();
 });
+hoverDropdown($("lang-toggle"), openLangMenu, () => $("lang-menu"));
 document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
   theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -723,6 +773,7 @@ function showPage(name, anchor, force) {
   const panel = name ? $(name) : null;
   const wasOpen = panel && !panel.hidden;
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
+  if (name) document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => { el.hidden = true; });
   if (!name || (wasOpen && !force)) return;
   panel.hidden = false;
   if (anchor) placeDropdown(panel, anchor);
@@ -763,8 +814,8 @@ $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobi
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
 $("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
-$("platform-btn").addEventListener("click", (e) => {
-  e.stopPropagation();
+hoverDropdown($("tab-more"), () => openDropdown($("tab-menu"), $("tab-more")), () => $("tab-menu"));
+function openPlatformMenu() {
   let menu = $("platform-menu");
   if (!menu.dataset.built) {
     menu.dataset.built = "1";
@@ -775,9 +826,15 @@ $("platform-btn").addEventListener("click", (e) => {
     }
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.platform === platformFilter));
-  toggleDropdown(menu, $("platform-btn"));
-  $("platform-btn").setAttribute("aria-expanded", String(!menu.hidden));
+  openDropdown(menu, $("platform-btn"));
+}
+$("platform-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("platform-menu");
+  if (m && !m.hidden && m.dataset.built) { m.hidden = true; $("platform-btn").setAttribute("aria-expanded", "false"); }
+  else openPlatformMenu();
 });
+hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 $("hero-explore").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
