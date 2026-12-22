@@ -11,10 +11,15 @@ pub use app::run;
 #[cfg(target_os = "android")]
 #[no_mangle]
 fn android_main(app: winit::platform::android::activity::AndroidApp) {
-    let options = eframe::NativeOptions {
-        android_app: Some(app),
-        ..Default::default()
-    };
+    // eframe 0.29 has no NativeOptions::android_app field; the AndroidApp
+    // is handed to winit through the event-loop builder instead.
+    let mut options = eframe::NativeOptions::default();
+    options.event_loop_builder = Some(Box::new(
+        move |builder: &mut winit::event_loop::EventLoopBuilder<()>| {
+            use winit::platform::android::EventLoopBuilderExtAndroid;
+            builder.with_android_app(app);
+        },
+    ));
     let _ = eframe::run_native(
         "Mason",
         options,
