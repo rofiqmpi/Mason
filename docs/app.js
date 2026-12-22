@@ -765,7 +765,7 @@ function render() {
   syncSiteFooter();
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang;
 const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
@@ -1071,16 +1071,16 @@ function toggleDropdown(el, anchor) {
 // Moving the mouse away closes it after a short grace period so the
 // pointer can travel from the button into the menu.
 const HOVER_DROPDOWNS = matchMedia("(hover:hover) and (pointer:fine)").matches;
-function closeAllDropdowns(except) {
-  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
+function closeAllDropdowns(except, keepId) {
+  document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
     if (el !== except) el.hidden = true;
   });
   for (const id of ["settings-page", "notifications-page"]) {
-    const p = $(id); if (p && p !== except) p.hidden = true;
+    const p = $(id); if (p && p !== except && p.id !== keepId) p.hidden = true;
   }
 }
-function openDropdown(el, anchor) {
-  closeAllDropdowns(el);
+function openDropdown(el, anchor, keepId) {
+  closeAllDropdowns(el, keepId);
   el.hidden = false;
   placeDropdown(el, anchor);
   anchor.setAttribute("aria-expanded", "true");
@@ -1100,22 +1100,26 @@ function hoverDropdown(btn, open, getMenu) {
   btn.addEventListener("mouseenter", () => {
     cancel(); open();
     const menu = getMenu && getMenu();
-    if (menu && !menu.dataset.hoverBound) {
-      menu.dataset.hoverBound = "1";
-      menu.addEventListener("mouseenter", cancel);
-      menu.addEventListener("mouseleave", closeSoon);
+    if (menu) {
+      menu._hoverCancel = cancel;
+      menu._hoverClose = closeSoon;
+      if (!menu.dataset.hoverBound) {
+        menu.dataset.hoverBound = "1";
+        menu.addEventListener("mouseenter", () => menu._hoverCancel && menu._hoverCancel());
+        menu.addEventListener("mouseleave", () => menu._hoverClose && menu._hoverClose());
+      }
     }
   });
   btn.addEventListener("mouseleave", closeSoon);
 }
 
 addEventListener("resize", () => {
-  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
+  document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
     if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
   });
 });
 
-function openLangMenu() {
+function openLangMenu(anchor = $("lang-toggle")) {
   let menu = $("lang-menu");
   if (!menu) {
     menu = document.createElement("div"); menu.id = "lang-menu"; menu.className = "lang-menu"; menu.hidden = true;
@@ -1124,10 +1128,12 @@ function openLangMenu() {
       b.addEventListener("click", () => { lang = code; localStorage.setItem("mason-lang", lang); menu.hidden = true; render(); });
       menu.append(b);
     }
-    document.body.append(menu);
   }
+  const inSettings = anchor && anchor.id === "settings-lang";
+  const host = inSettings ? $("settings-page") : document.body;
+  if (menu.parentElement !== host) host.append(menu);
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
-  openDropdown(menu, $("lang-toggle"));
+  openDropdown(menu, anchor, inSettings ? "settings-page" : null);
 }
 $("lang-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1135,8 +1141,8 @@ $("lang-toggle").addEventListener("click", (e) => {
   if (m && !m.hidden) { m.hidden = true; $("lang-toggle").setAttribute("aria-expanded", "false"); }
   else openLangMenu();
 });
-hoverDropdown($("lang-toggle"), openLangMenu, () => $("lang-menu"));
-document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; });
+hoverDropdown($("lang-toggle"), () => openLangMenu(), () => $("lang-menu"));
+document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; const thm = $("theme-menu"); if (thm) thm.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
   theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("mason-theme", theme);
@@ -1146,7 +1152,7 @@ function showPage(name, anchor, force) {
   const panel = name ? $(name) : null;
   const wasOpen = panel && !panel.hidden;
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
-  if (name) document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => { el.hidden = true; });
+  if (name) document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => { el.hidden = true; });
   if (!name || (wasOpen && !force)) return;
   panel.hidden = false;
   if (anchor) placeDropdown(panel, anchor);
@@ -1155,8 +1161,55 @@ function openSettings(force) {
   showPage("settings-page", $("settings-btn"), force);
 }
 $("settings-btn").addEventListener("click", () => openSettings(false));
-$("settings-theme").addEventListener("click", () => $("theme-toggle").click());
-$("settings-lang").addEventListener("click", () => $("lang-toggle").click());
+const THEME_LABELS = {
+  en: ["Light", "Dark", "System"], bn: ["লাইট", "ডার্ক", "সিস্টেম"],
+  hi: ["लाइट", "डार्क", "सिस्टम"], ur: ["لائٹ", "ڈارک", "سسٹم"],
+  ar: ["فاتح", "داكن", "النظام"], zh: ["浅色", "深色", "系统"],
+  ja: ["ライト", "ダーク", "システム"], ko: ["라이트", "다크", "시스템"],
+  ru: ["Светлая", "Тёмная", "Системная"], de: ["Hell", "Dunkel", "System"],
+  fr: ["Clair", "Sombre", "Système"], es: ["Claro", "Oscuro", "Sistema"],
+  pt: ["Claro", "Escuro", "Sistema"], tr: ["Açık", "Koyu", "Sistem"],
+  id: ["Terang", "Gelap", "Sistem"],
+};
+function openThemeMenu() {
+  let menu = $("theme-menu");
+  if (!menu) {
+    menu = document.createElement("div"); menu.id = "theme-menu"; menu.className = "lang-menu theme-menu"; menu.hidden = true;
+    for (const value of ["light", "dark", "system"]) {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.themeValue = value;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        theme = value; localStorage.setItem("mason-theme", theme);
+        applyTheme(); menu.hidden = true;
+        $("settings-theme").setAttribute("aria-expanded", "false");
+      });
+      menu.append(b);
+    }
+  }
+  const labels = THEME_LABELS[lang] || THEME_LABELS.en;
+  menu.querySelectorAll("button").forEach((b, i) => {
+    b.textContent = labels[i];
+    b.classList.toggle("active", b.dataset.themeValue === theme);
+  });
+  const host = $("settings-page");
+  if (menu.parentElement !== host) host.append(menu);
+  openDropdown(menu, $("settings-theme"), "settings-page");
+}
+$("settings-theme").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("theme-menu");
+  if (m && !m.hidden) { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
+  else openThemeMenu();
+});
+hoverDropdown($("settings-theme"), openThemeMenu, () => $("theme-menu"));
+$("settings-lang").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("lang-menu");
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-lang") {
+    m.hidden = true; $("settings-lang").setAttribute("aria-expanded", "false");
+  } else openLangMenu($("settings-lang"));
+});
+hoverDropdown($("settings-lang"), () => openLangMenu($("settings-lang")), () => $("lang-menu"));
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
 $("grid-btn").addEventListener("click", () => {
@@ -1264,6 +1317,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDesktopDownloads();
 });
 applyTheme();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (theme === "system") applyTheme();
+});
 render();
 loadState(false);
 
