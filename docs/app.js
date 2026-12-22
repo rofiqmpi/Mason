@@ -597,6 +597,17 @@ const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(
         b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
         la.append(b);
       }
+      const items=[...la.children];
+      const cols=()=>Math.max(1,items.filter(x=>x.offsetTop===items[0].offsetTop).length);
+      items.forEach((el,i)=>{
+        el.addEventListener("mouseenter",()=>{
+          const c=cols();
+          items.forEach(x=>x.classList.remove("is-hover","is-near"));
+          el.classList.add("is-hover");
+          [i-1,i+1,i-c,i+c].forEach(j=>{if(items[j]&&Math.abs((j%c)-(i%c))<=1)items[j].classList.add("is-near");});
+        });
+        el.addEventListener("mouseleave",()=>items.forEach(x=>x.classList.remove("is-hover","is-near")));
+      });
     }
   }
   document.querySelector(".toolbar").style.display = onHome ? "none" : "";

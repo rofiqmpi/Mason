@@ -549,3 +549,14 @@ body{padding-bottom:calc(42px + var(--sab))}
 /* settings-launch-gap-v49: clear gap between Settings and LAUNCH APP so hover never merges them */
 .launch-app{margin-left:16px}
 @media(max-width:780px){.launch-app{margin-left:10px}}
+
+/* lineup-compact-v50: smaller icons, closer together; hover grows self + 4 neighbours, never dark */
+.landing-apps{gap:16px 6px;max-width:860px;margin-left:auto;margin-right:auto}
+.landing-app{flex-basis:calc(20% - 6px);padding:6px 2px;gap:8px}
+.landing-app img{width:62px;height:62px;transition:transform .18s ease}
+.landing-app b{font-size:.92rem;transition:transform .18s ease}
+.landing-app:hover{background:transparent!important;color:inherit!important;border-color:transparent!important}
+.landing-app:hover b{text-decoration:none}
+.landing-app.is-hover img{transform:scale(1.16)}
+.landing-app.is-near img{transform:scale(1.08)}
+@media(max-width:760px){.landing-app{flex-basis:calc(33.333% - 6px)}.landing-app img{width:52px;height:52px}.landing-app b{font-size:.82rem}}
