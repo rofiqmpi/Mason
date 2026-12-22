@@ -947,3 +947,15 @@ img,svg,canvas{max-width:100%}
 .orbital-hero{overflow:visible;z-index:5}
 .dl-wrap{z-index:999}
 .dl-menu{z-index:999!important}
+
+/* filter-search-v78: filter bar left, search right, one minimal row */
+.toolbar .search-box{display:flex;flex:0 1 340px;height:52px;box-sizing:border-box;align-items:center;gap:10px;border:1px solid var(--border);background:var(--surface);padding:0 14px}
+.toolbar .search-icon{color:var(--muted);flex:none}
+.toolbar #search{padding:0;font-size:15px}
+.toolbar .search-box:focus-within{border-color:var(--text)}
+@media (max-width:760px){.toolbar .search-box{flex:1 1 100%;height:44px;order:5}.toolbar .search-box kbd{display:none}}
+/* header-right-v78: language/notification/theme/settings + Launch App
+   pinned to the right with a clear gap, never stuck to the tabs */
+.topbar-actions{margin-left:auto}
+.topbar .launch-app{margin-left:16px}
+@media(max-width:780px){.topbar .launch-app{margin-left:10px}}

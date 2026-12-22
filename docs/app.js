@@ -218,7 +218,6 @@ function renderMoreMenu() {
   const items = [
     { id: "games", label: s.tabGames || "GAMES" },
     { id: "fonts", label: s.tabFonts || "FONTS" },
-    { id: "support", label: s.tabSupport || "SUPPORT" },
     ...extraCategories().map((c) => ({ id: c.id, label: c.label || c.id })),
   ];
   for (const c of items) {

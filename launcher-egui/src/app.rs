@@ -47,8 +47,8 @@ enum HeaderIcon {
 
 fn draw_header_icon(painter: &egui::Painter, center: Pos2, icon: HeaderIcon, col: Color32) {
     // Website icons are 20-21px in a 24-unit viewBox, stroke 1.8-1.9.
-    let s = 20.0 / 24.0;
-    let stroke = Stroke::new(1.8_f32, col);
+    let s = 22.0 / 24.0;
+    let stroke = Stroke::new(1.7_f32, col);
     let pt = |x: f32, y: f32| center + Vec2::new((x - 12.0) * s, (y - 12.0) * s);
     let line = |pts: &[(f32, f32)]| {
         for w in pts.windows(2) {
@@ -92,10 +92,18 @@ fn draw_header_icon(painter: &egui::Painter, center: Pos2, icon: HeaderIcon, col
             for w in pts.windows(2) {
                 painter.line_segment([w[0], w[1]], stroke);
             }
-            // Outline chevron only, no filled shapes in header icons.
-            let a = center + Vec2::new(11.5, 0.0);
-            painter.line_segment([a + Vec2::new(-3.2, -2.0), a + Vec2::new(0.0, 2.0)], stroke);
-            painter.line_segment([a + Vec2::new(0.0, 2.0), a + Vec2::new(3.2, -2.0)], stroke);
+            // Small filled dropdown triangle at the globe's right,
+            // exactly as the website/reference screenshot.
+            let a = center + Vec2::new(13.0, 0.0);
+            painter.add(egui::Shape::convex_polygon(
+                vec![
+                    a + Vec2::new(-3.4, -2.2),
+                    a + Vec2::new(3.4, -2.2),
+                    a + Vec2::new(0.0, 2.6),
+                ],
+                col,
+                Stroke::NONE,
+            ));
         }
         HeaderIcon::Moon => {
             // M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z (outline crescent)
@@ -122,16 +130,30 @@ fn draw_header_icon(painter: &egui::Painter, center: Pos2, icon: HeaderIcon, col
             }
         }
         HeaderIcon::Gear => {
-            painter.circle_stroke(center, 3.2 * s, stroke);
-            painter.circle_stroke(center, 7.0 * s, stroke);
+            // Proper gear outline: 8 teeth around a ring + centre hole,
+            // like the website's Lucide settings icon (not spokes).
+            painter.circle_stroke(center, 3.0 * s, stroke);
+            let mut pts: Vec<(f32, f32)> = Vec::new();
             for i in 0..8 {
-                let a = PI / 4.0 * i as f32 + PI / 8.0;
-                let (dx, dy) = (a.cos(), a.sin());
-                painter.line_segment(
-                    [pt(12.0 + 6.6 * dx, 12.0 + 6.6 * dy), pt(12.0 + 9.6 * dx, 12.0 + 9.6 * dy)],
-                    stroke,
-                );
+                let base = PI / 4.0 * i as f32 - PI / 2.0;
+                // tooth: outer flat, then valley arc to the next tooth
+                for (da, r) in [
+                    (-0.16, 7.4),
+                    (-0.13, 9.6),
+                    (0.13, 9.6),
+                    (0.16, 7.4),
+                    (0.34, 7.4),
+                    (0.45, 7.4),
+                    (0.63, 7.4),
+                ] {
+                    let a = base + da;
+                    pts.push((12.0 + r * a.cos(), 12.0 + r * a.sin()));
+                }
             }
+            if let Some(first) = pts.first().copied() {
+                pts.push(first);
+            }
+            line(&pts);
         }
     }
 }
@@ -516,12 +538,14 @@ impl MasonApp {
                         self.detail = None;
                     }
                     // Tabs: 13px, letter-spacing .13em, padding 0 18px, full height.
-                    // Only HOME / MASON APPS / STUDIO in the header;
-                    // Games, Fonts, Support live in the More dropdown.
+                    // Header shows HOME / MASON APPS / STUDIO / SUPPORT /
+                    // More. Everything else — Games, Fonts and any future
+                    // category — lives in the More dropdown.
                     let tabs = [
                         (Tab::Home, s.home),
                         (Tab::Apps, s.apps),
                         (Tab::Studio, s.studio),
+                        (Tab::Support, s.support),
                     ];
                     for (tab, label) in tabs {
                         let active = self.tab == tab && self.detail.is_none();
@@ -545,7 +569,7 @@ impl MasonApp {
                         }
                     }
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(96.0, 64.0), Sense::click());
-                    let in_more = matches!(self.tab, Tab::Games | Tab::Fonts | Tab::Support);
+                    let in_more = matches!(self.tab, Tab::Games | Tab::Fonts);
                     if resp.hovered() {
                         self.dropdown = Dropdown::More;
                     }
@@ -798,11 +822,6 @@ impl MasonApp {
                                 }
                                 if self.dropdown_row(ui, p, "▦", s.fonts, "", self.tab == Tab::Fonts) {
                                     self.tab = Tab::Fonts;
-                                    self.detail = None;
-                                    close = true;
-                                }
-                                if self.dropdown_row(ui, p, "?", s.support, "", self.tab == Tab::Support) {
-                                    self.tab = Tab::Support;
                                     self.detail = None;
                                     close = true;
                                 }
@@ -1060,12 +1079,6 @@ impl MasonApp {
         ui.horizontal(|ui| {
             ui.add_space(30.0);
             ui.label(RichText::new(title).size(26.0).strong().color(p.text));
-            ui.add_space(24.0);
-            let edit = egui::TextEdit::singleline(&mut self.search)
-                .hint_text(s.search)
-                .desired_width(340.0)
-                .margin(Vec2::new(12.0, 10.0));
-            ui.add(edit);
         });
         ui.add_space(14.0);
         ui.horizontal(|ui| {
@@ -1120,22 +1133,31 @@ impl MasonApp {
             let (bg, col) = if resp.hovered() { (p.dark_btn, Color32::WHITE) } else { (p.surface, p.text) };
             ui.painter().rect(rect, Rounding::ZERO, bg, Stroke::new(1.0_f32, p.border));
             {
+                // Lucide "refresh-cw" outline, mapped 1:1 from its
+                // 24-unit viewBox to 19px: two arcs + L arrowheads.
                 let c = rect.center();
-                let stroke = Stroke::new(1.8_f32, col);
-                let n = 24;
-                let pts: Vec<Pos2> = (0..=n)
-                    .map(|i| {
-                        let a = -0.35 * std::f32::consts::PI
-                            + 1.65 * std::f32::consts::PI * i as f32 / n as f32;
-                        c + Vec2::new(8.0 * a.cos(), 8.0 * a.sin())
-                    })
-                    .collect();
-                for w in pts.windows(2) {
-                    ui.painter().line_segment([w[0], w[1]], stroke);
+                let stroke = Stroke::new(1.6_f32, col);
+                let s = 19.0 / 24.0;
+                let pt = |x: f32, y: f32| c + Vec2::new((x - 12.0) * s, (y - 12.0) * s);
+                // Arcs of radius 9 around (12,12): top arc ends at the
+                // (21,8) arrowhead, bottom arc at (3,16).
+                for (a0, a1) in [(180.0_f32, 334.0_f32), (0.0_f32, 154.0_f32)] {
+                    let n = 30;
+                    let pts: Vec<Pos2> = (0..=n)
+                        .map(|i| {
+                            let a = (a0 + (a1 - a0) * i as f32 / n as f32).to_radians();
+                            pt(12.0 + 9.0 * a.cos(), 12.0 + 9.0 * a.sin())
+                        })
+                        .collect();
+                    for w in pts.windows(2) {
+                        ui.painter().line_segment([w[0], w[1]], stroke);
+                    }
                 }
-                let tip = c + Vec2::new(5.7, -5.7);
-                ui.painter().line_segment([tip, tip + Vec2::new(0.5, -5.5)], stroke);
-                ui.painter().line_segment([tip, tip + Vec2::new(5.5, -0.5)], stroke);
+                // M21 3v5h-5 and M8 16H3v5
+                ui.painter().line_segment([pt(21.0, 3.0), pt(21.0, 8.0)], stroke);
+                ui.painter().line_segment([pt(21.0, 8.0), pt(16.0, 8.0)], stroke);
+                ui.painter().line_segment([pt(8.0, 16.0), pt(3.0, 16.0)], stroke);
+                ui.painter().line_segment([pt(3.0, 16.0), pt(3.0, 21.0)], stroke);
             }
             if resp.clicked() {
                 self.refresh_manifest();
@@ -1166,6 +1188,34 @@ impl MasonApp {
             if resp.clicked() {
                 self.list_view = !self.list_view;
             }
+            // Search on the same line, right side — filter bar left,
+            // search right, one minimal row (same as the website).
+            ui.spacing_mut().item_spacing.x = 16.0;
+            let search_w = 340.0_f32.min((ui.available_width() - 46.0).max(140.0));
+            let gap = (ui.available_width() - search_w - 30.0).max(16.0);
+            ui.add_space(gap);
+            let (srect, _) = ui.allocate_exact_size(Vec2::new(search_w, 52.0), Sense::hover());
+            ui.painter().rect(srect, Rounding::ZERO, p.surface, Stroke::new(1.0_f32, p.border));
+            // Outline magnifier, left inside the box.
+            {
+                let mc = srect.min + Vec2::new(22.0, 24.0);
+                let stroke = Stroke::new(1.8_f32, p.muted);
+                ui.painter().circle_stroke(mc, 6.5, stroke);
+                ui.painter().line_segment(
+                    [mc + Vec2::new(4.8, 4.8), mc + Vec2::new(9.5, 9.5)],
+                    stroke,
+                );
+            }
+            let edit_rect = Rect::from_min_max(
+                srect.min + Vec2::new(38.0, 6.0),
+                srect.max - Vec2::new(8.0, 6.0),
+            );
+            let edit = egui::TextEdit::singleline(&mut self.search)
+                .hint_text(s.search)
+                .frame(false)
+                .desired_width(edit_rect.width())
+                .margin(Vec2::new(4.0, 10.0));
+            ui.put(edit_rect, edit);
         });
         ui.add_space(18.0);
         let q = self.search.to_lowercase();
