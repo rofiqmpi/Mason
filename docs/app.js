@@ -90,7 +90,8 @@ const STRINGS = {
 const tauri = window.__TAURI__ || null;
 if (window.MASON_LOGOS) {
   const bl = document.getElementById("brand-logo");
-  if (bl) bl.src = window.MASON_LOGOS["mason-transparent"] || window.MASON_LOGOS.mason;
+  if (bl) bl.src = window.MASON_LOGOS.mason;
+  ["brand-m","orbital-m"].forEach(id=>{const m=document.getElementById(id); if(m) m.src=window.MASON_LOGOS["mason-m"]||window.MASON_LOGOS["mason-transparent"]||"";});
   const fav = document.querySelector('link[rel="icon"]');
   if (fav && window.MASON_LOGOS.mason) fav.href = window.MASON_LOGOS.mason;
 }

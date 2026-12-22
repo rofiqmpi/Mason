@@ -373,3 +373,7 @@ button:hover svg,a:hover svg{color:#fff}
 @media (max-width:780px){.full-page{width:min(320px,calc(100vw - 28px));right:auto}}
 .full-page-head{padding:12px 14px}
 .full-page-body{padding:14px}
+
+.brand-word{display:inline-flex;align-items:center}
+.brand-m{height:.92em;width:auto;display:inline-block;margin-right:.04em}
+.orbital-m{height:.78em;width:auto;display:inline-block;vertical-align:-.06em;margin-right:.03em}
