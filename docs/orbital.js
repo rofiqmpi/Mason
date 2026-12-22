@@ -3,8 +3,9 @@
    icons travelling counter-clockwise along the rings (at the top they
    move right-to-left) in a spaced train — small, faint and blurred at
    the far edge, large and sharp as they pass the centre/front.
-   Hovering an icon pauses it and shows its name; the ring segment near
-   the cursor darkens and thickens with a soft falloff. */
+   Ring lines stay thin — some stretches a little thicker, some paler,
+   some darker. Icons near the cursor tilt and repel away; hovering one
+   pauses it in place and shows its name. */
 (function () {
   "use strict";
   var hero = document.getElementById("orbital-hero");
@@ -26,9 +27,9 @@
   ];
   /* Three elliptical rings; icons are shared across them like a train. */
   var RINGS = [
-    { rx: 0.46, ry: 0.40, tilt: -0.10, speed: 0.00055 },
-    { rx: 0.38, ry: 0.325, tilt: -0.10, speed: 0.00068 },
-    { rx: 0.535, ry: 0.465, tilt: -0.10, speed: 0.00045 },
+    { rx: 0.46, ry: 0.40, tilt: -0.10, speed: 0.00062 },
+    { rx: 0.38, ry: 0.325, tilt: -0.10, speed: 0.00076 },
+    { rx: 0.535, ry: 0.465, tilt: -0.10, speed: 0.00052 },
   ];
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
@@ -46,7 +47,7 @@
     var item = {
       el: el, label: a[1], ring: ring,
       angle: (slot / perRing) * Math.PI * 2 + ring * 0.55,
-      hovered: false,
+      hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
     el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); });
     el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered"); });
@@ -114,10 +115,12 @@
         var a = (i / SEG) * Math.PI * 2;
         var p = ringPoint(ring, a, cx, cy);
         var depth = (Math.sin(a - 0.5 / SEG * Math.PI * 2) + 1) / 2;
-        var glow = cursorGlow((p.x + prev.x) / 2, (p.y + prev.y) / 2);
-        var alpha = 0.10 + depth * 0.10 + glow * 0.55;
-        ctx.strokeStyle = "rgba(" + ink + "," + Math.min(alpha, 0.85).toFixed(3) + ")";
-        ctx.lineWidth = 0.7 + depth * 0.3 + glow * 2.6;
+        var wave = 0.5 + 0.5 * Math.sin(a * 3 + ri * 2.1 - time * 0.00012);
+        var wave2 = 0.5 + 0.5 * Math.cos(a * 7 - ri * 1.3 + time * 0.00007);
+        var patch = wave * 0.65 + wave2 * 0.35;
+        var alpha = 0.05 + depth * 0.07 + patch * 0.16;
+        ctx.strokeStyle = "rgba(" + ink + "," + Math.min(alpha, 0.4).toFixed(3) + ")";
+        ctx.lineWidth = 0.55 + patch * 0.85;
         ctx.beginPath();
         ctx.moveTo(prev.x, prev.y);
         ctx.lineTo(p.x, p.y);
@@ -133,11 +136,11 @@
         var len = Math.hypot(dx, dy) || 1;
         var long = t % 6 === 0;
         var tickLen = long ? 9 : 4.5;
-        var glowT = cursorGlow(tp.x, tp.y);
         var depthT = (Math.sin(ta) + 1) / 2;
+        var patchT = 0.5 + 0.5 * Math.sin(ta * 3 + ri * 2.1 - time * 0.00012);
         ctx.strokeStyle = "rgba(" + ink + "," +
-          Math.min(0.08 + depthT * 0.10 + glowT * 0.6, 0.9).toFixed(3) + ")";
-        ctx.lineWidth = 0.7 + glowT * 1.8;
+          Math.min(0.05 + depthT * 0.07 + patchT * 0.14, 0.35).toFixed(3) + ")";
+        ctx.lineWidth = 0.55 + patchT * 0.6;
         ctx.beginPath();
         ctx.moveTo(tp.x - (dx / len) * tickLen * 0.5, tp.y - (dy / len) * tickLen * 0.5);
         ctx.lineTo(tp.x + (dx / len) * tickLen * 0.5, tp.y + (dy / len) * tickLen * 0.5);
@@ -148,12 +151,12 @@
       for (var d = 0; d < dots; d++) {
         var da = (d / dots) * Math.PI * 2 - time * ring.speed + ri * 0.3;
         var dp = ringPoint(ring, da, cx, cy);
-        var glowD = cursorGlow(dp.x, dp.y);
         var depthD = (Math.sin(da) + 1) / 2;
+        var patchD = 0.5 + 0.5 * Math.sin(da * 3 + ri * 2.1 - time * 0.00012);
         ctx.fillStyle = "rgba(" + ink + "," +
-          Math.min(0.10 + depthD * 0.14 + glowD * 0.6, 0.9).toFixed(3) + ")";
+          Math.min(0.07 + depthD * 0.09 + patchD * 0.14, 0.4).toFixed(3) + ")";
         ctx.beginPath();
-        ctx.arc(dp.x, dp.y, (d % 5 === 0 ? 2.2 : 1.3) + glowD * 1.6, 0, Math.PI * 2);
+        ctx.arc(dp.x, dp.y, d % 5 === 0 ? 2.2 : 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
     });
@@ -176,9 +179,32 @@
       item.el.style.opacity = opacity.toFixed(2);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
       item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));
+      /* Near the cursor an icon bends/tilts away (repel); the hovered
+         icon itself stays put, paused, showing its name. */
+      var tRX = 0, tRY = 0, tTX = 0, tTY = 0, tYaw = 0;
+      if (pointer.active && !item.hovered) {
+        var dx = p.x - pointer.x, dy = p.y - pointer.y;
+        var dist = Math.hypot(dx, dy), radius = 200;
+        if (dist < radius && dist > 1) {
+          var strength = 1 - dist / radius;
+          tRX = (dx / dist) * strength * 52;
+          tRY = (dy / dist) * strength * 52;
+          tTY = -(dx / radius) * 30;
+          tTX = (dy / radius) * 30;
+          tYaw = (dx / radius) * 20;
+        }
+      }
+      var lerp = item.hovered ? 0.18 : 0.11;
+      item.repelX += (tRX - item.repelX) * lerp;
+      item.repelY += (tRY - item.repelY) * lerp;
+      item.tiltX += (tTX - item.tiltX) * lerp;
+      item.tiltY += (tTY - item.tiltY) * lerp;
+      item.yaw += (tYaw - item.yaw) * lerp;
       item.el.style.transform =
-        "translate3d(" + (p.x - half).toFixed(1) + "px," + (p.y - half).toFixed(1) +
-        "px,0) scale(" + scale.toFixed(3) + ")";
+        "translate3d(" + (p.x + item.repelX - half).toFixed(1) + "px," +
+        (p.y + item.repelY - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
+        "deg) rotateY(" + item.tiltY.toFixed(1) + "deg) rotateZ(" + item.yaw.toFixed(1) +
+        "deg) scale(" + scale.toFixed(3) + ")";
     });
   }
 
