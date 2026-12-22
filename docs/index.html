@@ -122,16 +122,27 @@
     </div>
   </div>
 
-  <div id="settings-overlay" class="overlay" hidden>
-    <div class="dialog" role="dialog" aria-modal="true" aria-label="Settings">
-      <p id="settings-info"></p>
-      <div class="dialog-actions">
-        <button id="settings-theme" class="btn" type="button">Theme</button>
-        <button id="settings-lang" class="btn" type="button">Language</button>
-        <button id="settings-close" class="btn btn-primary" type="button">Close</button>
+  <section id="settings-page" class="full-page" hidden aria-label="Settings">
+    <div class="full-page-head">
+      <button id="settings-back" class="icon-btn boxed back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1 id="settings-title">Settings</h1>
+    </div>
+    <div class="full-page-body">
+      <p id="settings-info" class="page-info"></p>
+      <div class="page-rows">
+        <button id="settings-theme" class="btn page-row" type="button">Theme</button>
+        <button id="settings-lang" class="btn page-row" type="button">Language</button>
       </div>
     </div>
-  </div>
+  </section>
+
+  <section id="notifications-page" class="full-page" hidden aria-label="Notifications">
+    <div class="full-page-head">
+      <button id="notifications-back" class="icon-btn boxed back-btn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1 id="notifications-title">Notifications</h1>
+    </div>
+    <div class="full-page-body"><div id="notifications-list" class="page-rows"></div></div>
+  </section>
 
   <div id="desktop-download-overlay" class="overlay" hidden>
     <div class="dialog download-dialog" role="dialog" aria-modal="true" aria-labelledby="desktop-download-title">

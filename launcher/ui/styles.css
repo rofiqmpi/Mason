@@ -300,3 +300,25 @@ body { padding-bottom: 42px; }
 .download-link { display: block; text-align: center; text-decoration: none; }
 
 .lang-menu{position:fixed;z-index:200;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ddd);border-radius:12px;padding:6px;max-height:70vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:180px}.lang-menu[hidden]{display:none}.lang-menu button{text-align:start;padding:9px 12px;border:0;background:transparent;color:inherit;border-radius:8px;cursor:pointer;font:inherit}.lang-menu button:hover,.lang-menu button.active{background:rgba(37,99,235,.12)}
+
+/* Full-screen Settings / Notifications pages */
+.full-page{position:fixed;inset:0;top:57px;z-index:30;background:var(--bg,#f4f6f8);overflow:auto;animation:page-in .22s ease}
+.full-page[hidden]{display:none}
+@keyframes page-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.full-page-head{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--border);background:var(--surface)}
+.full-page-head h1{font-size:22px;margin:0;color:var(--text)}
+.full-page-body{max-width:760px;margin:0 auto;padding:22px}
+.page-info{color:var(--muted);margin:0 0 16px}
+.page-rows{display:flex;flex-direction:column;gap:10px}
+.page-row{width:100%;text-align:start;padding:15px 18px;font-size:15px}
+.notification-row{cursor:default}
+/* Button animation + refresh spin + list view */
+button,a,.tab,.filter-btn,.btn,.icon-btn,.social-link{transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .12s ease}
+button:active{transform:scale(.97)}
+#refresh-btn.spinning svg{animation:spin .75s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cards.list-view{grid-template-columns:1fr!important}
+/* Hover: black/dark on every button/link/card action */
+button:hover,a:hover,.tab:hover,.filter-btn:hover,.btn:hover,.icon-btn:hover,.social-link:hover,.menu button:hover,.tab-menu-item:hover,.lang-menu button:hover,.platform-menu button:hover,.bottom-nav-btn:hover,.menu-btn:hover{background:#111!important;color:#fff!important;border-color:#111!important}
+button:hover svg,a:hover svg{color:#fff}
+.win-close:hover{background:#e81123!important;color:#fff!important}

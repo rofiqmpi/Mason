@@ -7,7 +7,7 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", openLauncher: "Mason Launcher খুলুন", settings: "সেটিংস", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", openLauncher: "Mason Launcher খুলুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
@@ -47,7 +47,7 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", openLauncher: "Open Mason Launcher", settings: "Settings", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", openLauncher: "Open Mason Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -171,6 +171,11 @@ const launcherItems = () => {
 };
 const currentItems = () => {
   if (!state) return [];
+  if ($("search").value.trim()) {
+    const seen = new Set(); const all = [];
+    for (const a of [...state.apps, ...platformGames(), ...launcherItems()]) if (!seen.has(a.id)) { seen.add(a.id); all.push(a); }
+    return all;
+  }
   if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
   if (section === "launcher") return launcherItems();
@@ -459,7 +464,7 @@ const categoryFilters = (s) => section === "games" ? s.gameFilters
 function render() {
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = ["ar","ur"].includes(lang) ? "rtl" : "ltr"; const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close;
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = ["ar","ur"].includes(lang) ? "rtl" : "ltr"; const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
     : section === "launcher" ? s.searchLauncher
@@ -597,25 +602,44 @@ $("theme-toggle").addEventListener("click", () => {
   localStorage.setItem("mason-theme", theme);
   applyTheme();
 });
+function showPage(name) {
+  for (const id of ["settings-page", "notifications-page"]) $(id).hidden = id !== name;
+  const mainHidden = !!name;
+  document.querySelector(".toolbar").hidden = mainHidden;
+  $("cards").hidden = mainHidden;
+  $("status-line").hidden = mainHidden;
+  $("empty-line").hidden = mainHidden || $("empty-line").hidden;
+  if (!name) render();
+}
 $("settings-btn").addEventListener("click", () => {
   $("settings-info").textContent = state
     ? `${t().footer(state.launcherVersion)} · ${state.installRoot || ""}` : "";
-  $("settings-overlay").hidden = false;
+  showPage("settings-page");
 });
-$("settings-close").addEventListener("click", () => { $("settings-overlay").hidden = true; });
+$("settings-back").addEventListener("click", () => showPage(null));
+$("notifications-back").addEventListener("click", () => showPage(null));
 $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
-$("refresh-btn").addEventListener("click", () => loadState(true));
+$("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
 $("open-launcher-btn").addEventListener("click", () => { section = "launcher"; render(); });
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
-  cards.style.gridTemplateColumns =
-    cards.style.gridTemplateColumns === "1fr" ? "" : "1fr";
+  const list = cards.classList.toggle("list-view");
+  $("grid-btn").innerHTML = list
+    ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>';
+  $("grid-btn").setAttribute("aria-label", list ? "Grid view" : "List view");
 });
 $("notify-btn").addEventListener("click", () => {
-  const updates = state ? [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((a) => a.updateAvailable).length : 0;
-  toast(updates ? t().updatesFound(updates) : t().allUpToDate);
+  const s = t();
+  const list = $("notifications-list"); list.innerHTML = "";
+  const items = [];
+  if (state && state.launcherUpdateVersion) items.push(s.launcherUpdate(state.launcherUpdateVersion));
+  if (state) for (const a of [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((x) => x.updateAvailable)) items.push(`${a.name} — ${s.update} · v${a.latestVersion}`);
+  if (!items.length) items.push(s.allUpToDate);
+  for (const text of items) { const d = document.createElement("div"); d.className = "btn page-row notification-row"; d.textContent = text; list.append(d); }
+  showPage("notifications-page");
 });
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
