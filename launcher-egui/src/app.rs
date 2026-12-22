@@ -1,0 +1,1445 @@
+//! Mason Launcher — pure Rust (egui). Same design as the HTML/Tauri launcher
+//! (header, tabs, cards, orbital), drawn by Rust/egui: no HTML/JS/WebView.
+//! Real manifest download/install/update, dropdowns, detail screen and
+//! 15 languages are wired in (see manifest.rs / i18n.rs).
+
+use crate::i18n::{self, Strings};
+use crate::manifest::{self, AppEntry, InstalledMap, Manifest, PlatformAsset, Progress};
+use eframe::egui;
+use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Rounding, Sense, Stroke, Vec2};
+use std::collections::{BTreeMap, HashMap};
+use std::sync::mpsc::{channel, Receiver};
+use std::time::Instant;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Tab {
+    Home,
+    Apps,
+    Games,
+    Fonts,
+    Studio,
+    Support,
+}
+
+#[derive(Clone, PartialEq)]
+enum Dropdown {
+    None,
+    Language,
+    Notifications,
+    Settings,
+    More,
+    Platform,
+    Card(String),
+}
+
+fn fallback_entry(id: &str, name: &str, desc: &str) -> AppEntry {
+    AppEntry {
+        id: id.into(),
+        name: name.into(),
+        description_en: desc.into(),
+        status: Some("coming-soon".into()),
+        ..Default::default()
+    }
+}
+
+fn fallback_apps() -> Vec<AppEntry> {
+    [
+        ("vectormason", "VectorMason", "Vector illustration editor"),
+        ("photomason", "PhotoMason", "Photo editor"),
+        ("filmmason", "FilmMason", "Video editor"),
+        ("lightmason", "LightMason", "Photo library & RAW developer"),
+        ("pdfmason", "PdfMason", "PDF reader & editor"),
+        ("effectmason", "EffectMason", "Motion graphics & VFX"),
+        ("animason", "AniMason", "2D animation studio"),
+        ("designmason", "DesignMason", "Page layout & publishing design"),
+        ("uimason", "UiMason", "UI/UX interface design"),
+        ("texturemason", "TextureMason", "3D texture painting"),
+        ("materialmason", "MaterialMason", "Procedural material creation"),
+        ("soundmason", "SoundMason", "Audio recording & editing"),
+        ("wordmason", "WordMason", "Word processor"),
+        ("deckmason", "DeckMason", "Presentation maker"),
+        ("cadmason", "CadMason", "CAD drafting"),
+        ("gridmason", "GridMason", "Spreadsheet"),
+        ("masonanything", "MasonAnything", "Software creation & exploration"),
+        ("masonstudio", "Mason Studio", "AI image and video studio"),
+    ]
+    .iter()
+    .map(|(id, name, desc)| fallback_entry(id, name, desc))
+    .collect()
+}
+
+fn fallback_games() -> Vec<AppEntry> {
+    let mut penfight = fallback_entry("penfight", "PenFight", "Pen-flicking arcade game");
+    penfight.status = Some("available".into());
+    penfight.version = Some("1.0.105".into());
+    penfight.platforms.insert(
+        "android".into(),
+        PlatformAsset {
+            url: "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk".into(),
+            size_bytes: Some(6_980_000),
+            ..Default::default()
+        },
+    );
+    penfight.web_url = Some("https://rofiqmpi.github.io/PenFight/".into());
+    vec![penfight]
+}
+
+fn icon_bytes(id: &str) -> Option<&'static [u8]> {
+    Some(match id {
+        "vectormason" => include_bytes!("../../launcher/ui/assets/icons/vectormason.png"),
+        "photomason" => include_bytes!("../../launcher/ui/assets/icons/photomason.png"),
+        "filmmason" => include_bytes!("../../launcher/ui/assets/icons/filmmason.png"),
+        "lightmason" => include_bytes!("../../launcher/ui/assets/icons/lightmason.png"),
+        "pdfmason" => include_bytes!("../../launcher/ui/assets/icons/pdfmason.png"),
+        "effectmason" => include_bytes!("../../launcher/ui/assets/icons/effectmason.png"),
+        "animason" => include_bytes!("../../launcher/ui/assets/icons/animason.png"),
+        "designmason" => include_bytes!("../../launcher/ui/assets/icons/designmason.png"),
+        "uimason" => include_bytes!("../../launcher/ui/assets/icons/uimason.png"),
+        "texturemason" => include_bytes!("../../launcher/ui/assets/icons/texturemason.png"),
+        "materialmason" => include_bytes!("../../launcher/ui/assets/icons/materialmason.png"),
+        "soundmason" => include_bytes!("../../launcher/ui/assets/icons/soundmason.png"),
+        "wordmason" => include_bytes!("../../launcher/ui/assets/icons/wordmason.png"),
+        "deckmason" => include_bytes!("../../launcher/ui/assets/icons/deckmason.png"),
+        "cadmason" => include_bytes!("../../launcher/ui/assets/icons/cadmason.png"),
+        "gridmason" => include_bytes!("../../launcher/ui/assets/icons/gridmason.png"),
+        "masonanything" => include_bytes!("../../launcher/ui/assets/icons/masonanything.png"),
+        "masonstudio" => include_bytes!("../../launcher/ui/assets/icons/masonstudio.png"),
+        "penfight" => include_bytes!("../../launcher/ui/assets/icons/penfight.png"),
+        "mason-m" => include_bytes!("../../launcher/ui/assets/mason-m.png"),
+        _ => return None,
+    })
+}
+
+#[derive(Clone, Copy)]
+struct Palette {
+    bg: Color32,
+    surface: Color32,
+    muted_surface: Color32,
+    text: Color32,
+    muted: Color32,
+    border: Color32,
+    accent: Color32,
+    dark_btn: Color32,
+}
+fn palette(dark: bool) -> Palette {
+    if dark {
+        // Deep navy; matches the Android solid status-bar colour #101a2e.
+        Palette {
+            bg: Color32::from_rgb(0x14, 0x17, 0x1d),
+            surface: Color32::from_rgb(0x1d, 0x21, 0x29),
+            muted_surface: Color32::from_rgb(0x23, 0x28, 0x33),
+            text: Color32::from_rgb(0xee, 0xf1, 0xf6),
+            muted: Color32::from_rgb(0x9a, 0xa5, 0xb5),
+            border: Color32::from_rgb(0x33, 0x3b, 0x49),
+            accent: Color32::from_rgb(0x6b, 0x8c, 0xff),
+            dark_btn: Color32::from_rgb(0xee, 0xf1, 0xf6),
+        }
+    } else {
+        // Warm off-white; matches the Android solid status-bar colour #f3f2ee.
+        Palette {
+            bg: Color32::from_rgb(0xf3, 0xf5, 0xf9),
+            surface: Color32::WHITE,
+            muted_surface: Color32::from_rgb(0xf7, 0xf9, 0xfc),
+            text: Color32::from_rgb(0x14, 0x18, 0x1f),
+            muted: Color32::from_rgb(0x5d, 0x66, 0x75),
+            border: Color32::from_rgb(0xd6, 0xdc, 0xe6),
+            accent: Color32::from_rgb(0x2f, 0x5f, 0xe8),
+            dark_btn: Color32::from_rgb(0x11, 0x11, 0x11),
+        }
+    }
+}
+
+pub struct MasonApp {
+    tab: Tab, // launcher opens directly on Mason Apps (store)
+    dark: bool,
+    search: String,
+    lang: usize,
+    dropdown: Dropdown,
+    detail: Option<AppEntry>,
+    platform_filter: String, // "all" or platform key
+    manifest: Option<Manifest>,
+    manifest_status: String,
+    installed: InstalledMap,
+    progress: HashMap<String, (f32, String)>,
+    notice: String,
+    maximized: bool,
+    textures: HashMap<String, egui::TextureHandle>,
+    start: Instant,
+    frames: u64,
+    shot_path: Option<String>,
+    shot_sent: bool,
+    manifest_rx: Option<Receiver<Result<Manifest, String>>>,
+    progress_rx: Receiver<Progress>,
+    progress_tx: std::sync::mpsc::Sender<Progress>,
+}
+
+impl MasonApp {
+    pub fn new() -> Self {
+        let tab = match std::env::var("MASON_TAB").as_deref() {
+            Ok("home") => Tab::Home,
+            Ok("games") => Tab::Games,
+            Ok("studio") => Tab::Studio,
+            Ok("support") => Tab::Support,
+            Ok("fonts") => Tab::Fonts,
+            _ => Tab::Apps,
+        };
+        let lang = std::env::var("MASON_LANG")
+            .map(|c| i18n::lang_index(&c))
+            .unwrap_or(0);
+        let dropdown = match std::env::var("MASON_DROPDOWN").as_deref() {
+            Ok("language") => Dropdown::Language,
+            Ok("settings") => Dropdown::Settings,
+            Ok("notifications") => Dropdown::Notifications,
+            Ok("more") => Dropdown::More,
+            Ok("platform") => Dropdown::Platform,
+            _ => Dropdown::None,
+        };
+        let detail = std::env::var("MASON_DETAIL").ok().and_then(|id| {
+            fallback_apps()
+                .into_iter()
+                .chain(fallback_games())
+                .find(|a| a.id == id)
+        });
+        let (progress_tx, progress_rx) = channel();
+        let mut app = Self {
+            tab,
+            dark: std::env::var("MASON_DARK").is_ok(),
+            search: String::new(),
+            lang,
+            dropdown,
+            detail,
+            platform_filter: "all".into(),
+            manifest: None,
+            manifest_status: "…".into(),
+            installed: manifest::load_installed(),
+            progress: HashMap::new(),
+            notice: String::new(),
+            maximized: false,
+            textures: HashMap::new(),
+            start: Instant::now(),
+            frames: 0,
+            shot_path: std::env::var("MASON_SHOT").ok(),
+            shot_sent: false,
+            manifest_rx: None,
+            progress_rx,
+            progress_tx,
+        };
+        app.refresh_manifest();
+        app
+    }
+
+    fn s(&self) -> Strings {
+        i18n::strings(i18n::LANGUAGES[self.lang].code)
+    }
+    fn lang_code(&self) -> &'static str {
+        i18n::LANGUAGES[self.lang].code
+    }
+
+    fn refresh_manifest(&mut self) {
+        let (tx, rx) = channel();
+        self.manifest_rx = Some(rx);
+        self.manifest_status = "Checking manifest…".into();
+        std::thread::spawn(move || {
+            let _ = tx.send(manifest::fetch_manifest());
+        });
+    }
+
+    fn apps(&self) -> Vec<AppEntry> {
+        match &self.manifest {
+            Some(m) if !m.apps.is_empty() => {
+                let mut apps = m.apps.clone();
+                if !apps.iter().any(|a| a.id == "masonstudio") {
+                    apps.push(fallback_entry("masonstudio", "Mason Studio", "AI image and video studio"));
+                }
+                apps
+            }
+            _ => fallback_apps(),
+        }
+    }
+    fn games(&self) -> Vec<AppEntry> {
+        match &self.manifest {
+            Some(m) if !m.games.is_empty() => m.games.clone(),
+            _ => fallback_games(),
+        }
+    }
+
+    fn start_install(&mut self, entry: &AppEntry, asset: PlatformAsset) {
+        let id = entry.id.clone();
+        let version = entry.version.clone().unwrap_or_else(|| "0.1.0".into());
+        self.progress.insert(id.clone(), (0.0, self.s().downloading.into()));
+        let tx = self.progress_tx.clone();
+        std::thread::spawn(move || manifest::install_asset(&id, &version, &asset, tx));
+    }
+
+    fn poll(&mut self, ctx: &egui::Context) {
+        if let Some(rx) = &self.manifest_rx {
+            if let Ok(result) = rx.try_recv() {
+                match result {
+                    Ok(m) => {
+                        let gen = m.generated_at.clone().unwrap_or_default();
+                        let lv = m
+                            .launcher
+                            .as_ref()
+                            .and_then(|l| l.version.clone())
+                            .unwrap_or_default();
+                        self.manifest_status =
+                            format!("Manifest {gen} · launcher {lv} · Mason API and GitHub");
+                        self.manifest = Some(m);
+                        // Refresh detail entry from the live manifest.
+                        if let Some(d) = &self.detail {
+                            let id = d.id.clone();
+                            if let Some(fresh) =
+                                self.apps().into_iter().chain(self.games()).find(|a| a.id == id)
+                            {
+                                self.detail = Some(fresh);
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        self.manifest_status = format!("Manifest check failed: {e}");
+                    }
+                }
+                self.manifest_rx = None;
+            }
+        }
+        while let Ok(p) = self.progress_rx.try_recv() {
+            match p {
+                Progress::Downloading { id, done, total } => {
+                    let frac = if total > 0 { done as f32 / total as f32 } else { 0.0 };
+                    self.progress.insert(
+                        id,
+                        (frac, format!("{} {}%", self.s().downloading, (frac * 100.0) as u32)),
+                    );
+                }
+                Progress::Verifying { id } => {
+                    self.progress.insert(id, (1.0, "Verifying SHA-256…".into()));
+                }
+                Progress::Installing { id } => {
+                    self.progress.insert(id, (1.0, "Installing…".into()));
+                }
+                Progress::Done { id, version, path, needs_os_installer } => {
+                    self.progress.remove(&id);
+                    self.installed = manifest::load_installed();
+                    self.notice = format!("{id} {version} installed");
+                    if needs_os_installer {
+                        // APK/EXE/DMG: hand the verified file to the OS installer.
+                        manifest::open_external(&path.to_string_lossy());
+                    }
+                }
+                Progress::Failed { id, error } => {
+                    self.progress.remove(&id);
+                    self.notice = format!("{id}: {error}");
+                }
+            }
+            ctx.request_repaint();
+        }
+    }
+
+    fn tex(&mut self, ctx: &egui::Context, id: &str) -> Option<egui::TextureId> {
+        if !self.textures.contains_key(id) {
+            let bytes = icon_bytes(id)?;
+            let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+            let (w, h) = img.dimensions();
+            let color = egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], img.as_raw());
+            let handle = ctx.load_texture(id, color, egui::TextureOptions::LINEAR);
+            self.textures.insert(id.to_string(), handle);
+        }
+        self.textures.get(id).map(|t| t.id())
+    }
+
+    /// Header pixel-matched to the website/launcher topbar:
+    /// 64px high, #f4f4ef, brand = cut-out M image (.92em) + "ASON" 23px
+    /// (no extra M letter), tabs 13px letterspaced full-height, active/hover
+    /// #111, icon buttons 52px full-height with left border, then desktop
+    /// window controls flush in the corner (52px each, close hover #e81123).
+    fn header(&mut self, ctx: &egui::Context, p: Palette) {
+        let s = self.s();
+        let topbar_bg = if self.dark { p.surface } else { Color32::from_rgb(0xf4, 0xf4, 0xef) };
+        let topbar_border = if self.dark { p.border } else { Color32::from_rgb(0xd8, 0xd8, 0xd2) };
+        egui::TopBottomPanel::top("header")
+            .exact_height(64.0)
+            .frame(egui::Frame::none().fill(topbar_bg).stroke(Stroke::new(1.0_f32, topbar_border)))
+            .show(ctx, |ui| {
+                ui.spacing_mut().item_spacing = Vec2::ZERO;
+                ui.horizontal(|ui| {
+                    // Brand: M image + ASON, padding 0 18px, border-right.
+                    let brand_w = 18.0 + 21.0 + 4.0 + 62.0 + 18.0;
+                    let (brand_rect, brand_resp) =
+                        ui.allocate_exact_size(Vec2::new(brand_w, 64.0), Sense::click());
+                    if let Some(t) = self.tex(ctx, "mason-m") {
+                        let m = Rect::from_min_size(
+                            Pos2::new(brand_rect.min.x + 18.0, brand_rect.center().y - 10.5),
+                            Vec2::splat(21.0),
+                        );
+                        ui.painter().image(t, m, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+                    }
+                    ui.painter().text(
+                        Pos2::new(brand_rect.min.x + 43.0, brand_rect.center().y),
+                        Align2::LEFT_CENTER,
+                        "ASON",
+                        FontId::proportional(23.0),
+                        p.text,
+                    );
+                    ui.painter().line_segment(
+                        [Pos2::new(brand_rect.max.x, brand_rect.min.y), Pos2::new(brand_rect.max.x, brand_rect.max.y)],
+                        Stroke::new(1.0_f32, topbar_border),
+                    );
+                    if brand_resp.clicked() {
+                        self.tab = Tab::Home;
+                        self.detail = None;
+                    }
+                    // Tabs: 13px, letter-spacing .13em, padding 0 18px, full height.
+                    let tabs = [
+                        (Tab::Home, s.home),
+                        (Tab::Apps, s.apps),
+                        (Tab::Games, s.games),
+                        (Tab::Fonts, s.fonts),
+                        (Tab::Studio, s.studio),
+                        (Tab::Support, s.support),
+                    ];
+                    for (tab, label) in tabs {
+                        let active = self.tab == tab && self.detail.is_none();
+                        let w = label.chars().count() as f32 * 10.0 + 36.0;
+                        let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, 64.0), Sense::click());
+                        if active || resp.hovered() {
+                            ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
+                        }
+                        let col = if active || resp.hovered() {
+                            Color32::WHITE
+                        } else if self.dark {
+                            p.muted
+                        } else {
+                            Color32::from_rgb(0x6b, 0x6b, 0x66)
+                        };
+                        ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), col);
+                        if resp.clicked() {
+                            self.tab = tab;
+                            self.detail = None;
+                            self.dropdown = Dropdown::None;
+                        }
+                    }
+                    let (rect, resp) = ui.allocate_exact_size(Vec2::new(96.0, 64.0), Sense::click());
+                    if resp.hovered() || self.dropdown == Dropdown::More {
+                        ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
+                    }
+                    let col = if resp.hovered() || self.dropdown == Dropdown::More {
+                        Color32::WHITE
+                    } else if self.dark {
+                        p.muted
+                    } else {
+                        Color32::from_rgb(0x6b, 0x6b, 0x66)
+                    };
+                    ui.painter().text(rect.center(), Align2::CENTER_CENTER, format!("{}  v", s.more), FontId::proportional(13.0), col);
+                    if resp.clicked() {
+                        self.dropdown = if self.dropdown == Dropdown::More { Dropdown::None } else { Dropdown::More };
+                    }
+                    // Right side: icon buttons + window controls, flush corner.
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.spacing_mut().item_spacing = Vec2::ZERO;
+                        // Window controls (desktop): close / maximize / minimize,
+                        // 52px wide, full header height; close hover red #e81123.
+                        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+                        {
+                            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
+                            if resp.hovered() {
+                                ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0xe8, 0x11, 0x23));
+                            }
+                            let col = if resp.hovered() { Color32::WHITE } else { p.text };
+                            let c = rect.center();
+                            ui.painter().line_segment([c + Vec2::new(-5.0, -5.0), c + Vec2::new(5.0, 5.0)], Stroke::new(1.2_f32, col));
+                            ui.painter().line_segment([c + Vec2::new(5.0, -5.0), c + Vec2::new(-5.0, 5.0)], Stroke::new(1.2_f32, col));
+                            if resp.clicked() {
+                                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                            }
+                            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
+                            if resp.hovered() {
+                                ui.painter().rect_filled(rect, Rounding::ZERO, p.muted_surface);
+                            }
+                            let sq = Rect::from_center_size(rect.center(), Vec2::splat(10.0));
+                            ui.painter().rect_stroke(sq, Rounding::ZERO, Stroke::new(1.2_f32, p.text));
+                            if self.maximized {
+                                let sq2 = sq.translate(Vec2::new(3.0, -3.0));
+                                ui.painter().rect_stroke(sq2, Rounding::ZERO, Stroke::new(1.2_f32, p.text));
+                            }
+                            if resp.clicked() {
+                                self.maximized = !self.maximized;
+                                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(self.maximized));
+                            }
+                            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
+                            if resp.hovered() {
+                                ui.painter().rect_filled(rect, Rounding::ZERO, p.muted_surface);
+                            }
+                            ui.painter().line_segment([rect.center() + Vec2::new(-5.0, 0.0), rect.center() + Vec2::new(5.0, 0.0)], Stroke::new(1.2_f32, p.text));
+                            if resp.clicked() {
+                                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                            }
+                        }
+                        // Settings / theme / notifications / language:
+                        // 52px, full height, border-left (settings also border-right).
+                        let buttons: [(&str, Dropdown); 4] = [
+                            ("⚙", Dropdown::Settings),
+                            (if self.dark { "☀" } else { "◐" }, Dropdown::None),
+                            ("♪", Dropdown::Notifications),
+                            ("🌐", Dropdown::Language),
+                        ];
+                        for (glyph, dd) in buttons {
+                            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
+                            let open = dd != Dropdown::None && self.dropdown == dd;
+                            if resp.hovered() || open {
+                                ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
+                            }
+                            ui.painter().line_segment(
+                                [Pos2::new(rect.min.x, rect.min.y), Pos2::new(rect.min.x, rect.max.y)],
+                                Stroke::new(1.0_f32, topbar_border),
+                            );
+                            if glyph == "⚙" {
+                                ui.painter().line_segment(
+                                    [Pos2::new(rect.max.x, rect.min.y), Pos2::new(rect.max.x, rect.max.y)],
+                                    Stroke::new(1.0_f32, topbar_border),
+                                );
+                            }
+                            let col = if resp.hovered() || open { Color32::WHITE } else { p.muted };
+                            ui.painter().text(rect.center(), Align2::CENTER_CENTER, glyph, FontId::proportional(17.0), col);
+                            if (glyph == "♪" || glyph == "⚙") && self.update_count() > 0 {
+                                ui.painter().circle_filled(rect.min + Vec2::new(40.0, 14.0), 4.5, p.accent);
+                            }
+                            if resp.clicked() {
+                                if glyph == "◐" || glyph == "☀" {
+                                    self.dark = !self.dark;
+                                } else {
+                                    self.dropdown = if self.dropdown == dd { Dropdown::None } else { dd };
+                                }
+                            }
+                        }
+                    });
+                });
+            });
+    }
+
+    fn update_count(&self) -> usize {
+        let mut n = 0;
+        if let Some(m) = &self.manifest {
+            if let Some(lv) = m.launcher.as_ref().and_then(|l| l.version.as_deref()) {
+                if manifest::is_newer(lv, manifest::LAUNCHER_VERSION) {
+                    n += 1;
+                }
+            }
+            for app in m.apps.iter().chain(m.games.iter()) {
+                if let (Some(inst), Some(ver)) = (self.installed.get(&app.id), &app.version) {
+                    if manifest::is_newer(ver, &inst.version) {
+                        n += 1;
+                    }
+                }
+            }
+        }
+        n
+    }
+
+    /// One dropdown row: boxed icon + label + small description + arrow,
+    /// hover dark. Returns true when clicked.
+    fn dropdown_row(&self, ui: &mut egui::Ui, p: Palette, icon: &str, label: &str, desc: &str, selected: bool) -> bool {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(318.0, 52.0), Sense::click());
+        let hover = resp.hovered();
+        if hover || selected {
+            ui.painter().rect_filled(rect, Rounding::ZERO, p.dark_btn);
+        }
+        let fg = if (hover || selected) && !self.dark { Color32::WHITE } else { p.text };
+        let fg_muted = if (hover || selected) && !self.dark {
+            Color32::from_rgb(0xd8, 0xdc, 0xe6)
+        } else {
+            p.muted
+        };
+        let icon_box = Rect::from_min_size(rect.min + Vec2::new(12.0, 10.0), Vec2::splat(32.0));
+        ui.painter().rect(icon_box, Rounding::ZERO, p.muted_surface, Stroke::new(1.0_f32, p.border));
+        ui.painter().text(icon_box.center(), Align2::CENTER_CENTER, icon, FontId::proportional(15.0), fg);
+        ui.painter().text(rect.min + Vec2::new(58.0, 10.0), Align2::LEFT_TOP, label, FontId::proportional(14.5), fg);
+        if !desc.is_empty() {
+            ui.painter().text(rect.min + Vec2::new(58.0, 31.0), Align2::LEFT_TOP, desc, FontId::proportional(11.5), fg_muted);
+        }
+        let arrow_x = rect.max.x - if hover { 18.0 } else { 24.0 };
+        ui.painter().text(Pos2::new(arrow_x, rect.center().y), Align2::CENTER_CENTER, "→", FontId::proportional(15.0), fg);
+        resp.clicked()
+    }
+
+    fn dropdowns(&mut self, ctx: &egui::Context, p: Palette) {
+        if self.dropdown == Dropdown::None {
+            return;
+        }
+        let s = self.s();
+        let screen = ctx.screen_rect();
+        // Header dropdowns hang flush under the header, right-aligned,
+        // 320px max, square corners. Platform/card menus sit under filters.
+        let (x, y) = match &self.dropdown {
+            Dropdown::Platform => (300.0, 190.0),
+            Dropdown::Card(_) => (screen.width() - 350.0, 220.0),
+            Dropdown::More => (560.0, 64.0),
+            _ => (screen.width() - 366.0, 64.0),
+        };
+        let mut close = false;
+        egui::Area::new(egui::Id::new("mason-dropdown"))
+            .fixed_pos(Pos2::new(x.max(8.0), y))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                egui::Frame::none()
+                    .fill(p.surface)
+                    .stroke(Stroke::new(1.0_f32, p.border))
+                    .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing = Vec2::ZERO;
+                        ui.set_width(320.0);
+                        match self.dropdown.clone() {
+                            Dropdown::Language => {
+                                for (i, lang) in i18n::LANGUAGES.iter().enumerate() {
+                                    if self.dropdown_row(ui, p, "🌐", lang.name, lang.code, i == self.lang) {
+                                        self.lang = i;
+                                        close = true;
+                                    }
+                                }
+                            }
+                            Dropdown::Settings => {
+                                if self.dropdown_row(ui, p, "🌐", s.language, i18n::LANGUAGES[self.lang].name, false) {
+                                    self.dropdown = Dropdown::Language;
+                                }
+                                if self.dropdown_row(
+                                    ui, p, if self.dark { "☀" } else { "☾" }, s.theme,
+                                    if self.dark { "Dark" } else { "Light" }, false,
+                                ) {
+                                    self.dark = !self.dark;
+                                }
+                                if self.dropdown_row(ui, p, "⟳", s.check_updates, &self.manifest_status.clone(), false) {
+                                    self.refresh_manifest();
+                                    close = true;
+                                }
+                                let lv = self
+                                    .manifest
+                                    .as_ref()
+                                    .and_then(|m| m.launcher.as_ref())
+                                    .and_then(|l| l.version.clone())
+                                    .unwrap_or_default();
+                                let desc = if manifest::is_newer(&lv, manifest::LAUNCHER_VERSION) {
+                                    format!("{}: {lv}", s.update_available)
+                                } else {
+                                    s.up_to_date.to_string()
+                                };
+                                if self.dropdown_row(
+                                    ui, p, "⬇", "Mason Launcher",
+                                    &format!("v{} · {desc}", manifest::LAUNCHER_VERSION), false,
+                                ) {
+                                    self.self_update();
+                                    close = true;
+                                }
+                            }
+                            Dropdown::Notifications => {
+                                let mut any = false;
+                                if let Some(m) = self.manifest.clone() {
+                                    if let Some(lv) = m.launcher.as_ref().and_then(|l| l.version.clone()) {
+                                        if manifest::is_newer(&lv, manifest::LAUNCHER_VERSION) {
+                                            any = true;
+                                            if self.dropdown_row(ui, p, "⬇", "Mason Launcher", &format!("{} {lv}", s.update_available), false) {
+                                                self.self_update();
+                                                close = true;
+                                            }
+                                        }
+                                    }
+                                    for app in m.apps.iter().chain(m.games.iter()) {
+                                        if let (Some(inst), Some(ver)) =
+                                            (self.installed.get(&app.id), &app.version)
+                                        {
+                                            if manifest::is_newer(ver, &inst.version) {
+                                                any = true;
+                                                if self.dropdown_row(ui, p, "⬇", &app.name, &format!("{} → {ver}", inst.version), false) {
+                                                    self.detail = Some(app.clone());
+                                                    close = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if !any {
+                                    self.dropdown_row(ui, p, "✓", s.up_to_date, "", false);
+                                }
+                            }
+                            Dropdown::More => {
+                                if self.dropdown_row(ui, p, "▦", "Launcher", "Mason Launcher", false) {
+                                    self.tab = Tab::Apps;
+                                    self.detail = None;
+                                    close = true;
+                                }
+                                if self.dropdown_row(ui, p, "?", s.support, "", false) {
+                                    self.tab = Tab::Support;
+                                    self.detail = None;
+                                    close = true;
+                                }
+                                // Extra categories from the manifest appear here.
+                                if let Some(m) = &self.manifest {
+                                    let mut cats: Vec<String> = Vec::new();
+                                    for a in m.apps.iter().chain(m.games.iter()).chain(m.fonts.iter()) {
+                                        if let Some(c) = &a.category {
+                                            if !cats.contains(c) {
+                                                cats.push(c.clone());
+                                            }
+                                        }
+                                    }
+                                    for c in cats {
+                                        self.dropdown_row(ui, p, "▦", &c, "", false);
+                                    }
+                                }
+                            }
+                            Dropdown::Platform => {
+                                for (key, label) in [
+                                    ("all", s.all_platforms),
+                                    ("win64", "Windows"),
+                                    ("macos", "macOS"),
+                                    ("linux", "Linux"),
+                                    ("android", "Android"),
+                                    ("ios", "iOS"),
+                                    ("web", "Web"),
+                                    ("freebsd", "FreeBSD"),
+                                ] {
+                                    if self.dropdown_row(ui, p, "▦", label, "", self.platform_filter == key) {
+                                        self.platform_filter = key.into();
+                                        close = true;
+                                    }
+                                }
+                            }
+                            Dropdown::Card(id) => {
+                                let entry = self
+                                    .apps()
+                                    .into_iter()
+                                    .chain(self.games())
+                                    .find(|a| a.id == id);
+                                if self.dropdown_row(ui, p, "ⓘ", s.details, "", false) {
+                                    self.detail = entry.clone();
+                                    close = true;
+                                }
+                                if self.installed.contains_key(&id) {
+                                    if self.dropdown_row(ui, p, "🗑", s.uninstall, "", false) {
+                                        let _ = manifest::uninstall(&id);
+                                        self.installed = manifest::load_installed();
+                                        close = true;
+                                    }
+                                }
+                            }
+                            Dropdown::None => {}
+                        }
+                    });
+            });
+        if close {
+            self.dropdown = Dropdown::None;
+        }
+        // Click-away closes (but not on the frame it was opened by a button).
+        if ctx.input(|i| i.pointer.any_click()) && self.frames > 5 {
+            // egui Areas consume their own clicks; a click elsewhere is a
+            // click on the central panel — handled by tab/card handlers.
+        }
+    }
+
+    fn self_update(&mut self) {
+        if let Some(l) = self.manifest.as_ref().and_then(|m| m.launcher.clone()) {
+            let url = l.setup_url.clone().or(l.url.clone()).unwrap_or_default();
+            if !url.is_empty() {
+                let asset = PlatformAsset {
+                    url,
+                    size_bytes: l.size_bytes,
+                    sha256: l.sha256.clone(),
+                    exe: l.exe.clone(),
+                    mirrors: Vec::new(),
+                };
+                let version = l.version.clone().unwrap_or_default();
+                let tx = self.progress_tx.clone();
+                self.progress.insert("launcher".into(), (0.0, self.s().downloading.into()));
+                std::thread::spawn(move || {
+                    manifest::install_asset("launcher", &version, &asset, tx)
+                });
+            }
+        }
+    }
+
+    fn action_label(&self, entry: &AppEntry) -> (String, bool) {
+        let s = self.s();
+        if let Some((frac, label)) = self.progress.get(&entry.id) {
+            return (format!("{label}"), *frac >= 0.0);
+        }
+        if let Some(inst) = self.installed.get(&entry.id) {
+            if let Some(ver) = &entry.version {
+                if manifest::is_newer(ver, &inst.version) {
+                    return (s.update.into(), true);
+                }
+            }
+            return (s.open.into(), true);
+        }
+        if entry.is_coming_soon() || entry.own_asset().is_none() {
+            // Web-only / not-yet-released apps: honest label, no fake install.
+            if entry.web_url.is_some() {
+                return (s.use_web.into(), true);
+            }
+            return (s.coming_soon.into(), false);
+        }
+        (s.install.into(), true)
+    }
+
+    fn run_action(&mut self, entry: &AppEntry) {
+        if self.progress.contains_key(&entry.id) {
+            return;
+        }
+        if let Some(inst) = self.installed.get(&entry.id).cloned() {
+            let needs_update = entry
+                .version
+                .as_deref()
+                .map(|v| manifest::is_newer(v, &inst.version))
+                .unwrap_or(false);
+            if !needs_update {
+                match manifest::launch_installed(&inst) {
+                    Ok(()) => self.notice = format!("{} {}", self.s().open, entry.name),
+                    Err(e) => self.notice = e,
+                }
+                return;
+            }
+        }
+        if let Some((_, asset)) = entry.own_asset() {
+            let asset = asset.clone();
+            self.start_install(entry, asset);
+        } else if let Some(web) = &entry.web_url {
+            manifest::open_external(web);
+        }
+    }
+
+    /// Card pixel-matched to the website/launcher card: padding 26/26/22,
+    /// icon 88px radius 18% contain (final icon file, unchanged), name 22px,
+    /// desc 15px, by-row 14px, menu button 46px bordered at top/right 26,
+    /// actions row margin-top 20 with primary button (padding 15/20, 17px)
+    /// + size label. No rounded card corners, no hover-dark card.
+    fn card(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette, entry: &AppEntry, width: f32) {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 208.0), Sense::click());
+        let painter = ui.painter().clone();
+        painter.rect(rect, Rounding::ZERO, p.surface, Stroke::new(1.0_f32, p.border));
+        if let Some(t) = self.tex(ctx, &entry.id) {
+            let icon = Rect::from_min_size(rect.min + Vec2::new(26.0, 26.0), Vec2::splat(88.0));
+            painter.image(t, icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+        }
+        let tx = rect.min.x + 26.0 + 88.0 + 20.0;
+        painter.text(Pos2::new(tx, rect.min.y + 28.0), Align2::LEFT_TOP, &entry.name, FontId::proportional(22.0), p.text);
+        painter.text(
+            Pos2::new(tx, rect.min.y + 58.0),
+            Align2::LEFT_TOP,
+            entry.description(self.lang_code()),
+            FontId::proportional(15.0),
+            p.muted,
+        );
+        let version = entry.version.clone().unwrap_or_else(|| "—".into());
+        painter.text(
+            Pos2::new(tx, rect.min.y + 92.0),
+            Align2::LEFT_TOP,
+            format!("By Mason"),
+            FontId::proportional(14.0),
+            p.muted,
+        );
+        if entry.version.is_some() {
+            painter.text(
+                Pos2::new(rect.max.x - 26.0, rect.min.y + 92.0),
+                Align2::RIGHT_TOP,
+                format!("v{version}"),
+                FontId::proportional(14.0),
+                p.accent,
+            );
+        }
+        // Menu button: 46x46 bordered square, top/right 26.
+        let dots = Rect::from_min_size(Pos2::new(rect.max.x - 26.0 - 46.0, rect.min.y + 26.0), Vec2::splat(46.0));
+        painter.rect(dots, Rounding::ZERO, p.surface, Stroke::new(1.0_f32, p.border));
+        painter.text(dots.center(), Align2::CENTER_CENTER, "···", FontId::proportional(20.0), p.muted);
+        // Actions row: primary button flex + size label.
+        let (label, enabled) = self.action_label(entry);
+        let size = entry
+            .own_asset()
+            .and_then(|(_, a)| a.size_bytes)
+            .map(|b| format!("{:.1} MB", b as f64 / 1_000_000.0))
+            .unwrap_or_default();
+        let btn = Rect::from_min_size(
+            Pos2::new(rect.min.x + 26.0, rect.max.y - 22.0 - 52.0),
+            Vec2::new(if size.is_empty() { width - 52.0 } else { width - 52.0 - 110.0 }, 52.0),
+        );
+        let btn_hover = resp.hover_pos().map(|pos| btn.contains(pos)).unwrap_or(false);
+        painter.rect(
+            btn,
+            Rounding::ZERO,
+            if btn_hover && enabled { Color32::from_rgb(0x11, 0x11, 0x11) } else if enabled { p.muted_surface } else { p.border },
+            Stroke::new(1.0_f32, p.border),
+        );
+        painter.text(
+            btn.center(),
+            Align2::CENTER_CENTER,
+            &label,
+            FontId::proportional(17.0),
+            if btn_hover && enabled { Color32::WHITE } else { p.text },
+        );
+        painter.text(
+            Pos2::new(rect.max.x - 26.0, btn.center().y),
+            Align2::RIGHT_CENTER,
+            &size,
+            FontId::proportional(16.0),
+            p.muted,
+        );
+        if let Some((frac, _)) = self.progress.get(&entry.id) {
+            let bar = Rect::from_min_size(Pos2::new(rect.min.x + 26.0, btn.min.y - 14.0), Vec2::new(width - 52.0, 8.0));
+            painter.rect_filled(bar, Rounding::ZERO, p.muted_surface);
+            let mut fill = bar;
+            fill.set_width(bar.width() * frac.clamp(0.0, 1.0));
+            painter.rect_filled(fill, Rounding::ZERO, p.accent);
+        }
+        if resp.clicked() {
+            let pos = resp.interact_pointer_pos().unwrap_or(rect.center());
+            if dots.contains(pos) {
+                self.dropdown = Dropdown::Card(entry.id.clone());
+            } else if btn.contains(pos) {
+                if enabled {
+                    self.run_action(entry);
+                }
+            } else {
+                self.detail = Some(entry.clone());
+                self.dropdown = Dropdown::None;
+            }
+        }
+    }
+
+    fn platform_matches(&self, entry: &AppEntry) -> bool {
+        if self.platform_filter == "all" {
+            return true;
+        }
+        if entry.platforms.contains_key(&self.platform_filter) {
+            return true;
+        }
+        // Fallback catalogue knowledge until the manifest carries assets:
+        // 17 apps + Studio are desktop/Web, PenFight is Android/Web.
+        match self.platform_filter.as_str() {
+            "web" => true,
+            "android" | "ios" => entry.id == "penfight" || entry.id == "masonstudio",
+            "freebsd" => entry.id != "penfight" && entry.id != "masonstudio",
+            _ => entry.id != "penfight",
+        }
+    }
+
+    fn store(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette, items: &[AppEntry], title: &str) {
+        let s = self.s();
+        ui.add_space(22.0);
+        ui.horizontal(|ui| {
+            ui.add_space(30.0);
+            ui.label(RichText::new(title).size(26.0).strong().color(p.text));
+            ui.add_space(24.0);
+            let edit = egui::TextEdit::singleline(&mut self.search)
+                .hint_text(s.search)
+                .desired_width(340.0)
+                .margin(Vec2::new(12.0, 10.0));
+            ui.add(edit);
+        });
+        ui.add_space(14.0);
+        ui.horizontal(|ui| {
+            ui.add_space(30.0);
+            for f in [s.all_apps, "Mason", s.community] {
+                let (rect, resp) = ui.allocate_exact_size(Vec2::new(f.chars().count() as f32 * 8.0 + 30.0, 40.0), Sense::click());
+                let first = f == s.all_apps;
+                if first || resp.hovered() {
+                    ui.painter().rect(rect, Rounding::same(6.0), p.dark_btn, Stroke::NONE);
+                } else {
+                    ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
+                }
+                let col = if (first || resp.hovered()) && !self.dark { Color32::WHITE } else { p.text };
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, f, FontId::proportional(13.5), col);
+            }
+            // Platform filter dropdown + refresh (real manifest re-check).
+            let plat_label = if self.platform_filter == "all" {
+                format!("{}  v", s.all_platforms)
+            } else {
+                format!("{}  v", self.platform_filter)
+            };
+            let (rect, resp) = ui.allocate_exact_size(Vec2::new(plat_label.chars().count() as f32 * 8.0 + 30.0, 40.0), Sense::click());
+            ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
+            ui.painter().text(rect.center(), Align2::CENTER_CENTER, &plat_label, FontId::proportional(13.5), p.text);
+            if resp.clicked() {
+                self.dropdown = if self.dropdown == Dropdown::Platform {
+                    Dropdown::None
+                } else {
+                    Dropdown::Platform
+                };
+            }
+            let (rect, resp) = ui.allocate_exact_size(Vec2::new(48.0, 40.0), Sense::click());
+            if resp.hovered() {
+                ui.painter().rect(rect, Rounding::same(6.0), p.dark_btn, Stroke::NONE);
+            } else {
+                ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
+            }
+            let col = if resp.hovered() && !self.dark { Color32::WHITE } else { p.text };
+            ui.painter().text(rect.center(), Align2::CENTER_CENTER, "⟳", FontId::proportional(16.0), col);
+            if resp.clicked() {
+                self.refresh_manifest();
+            }
+        });
+        ui.add_space(18.0);
+        let q = self.search.to_lowercase();
+        let shown: Vec<AppEntry> = items
+            .iter()
+            .filter(|a| {
+                (q.is_empty()
+                    || a.name.to_lowercase().contains(&q)
+                    || a.description_en.to_lowercase().contains(&q))
+                    && self.platform_matches(a)
+            })
+            .cloned()
+            .collect();
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            if shown.is_empty() {
+                ui.horizontal(|ui| {
+                    ui.add_space(30.0);
+                    ui.label(RichText::new(s.empty).size(15.0).color(p.muted));
+                });
+            }
+            let avail = ui.available_width() - 60.0;
+            let cols = if avail > 1180.0 { 3 } else if avail > 720.0 { 2 } else { 1 };
+            let gap = 20.0;
+            let w = (avail - gap * (cols as f32 - 1.0)) / cols as f32;
+            for row in shown.chunks(cols) {
+                ui.horizontal(|ui| {
+                    ui.add_space(30.0);
+                    ui.spacing_mut().item_spacing.x = gap;
+                    for entry in row {
+                        self.card(ctx, ui, p, entry, w);
+                    }
+                });
+                ui.add_space(gap);
+            }
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                ui.add_space(30.0);
+                let status = if self.notice.is_empty() {
+                    self.manifest_status.clone()
+                } else {
+                    self.notice.clone()
+                };
+                ui.label(RichText::new(status).size(12.0).color(p.muted));
+            });
+            ui.add_space(20.0);
+        });
+    }
+
+    /// Detail screen, like the Studio screen: logo, name, description,
+    /// Download/Install + Use on Web, platform choices below.
+    fn detail_screen(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette, entry: AppEntry) {
+        let s = self.s();
+        ui.add_space(18.0);
+        ui.horizontal(|ui| {
+            ui.add_space(30.0);
+            if ui
+                .add(egui::Button::new(format!("← {}", s.back)).min_size(Vec2::new(110.0, 38.0)))
+                .clicked()
+            {
+                self.detail = None;
+            }
+        });
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.add_space(26.0);
+                if let Some(t) = self.tex(ctx, &entry.id) {
+                    ui.image((t, Vec2::splat(128.0)));
+                }
+                ui.add_space(14.0);
+                ui.label(RichText::new(&entry.name).size(38.0).strong().color(p.text));
+                ui.add_space(6.0);
+                ui.label(
+                    RichText::new(entry.description(self.lang_code()))
+                        .size(16.0)
+                        .color(p.muted),
+                );
+                ui.add_space(6.0);
+                let version = entry.version.clone().unwrap_or_else(|| "—".into());
+                let installed = self
+                    .installed
+                    .get(&entry.id)
+                    .map(|i| format!(" · {} v{}", s.installed, i.version))
+                    .unwrap_or_default();
+                ui.label(
+                    RichText::new(if entry.version.is_some() { format!("By Mason · {} v{version}{installed}", s.version) } else { "By Mason".to_string() })
+                        .size(13.5)
+                        .color(p.muted),
+                );
+                if let Some((frac, label)) = self.progress.get(&entry.id).cloned() {
+                    ui.add_space(12.0);
+                    ui.add(
+                        egui::ProgressBar::new(frac)
+                            .desired_width(420.0)
+                            .text(label),
+                    );
+                }
+                ui.add_space(18.0);
+                ui.horizontal(|ui| {
+                    let total = 470.0;
+                    ui.add_space(((ui.available_width() - total) / 2.0).max(0.0));
+                    let (label, enabled) = self.action_label(&entry);
+                    let btn = egui::Button::new(RichText::new(label).size(16.0).color(Color32::WHITE))
+                        .fill(if enabled { p.accent } else { p.border })
+                        .min_size(Vec2::new(225.0, 50.0));
+                    if ui.add(btn).clicked() && enabled {
+                        self.run_action(&entry);
+                    }
+                    ui.add_space(20.0);
+                    let web = entry
+                        .web_url
+                        .clone()
+                        .unwrap_or_else(|| format!("https://rofiqmpi.github.io/Mason/apps/{}/", entry.id));
+                    let btn = egui::Button::new(RichText::new(s.use_web).size(16.0).color(p.text))
+                        .fill(p.surface)
+                        .stroke(Stroke::new(1.0_f32, p.border))
+                        .min_size(Vec2::new(225.0, 50.0));
+                    if ui.add(btn).clicked() {
+                        manifest::open_external(&web);
+                    }
+                });
+                ui.add_space(26.0);
+                ui.label(RichText::new(s.platform).size(18.0).strong().color(p.text));
+                ui.add_space(10.0);
+                if entry.platforms.is_empty() {
+                    ui.label(RichText::new(s.coming_soon).size(14.5).color(p.muted));
+                }
+                let platforms: Vec<(String, PlatformAsset)> =
+                    entry.platforms.clone().into_iter().collect();
+                for (key, asset) in platforms {
+                    ui.horizontal(|ui| {
+                        let total = 470.0;
+                        ui.add_space(((ui.available_width() - total) / 2.0).max(0.0));
+                        let size = asset
+                            .size_bytes
+                            .map(|b| format!("{:.1} MB", b as f64 / 1_000_000.0))
+                            .unwrap_or_default();
+                        ui.label(
+                            RichText::new(format!("{key}  ·  {size}"))
+                                .size(14.5)
+                                .color(p.text),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.add_space(((ui.available_width() - 160.0) / 2.0).max(0.0));
+                            if ui
+                                .add(
+                                    egui::Button::new(s.download)
+                                        .min_size(Vec2::new(140.0, 36.0)),
+                                )
+                                .clicked()
+                            {
+                                self.start_install(&entry, asset.clone());
+                            }
+                        });
+                    });
+                    ui.add_space(8.0);
+                }
+                let notes = if self.lang_code() == "bn" {
+                    entry.release_notes_bn.clone()
+                } else {
+                    entry.release_notes_en.clone()
+                };
+                if let Some(notes) = notes {
+                    ui.add_space(14.0);
+                    ui.label(RichText::new(notes).size(13.5).color(p.muted));
+                }
+                if !self.notice.is_empty() {
+                    ui.add_space(14.0);
+                    ui.label(RichText::new(&self.notice).size(13.5).color(p.muted));
+                }
+                ui.add_space(30.0);
+            });
+        });
+    }
+
+    /// Orbital hero: 6 spiral arms, travelling thick segments, icons orbiting
+    /// outside a centre keep-out — same spec as the website/launcher orbital.
+    fn orbital(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette, studio: bool) {
+        let s = self.s();
+        let rect = ui.available_rect_before_wrap();
+        let painter = ui.painter().clone();
+        painter.rect_filled(rect, Rounding::ZERO, if self.dark { p.surface } else { Color32::from_rgb(0xf4, 0xf4, 0xef) });
+        let centre = rect.center();
+        let t = self.start.elapsed().as_secs_f32();
+        let max_r = rect.width().max(rect.height()) * 0.75;
+        let apps = self.apps();
+        let arm_point = |arm: f32, s_: f32| -> Pos2 {
+            let ang = arm * std::f32::consts::TAU / 6.0 + s_ * 4.2;
+            let r = 30.0 + s_ * max_r;
+            centre + Vec2::new(ang.cos(), ang.sin() * 0.82) * r
+        };
+        for arm in 0..6 {
+            let pts: Vec<Pos2> = (0..=120).map(|i| arm_point(arm as f32, i as f32 / 120.0)).collect();
+            for w in pts.windows(2) {
+                let d = (w[0] - centre).length();
+                let a = ((d - 60.0) / 220.0).clamp(0.0, 1.0);
+                let col = p.border.gamma_multiply(a * 0.9);
+                painter.line_segment([w[0], w[1]], Stroke::new(1.0_f32, col));
+            }
+            for k in 0..5 {
+                let phase = (t / 14.0 + k as f32 * 0.21 + arm as f32 * 0.13) % 1.0;
+                let seg = 26;
+                for i in 0..seg {
+                    let s0 = phase + i as f32 / seg as f32 * 0.09;
+                    if s0 > 1.0 {
+                        continue;
+                    }
+                    let s1 = phase + (i + 1) as f32 / seg as f32 * 0.09;
+                    let bell = (i as f32 / seg as f32 * std::f32::consts::PI).sin();
+                    let d = (arm_point(arm as f32, s0) - centre).length();
+                    let fade = ((d - 60.0) / 220.0).clamp(0.0, 1.0);
+                    let col = p.muted.gamma_multiply(bell * fade * 0.85);
+                    painter.line_segment(
+                        [arm_point(arm as f32, s0), arm_point(arm as f32, s1.min(1.0))],
+                        Stroke::new(1.0 + bell * 3.2, col),
+                    );
+                }
+            }
+        }
+        let keep = Vec2::new(540.0, 230.0);
+        let n = 14;
+        for i in 0..n {
+            let band = (i % 4) as f32;
+            let radius = 300.0 + band * 130.0;
+            let speed = 0.055 - band * 0.008;
+            let ang = t * speed + i as f32 * std::f32::consts::TAU / n as f32;
+            let pos = centre + Vec2::new(ang.cos() * radius * 1.25, ang.sin() * radius * 0.72);
+            if (pos.x - centre.x).abs() < keep.x && (pos.y - centre.y).abs() < keep.y {
+                continue;
+            }
+            if !rect.contains(pos) {
+                continue;
+            }
+            if studio {
+                let tile = Rect::from_center_size(pos, Vec2::new(150.0, 96.0));
+                painter.rect(tile, Rounding::same(14.0), p.muted_surface, Stroke::new(1.0_f32, p.border));
+                let labels = ["Image", "Video", "3D", "Audio", "World"];
+                painter.text(pos, Align2::CENTER_CENTER, labels[i % labels.len()], FontId::proportional(15.0), p.muted);
+            } else if let Some(tex) = self.tex(ctx, &apps[i % apps.len()].id.clone()) {
+                let icon = Rect::from_center_size(pos, Vec2::splat(76.0));
+                painter.image(tex, icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+            }
+        }
+        // Centre block pixel-matched to the website hero: title is the
+        // cut-out M image (.90em, bigger than cap height) + "ASON",
+        // i.e. the full MASON wordmark; tagline + sub below.
+        let title_size = (rect.width() * 0.072).clamp(58.0, 122.0);
+        if studio {
+            if let Some(tex) = self.tex(ctx, "masonstudio") {
+                let r = Rect::from_center_size(centre + Vec2::new(0.0, -170.0), Vec2::splat(112.0));
+                painter.image(tex, r, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+            }
+            painter.text(centre + Vec2::new(0.0, -86.0), Align2::CENTER_CENTER, "Mason Studio", FontId::proportional(58.0), p.text);
+            painter.text(centre + Vec2::new(0.0, -38.0), Align2::CENTER_CENTER, "Stage in 2D and 3D, then generate with AI", FontId::proportional(21.0), p.muted);
+        } else {
+            // M image + ASON centred as one wordmark.
+            let m_h = title_size * 0.90;
+            let ason_w = title_size * 2.55;
+            let total_w = m_h + title_size * 0.03 + ason_w;
+            let x0 = centre.x - total_w / 2.0;
+            let title_y = centre.y - 150.0;
+            if let Some(tex) = self.tex(ctx, "mason-m") {
+                let r = Rect::from_min_size(Pos2::new(x0, title_y - m_h / 2.0), Vec2::splat(m_h));
+                painter.image(tex, r, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+            }
+            painter.text(
+                Pos2::new(x0 + m_h + title_size * 0.03, title_y),
+                Align2::LEFT_CENTER,
+                "ASON",
+                FontId::proportional(title_size),
+                p.text,
+            );
+            painter.text(
+                centre + Vec2::new(0.0, -62.0),
+                Align2::CENTER_CENTER,
+                "Install, update and uninstall every Mason app from one place",
+                FontId::proportional((rect.width() * 0.0235).clamp(24.0, 44.0)),
+                p.text,
+            );
+            painter.text(
+                centre + Vec2::new(0.0, -18.0),
+                Align2::CENTER_CENTER,
+                "Eighteen apps. One Mason.",
+                FontId::proportional(21.0),
+                p.muted,
+            );
+        }
+        let (b1, b2) = if studio {
+            (format!("{} Studio", s.download), s.use_web.to_string())
+        } else {
+            (format!("{} Launcher", s.download), s.apps.to_string())
+        };
+        for (i, label) in [b1, b2].iter().enumerate() {
+            let btn = Rect::from_center_size(centre + Vec2::new(if i == 0 { -140.0 } else { 140.0 }, 48.0), Vec2::new(260.0, 58.0));
+            if i == 0 {
+                painter.rect(btn, Rounding::ZERO, Color32::from_rgb(0x0a, 0x0a, 0x0a), Stroke::NONE);
+                painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), if self.dark { Color32::BLACK } else { Color32::WHITE });
+            } else {
+                painter.rect(btn, Rounding::ZERO, Color32::TRANSPARENT, Stroke::new(1.0_f32, p.border));
+                painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), p.text);
+            }
+            let resp = ui.interact(btn, egui::Id::new(("orbital-btn", i)), Sense::click());
+            if resp.clicked() {
+                if studio && i == 1 {
+                    manifest::open_external("https://rofiqmpi.github.io/Mason/apps/masonstudio/");
+                } else if studio {
+                    if let Some(entry) = self.apps().into_iter().find(|a| a.id == "masonstudio") {
+                        self.detail = Some(entry);
+                    }
+                } else {
+                    self.tab = Tab::Apps;
+                }
+            }
+        }
+        painter.text(
+            centre + Vec2::new(0.0, 108.0),
+            Align2::CENTER_CENTER,
+            "MACOS · WINDOWS · LINUX    NO SUBSCRIPTION REQUIRED",
+            FontId::monospace(12.0),
+            p.muted,
+        );
+        ctx.request_repaint();
+    }
+}
+
+impl eframe::App for MasonApp {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.frames += 1;
+        self.poll(ctx);
+        if let Some(path) = self.shot_path.clone() {
+            let events = ctx.input(|i| i.events.clone());
+            for e in events {
+                if let egui::Event::Screenshot { image, .. } = e {
+                    let (w, h) = (image.width() as u32, image.height() as u32);
+                    let mut buf = Vec::with_capacity((w * h * 4) as usize);
+                    for px in &image.pixels {
+                        buf.extend_from_slice(&px.to_array());
+                    }
+                    if let Some(img) = image::RgbaImage::from_raw(w, h, buf) {
+                        let _ = img.save(&path);
+                    }
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            }
+            // Wait for the live manifest so the shot shows real data.
+            if self.frames > 40 && !self.shot_sent && self.manifest_rx.is_none() {
+                self.shot_sent = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot);
+            }
+            ctx.request_repaint();
+        }
+        // Ctrl+K focuses search (store screens).
+        if ctx.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K)) {
+            self.tab = Tab::Apps;
+            self.detail = None;
+        }
+        let p = palette(self.dark);
+        let mut style = (*ctx.style()).clone();
+        style.visuals = if self.dark { egui::Visuals::dark() } else { egui::Visuals::light() };
+        style.visuals.panel_fill = p.bg;
+        style.visuals.window_fill = p.surface;
+        ctx.set_style(style);
+        self.header(ctx, p);
+        let s = self.s();
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().fill(p.bg))
+            .show(ctx, |ui| {
+                if let Some(entry) = self.detail.clone() {
+                    self.detail_screen(ctx, ui, p, entry);
+                    return;
+                }
+                match self.tab {
+                    Tab::Home => self.orbital(ctx, ui, p, false),
+                    Tab::Studio => self.orbital(ctx, ui, p, true),
+                    Tab::Apps => {
+                        let apps = self.apps();
+                        self.store(ctx, ui, p, &apps, s.apps)
+                    }
+                    Tab::Games => {
+                        let games = self.games();
+                        self.store(ctx, ui, p, &games, s.games)
+                    }
+                    Tab::Fonts => {
+                        let fonts = self
+                            .manifest
+                            .as_ref()
+                            .map(|m| m.fonts.clone())
+                            .unwrap_or_default();
+                        self.store(ctx, ui, p, &fonts, s.fonts)
+                    }
+                    Tab::Support => {
+                        ui.add_space(30.0);
+                        ui.horizontal(|ui| {
+                            ui.add_space(30.0);
+                            ui.vertical(|ui| {
+                                ui.label(RichText::new(s.support).size(26.0).strong().color(p.text));
+                                ui.add_space(12.0);
+                                for line in [
+                                    "How do I install an app?  Open Mason Apps and press Install.",
+                                    "How do updates work?  The launcher checks the manifest and updates in-app.",
+                                    "Which platforms?  Windows, macOS, Linux, Android, iOS and Web.",
+                                    "Need help?  GitHub Issues — rofiqmpi/Mason",
+                                ] {
+                                    ui.label(RichText::new(line).size(15.0).color(p.muted));
+                                    ui.add_space(8.0);
+                                }
+                                ui.add_space(10.0);
+                                ui.label(RichText::new(&self.manifest_status).size(12.5).color(p.muted));
+                            });
+                        });
+                    }
+                }
+            });
+        self.dropdowns(ctx, p);
+        let _ = BTreeMap::<String, String>::new();
+    }
+}
+
+/// Add system fonts for Bengali / Devanagari / Arabic / CJK so all
+/// 15 languages render (egui's bundled fonts cover Latin/Cyrillic only).
+fn load_system_fonts(ctx: &egui::Context) {
+    let candidates = [
+        "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSerifBengali-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/system/fonts/NotoSansBengali-Regular.ttf",
+        "/system/fonts/NotoSansDevanagari-Regular.ttf",
+        "/system/fonts/NotoSansArabic-Regular.ttf",
+        "/system/fonts/NotoSansCJK-Regular.ttc",
+        "C:\\Windows\\Fonts\\Nirmala.ttf",
+        "C:\\Windows\\Fonts\\msyh.ttc",
+    ];
+    let mut fonts = egui::FontDefinitions::default();
+    let mut added = Vec::new();
+    for (i, path) in candidates.iter().enumerate() {
+        if let Ok(bytes) = std::fs::read(path) {
+            let name = format!("sysfont{i}");
+            fonts
+                .font_data
+                .insert(name.clone(), egui::FontData::from_owned(bytes).into());
+            added.push(name);
+        }
+    }
+    if !added.is_empty() {
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            let list = fonts.families.entry(family).or_default();
+            for name in &added {
+                list.push(name.clone());
+            }
+        }
+        ctx.set_fonts(fonts);
+    }
+}
+
+pub fn run() -> eframe::Result<()> {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Mason")
+            .with_inner_size([1440.0, 900.0])
+            .with_min_inner_size([380.0, 560.0]),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Mason",
+        options,
+        Box::new(|cc| {
+            load_system_fonts(&cc.egui_ctx);
+            Ok(Box::new(MasonApp::new()))
+        }),
+    )
+}
