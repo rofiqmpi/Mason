@@ -90,8 +90,6 @@ html[data-theme="dark"] .theme-btn { color: #f5c451; }
 html[data-theme="dark"] .theme-btn:hover { color: #ffd97a; }
 html[data-theme="dark"] .theme-btn .icon-sun { display: block; }
 html[data-theme="dark"] .theme-btn .icon-moon { display: none; }
-body, .topbar, .card, .icon-btn, .btn, .search-box, .tabs, .segmented,
-#status-select, .menu, .dialog { transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
 html[data-theme="dark"] .card { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28); }
 html[data-theme="dark"] .btn-primary { background: #262d3a; }
 html[data-theme="dark"] .btn-primary:hover { border-color: var(--accent); color: #fff; }
@@ -214,8 +212,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   padding: 15px 20px; font-size: 17px; font-weight: 600; cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
-.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled { cursor: default; }
 .btn-primary { flex: 1; }
+.btn-desktop-only { color: var(--muted); background: var(--surface-muted); }
+.btn-desktop-only:hover { border-color: var(--border); }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .badge-update { color: var(--app-accent, var(--accent)); font-weight: 650; }
 .progress-wrap { display: none; flex-direction: column; gap: 5px; margin-top: 18px; font-size: 13px; color: var(--muted); }
@@ -267,10 +267,12 @@ body { padding-bottom: 42px; }
   /* status bar sits directly above the bottom nav */
   .footer.status-bar {
     bottom: 60px; bottom: calc(60px + env(safe-area-inset-bottom));
-    padding: 7px 10px 5px 14px; gap: 2px 8px; font-size: 12px; height: auto; flex-wrap: wrap;
+    padding: 4px 10px 3px; gap: 1px 8px; font-size: 11px; height: auto; flex-wrap: wrap;
+    justify-content: center; text-align: center;
   }
-  .status-checked { flex: 1 1 100%; }
-  .social-links { gap: 1px; }
-  .social-link { width: 30px; height: 30px; }
-  body { padding-bottom: 140px; }
+  .status-checked { flex: 1 1 100%; text-align: center; }
+  .social-links { gap: 0; margin: 0 auto; justify-content: center; }
+  .social-link { width: 24px; height: 24px; }
+  .social-link svg { width: 14px; height: 14px; }
+  body { padding-bottom: 126px; }
 }

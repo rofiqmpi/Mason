@@ -14,6 +14,7 @@ const STRINGS = {
     mobileFilters: { all: "সব", mason: "Mason", community: "Community" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
     install: "Install", open: "খুলুন", update: "Update", uninstall: "Uninstall",
+    desktopOnly: "শুধু ডেস্কটপে",
     rollback: (v) => `আগের v${v}-এ ফিরুন`,
     comingSoon: "শীঘ্রই আসছে", upToDate: "Up to date ✓",
     notInstalledBadge: "Install করা নেই",
@@ -50,6 +51,7 @@ const STRINGS = {
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
+    desktopOnly: "Desktop only",
     rollback: (v) => `Roll back to v${v}`,
     comingSoon: "Coming soon", upToDate: "Up to date ✓",
     notInstalledBadge: "Not installed",
@@ -80,11 +82,16 @@ const STRINGS = {
 const tauri = window.__TAURI__ || null;
 const invoke = tauri ? tauri.core.invoke : null;
 
-let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mason-lang") || "bn";
+let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mason-lang") || "en";
 let theme = new URLSearchParams(location.search).get("theme") ||
   localStorage.getItem("mason-theme") || "system";
 const sectionParam = new URLSearchParams(location.search).get("section");
-let section = ["games", "mobile", "desktop"].includes(sectionParam) ? sectionParam : "apps";
+// Phone/tablet (Android/iOS): desktop apps can be browsed but never installed.
+const deviceParam = new URLSearchParams(location.search).get("device");
+const isMobileDevice = deviceParam === "mobile" ||
+  (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+let section = ["games", "mobile", "desktop"].includes(sectionParam) ? sectionParam
+  : isMobileDevice ? "mobile" : "apps";
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
 const ACCENTS = {
@@ -173,10 +180,10 @@ function formatMB(bytes) {
 
 function appMatches(app) {
   const q = $("search").value.trim().toLowerCase();
-  if (q && !(app.name.toLowerCase().includes(q) ||
+  if (q && !(app.id.includes(q) || app.name.toLowerCase().includes(q) ||
              app.descriptionBn.includes(q) ||
              app.descriptionEn.toLowerCase().includes(q))) return false;
-  if (filter === "community") return false; // all current apps are Mason's own
+  if (filter !== "all" && (app.source || "mason") !== filter) return false;
   if (statusFilter === "installed") return !!app.installedVersion;
   if (statusFilter === "updates") return app.updateAvailable;
   if (statusFilter === "notInstalled") return !app.installedVersion;
@@ -212,6 +219,8 @@ function renderCard(app) {
   card.style.setProperty("--app-accent", ACCENTS[app.id] || "#2f5fe8");
   const isBusy = busy.has(app.id);
   const previewOnly = !invoke && !new URLSearchParams(location.search).has("demo");
+  // On a phone, Desktop-tab apps are browse-only: no install/update/open.
+  const desktopOnly = isMobileDevice && (section === "desktop" || section === "apps");
 
   const main = document.createElement("div");
   main.className = "card-main";
@@ -262,7 +271,7 @@ function renderCard(app) {
     if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
     menu.append(b);
   };
-  if (app.installedVersion && app.previousVersion) {
+  if (!desktopOnly && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
       runAction(async () => {
         if (!(await confirmDialog(s.confirmRollback(app.name, app.previousVersion)))) return;
@@ -271,7 +280,7 @@ function renderCard(app) {
         await loadState(false);
       }), isBusy || previewOnly);
   }
-  if (app.installedVersion) {
+  if (!desktopOnly && app.installedVersion) {
     menuItem(s.uninstall, () =>
       runAction(async () => {
         if (!(await confirmDialog(s.confirmUninstall(app.name)))) return;
@@ -309,13 +318,19 @@ function renderCard(app) {
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
-  if (app.sizeBytes && !app.installedVersion) {
+  if (app.sizeBytes && !app.installedVersion && !desktopOnly) {
     const size = document.createElement("span");
     size.className = "size-label";
     size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
     actions.append(size);
   }
-  if (app.status !== "available") {
+  if (desktopOnly) {
+    const b = button(s.desktopOnly, "btn-primary btn-desktop-only", null, true);
+    b.setAttribute("aria-disabled", "true");
+    actions.append(b);
+  } else if (app.installable === false) {
+    actions.append(button(s.desktopOnly, "btn-primary btn-desktop-only", null, true));
+  } else if (app.status !== "available") {
     actions.append(button(s.comingSoon, "btn-primary", null, true));
   } else if (!app.installedVersion) {
     actions.append(button(s.install, "btn-primary", () =>
@@ -385,7 +400,7 @@ function render() {
   for (const key of ["all", "installed", "updates", "notInstalled"]) {
     const o = document.createElement("option");
     o.value = key;
-    o.textContent = key === "all" ? s.filters.installed : s.filters[key];
+    o.textContent = s.filters[key];
     o.selected = statusFilter === key;
     statusSel.append(o);
   }
@@ -397,7 +412,9 @@ function render() {
     updateBanner.textContent = s.launcherUpdate(state.launcherUpdateVersion);
   }
 
-  const updates = state.apps.filter((a) => a.updateAvailable).length;
+  const updates = [...state.apps, ...(state.games || []), ...(state.mobileApps || [])]
+    .filter((a) => a.updateAvailable).length;
+  $("notify-dot").hidden = updates === 0;
   $("status-line").textContent = updates ? s.updatesFound(updates) : s.allUpToDate;
 
   const cardsEl = $("cards");
@@ -423,14 +440,14 @@ async function previewState() {
     apps: manifest.apps.map((a) => ({
       id: a.id, name: a.name,
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
-      status: a.status, latestVersion: a.version || null,
+      status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
       sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
       id: a.id, name: a.name,
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
-      status: a.status, latestVersion: a.version || null,
+      status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
         ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
@@ -438,7 +455,7 @@ async function previewState() {
     games: (manifest.games || []).map((a) => ({
       id: a.id, name: a.name,
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
-      status: a.status, latestVersion: a.version || null,
+      status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.win64)
         ? (a.platforms.android || a.platforms.win64).sizeBytes : null,
@@ -447,11 +464,11 @@ async function previewState() {
 }
 
 async function loadState(refresh) {
-  if (refresh) lastCheckedAt = Date.now();
   try {
     state = invoke
       ? await invoke(refresh ? "refresh_manifest" : "get_state")
       : await previewState();
+    lastCheckedAt = Date.now();
   } catch (e) {
     toast(t().loadFailed(e), true);
     return;
@@ -469,7 +486,14 @@ $("theme-toggle").addEventListener("click", () => {
   localStorage.setItem("mason-theme", theme);
   applyTheme();
 });
-$("settings-btn").addEventListener("click", () => toast(t().comingSoon));
+$("settings-btn").addEventListener("click", () => {
+  $("settings-info").textContent = state
+    ? `${t().footer(state.launcherVersion)} · ${state.installRoot || ""}` : "";
+  $("settings-overlay").hidden = false;
+});
+$("settings-close").addEventListener("click", () => { $("settings-overlay").hidden = true; });
+$("settings-theme").addEventListener("click", () => $("theme-toggle").click());
+$("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => loadState(true));
 $("search").addEventListener("input", render);
 $("status-select").addEventListener("change", (e) => {
@@ -482,7 +506,7 @@ $("grid-btn").addEventListener("click", () => {
     cards.style.gridTemplateColumns === "1fr" ? "" : "1fr";
 });
 $("notify-btn").addEventListener("click", () => {
-  const updates = state ? state.apps.filter((a) => a.updateAvailable).length : 0;
+  const updates = state ? [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((a) => a.updateAvailable).length : 0;
   toast(updates ? t().updatesFound(updates) : t().allUpToDate);
 });
 /* Window controls + titlebar drag (custom titlebar; native decorations off).
@@ -527,7 +551,11 @@ if (tauri) {
 
 document.querySelectorAll(".social-link").forEach((a) => {
   a.addEventListener("click", (e) => {
-    if (a.getAttribute("href") === "#") { e.preventDefault(); toast(t().comingSoon); }
+    e.preventDefault();
+    const href = a.getAttribute("href");
+    if (href === "#") { toast(t().comingSoon); return; }
+    if (invoke) runAction(() => invoke("open_url", { url: href }));
+    else window.open(href, "_blank", "noopener");
   });
 });
 setInterval(() => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); }, 30000);
