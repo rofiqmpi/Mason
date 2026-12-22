@@ -28,7 +28,7 @@
     ["materialmason", "MaterialMason"], ["soundmason", "SoundMason"],
     ["wordmason", "WordMason"], ["deckmason", "DeckMason"],
     ["cadmason", "CadMason"], ["gridmason", "GridMason"],
-    ["masonanything", "MasonAnything"], ["penfight", "PenFight"],
+    ["masonanything", "MasonAnything"], ["masonstudio", "Mason Studio"], ["penfight", "PenFight"],
   ];
   /* Six spiral arms, one end of each meeting at the centre point,
      centred behind the hero text like the reference screenshot.
