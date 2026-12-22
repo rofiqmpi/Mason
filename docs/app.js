@@ -498,6 +498,19 @@ function renderCard(app) {
     if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
     menu.append(b);
   };
+  menuItem(lang === "bn" ? "বিস্তারিত" : "Details", () => openDetail(app));
+  menuItem(s.download, () => {
+    const url = app.downloadUrl || (app.id === "penfight"
+      ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
+      : "https://github.com/rofiqmpi/Mason/releases");
+    if (invoke) runAction(() => invoke("open_url", { url }));
+    else window.open(url, "_blank", "noopener");
+  });
+  menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
+    const url = webUrlFor(app.id);
+    if (invoke) runAction(() => invoke("open_url", { url }));
+    else window.open(url, "_blank", "noopener");
+  });
   if (!desktopOnly && !app.isLauncher && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
       runAction(async () => {
@@ -834,7 +847,20 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
+      /* Download icon on the left + real app size, same as the card
+         size-label. Studio sizes are the actual build files
+         (Windows 145641639, macOS 148180511, Linux 676003302,
+         Web 31555799 bytes); detail apps use their manifest size. */
+      const _dlIcon = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+      const _studioSizes = { windows: 145641639, macos: 148180511, linux: 676003302, web: 31555799 };
+      const _dlSize = studioMode ? (_studioSizes[ownPlatform()] || _studioSizes.windows)
+        : detailMode ? detailApp.sizeBytes : null;
+      const _dlLabel = (label) => { dl.innerHTML = _dlIcon + "<span></span>" + (_dlSize ? '<span class="dl-size"></span>' : "");
+        dl.querySelector("span").textContent = label;
+        if (_dlSize) dl.querySelector(".dl-size").textContent = formatMB(_dlSize) + " MB"; };
+      _dlLabel(s.downloadLauncher);
+      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download Studio"); }
+      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download"); } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";

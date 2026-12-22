@@ -959,3 +959,12 @@ img,svg,canvas{max-width:100%}
 .topbar-actions{margin-left:auto}
 .topbar .launch-app{margin-left:16px}
 @media(max-width:780px){.topbar .launch-app{margin-left:10px}}
+
+/* Hero Download: download icon left, size after label */
+#hero-download{display:inline-flex;align-items:center;gap:9px}
+#hero-download svg{flex:none}
+#hero-download .dl-size{opacity:.75;font-weight:600;letter-spacing:.04em}
+/* Card 3-dot / download menus must escape the card: content-visibility
+   paint containment clipped them, so opening a menu lifts it. */
+.card:has(.menu:not([hidden])),.card:has(.dl-wrap:hover),.card:has(.dl-wrap:focus-within){content-visibility:visible;position:relative;z-index:60}
+.card .menu{z-index:1000!important}
