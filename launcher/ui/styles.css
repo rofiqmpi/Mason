@@ -699,3 +699,14 @@ img,svg,canvas{max-width:100%}
 .orbit-icon.is-tile.is-playing video { opacity: 1; }
 .orbit-icon.is-tile.is-playing img { opacity: 0; }
 .orbit-icon.is-tile.is-playing::after { opacity: 0; }
+
+/* mobile-perf-v76: scroll hang fix, visual spec unchanged.
+   Offscreen cards skip layout/paint until near the viewport;
+   orbital icons get paint containment instead of 19 will-change
+   layers on phones; images never block first paint. */
+.card{content-visibility:auto;contain-intrinsic-size:auto 172px}
+@media(max-width:780px){
+  .orbit-icon{will-change:auto;contain:layout paint style}
+  .support-card{animation:none}
+  img{content-visibility:auto}
+}

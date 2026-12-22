@@ -435,6 +435,7 @@ function renderCard(app) {
   const img = document.createElement("img");
   img.className = "app-icon";
   img.alt = "";
+  img.loading = "lazy"; img.decoding = "async";
   img.src = app.icon || `assets/icons/${app.id}.png`;
   img.onerror = () => img.remove();
   const tile = document.createElement("span");

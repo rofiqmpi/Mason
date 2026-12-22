@@ -438,6 +438,7 @@ function renderCard(app) {
   const img = document.createElement("img");
   img.className = "app-icon";
   img.alt = "";
+  img.loading = "lazy"; img.decoding = "async";
   img.src = (window.MASON_LOGOS || {})[app.id] || app.icon ||
     `https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/icons/${app.id}.png`;
   img.onerror = () => {
@@ -884,7 +885,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     if (la && !la.children.length && state.apps) {
       for (const app of state.apps) {
         const b = document.createElement("button"); b.type = "button"; b.className = "landing-app";
-        const img = document.createElement("img"); img.alt = ""; img.src = (window.MASON_LOGOS || {})[app.id] || "";
+        const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = (window.MASON_LOGOS || {})[app.id] || "";
         const nm = document.createElement("b"); nm.textContent = app.name;
         b.append(img, nm);
         b.addEventListener("click", () => openDetail(app));
@@ -893,7 +894,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       /* 18th lineup icon: Mason Studio, if not already listed (rows 7/7/4) */
       if (!state.apps.some(a => a.id === "masonstudio")) {
       const sb = document.createElement("button"); sb.type = "button"; sb.className = "landing-app";
-      const simg = document.createElement("img"); simg.alt = ""; simg.src = (window.MASON_LOGOS || {}).masonstudio || "";
+      const simg = document.createElement("img"); simg.alt = ""; simg.loading = "lazy"; simg.decoding = "async"; simg.src = (window.MASON_LOGOS || {}).masonstudio || "";
       const snm = document.createElement("b"); snm.textContent = "Studio";
       sb.append(simg, snm);
       sb.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0,0); });

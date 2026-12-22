@@ -137,7 +137,7 @@
     vw = Math.max(r.width, 1); vh = Math.max(r.height, 1);
     /* DPR cap: phones render at most 1.5x (was 2x) — far fewer
        canvas pixels to fill while scrolling; desktop keeps 2x. */
-    dpr = Math.min(window.devicePixelRatio || 1, vw <= 900 ? 1.5 : 2);
+    dpr = Math.min(window.devicePixelRatio || 1, vw <= 640 ? 1.25 : vw <= 900 ? 1.5 : 2);
     baseCanvas = null; /* static lines re-render at the new size */
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
@@ -173,18 +173,20 @@
     };
   }
   var pointer = { x: -9999, y: -9999, active: false, strength: 0 };
+  var heroRect = null; /* cached: reading layout on every touchmove
+     during scroll was a main-thread hang source on phones */
+  function cacheRect() { heroRect = hero.getBoundingClientRect(); }
   hero.addEventListener("mousemove", function (e) {
-    var r = hero.getBoundingClientRect();
-    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+    if (!heroRect) cacheRect();
+    pointer.x = e.clientX - heroRect.left; pointer.y = e.clientY - heroRect.top;
     pointer.active = true;
   }, { passive: true });
   hero.addEventListener("mouseleave", function () { pointer.active = false; });
-  hero.addEventListener("touchmove", function (e) {
-    if (!e.touches.length) return;
-    var r = hero.getBoundingClientRect();
-    pointer.x = e.touches[0].clientX - r.left;
-    pointer.y = e.touches[0].clientY - r.top;
-    pointer.active = true;
+  /* Phones: no cursor repel while scrolling — touchmove only
+     invalidates the cached rect, zero layout reads, zero work. */
+  addEventListener("scroll", function () { heroRect = null; scrolling = true;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { scrolling = false; }, 160);
   }, { passive: true });
   hero.addEventListener("touchend", function () { pointer.active = false; });
 
@@ -300,8 +302,8 @@
     var sStart = spiralArc(k, 110 / k);
     var rEnd = Math.min(maxR, Math.max(vw, vh) * 0.46);
     var sEnd = spiralArc(k, rEnd / k);
-    var step = vw <= 640 ? 16 : 12; /* coarser steps on phones */
-    var LEVELS = 8, buckets = [];
+    var step = vw <= 640 ? 22 : 12; /* coarser steps on phones */
+    var LEVELS = vw <= 640 ? 6 : 8, buckets = [];
     for (var q = 0; q < LEVELS; q++) buckets.push([]);
     for (var p = 0; p < pulses.length; p++) {
       var pulse = pulses[p];
@@ -473,8 +475,21 @@
   }
 
   var running = false, raf = 0, startTime = 0, lastNow = 0, animTime = 0;
+  var scrolling = false, scrollTimer = 0, lastDraw = 0;
   function frame(now) {
     if (!running) return;
+    /* Phones: cap the (very slow) orbital at 30fps and pause it
+       entirely while the user is scrolling — half the canvas/icon
+       work, scroll stays on the compositor. Same visual spec:
+       motion is slow enough that 30fps is indistinguishable. */
+    if (vw <= 640 && !reduced) {
+      if (scrolling || now - lastDraw < 33) {
+        lastNow = now; /* no time jump when drawing resumes */
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+    }
     try {
       if (!startTime) { startTime = now || 0; lastNow = now || 0; }
       var time = (now || 0) - startTime;
@@ -484,7 +499,7 @@
       /* Hover blocks only nearby icons (see updateIcons); the
          rings and all other icons keep moving. */
       if (!reduced) animTime += dt;
-      if (time - keepOutAt > 2000) { keepOutAt = time; measureKeepOut(); }
+      if (time - keepOutAt > (vw <= 640 ? 5000 : 2000)) { keepOutAt = time; measureKeepOut(); }
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);
       updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : animTime,
         reduced ? 0 : dt);
