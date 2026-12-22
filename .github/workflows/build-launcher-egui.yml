@@ -1,0 +1,192 @@
+name: Build launcher egui
+
+# egui launcher (launcher-egui/) for Windows, macOS, Linux and Android.
+# Artifact-free: nothing is uploaded as a workflow artifact. When a
+# release_tag is given (workflow_dispatch), each job uploads its package
+# straight to that GitHub release with `gh release upload --clobber`.
+# Android is built with cargo-apk; the solid status bar theme in
+# launcher-egui/android/res (Theme.Mason: opaque statusBarColor,
+# windowLightStatusBar, no translucent status bar) is wired into the
+# APK via package.metadata.android.resources and verified after build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to upload assets to (blank = build only)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "launcher-egui/**"
+      - ".github/workflows/build-launcher-egui.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-launcher-egui-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ensure-release:
+    name: Ensure release exists
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create release if a tag was given and it does not exist
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" \
+              --title "Mason $TAG" --notes "Mason launcher (egui) $TAG"
+
+  desktop:
+    name: egui ${{ matrix.label }}
+    needs: ensure-release
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows-x64
+          - os: macos-latest
+            label: macos-universal
+          - os: ubuntu-latest
+            label: linux-x64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.label == 'macos-universal' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: Install Linux GUI build dependencies
+        if: matrix.label == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libgtk-3-dev libxkbcommon-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libegl1-mesa-dev
+      - name: Read version
+        id: version
+        run: |
+          v=$(sed -n 's/^version = "\([^"]*\)"/\1/p' launcher-egui/Cargo.toml | head -n1)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
+      - name: Build (Windows / Linux)
+        if: matrix.label != 'macos-universal'
+        run: cargo build --release --locked --manifest-path launcher-egui/Cargo.toml
+      - name: Build universal binary (macOS)
+        if: matrix.label == 'macos-universal'
+        run: |
+          cargo build --release --locked --manifest-path launcher-egui/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --locked --manifest-path launcher-egui/Cargo.toml --target x86_64-apple-darwin
+          mkdir -p staging
+          lipo -create -output staging/Mason-Launcher-egui \
+            launcher-egui/target/aarch64-apple-darwin/release/mason-launcher-egui \
+            launcher-egui/target/x86_64-apple-darwin/release/mason-launcher-egui
+          codesign --force --sign - staging/Mason-Launcher-egui
+          lipo -info staging/Mason-Launcher-egui
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          LABEL: ${{ matrix.label }}
+        run: |
+          mkdir -p dist staging
+          case "$LABEL" in
+            windows-x64)
+              cp launcher-egui/target/release/mason-launcher-egui.exe staging/Mason-Launcher-egui.exe
+              python -m zipfile -c "dist/Mason-Launcher-egui-$VERSION-windows-x64.zip" staging/Mason-Launcher-egui.exe
+              ;;
+            linux-x64)
+              cp launcher-egui/target/release/mason-launcher-egui staging/Mason-Launcher-egui
+              tar -czf "dist/Mason-Launcher-egui-$VERSION-linux-x64.tar.gz" -C staging Mason-Launcher-egui
+              ;;
+            macos-universal)
+              tar -czf "dist/Mason-Launcher-egui-$VERSION-macos-universal.tar.gz" -C staging Mason-Launcher-egui
+              ;;
+          esac
+          ls -lh dist
+      - name: Upload to release (no workflow artifacts)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" dist/* --clobber
+
+  android:
+    name: egui android (cargo-apk)
+    needs: ensure-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+      - name: Read version
+        id: version
+        run: |
+          v=$(sed -n 's/^version = "\([^"]*\)"/\1/p' launcher-egui/Cargo.toml | head -n1)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
+      - name: Wire solid status bar resources into cargo-apk packaging
+        run: |
+          # Theme.Mason (opaque statusBarColor, light status bar icons,
+          # no windowTranslucentStatus) lives in launcher-egui/android/res.
+          # cargo-apk only packages resources when they are declared, so
+          # declare them for this CI build if Cargo.toml does not already.
+          grep -q 'android:statusBarColor' launcher-egui/android/res/values/themes.xml
+          grep -q 'android:windowLightStatusBar' launcher-egui/android/res/values/themes.xml
+          ! grep -q 'windowTranslucentStatus' launcher-egui/android/res/values/themes.xml
+          if ! grep -q '^resources[[:space:]]*=' launcher-egui/Cargo.toml; then
+            sed -i '/^\[package\.metadata\.android\]$/a resources = "android/res"' launcher-egui/Cargo.toml
+          fi
+          grep -A3 '^\[package.metadata.android\]' launcher-egui/Cargo.toml
+      - name: Build APK with cargo-apk
+        working-directory: launcher-egui
+        run: cargo apk build --release --lib
+      - name: Verify solid status bar theme is packaged and package APK
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apk=$(find launcher-egui/target -path '*release/apk/*.apk' | head -n1)
+          test -n "$apk"
+          echo "APK: $apk"
+          aapt2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          "$aapt2" dump resources "$apk" | grep -q 'style/Theme.Mason'
+          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml | grep -i 'theme' || true
+          unzip -l "$apk" | grep -q 'resources.arsc'
+          mkdir -p dist
+          cp "$apk" "dist/Mason-Launcher-egui-$VERSION-android.apk"
+          ls -lh dist
+      - name: Upload to release (no workflow artifacts)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" dist/* --clobber
