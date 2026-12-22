@@ -44,6 +44,7 @@
 
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
+    <select id="platform-filter" aria-label="Platform"><option value="auto">Auto (my device)</option><option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option><option value="web">Web</option><option value="freebsd">FreeBSD</option></select><script>const pf=document.getElementById("platform-filter");pf.value=new URLSearchParams(location.search).get("platformFilter")||localStorage.getItem("mason-platform-filter")||"auto";pf.addEventListener("change",()=>{localStorage.setItem("mason-platform-filter",pf.value);location.search="?platformFilter="+pf.value;});</script>
     <div class="status-filter">
       <select id="status-select" aria-label="Install status"></select>
       <span class="lock-box" aria-hidden="true">
@@ -138,6 +139,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

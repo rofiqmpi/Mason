@@ -7,19 +7,19 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Launcher Download করুন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
-    byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "Community" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "Community" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "Community" }, launcherFilters: { all: "সব Launcher", mason: "Mason", community: "Community" }, more: "আরো",
-    mobileFilters: { all: "সব", mason: "Mason", community: "Community" },
+    byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
+    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "কমিউনিটি" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "কমিউনিটি" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "কমিউনিটি" }, launcherFilters: { all: "সব লঞ্চার", mason: "Mason", community: "কমিউনিটি" }, more: "আরো",
+    mobileFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
-    install: "Install", open: "খুলুন", update: "Update", uninstall: "Uninstall",
+    install: "ইনস্টল", open: "খুলুন", update: "আপডেট", uninstall: "আনইনস্টল",
     desktopDownloadTitle: (name) => `${name} ডেস্কটপের জন্য`,
     desktopDownloadText: "এটা ডেস্কটপ অ্যাপ, ফোনে install হবে না। আপনার কম্পিউটারে Mason Launcher download করে সেখান থেকে install করুন।",
     downloadFor: (os) => `${os}-এর জন্য download`, close: "বন্ধ করুন",
     rollback: (v) => `আগের v${v}-এ ফিরুন`,
-    comingSoon: "শীঘ্রই আসছে", upToDate: "Up to date ✓",
+    comingSoon: "শীঘ্রই আসছে", upToDate: "আপ টু ডেট ✓",
     notInstalledBadge: "Install করা নেই",
     installedBadge: (v) => `Install করা আছে — v${v}`,
     updateBadge: (v) => `Update পাওয়া গেছে — v${v}`,
@@ -27,7 +27,7 @@ const STRINGS = {
     size: (mb) => `আকার: ${mb} MB`,
     cancel: "বাতিল",
     phases: { downloading: "Download হচ্ছে…", verifying: "যাচাই হচ্ছে (checksum)…", extracting: "খোলা হচ্ছে…", installing: "Install হচ্ছে…", done: "হয়ে গেছে ✓" },
-    allUpToDate: "সব অ্যাপ up to date আছে ✓",
+    allUpToDate: "সব অ্যাপ আপ টু ডেট আছে ✓",
     updatesFound: (n) => `${n}টি update পাওয়া গেছে`,
     launcherUpdate: (v) => `Mason Launcher-এর নতুন version v${v} এসেছে। নতুন Mason-Setup নামিয়ে চালালেই update হবে; install করা অ্যাপ অক্ষত থাকবে।`,
     confirmUninstall: (name) => `${name} uninstall করবেন? আপনার save করা কাজের ফাইল ও settings মুছবে না।`,
@@ -47,7 +47,7 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -96,7 +96,7 @@ const sectionParam = new URLSearchParams(location.search).get("section");
 const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
-let section = ["games", "fonts", "launcher", "mobile", "desktop"].includes(sectionParam) ? sectionParam
+let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "apps";
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
@@ -182,7 +182,7 @@ const busy = new Set();
 const progressByApp = new Map();
 
 const $ = (id) => document.getElementById(id);
-const t = () => STRINGS[lang];
+const t = () => ({...STRINGS.en, ...(STRINGS[lang]||{}), ...((window.MASON_EXTRA_STRINGS||{})[lang]||{})});
 
 function applyTheme() {
   const dark = theme === "dark" ||
@@ -456,7 +456,7 @@ const categoryFilters = (s) => section === "games" ? s.gameFilters
 function render() {
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").textContent = lang === "bn" ? "EN" : "বাংলা";
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = ["ar","ur"].includes(lang) ? "rtl" : "ltr"; const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close;
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
     : section === "launcher" ? s.searchLauncher
@@ -577,11 +577,24 @@ async function loadState(refresh) {
   render();
 }
 
-$("lang-toggle").addEventListener("click", () => {
-  lang = lang === "bn" ? "en" : "bn";
-  localStorage.setItem("mason-lang", lang);
-  render();
+$("lang-toggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  let menu = $("lang-menu");
+  if (!menu) {
+    menu = document.createElement("div"); menu.id = "lang-menu"; menu.className = "lang-menu"; menu.hidden = true;
+    for (const [code, name] of (window.MASON_LANGUAGES || [["en","English"],["bn","বাংলা"]])) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.dataset.lang = code;
+      b.addEventListener("click", () => { lang = code; localStorage.setItem("mason-lang", lang); menu.hidden = true; render(); });
+      menu.append(b);
+    }
+    document.body.append(menu);
+  }
+  menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  const r = $("lang-toggle").getBoundingClientRect();
+  menu.style.top = (r.bottom + 6) + "px"; menu.style.insetInlineEnd = Math.max(8, innerWidth - r.right) + "px";
+  menu.hidden = !menu.hidden;
 });
+document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
   theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("mason-theme", theme);
