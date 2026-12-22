@@ -18,10 +18,10 @@ found automatically, set its path in Settings → Engines.
 
 ## Tools
 
-- `rea_javascript_analyze` — static analysis of a JavaScript or Electron app
+- `js_rea_analyze` — static analysis of a JavaScript or Electron app
   (directory, ASAR or JS file). The target is inspected, never run. Returns
   REA's report with its own coverage status and limitations.
-- `rea_doctor` — REA's health check: which of its deeper analysis engines
+- `engines_rea_check` — REA's health check: which of its deeper analysis engines
   (Ghidra, Hopper, IDA, jadx…) it can find on this computer.
 
 Both are Deep-mode tools, because they read a target's code; they do not run

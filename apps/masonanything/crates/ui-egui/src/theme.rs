@@ -275,6 +275,9 @@ fn ui_fonts_for(ui_language: &str, craft_faces: &[EmbeddedFace]) -> UiFonts<'sta
 /// (code), any craft-fonts, and OS system font fallback.
 pub fn install_fonts(ctx: &egui::Context) {
     font_stack_for(&crate::i18n::language(), &craft_faces()).install(ctx);
+    // Mason builds ship without the optional craft-fonts faces, so a symbol no
+    // installed font has (⚠, ⌘) must draw as tofu, never panic the app.
+    ctx.set_missing_glyph_policy(egui::epaint::text::MissingGlyphPolicy::Tofu);
 }
 
 /// Whether the stack's face `name` is the craft face `base`. craft-ui names a variable face that it

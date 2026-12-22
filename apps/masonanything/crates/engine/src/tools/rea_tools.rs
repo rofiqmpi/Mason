@@ -18,7 +18,7 @@ pub fn specs() -> Vec<ToolSpec> {
     let eng = Requires::Engine("rea");
     vec![
         spec(
-            "rea_javascript_analyze",
+            "js_rea_analyze",
             "Analyze a JavaScript app with REA",
             "Static analysis of a JavaScript or Electron app (absolute path of a directory, ASAR or JS file) with REA, an optional external engine: modules, functions, endpoints and boundaries, with REA's own coverage and limitations. The target is inspected, never run. detail=complete returns REA's full evidence view instead of its summary. Use only on software you own or are authorized to examine. Optional engine.",
             "Get REA's independent evidence about how a JavaScript app is put together.",
@@ -26,10 +26,10 @@ pub fn specs() -> Vec<ToolSpec> {
             Effects::LAUNCHES_PROCESS,
             eng,
             schema_of::<AnalyzeParams>,
-            rea_javascript_analyze,
+            js_rea_analyze,
         ),
         spec(
-            "rea_doctor",
+            "engines_rea_check",
             "Check REA's engines",
             "Run REA's own health check: which of its analysis engines (Ghidra, Hopper, IDA, jadx…) it can find on this computer, and what is missing. Optional engine.",
             "See which deeper REA analyses this computer can do.",
@@ -37,7 +37,7 @@ pub fn specs() -> Vec<ToolSpec> {
             Effects::LAUNCHES_PROCESS,
             eng,
             schema_of::<DoctorParams>,
-            rea_doctor,
+            engines_rea_check,
         ),
     ]
 }
@@ -67,7 +67,7 @@ fn target_path(path: &str) -> Result<PathBuf, ToolError> {
     Ok(p)
 }
 
-fn rea_javascript_analyze(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOutput, ToolError> {
+fn js_rea_analyze(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOutput, ToolError> {
     let p: AnalyzeParams = parse_params(params)?;
     let target = target_path(&p.path)?;
     let exe = locate(ctx, "rea")?;
@@ -96,7 +96,7 @@ fn rea_javascript_analyze(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Resul
     }
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned());
     let subject = Subject { kind: "javascript".into(), sha256: None, name };
-    let e = builder(ctx, "rea_javascript_analyze", subject, params_json(&p))
+    let e = builder(ctx, "js_rea_analyze", subject, params_json(&p))
         .result(json!({
             "tool": exe,
             "arguments": args,
@@ -113,14 +113,14 @@ fn rea_javascript_analyze(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Resul
     Ok(ToolOutput::evidence(e))
 }
 
-fn rea_doctor(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOutput, ToolError> {
+fn engines_rea_check(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOutput, ToolError> {
     let p: DoctorParams = parse_params(params)?;
     let exe = locate(ctx, "rea")?;
     let args = rea::doctor_args();
     let out = run(ctx, &exe, &args, "rea")?;
     let text = format!("{}\n{}", out.stdout_text(), out.stderr_text());
     let subject = Subject { kind: "engine".into(), sha256: None, name: Some("REA".into()) };
-    let e = builder(ctx, "rea_doctor", subject, params_json(&p))
+    let e = builder(ctx, "engines_rea_check", subject, params_json(&p))
         .result(json!({"tool": exe, "exit_code": out.code, "doctor": text.trim()}))
         .summary("REA reported which of its analysis engines it can find.".to_string())
         .confidence(Confidence::Observed)
@@ -133,7 +133,7 @@ fn rea_doctor(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOutput
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{CallOptions, Caller, Engine};
+    use crate::{CallOptions, Caller, Consent, Engine};
 
     #[test]
     fn bad_paths_are_refused_before_running() {
@@ -142,7 +142,7 @@ mod tests {
         s.settings.engines.tools.rea = Some(stand_in);
         let e = Engine::new(s);
         for bad in [json!({"path": "relative/app"}), json!({"path": "/no/such/rea-target-xyz"})] {
-            assert!(e.call("rea_javascript_analyze", bad.clone(), CallOptions::new(Caller::Mcp)).is_err(), "{bad}");
+            assert!(e.call("js_rea_analyze", bad.clone(), CallOptions::new(Caller::Mcp)).is_err(), "{bad}");
         }
     }
 
@@ -154,8 +154,9 @@ mod tests {
         let mut s = crate::testing::session();
         s.settings.engines.tools.rea = Some(exe.into());
         let e = Engine::new(s);
-        let Ok(ToolOutput::Evidence(ev)) = e.call("rea_javascript_analyze", json!({"path": app}), CallOptions::new(Caller::Mcp)) else {
-            panic!("REA analysis failed")
+        let out = e.call("js_rea_analyze", json!({"path": app}), CallOptions::new(Caller::Mcp).with_consent(Consent::Granted));
+        let Ok(ToolOutput::Evidence(ev)) = out else {
+            panic!("REA analysis failed: {:?}", out.err())
         };
         let r = serde_json::to_value(&*ev).unwrap()["result"].clone();
         assert_eq!(r["coverage_status"], "complete-within-view", "{r}");
