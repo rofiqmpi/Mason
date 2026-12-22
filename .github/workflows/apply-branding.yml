@@ -96,6 +96,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git stash push -u -m branding-wip || true
+          git pull --rebase origin main
+          git stash pop || true
           for app in vectormason photomason filmmason lightmason pdfmason \
                      effectmason animason designmason uimason texturemason \
                      materialmason soundmason wordmason deckmason cadmason \
