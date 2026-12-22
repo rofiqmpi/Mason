@@ -18,6 +18,16 @@ html[data-theme="dark"] {
   --accent: #6b8cff;
 }
 * { box-sizing: border-box; }
+/* scrollbars: thin + themed on desktop, hidden (but scrollable) on mobile */
+html { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+@media (max-width: 780px) {
+  html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+  ::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
 body {
   margin: 0; background: var(--bg); color: var(--text);
   font-family: "Segoe UI", "Nirmala UI", system-ui, -apple-system, sans-serif;
