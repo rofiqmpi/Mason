@@ -58,4 +58,4 @@ jobs:
           files=()
           while IFS= read -r -d '' file; do files+=("$file"); done < <(find launcher/src-tauri/gen/apple -name '*.ipa' -type f -print0)
           test "${#files[@]}" -gt 0
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          v="${RELEASE_TAG#launcher-v}"; v="${v#v}"; mkdir -p dist; cp "${files[0]}" "dist/Mason-Launcher-${v}-ios.ipa"; gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "Mason Launcher ${v}" --notes "Mason Launcher ${v}"; gh release upload "$RELEASE_TAG" "dist/Mason-Launcher-${v}-ios.ipa" --clobber # upload "$RELEASE_TAG" "${files[@]}" --clobber
