@@ -331,3 +331,12 @@ button:hover svg,a:hover svg{color:#fff}
 .toolbar .segmented,.toolbar .filter-btn,.toolbar .platform-wrap,.toolbar .platform-btn,.toolbar #status-select,.toolbar .lock-box,.toolbar .icon-btn.boxed{height:52px;box-sizing:border-box}
 .toolbar .filter-btn,.toolbar .platform-btn{display:inline-flex;align-items:center;justify-content:center}
 @media (max-width:760px){.toolbar .segmented,.toolbar .filter-btn,.toolbar .platform-wrap,.toolbar .platform-btn,.toolbar #status-select,.toolbar .lock-box,.toolbar .icon-btn.boxed{height:44px}}
+
+/* Header right gap, language arrow beside icon, page header below main header */
+.lang-btn{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:auto;min-width:58px;padding:0 8px}
+.lang-btn svg{flex:none;display:block}
+.lang-btn span{line-height:1;font-size:11px}
+.full-page{position:static!important;inset:auto!important;top:auto!important;min-height:calc(100vh - 180px)}
+.full-page-head{margin-top:0}
+
+.toolbar[hidden],.cards[hidden],.status-line[hidden],.empty-line[hidden]{display:none!important}
