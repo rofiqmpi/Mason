@@ -170,12 +170,16 @@
          icons travel right-to-left. Hover pauses that icon. */
       if (!item.hovered) item.angle -= ring.speed * 16.7;
       var p = ringPoint(ring, item.angle, cx, cy);
-      var depth = (Math.sin(item.angle) + 1) / 2;       /* 1 = front/bottom */
-      var centrality = 1 - Math.abs(Math.cos(item.angle)); /* 1 = centre column */
-      var presence = Math.min(1, depth * 0.72 + centrality * 0.45);
-      var scale = (0.42 + presence * 0.78) * (item.hovered ? 1.18 : 1);
-      var opacity = 0.22 + presence * 0.78;
-      var blur = item.hovered ? 0 : (1 - presence) * 3.2;
+      /* Journey: icons enter small, faint and blurred from the
+         right / top-right edge, grow large and sharp at top-centre,
+         then shrink, fade and blur out through the left edge —
+         smooth fade/scale, never a sudden pop. The return along the
+         bottom stays barely visible. */
+      var topness = Math.max(0, -Math.sin(item.angle)); /* 1 at top-centre */
+      var presence = Math.pow(topness, 1.35);
+      var scale = (0.34 + presence * 0.86) * (item.hovered ? 1.18 : 1);
+      var opacity = Math.min(1, presence * 1.15) * 0.97;
+      var blur = item.hovered ? 0 : (1 - presence) * 4.2;
       item.el.style.opacity = opacity.toFixed(2);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
       item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));
