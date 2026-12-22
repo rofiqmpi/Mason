@@ -130,14 +130,16 @@
       Math.log(theta + Math.sqrt(theta * theta + 1)));
   }
 
-  /* Random thick-effect scheduler: 1-3 arms carry the effect at
-     any moment, each starting at a random time on a random arm
-     (never an arm already carrying one). Spawn interval (2.8-6s)
-     is well under the effect lifetime, so a new effect always
-     begins before the last running one ends — the display is
-     never empty of the effect. */
+  /* Random thick-effect scheduler: 3-5 arms carry the effect at
+     any moment, each on a random arm (never an arm already
+     carrying one). Effects NEVER start together: a new one only
+     begins after the previous one has travelled some path —
+     starts are staggered 1-2s apart (lifetime is 7s, so
+     4-5 are normally mid-flight, never fewer than 3, never
+     more than 5). */
   var pulses = null; /* [{arm, start}] */
   var nextSpawn = 0;
+  var lastSpawn = -1e9;
   function randomFreeArm() {
     var used = pulses.map(function (p) { return p.arm; });
     var free = [];
@@ -149,24 +151,43 @@
     var arm = randomFreeArm();
     if (arm < 0) return false;
     pulses.push({ arm: arm, start: time - (ageMs || 0) });
+    lastSpawn = time - (ageMs || 0);
     return true;
   }
   function updatePulses(time, period) {
     if (!pulses) {
-      /* First frame: two effects already mid-flight on random
-         arms, so the display is never bare, even at load. */
+      /* First frame: four effects already mid-flight on random
+         arms, their starts staggered well apart (each already
+         travelled a different stretch of path), so 3-5 are
+         running from load and none began together. */
       pulses = [];
-      spawnPulse(time, period * (0.35 + Math.random() * 0.25));
-      spawnPulse(time, period * (0.05 + Math.random() * 0.15));
-      nextSpawn = time + 2800 + Math.random() * 3200;
+      var ages = [500 + Math.random() * 400];
+      for (var i = 1; i < 4; i++) {
+        ages.push(ages[i - 1] + 1200 + Math.random() * 800);
+      }
+      for (var j = ages.length - 1; j >= 0; j--) {
+        spawnPulse(time, ages[j]); /* oldest first, youngest last */
+      }
+      nextSpawn = lastSpawn + 1200 + Math.random() * 800;
       return;
     }
     pulses = pulses.filter(function (p) { return time - p.start < period; });
-    if (time >= nextSpawn) {
-      if (pulses.length < 3) spawnPulse(time, 0);
-      nextSpawn = time + 2800 + Math.random() * 3200;
+    if (time >= nextSpawn && time - lastSpawn >= 1200) {
+      if (pulses.length < 5) {
+        spawnPulse(time, 0);
+        /* Next effect starts only after this one has travelled
+           some path: 1-2s later, never at the same moment. */
+        nextSpawn = time + 1200 + Math.random() * 800;
+      } else {
+        nextSpawn = time + 300; /* 5 already running: wait a bit */
+      }
     }
-    if (!pulses.length) spawnPulse(time, 0); /* safety: never zero */
+    /* Safety floor: never fewer than 3 — but still one at a
+       time, respecting the stagger gap. */
+    if (pulses.length < 3 && time - lastSpawn >= 1200) {
+      spawnPulse(time, 0);
+      nextSpawn = time + 1200 + Math.random() * 800;
+    }
   }
 
   function drawRings(cx, cy, time) {
@@ -182,17 +203,17 @@
        -> stays thick for a stretch -> gradually thin + light again,
        travelling from the centre to the outer end of its arm.
        NOT all six arms together: each effect starts at a random
-       time on a random arm. A scheduler keeps 1-3 effects running
-       at all times (a new one spawns every ~2.8-6s, each lasts
+       time on a random arm. A scheduler keeps 3-5 effects running
+       at all times (starts staggered 1-2s apart, each lasts
        PERIOD), so the display is never left without the effect,
-       and never has it on more than three lines at once.
+       and never has it on more than five lines at once.
        No tick marks, no dots. */
     var segScale = gap / 80;
     /* Whole thick stretch is only 2-2.5 inch long (220px at
        96px/inch), not a huge sweep: rise 80 + plateau 60 + fall 80. */
     var RISE = 80, PLATEAU = 60, FALL = 80;
     var SEG_LEN = RISE + PLATEAU + FALL;
-    var PERIOD = 14000; /* ms for one effect, centre to outer end */
+    var PERIOD = 7000; /* ms for one effect, centre to outer end */
     var arcMax = spiralArc(k, thetaMax);
     updatePulses(time, PERIOD);
     for (var a = 0; a < ARMS; a++) {
