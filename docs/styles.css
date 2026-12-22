@@ -923,3 +923,27 @@ img,svg,canvas{max-width:100%}
   .support-card{animation:none}
   img{content-visibility:auto}
 }
+
+/* header-footer-v77: only HOME / MASON APPS / STUDIO / More in header;
+   Games, Fonts, Support live in the More hover dropdown. */
+.tab-more-wrap{display:flex!important}
+.tabs{flex:0 1 auto;overflow:visible}
+.tab-menu{min-width:220px;max-width:320px;left:0;right:auto}
+.tab-menu-item{padding:14px 18px;font-size:13px;letter-spacing:.13em;justify-content:flex-start}
+@media(max-width:780px){.tabs{flex:1 1 100%}.tab{flex:1;justify-content:center;padding:0 6px}}
+.land-footer{display:block;padding:0}
+.land-foot-main{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;padding:56px max(28px,calc((100vw - 1180px)/2)) 44px}
+.land-foot-brand .brand-word{font-size:28px}
+.land-foot-brand p{max-width:340px;line-height:1.6;margin:14px 0 18px}
+.land-foot-social{display:flex;gap:10px}
+.land-foot-social a{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border);color:var(--text)}
+.land-footer nav button{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;color:var(--muted)}
+.land-footer nav a,.land-footer nav button,.land-footer nav span{line-height:1.5}
+.land-foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(28px,calc((100vw - 1180px)/2));border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+@media(max-width:760px){.land-foot-main{grid-template-columns:1fr 1fr;padding:40px 18px 32px}.land-foot-bottom{padding:16px 18px}}
+
+/* Download dropdown above everything: hero must not clip it and the
+   next section must not paint over it. */
+.orbital-hero{overflow:visible;z-index:5}
+.dl-wrap{z-index:999}
+.dl-menu{z-index:999!important}

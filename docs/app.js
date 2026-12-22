@@ -214,16 +214,17 @@ const isExtraCategory = (id) => extraCategories().some((c) => c.id === id);
 function renderMoreMenu() {
   const menu = $("tab-menu"); if (!menu) return;
   menu.innerHTML = "";
-  const extras = extraCategories();
-  if (!extras.length) {
-    const d = document.createElement("button");
-    d.type = "button"; d.className = "tab tab-menu-item"; d.disabled = true;
-    d.textContent = "\u2014"; menu.append(d); return;
-  }
-  for (const c of extras) {
+  const s = t();
+  const items = [
+    { id: "games", label: s.tabGames || "GAMES" },
+    { id: "fonts", label: s.tabFonts || "FONTS" },
+    { id: "support", label: s.tabSupport || "SUPPORT" },
+    ...extraCategories().map((c) => ({ id: c.id, label: c.label || c.id })),
+  ];
+  for (const c of items) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab tab-menu-item"; b.setAttribute("role", "tab");
-    b.textContent = c.label || c.id;
+    b.textContent = c.label;
     b.classList.toggle("active", section === c.id);
     b.addEventListener("click", () => {
       section = c.id; menu.hidden = true;
@@ -338,10 +339,17 @@ function launcherDownloadItems() {
     ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
   ];
 }
+/* Real platforms per product: 17 apps Windows/macOS/Linux/FreeBSD/Web
+   (no Android/iOS), PenFight Android/Web, Studio Web/Windows/macOS/
+   Linux/Android. */
+function platformsFor(appId) {
+  if (appId === "penfight") return [["android","Android"],["web","Web"]];
+  if (appId === "masonstudio") return [["web","Web"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"]];
+  return [["windows","Windows"],["macos","macOS"],["linux","Linux"],["freebsd","FreeBSD"],["web","Web"]];
+}
 function appDownloadItems(ownUrl, appId) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
-  return [["windows","Windows"],["macos","macOS"],["linux","Linux"],
-    ["android","Android"],["ios","iOS"],["web","Web"]]
+  return platformsFor(appId)
     .map(([k, label]) => [k, label, k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel]);
 }
 function attachDownloadMenu(btn, items) {
@@ -778,7 +786,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   }
   const moreBtn = $("tab-more");
   renderMoreMenu();
-  if (moreBtn) { const _ec = extraCategories().find((c) => c.id === section); moreBtn.textContent = (_ec ? (_ec.label || _ec.id) : s.more) + " \u25be"; moreBtn.classList.toggle("active", !!_ec); }
+  if (moreBtn) { const _inMore = ["games","fonts","support"].includes(section) || isExtraCategory(section); moreBtn.textContent = s.more + " \u25be"; moreBtn.classList.toggle("active", _inMore); }
   const platformBtn = $("platform-btn");
   if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
 
@@ -830,7 +838,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";
-      const navFiles = compactMode ? {windows:["Windows","https://github.com/rofiqmpi/Mason/releases"],macos:["macOS","https://github.com/rofiqmpi/Mason/releases"],linux:["Linux","https://github.com/rofiqmpi/Mason/releases"],android:["Android","https://github.com/rofiqmpi/Mason/releases"],ios:["iOS","https://github.com/rofiqmpi/Mason/releases"],web:["Web",webUrlFor(studioMode ? "masonstudio" : detailApp.id)]} : files;
+      const navFiles = compactMode ? Object.fromEntries(platformsFor(studioMode ? "masonstudio" : detailApp.id).map(([k,label]) => [k,[label, k === "web" ? webUrlFor(studioMode ? "masonstudio" : detailApp.id) : "https://github.com/rofiqmpi/Mason/releases"]])) : files;
       for (const [key, [label, url]] of Object.entries(navFiles)) {
         if (!compactMode && key === ownPlatform()) continue;
         const a = document.createElement("a");
@@ -1149,8 +1157,8 @@ function openNotifications(force) {
 }
 $("notify-btn").addEventListener("click", () => openNotifications(false));
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
-$("tab-games").addEventListener("click", () => { section = "games"; render(); });
-$("tab-fonts").addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
+const _tabGames = $("tab-games"); if (_tabGames) _tabGames.addEventListener("click", () => { section = "games"; render(); });
+const _tabFonts = $("tab-fonts"); if (_tabFonts) _tabFonts.addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
 $("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 hoverDropdown($("tab-more"), () => openDropdown($("tab-menu"), $("tab-more")), () => $("tab-menu"));
 function openPlatformMenu() {
@@ -1173,6 +1181,8 @@ $("platform-btn").addEventListener("click", (e) => {
   else openPlatformMenu();
 });
 hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
+document.querySelectorAll("[data-foot-section]").forEach((b) => b.addEventListener("click", () => { section = b.dataset.footSection === "apps" && isMobileDevice ? "mobile" : b.dataset.footSection; render(); window.scrollTo(0, 0); }));
+const _footYear = $("foot-year"); if (_footYear) _footYear.textContent = String(new Date().getFullYear());
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
 const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
