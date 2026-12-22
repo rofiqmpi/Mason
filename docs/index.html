@@ -17,7 +17,12 @@
       <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">Launcher</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-apps">Apps</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">Games</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-fonts">Fonts</button>
+      <span class="tab-more-wrap">
+        <button class="tab" type="button" id="tab-more" aria-haspopup="true" aria-expanded="false">More ▾</button>
+        <span class="tab-menu" id="tab-menu" hidden>
+          <button class="tab tab-menu-item" type="button" role="tab" aria-selected="false" id="tab-fonts">Fonts</button>
+        </span>
+      </span>
     </nav>
     <div class="search-box">
       <span class="search-icon" aria-hidden="true">⌕</span>
@@ -44,7 +49,10 @@
 
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
-    <select id="platform-filter" aria-label="Platform"><option value="auto">Auto (my device)</option><option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option><option value="web">Web</option><option value="freebsd">FreeBSD</option></select><script>const pf=document.getElementById("platform-filter");pf.value=new URLSearchParams(location.search).get("platformFilter")||localStorage.getItem("mason-platform-filter")||"auto";pf.addEventListener("change",()=>{localStorage.setItem("mason-platform-filter",pf.value);location.search="?platformFilter="+pf.value;});</script>
+    <span class="platform-wrap">
+      <button id="platform-btn" class="platform-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Platform"></button>
+      <span class="platform-menu" id="platform-menu" hidden></span>
+    </span>
     <!-- Website cannot detect apps installed on this device (browser limit);
          installed/update tracking lives in the Mason Launcher app. -->
     <button id="open-launcher-btn" class="btn" type="button">Open Mason Launcher</button>
