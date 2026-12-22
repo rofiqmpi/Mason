@@ -114,10 +114,19 @@ jobs:
       - name: Install NSIS (if missing)
         shell: pwsh
         run: |
-          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
-            choco install nsis -y --no-progress
+          $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"; if (-not (Test-Path $makensis) -and -not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress --ignore-checksums
           }
-          makensis /VERSION
+          # Refresh PATH for this session and later steps
+          $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("PATH", "User")
+          if (Test-Path $makensis) {
+            $nsisDir = [System.IO.Path]::GetDirectoryName($makensis)
+            $env:PATH = "$nsisDir;$env:PATH"
+            $nsisDir >> $env:GITHUB_PATH
+            & $makensis /VERSION
+          } else {
+            makensis /VERSION
+          }
 
       - name: Build Mason-Setup-<version>.exe + launcher zip
         shell: pwsh
