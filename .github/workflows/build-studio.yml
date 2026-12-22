@@ -1,0 +1,161 @@
+name: Build Mason Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target to build"
+        required: true
+        default: all
+        type: choice
+        options: [all, web, windows, macos, linux, android]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-studio-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_DIR: apps/masonstudio
+  FRONTEND_DIR: apps/masonstudio/frontend
+  CARGO_TERM_COLOR: always
+
+jobs:
+  web:
+    name: Web
+    if: ${{ inputs.target == 'all' || inputs.target == 'web' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/masonstudio/frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+      - name: Build web frontend
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npx nx run artcraft:build
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mason-studio-web
+          path: apps/masonstudio/frontend/apps/artcraft/dist
+          if-no-files-found: error
+
+  desktop:
+    name: ${{ matrix.label }}
+    if: ${{ inputs.target == 'all' || inputs.target == 'windows' || inputs.target == 'macos' || inputs.target == 'linux' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows
+            target: windows
+            os: windows-latest
+          - label: macOS
+            target: macos
+            os: macos-latest
+          - label: Linux
+            target: linux
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+      - name: Install Linux system dependencies
+        if: ${{ (inputs.target == 'all' || inputs.target == matrix.target) && matrix.target == 'linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/masonstudio/frontend/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        with:
+          workspaces: apps/masonstudio
+          key: studio-${{ matrix.target }}
+      - name: Install frontend dependencies
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+      - name: Install Tauri CLI
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build desktop app
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        working-directory: ${{ env.APP_DIR }}
+        run: cargo tauri build
+      - name: Upload desktop artifact
+        if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mason-studio-${{ matrix.target }}
+          path: |
+            apps/masonstudio/target/release/bundle/**
+            apps/masonstudio/target/release/masonstudio*
+            apps/masonstudio/target/release/artcraft*
+          if-no-files-found: warn
+
+  android:
+    name: Android
+    if: ${{ inputs.target == 'all' || inputs.target == 'android' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/masonstudio/frontend/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/masonstudio
+          key: studio-android
+      - name: Install frontend dependencies
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Initialise Android project if needed
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          if [ ! -d crates/desktop/artcraft/gen/android ]; then
+            cargo tauri android init --ci
+          fi
+      - name: Build Android APK (debug)
+        working-directory: ${{ env.APP_DIR }}
+        run: cargo tauri android build --debug --apk
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mason-studio-android
+          path: |
+            apps/masonstudio/crates/desktop/artcraft/gen/android/app/build/outputs/apk/**/*.apk
+            apps/masonstudio/target/**/release/apk/*.apk
+          if-no-files-found: warn
