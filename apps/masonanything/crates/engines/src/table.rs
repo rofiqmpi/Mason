@@ -624,6 +624,9 @@ pub const ENGINES: &[ExternalEngine] = &[
         path_setting: true,
         install: Install::Pinned(VINEFLOWER_PINS),
     },
+    // REA is installed by hand (`npm install -g rea-agents@<exact-version>`); MasonAnything
+    // runs it as a program and never links or bundles it.
+    manual("rea", "REA", "JavaScript/Electron analysis (a second opinion)", &["rea"], &["rea.cmd", "rea.exe"]),
 ];
 
 #[cfg(test)]

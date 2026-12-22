@@ -117,6 +117,7 @@ pub mod cutter_tools;
 pub mod gdb_tools;
 pub mod java_decompile_tools;
 pub mod radio_tools;
+pub mod rea_tools;
 pub mod rizin_session_tools;
 
 /// Every tool, in registration order.
@@ -178,6 +179,7 @@ pub fn all() -> Vec<crate::ToolSpec> {
     v.extend(gdb_tools::specs());
     v.extend(rizin_session_tools::specs());
     v.extend(radio_tools::specs());
+    v.extend(rea_tools::specs());
     v.extend(cutter_tools::specs());
     v.extend(java_decompile_tools::specs());
     v
