@@ -53,4 +53,4 @@ jobs:
         run: |
           mapfile -t files < <(find launcher/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \))
           test "${#files[@]}" -ge 3
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+          v="${RELEASE_TAG#launcher-v}"; v="${v#v}"; mkdir -p dist; for f in "${files[@]}"; do case "$f" in *.AppImage) cp "$f" "dist/Mason-Launcher-${v}-linux.AppImage";; *.deb) cp "$f" "dist/Mason-Launcher-${v}-linux.deb";; *.rpm) cp "$f" "dist/Mason-Launcher-${v}-linux.rpm";; esac; done; gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "Mason Launcher ${v}" --notes "Mason Launcher ${v}"; gh release upload "$RELEASE_TAG" dist/Mason-Launcher-${v}-linux.AppImage dist/Mason-Launcher-${v}-linux.deb dist/Mason-Launcher-${v}-linux.rpm --clobber # upload "$RELEASE_TAG" "${files[@]}" --clobber
