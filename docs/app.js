@@ -155,7 +155,7 @@ const launcherItems = () => {
   const dl = update || v || "latest";
   const provided = (state && state.launcherDownloads) || {};
   const mk = (id, os, file, url) => ({
-    id, name: "Mason", icon: "https://raw.githubusercontent.com/rofiqmpi/Mason/main/launcher/ui/assets/mason.png", source: "mason", isLauncher: true,
+    id, name: "Mason", icon: "https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/mason.png", source: "mason", isLauncher: true,
     descriptionBn: `${os}-এর জন্য Mason Launcher`, descriptionEn: `Mason Launcher for ${os}`,
     status: "available", latestVersion: update || v, installedVersion: null,
     previousVersion: null, updateAvailable: !!update, sizeBytes: null,
@@ -322,7 +322,7 @@ function renderCard(app) {
   const img = document.createElement("img");
   img.className = "app-icon";
   img.alt = "";
-  img.src = app.icon || `https://raw.githubusercontent.com/rofiqmpi/Mason/main/launcher/ui/assets/icons/${app.id}.png`;
+  img.src = app.icon || `https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/icons/${app.id}.png`;
   img.onerror = () => img.remove();
   const tile = document.createElement("span");
   tile.className = "app-tile";
@@ -538,7 +538,7 @@ function render() {
 
 /* Browser: build card data from the manifest next to ui/. */
 async function previewState() {
-  const response = await fetch("manifest.json");
+  const response = await fetch("manifest.json", { cache: "no-cache" });
   const manifest = await response.json();
   return {
     launcherVersion: manifest.launcher ? manifest.launcher.version : "0.1.0",
