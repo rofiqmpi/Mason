@@ -112,6 +112,7 @@ def main():
     mason = src_png("mason")
     save_png(mason, ROOT/"launcher/ui/assets/mason.png", 512)
     icons = ROOT/"launcher/src-tauri/icons"
+    save_png(mason, icons/"icon.png", 1024)
     save_png(mason, icons/"32x32.png", 32)
     save_png(mason, icons/"128x128.png", 128)
     save_png(mason, icons/"128x128@2x.png", 256)
