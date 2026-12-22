@@ -336,7 +336,18 @@ button:hover svg,a:hover svg{color:#fff}
 .lang-btn{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:auto;min-width:58px;padding:0 8px}
 .lang-btn svg{flex:none;display:block}
 .lang-btn span{line-height:1;font-size:11px}
-.full-page{position:static!important;inset:auto!important;top:auto!important;min-height:calc(100vh - 180px)}
+.full-page{min-height:0}
 .full-page-head{margin-top:0}
 
 .toolbar[hidden],.cards[hidden],.status-line[hidden],.empty-line[hidden]{display:none!important}
+
+/* Settings/Notifications: custom square-corner dropdown panels (not full screen) */
+.full-page{position:fixed!important;top:96px;right:30px;left:auto;inset:auto;width:min(430px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;z-index:80;background:var(--surface);border:1px solid var(--border);border-radius:0;box-shadow:0 18px 44px rgba(0,0,0,.20);animation:panel-in .18s ease}
+@keyframes panel-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.full-page-head{padding:14px 16px}
+.full-page-head h1{font-size:19px}
+.full-page-body{max-width:none;margin:0;padding:16px}
+@media (max-width:780px){.full-page{right:14px;width:calc(100vw - 28px)}}
+/* Every dropdown: custom square-corner design */
+.lang-menu,.platform-menu,.tab-menu,.menu{border-radius:0!important;border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px;background:var(--surface)}
+.lang-menu button,.platform-menu button,.tab-menu-item,.menu button{border-radius:0!important}

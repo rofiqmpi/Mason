@@ -596,8 +596,8 @@ $("lang-toggle").addEventListener("click", (e) => {
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   const r = $("lang-toggle").getBoundingClientRect();
-  menu.style.top = (r.bottom + 6) + "px"; menu.style.insetInlineEnd = Math.max(8, innerWidth - r.right) + "px";
-  menu.hidden = !menu.hidden;
+  const wasHidden = menu.hidden; menu.style.top = (r.bottom + 6) + "px"; menu.hidden = false; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.right = "auto";
+  menu.hidden = !wasHidden;
 });
 document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
@@ -605,19 +605,22 @@ $("theme-toggle").addEventListener("click", () => {
   localStorage.setItem("mason-theme", theme);
   applyTheme();
 });
-function showPage(name) {
-  for (const id of ["settings-page", "notifications-page"]) $(id).hidden = id !== name;
-  const mainHidden = !!name;
-  document.querySelector(".toolbar").hidden = mainHidden;
-  $("cards").hidden = mainHidden;
-  $("status-line").hidden = mainHidden;
-  $("empty-line").hidden = mainHidden || $("empty-line").hidden;
-  if (!name) render();
+function showPage(name, anchor) {
+  const panel = name ? $(name) : null;
+  const wasOpen = panel && !panel.hidden;
+  for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
+  if (!name || wasOpen) return;
+  panel.hidden = false;
+  if (anchor) {
+    const r = anchor.getBoundingClientRect();
+    panel.style.top = (r.bottom + 8) + "px";
+    panel.style.right = Math.max(14, innerWidth - r.right) + "px";
+  }
 }
 $("settings-btn").addEventListener("click", () => {
   $("settings-info").textContent = state
     ? `${t().footer(state.launcherVersion)} · ${state.installRoot || ""}` : "";
-  showPage("settings-page");
+  showPage("settings-page", $("settings-btn"));
 });
 $("settings-back").addEventListener("click", () => showPage(null));
 $("notifications-back").addEventListener("click", () => showPage(null));
@@ -646,7 +649,7 @@ $("notify-btn").addEventListener("click", () => {
   if (state) for (const a of [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((x) => x.updateAvailable)) items.push(`${a.name} — ${s.update} · v${a.latestVersion}`);
   if (!items.length) items.push(s.allUpToDate);
   for (const text of items) { const d = document.createElement("div"); d.className = "btn page-row notification-row"; d.textContent = text; list.append(d); }
-  showPage("notifications-page");
+  showPage("notifications-page", $("notify-btn"));
 });
 /* Window controls + titlebar drag (custom titlebar; native decorations off).
    In a plain browser these are inert, exactly like a screenshot of the app. */
@@ -724,3 +727,12 @@ document.addEventListener("keydown", (e) => {
 applyTheme();
 render();
 loadState(false);
+
+// panel-outside-close
+document.addEventListener("click", (e) => {
+  for (const id of ["settings-page", "notifications-page"]) {
+    const p = $(id);
+    if (!p.hidden && !p.contains(e.target) && !e.target.closest("#settings-btn,#notify-btn")) p.hidden = true;
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") showPage(null); });
