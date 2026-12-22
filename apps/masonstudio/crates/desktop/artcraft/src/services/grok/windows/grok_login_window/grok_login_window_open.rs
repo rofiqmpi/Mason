@@ -40,7 +40,6 @@ pub async fn grok_login_window_open(
   let window_builder = WebviewWindowBuilder::new(app, GROK_LOGIN_WINDOW_NAME, url)
       //.user_agent(openai_sora_client::credentials::USER_AGENT)
             .title("Login to Grok")
-      .center()
       .resizable(true)
       .visible(true)
       .closable(true)
@@ -48,6 +47,8 @@ pub async fn grok_login_window_open(
       .focused(true)
       .devtools(true)
       ;
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let window_builder = window_builder.center();
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   let window_builder = window_builder.always_on_top(false);
   let window = window_builder.build()?;
