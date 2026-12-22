@@ -188,7 +188,9 @@
        and never has it on more than three lines at once.
        No tick marks, no dots. */
     var segScale = gap / 80;
-    var RISE = 260 * segScale, PLATEAU = 180 * segScale, FALL = 260 * segScale;
+    /* Whole thick stretch is only 2-2.5 inch long (220px at
+       96px/inch), not a huge sweep: rise 80 + plateau 60 + fall 80. */
+    var RISE = 80, PLATEAU = 60, FALL = 80;
     var SEG_LEN = RISE + PLATEAU + FALL;
     var PERIOD = 14000; /* ms for one effect, centre to outer end */
     var arcMax = spiralArc(k, thetaMax);
