@@ -7,8 +7,10 @@
    arm — a repeating cycle; the arm switch happens while hidden, so
    the radius reset is never seen. Lines stay thin — a thicker,
    darker stretch flows along each arm. Icons near the cursor tilt
-   and repel away; hovering one pauses it in place, fully visible,
-   and shows its name. */
+   and repel away; hovering one stops it in place, fully visible,
+   showing its name — and the whole icon train stops with it: icons
+   on the same orbit cannot catch up, icons on neighbouring lines
+   also stay stuck, none can pass by. */
 (function () {
   "use strict";
   var hero = document.getElementById("orbital-hero");
@@ -50,6 +52,9 @@
      at desktop radius): pop in big, ride, slowly fade out, hide,
      pop in again on the next arm. */
   var CYCLE = 1.42, POP_END = 0.14, FADE_START = 0.72, HIDE_AT = 1.10;
+  /* Icons are spread over ALL orbits, not one: four orbit bands
+     (fractions of orbitRadius), each icon rides its own band. */
+  var BANDS = [0.58, 0.78, 0.98, 1.18];
   var ORBIT_SPEED = 0.00038; /* rad/ms, counter-clockwise */
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
@@ -63,7 +68,9 @@
     layer.appendChild(el);
     var item = {
       el: el, label: a[1],
-      angle: -Math.PI / 2 + (idx / arr.length) * Math.PI * 2,
+      band: idx % BANDS.length,
+      angle: -Math.PI / 2 + (idx / arr.length) * Math.PI * 2 +
+        (idx % BANDS.length) * 0.55,
       /* stagger the pop/fade cycle per icon (golden-ratio offset) */
       cycle: reduced ? 0.4 : ((idx * 0.618) % 1) * CYCLE,
       armM: null, /* which spiral arm this icon is riding */
@@ -172,7 +179,7 @@
   }
 
   function updateIcons(cx, cy, time, dt) {
-    var half = vw <= 640 ? 36 : 44;
+    var half = vw <= 640 ? 31 : 38;
     var gap = lineGap(), k = spiralK();
     var rot = -time * 0.000012;
     var R = orbitRadius();
@@ -180,7 +187,9 @@
       if (!item.hovered && dt > 0) {
         /* Counter-clockwise along the orbit: angle decreases, so at
            the top icons travel right-to-left, on the right side up. */
-        var dAng = ORBIT_SPEED * dt;
+        /* inner orbits turn a little faster, outer a little slower */
+        var speedScale = Math.min(1.45, Math.max(0.82, 1 / BANDS[item.band]));
+        var dAng = ORBIT_SPEED * dt * speedScale;
         item.angle -= dAng;
         item.cycle += dAng;
         if (item.cycle >= CYCLE) { item.cycle -= CYCLE; item.armM = null; }
@@ -191,7 +200,7 @@
          starts its cycle near R + gap/2 and drifts inward along
          that exact arm as it travels; m is re-picked only while
          hidden (cycle wrap), so the radius reset is never seen. */
-      var targetR = R + gap * 0.45 - k * p;
+      var targetR = R * BANDS[item.band] + gap * 0.45 - k * p;
       var r = item.armM === null ? null
         : k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
       if (r === null || Math.abs(r - targetR) > gap * 0.8) {
@@ -231,8 +240,8 @@
       item.el.style.pointerEvents = hidden ? "none" : "auto";
       item.el.tabIndex = hidden ? -1 : 0;
       item.el.setAttribute("aria-hidden", hidden ? "true" : "false");
-      item.el.style.zIndex = String(2 + Math.round((1 - bottomness) * 10) +
-        (item.hovered ? 20 : 0));
+      /* behind the centre text, above it only while hovered */
+      item.el.style.zIndex = item.hovered ? "20" : "1";
       /* Near the cursor an icon bends/tilts away (repel); the hovered
          icon itself stays put, paused, showing its name. */
       var tRX = 0, tRY = 0, tTX = 0, tTY = 0, tYaw = 0;
@@ -262,7 +271,7 @@
     });
   }
 
-  var running = false, raf = 0, startTime = 0, lastNow = 0;
+  var running = false, raf = 0, startTime = 0, lastNow = 0, animTime = 0;
   function frame(now) {
     if (!running) return;
     try {
@@ -271,8 +280,15 @@
       var dt = Math.min(Math.max((now || 0) - lastNow, 0), 50);
       lastNow = now || 0;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
-      drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : time);
-      updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : time, reduced ? 0 : dt);
+      /* Hover freeze: while any icon is hovered, animation time
+         stops — that icon, every icon on its orbit and every icon
+         on the neighbouring lines all stay stuck; none can catch
+         up or pass by. Movement resumes when the hover ends. */
+      var anyHovered = icons.some(function (i) { return i.hovered; });
+      if (!anyHovered && !reduced) animTime += dt;
+      drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);
+      updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : animTime,
+        (reduced || anyHovered) ? 0 : dt);
     } catch (e) { /* keep the hero usable even if a frame fails */ }
     if (!reduced) raf = requestAnimationFrame(frame);
   }
