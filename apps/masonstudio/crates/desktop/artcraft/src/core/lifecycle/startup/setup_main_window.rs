@@ -11,10 +11,11 @@ pub async fn setup_main_window(
       WebviewWindowBuilder::new(app, MAIN_WINDOW_NAME, WebviewUrl::default())
           .title("ArtCraft")
           .resizable(true)
-          .fullscreen(false)
-          .background_color(Color(0, 0, 0, 0))
+                    .background_color(Color(0, 0, 0, 0))
           .enable_clipboard_access()
           .inner_size(2400.0, 1300.0);
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let win_builder = win_builder.fullscreen(false);
 
   #[cfg(target_os = "macos")]
   let win_builder = win_builder
