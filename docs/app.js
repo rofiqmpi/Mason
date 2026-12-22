@@ -690,7 +690,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       if (_tt) { _tt.textContent = studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", studioMode); }
       $("hero-tagline").textContent = studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
       $("hero-sub").textContent = studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
-      $("hero-explore").textContent = s.exploreApps || "Explore Mason Apps";
+      $("hero-explore").textContent = studioMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
       const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
       const provided = (state && state.launcherDownloads) || {};
       const files = {
@@ -1030,7 +1030,8 @@ hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
 const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
-$("hero-explore").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
+$("hero-explore").addEventListener("click", () => { if (section === "studio") { window.open("https://github.com/rofiqmpi/Mason/releases", "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
+const _goStudio = $("go-studio"); if (_goStudio) _goStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
 document.addEventListener("click", () => {
