@@ -264,8 +264,8 @@ function applyTheme() {
   const btn = $("theme-toggle");
   if (btn) {
     btn.setAttribute("aria-pressed", String(dark));
-    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    btn.title = dark ? "Theme: dark — click for light" : "Theme: light — click for dark";
+    btn.setAttribute("aria-label", "Theme");
+    btn.title = "Theme: " + theme;
   }
 }
 
@@ -1143,11 +1143,16 @@ $("lang-toggle").addEventListener("click", (e) => {
 });
 hoverDropdown($("lang-toggle"), () => openLangMenu(), () => $("lang-menu"));
 document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; const thm = $("theme-menu"); if (thm) thm.hidden = true; });
-$("theme-toggle").addEventListener("click", () => {
-  theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("mason-theme", theme);
-  applyTheme();
+// Header theme icon: hover (no click needed) opens the Light/Dark/System
+// dropdown, same as every other header dropdown; click toggles it for touch.
+$("theme-toggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("theme-menu");
+  if (m && !m.hidden && m._anchor && m._anchor.id === "theme-toggle") {
+    m.hidden = true; $("theme-toggle").setAttribute("aria-expanded", "false");
+  } else openThemeMenu($("theme-toggle"));
 });
+hoverDropdown($("theme-toggle"), () => openThemeMenu($("theme-toggle")), () => $("theme-menu"));
 function showPage(name, anchor, force) {
   const panel = name ? $(name) : null;
   const wasOpen = panel && !panel.hidden;
@@ -1171,7 +1176,7 @@ const THEME_LABELS = {
   pt: ["Claro", "Escuro", "Sistema"], tr: ["Açık", "Koyu", "Sistem"],
   id: ["Terang", "Gelap", "Sistem"],
 };
-function openThemeMenu() {
+function openThemeMenu(anchor = $("settings-theme")) {
   let menu = $("theme-menu");
   if (!menu) {
     menu = document.createElement("div"); menu.id = "theme-menu"; menu.className = "lang-menu theme-menu"; menu.hidden = true;
@@ -1182,6 +1187,7 @@ function openThemeMenu() {
         theme = value; localStorage.setItem("mason-theme", theme);
         applyTheme(); menu.hidden = true;
         $("settings-theme").setAttribute("aria-expanded", "false");
+        $("theme-toggle").setAttribute("aria-expanded", "false");
       });
       menu.append(b);
     }
@@ -1191,17 +1197,18 @@ function openThemeMenu() {
     b.textContent = labels[i];
     b.classList.toggle("active", b.dataset.themeValue === theme);
   });
-  const host = $("settings-page");
+  const inSettings = anchor && anchor.id === "settings-theme";
+  const host = inSettings ? $("settings-page") : document.body;
   if (menu.parentElement !== host) host.append(menu);
-  openDropdown(menu, $("settings-theme"), "settings-page");
+  openDropdown(menu, anchor, inSettings ? "settings-page" : null);
 }
 $("settings-theme").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("theme-menu");
-  if (m && !m.hidden) { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
-  else openThemeMenu();
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-theme") { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
+  else openThemeMenu($("settings-theme"));
 });
-hoverDropdown($("settings-theme"), openThemeMenu, () => $("theme-menu"));
+hoverDropdown($("settings-theme"), () => openThemeMenu($("settings-theme")), () => $("theme-menu"));
 $("settings-lang").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("lang-menu");

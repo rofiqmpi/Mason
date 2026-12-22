@@ -25,6 +25,7 @@ enum Tab {
 #[derive(Clone, PartialEq)]
 enum Dropdown {
     None,
+    Theme,
     Language,
     Notifications,
     Settings,
@@ -330,9 +331,37 @@ fn palette(dark: bool) -> Palette {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum ThemeMode {
+    Light,
+    Dark,
+    System,
+}
+
+/// Light/Dark/System labels in the 15 UI languages (same order/text as
+/// the website's THEME_LABELS in docs/app.js).
+const THEME_LABELS: [[&str; 3]; 15] = [
+    ["Light", "Dark", "System"],
+    ["লাইট", "ডার্ক", "সিস্টেম"],
+    ["लाइट", "डार्क", "सिस्टम"],
+    ["لائٹ", "ڈارک", "سسٹم"],
+    ["فاتح", "داكن", "النظام"],
+    ["浅色", "深色", "系统"],
+    ["ライト", "ダーク", "システム"],
+    ["라이트", "다크", "시스템"],
+    ["Светлая", "Тёмная", "Системная"],
+    ["Hell", "Dunkel", "System"],
+    ["Clair", "Sombre", "Système"],
+    ["Claro", "Oscuro", "Sistema"],
+    ["Claro", "Escuro", "Sistema"],
+    ["Açık", "Koyu", "Sistem"],
+    ["Terang", "Gelap", "Sistem"],
+];
+
 pub struct MasonApp {
     tab: Tab, // launcher opens directly on Mason Apps (store)
     dark: bool,
+    theme_mode: ThemeMode,
     search: String,
     lang: usize,
     dropdown: Dropdown,
@@ -397,6 +426,7 @@ impl MasonApp {
             .map(|c| i18n::lang_index(&c))
             .unwrap_or(0);
         let dropdown = match std::env::var("MASON_DROPDOWN").as_deref() {
+            Ok("theme") => Dropdown::Theme,
             Ok("language") => Dropdown::Language,
             Ok("settings") => Dropdown::Settings,
             Ok("notifications") => Dropdown::Notifications,
@@ -414,6 +444,11 @@ impl MasonApp {
         let mut app = Self {
             tab,
             dark: std::env::var("MASON_DARK").is_ok(),
+            theme_mode: if std::env::var("MASON_DARK").is_ok() {
+                ThemeMode::Dark
+            } else {
+                ThemeMode::System
+            },
             search: String::new(),
             lang,
             dropdown,
@@ -725,13 +760,18 @@ impl MasonApp {
                         // moon/sun, gear — same as the website header.
                         let buttons: [(HeaderIcon, Dropdown); 4] = [
                             (HeaderIcon::Gear, Dropdown::Settings),
-                            (if self.dark { HeaderIcon::Sun } else { HeaderIcon::Moon }, Dropdown::None),
+                            (if self.dark { HeaderIcon::Sun } else { HeaderIcon::Moon }, Dropdown::Theme),
                             (HeaderIcon::Bell, Dropdown::Notifications),
                             (HeaderIcon::Globe, Dropdown::Language),
                         ];
                         for (icon, dd) in buttons {
                             let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
-                            let open = dd != Dropdown::None && self.dropdown == dd;
+                            // Hover opens the dropdown — no click needed
+                            // (theme icon shows Light/Dark/System).
+                            if resp.hovered() {
+                                self.dropdown = dd.clone();
+                            }
+                            let open = self.dropdown == dd;
                             if resp.hovered() || open {
                                 ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
                             }
@@ -751,11 +791,13 @@ impl MasonApp {
                                 ui.painter().circle_filled(rect.min + Vec2::new(40.0, 14.0), 4.5, p.accent);
                             }
                             if resp.clicked() {
-                                if icon == HeaderIcon::Moon || icon == HeaderIcon::Sun {
-                                    self.dark = !self.dark;
+                                // Click toggles for touch; hover already
+                                // opened it for mouse users.
+                                self.dropdown = if self.dropdown == dd && !resp.hovered() {
+                                    Dropdown::None
                                 } else {
-                                    self.dropdown = if self.dropdown == dd { Dropdown::None } else { dd };
-                                }
+                                    dd
+                                };
                             }
                         }
                     });
@@ -854,6 +896,28 @@ impl MasonApp {
                         ui.spacing_mut().item_spacing = Vec2::ZERO;
                         ui.set_width(308.0);
                         match self.dropdown.clone() {
+                            Dropdown::Theme => {
+                                for (i, mode) in
+                                    [ThemeMode::Light, ThemeMode::Dark, ThemeMode::System]
+                                        .into_iter()
+                                        .enumerate()
+                                {
+                                    if self.dropdown_row_clean(
+                                        ui, p, THEME_LABELS[self.lang][i],
+                                        self.theme_mode == mode,
+                                    ) {
+                                        self.theme_mode = mode;
+                                        self.dark = match mode {
+                                            ThemeMode::Light => false,
+                                            ThemeMode::Dark => true,
+                                            ThemeMode::System => {
+                                                ctx.system_theme() == Some(egui::Theme::Dark)
+                                            }
+                                        };
+                                        close = true;
+                                    }
+                                }
+                            }
                             Dropdown::Language => {
                                 for (i, lang) in i18n::LANGUAGES.iter().enumerate() {
                                     if self.dropdown_row(ui, p, "🌐", lang.name, lang.code, i == self.lang) {
@@ -866,11 +930,16 @@ impl MasonApp {
                                 if self.dropdown_row(ui, p, "🌐", s.language, i18n::LANGUAGES[self.lang].name, false) {
                                     self.dropdown = Dropdown::Language;
                                 }
+                                let mode_label = THEME_LABELS[self.lang][match self.theme_mode {
+                                    ThemeMode::Light => 0,
+                                    ThemeMode::Dark => 1,
+                                    ThemeMode::System => 2,
+                                }];
                                 if self.dropdown_row(
                                     ui, p, if self.dark { "☀" } else { "☾" }, s.theme,
-                                    if self.dark { "Dark" } else { "Light" }, false,
+                                    mode_label, false,
                                 ) {
-                                    self.dark = !self.dark;
+                                    self.dropdown = Dropdown::Theme;
                                 }
                                 if self.dropdown_row(ui, p, "⟳", s.check_updates, &self.manifest_status.clone(), false) {
                                     self.refresh_manifest();
@@ -995,6 +1064,21 @@ impl MasonApp {
             });
         if close {
             self.dropdown = Dropdown::None;
+        }
+        // Theme menu opened by hover closes when the pointer leaves both
+        // the header theme button and the menu itself (they are flush).
+        if self.dropdown == Dropdown::Theme {
+            if let Some(pos) = ctx.pointer_hover_pos() {
+                let w = screen.width();
+                let btn = Rect::from_min_max(
+                    Pos2::new(w - 260.0, 0.0),
+                    Pos2::new(w - 208.0, 64.0),
+                );
+                let menu = Rect::from_min_size(Pos2::new(x.max(8.0), y), Vec2::new(320.0, 172.0));
+                if !btn.contains(pos) && !menu.contains(pos) {
+                    self.dropdown = Dropdown::None;
+                }
+            }
         }
         // Click-away closes (but not on the frame it was opened by a button).
         if ctx.input(|i| i.pointer.any_click()) && self.frames > 5 {
@@ -1808,6 +1892,9 @@ impl eframe::App for MasonApp {
         if ctx.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K)) {
             self.tab = Tab::Apps;
             self.detail = None;
+        }
+        if self.theme_mode == ThemeMode::System {
+            self.dark = ctx.system_theme() == Some(egui::Theme::Dark);
         }
         let p = palette(self.dark);
         let mut style = (*ctx.style()).clone();
