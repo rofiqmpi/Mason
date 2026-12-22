@@ -694,7 +694,7 @@ impl MasonApp {
     /// One dropdown row: boxed icon + label + small description + arrow,
     /// hover dark. Returns true when clicked.
     fn dropdown_row(&self, ui: &mut egui::Ui, p: Palette, icon: &str, label: &str, desc: &str, selected: bool) -> bool {
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(318.0, 52.0), Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(308.0, 52.0), Sense::click());
         let hover = resp.hovered();
         if hover || selected {
             ui.painter().rect_filled(rect, Rounding::ZERO, p.dark_btn);
@@ -708,7 +708,11 @@ impl MasonApp {
         let icon_box = Rect::from_min_size(rect.min + Vec2::new(12.0, 10.0), Vec2::splat(32.0));
         ui.painter().rect(icon_box, Rounding::ZERO, p.muted_surface, Stroke::new(1.0_f32, p.border));
         ui.painter().text(icon_box.center(), Align2::CENTER_CENTER, icon, FontId::proportional(15.0), fg);
-        ui.painter().text(rect.min + Vec2::new(58.0, 10.0), Align2::LEFT_TOP, label, FontId::proportional(14.5), fg);
+        // Clear padding: label sits centred when there is no description
+        // (e.g. MORE menu), never squeezed against the top edge.
+        let label_y = if desc.is_empty() { rect.center().y } else { rect.min.y + 17.0 };
+        let label_align = if desc.is_empty() { Align2::LEFT_CENTER } else { Align2::LEFT_CENTER };
+        ui.painter().text(Pos2::new(rect.min.x + 58.0, label_y), label_align, label, FontId::proportional(14.5), fg);
         if !desc.is_empty() {
             ui.painter().text(rect.min + Vec2::new(58.0, 31.0), Align2::LEFT_TOP, desc, FontId::proportional(11.5), fg_muted);
         }
@@ -739,9 +743,10 @@ impl MasonApp {
                 egui::Frame::none()
                     .fill(p.surface)
                     .stroke(Stroke::new(1.0_f32, p.border))
+                    .inner_margin(egui::Margin::same(6.0))
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing = Vec2::ZERO;
-                        ui.set_width(320.0);
+                        ui.set_width(308.0);
                         match self.dropdown.clone() {
                             Dropdown::Language => {
                                 for (i, lang) in i18n::LANGUAGES.iter().enumerate() {

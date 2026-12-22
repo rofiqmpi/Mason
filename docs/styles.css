@@ -968,3 +968,9 @@ img,svg,canvas{max-width:100%}
    paint containment clipped them, so opening a menu lifts it. */
 .card:has(.menu:not([hidden])),.card:has(.dl-wrap:hover),.card:has(.dl-wrap:focus-within){content-visibility:visible;position:relative;z-index:60}
 .card .menu{z-index:1000!important}
+
+/* more-dropdown-padding-v83: MORE menu items keep clear padding on
+   every screen size (never squeezed by the mobile .tab rules) */
+.tab-menu{padding:8px;gap:2px;min-width:240px;max-width:320px}
+.tab-menu-item{height:auto!important;flex:none!important;width:100%;padding:14px 18px!important;font-size:13px!important;letter-spacing:.13em!important;justify-content:flex-start!important;text-align:left}
+@media(max-width:780px){.tab-menu{left:auto;right:0;min-width:220px}}
