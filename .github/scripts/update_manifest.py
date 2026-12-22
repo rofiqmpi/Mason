@@ -61,17 +61,35 @@ def main() -> int:
     ap.add_argument("--setup-url", default="", help="launcher only: Mason-Setup exe URL")
     ap.add_argument("--notes-bn", default="")
     ap.add_argument("--notes-en", default="")
+    ap.add_argument("--mirror", action="append", default=[],
+                    help="extra public mirror URL of same file (repeatable); "
+                         "used when the source repo is private")
     args = ap.parse_args()
 
-    if not args.url.startswith("https://"):
-        print("url must be https", file=sys.stderr)
-        return 1
+    for u in [args.url, *args.mirror]:
+        if not u.startswith("https://"):
+            print("url must be https", file=sys.stderr)
+            return 1
+        # Never embed credentials: a token in the app/manifest can be
+        # extracted by anyone and would expose the private repo.
+        if any(t in u for t in ("ghp_", "github_pat_", "access_token=", "token=")):
+            print("url must not contain a token", file=sys.stderr)
+            return 1
 
     with open(args.registry, encoding="utf-8") as f:
         registry = json.load(f)
 
     manifest = load_manifest(args.manifest, registry)
-    manifest["schemaVersion"] = 1
+    manifest["schemaVersion"] = 2
+    # Distribution is decoupled from the (future private) source repo:
+    # release files are mirrored to public hosting and the manifest
+    # carries direct public URLs + SHA-256, so in-app install keeps
+    # working after the repo goes private. No token is ever shipped.
+    manifest.setdefault("distribution", {
+        "mode": "public-mirror",
+        "manifestUrl": None,
+        "note": "Direct public download URLs only; never embed a GitHub token.",
+    })
     manifest["generatedAt"] = datetime.datetime.now(
         datetime.timezone.utc
     ).isoformat(timespec="seconds")
@@ -90,6 +108,8 @@ def main() -> int:
         }
         if args.setup_url:
             entry["setupUrl"] = args.setup_url
+        if args.mirror:
+            entry["mirrors"] = args.mirror
         manifest["launcher"] = entry
     else:
         reg = next((a for a in registry["apps"] if a["id"] == args.id), None)
@@ -109,6 +129,7 @@ def main() -> int:
                     "sizeBytes": size,
                     "sha256": digest,
                     "exe": args.exe or f"{reg['name']}.exe",
+                    **({"mirrors": args.mirror} if args.mirror else {}),
                 }
             },
             "releaseNotesBn": args.notes_bn,
