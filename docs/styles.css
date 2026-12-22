@@ -974,3 +974,15 @@ img,svg,canvas{max-width:100%}
 .tab-menu{padding:8px;gap:2px;min-width:240px;max-width:320px}
 .tab-menu-item{height:auto!important;flex:none!important;width:100%;padding:14px 18px!important;font-size:13px!important;letter-spacing:.13em!important;justify-content:flex-start!important;text-align:left}
 @media(max-width:780px){.tab-menu{left:auto;right:0;min-width:220px}}
+
+/* toolbar-tools-v85: search + refresh + grid/list joined as one
+   minimal group — shared borders, no uneven gaps between them */
+.toolbar-tools{display:flex;align-items:stretch;flex:0 1 auto}
+.toolbar-tools .search-box{flex:0 1 340px}
+.toolbar-tools .icon-btn.boxed{flex:none;margin-left:-1px}
+.toolbar-tools .icon-btn.boxed + .icon-btn.boxed{margin-left:-1px}
+@media(max-width:760px){
+  .toolbar-tools{flex:1 1 100%;order:5}
+  .toolbar-tools .search-box{flex:1 1 auto;order:0;height:44px}
+  .toolbar-tools .icon-btn.boxed{width:44px;height:44px}
+}

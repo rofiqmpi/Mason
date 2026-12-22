@@ -1223,6 +1223,34 @@ impl MasonApp {
                     Dropdown::Platform
                 };
             }
+            // Search + refresh + grid/list joined as one minimal group
+            // on the right — shared borders, no uneven gaps (website).
+            ui.spacing_mut().item_spacing.x = -1.0;
+            let search_w = 340.0_f32.min((ui.available_width() - 46.0 - 102.0).max(120.0));
+            let gap = (ui.available_width() - search_w - 102.0 - 30.0).max(16.0);
+            ui.add_space(gap);
+            let (srect, _) = ui.allocate_exact_size(Vec2::new(search_w, 52.0), Sense::hover());
+            ui.painter().rect(srect, Rounding::ZERO, p.surface, Stroke::new(1.0_f32, p.border));
+            // Outline magnifier, left inside the box.
+            {
+                let mc = srect.min + Vec2::new(22.0, 24.0);
+                let stroke = Stroke::new(1.8_f32, p.muted);
+                ui.painter().circle_stroke(mc, 6.5, stroke);
+                ui.painter().line_segment(
+                    [mc + Vec2::new(4.8, 4.8), mc + Vec2::new(9.5, 9.5)],
+                    stroke,
+                );
+            }
+            let edit_rect = Rect::from_min_max(
+                srect.min + Vec2::new(38.0, 6.0),
+                srect.max - Vec2::new(8.0, 6.0),
+            );
+            let edit = egui::TextEdit::singleline(&mut self.search)
+                .hint_text(s.search)
+                .frame(false)
+                .desired_width(edit_rect.width())
+                .margin(Vec2::new(4.0, 10.0));
+            ui.put(edit_rect, edit);
             // Refresh (real manifest re-check), outline icon.
             let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 52.0), Sense::click());
             let (bg, col) = if resp.hovered() { (p.dark_btn, Color32::WHITE) } else { (p.surface, p.text) };
@@ -1283,34 +1311,6 @@ impl MasonApp {
             if resp.clicked() {
                 self.list_view = !self.list_view;
             }
-            // Search on the same line, right side — filter bar left,
-            // search right, one minimal row (same as the website).
-            ui.spacing_mut().item_spacing.x = 16.0;
-            let search_w = 340.0_f32.min((ui.available_width() - 46.0).max(140.0));
-            let gap = (ui.available_width() - search_w - 30.0).max(16.0);
-            ui.add_space(gap);
-            let (srect, _) = ui.allocate_exact_size(Vec2::new(search_w, 52.0), Sense::hover());
-            ui.painter().rect(srect, Rounding::ZERO, p.surface, Stroke::new(1.0_f32, p.border));
-            // Outline magnifier, left inside the box.
-            {
-                let mc = srect.min + Vec2::new(22.0, 24.0);
-                let stroke = Stroke::new(1.8_f32, p.muted);
-                ui.painter().circle_stroke(mc, 6.5, stroke);
-                ui.painter().line_segment(
-                    [mc + Vec2::new(4.8, 4.8), mc + Vec2::new(9.5, 9.5)],
-                    stroke,
-                );
-            }
-            let edit_rect = Rect::from_min_max(
-                srect.min + Vec2::new(38.0, 6.0),
-                srect.max - Vec2::new(8.0, 6.0),
-            );
-            let edit = egui::TextEdit::singleline(&mut self.search)
-                .hint_text(s.search)
-                .frame(false)
-                .desired_width(edit_rect.width())
-                .margin(Vec2::new(4.0, 10.0));
-            ui.put(edit_rect, edit);
         });
         ui.add_space(18.0);
         let q = self.search.to_lowercase();
