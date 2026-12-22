@@ -64,17 +64,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-            # FilmMason web packaging hard-requires the Simplified Chinese face
-            # from craft-fonts (filmcraft-cjk-sc.otf); without CRAFT_FONTS_DIR
-            # its package.sh fails after a successful build (run 50992234250).
-            # Pinned to the same commit as the apps' flake.nix craft-fonts input.
-            - name: Check out craft-fonts (FilmMason CJK face)
-              if: matrix.id == 'filmmason'
-              uses: actions/checkout@v5
-              with:
-                repository: storytold/craft-fonts
-                ref: abb83316d96aa59c1cf64784289e378fe9fa5695
-                path: craft-fonts
+      # FilmMason web packaging hard-requires the Simplified Chinese face
+      # from craft-fonts (filmcraft-cjk-sc.otf); without CRAFT_FONTS_DIR
+      # its package.sh fails after a successful build (run 50992234250).
+      # Pinned to the same commit as the apps' flake.nix craft-fonts input.
+      - name: Check out craft-fonts (FilmMason CJK face)
+        if: matrix.id == 'filmmason'
+        uses: actions/checkout@v5
+        with:
+          repository: storytold/craft-fonts
+          ref: abb83316d96aa59c1cf64784289e378fe9fa5695
+          path: craft-fonts
 
       - name: Install Rust (stable, wasm target)
         uses: dtolnay/rust-toolchain@stable
