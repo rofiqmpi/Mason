@@ -29,8 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -42,7 +42,7 @@ jobs:
         working-directory: ${{ env.FRONTEND_DIR }}
         run: npx nx run artcraft:build
       - name: Upload web artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mason-studio-web
           path: apps/masonstudio/frontend/apps/artcraft/dist
@@ -67,14 +67,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
       - name: Install Linux system dependencies
         if: ${{ (inputs.target == 'all' || inputs.target == matrix.target) && matrix.target == 'linux' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
         with:
           node-version: 22
@@ -100,7 +100,7 @@ jobs:
         run: cargo tauri build
       - name: Upload desktop artifact
         if: ${{ inputs.target == 'all' || inputs.target == matrix.target }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mason-studio-${{ matrix.target }}
           path: |
@@ -115,8 +115,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -125,7 +125,7 @@ jobs:
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
           echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -152,7 +152,7 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: cargo tauri android build --debug --apk
       - name: Upload Android artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mason-studio-android
           path: |
