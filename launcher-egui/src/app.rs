@@ -346,7 +346,14 @@ pub struct MasonApp {
     notice: String,
     maximized: bool,
     textures: HashMap<String, egui::TextureHandle>,
-    studio_frozen: HashMap<usize, Vec2>,
+    // Hover-frozen orbital items: index -> (offset from centre,
+    // hover start time). Only the hovered item stops; on leave its
+    // angle offset absorbs the hover duration so it resumes from
+    // the same spot with no jump, while all others keep travelling.
+    studio_frozen: HashMap<usize, (Vec2, f32)>,
+    studio_offset: HashMap<usize, f32>,
+    orbit_frozen: HashMap<usize, (Vec2, f32)>,
+    orbit_offset: HashMap<usize, f32>,
     start: Instant,
     frames: u64,
     shot_path: Option<String>,
@@ -358,6 +365,22 @@ pub struct MasonApp {
 
 fn circ_badge(painter: &egui::Painter, c: Pos2) {
     painter.circle_filled(c, 21.0, Color32::from_black_alpha(105));
+}
+
+/// Thick, light, translucent border ring around the hovered orbital
+/// icon/tile — same look as the website's 12px hover ring. Only the
+/// hovered one stops and gets the ring; all others keep travelling.
+fn hover_ring(painter: &egui::Painter, rect: Rect, radius: f32, dark: bool) {
+    let col = if dark {
+        Color32::from_white_alpha(46)
+    } else {
+        Color32::from_black_alpha(36)
+    };
+    painter.rect_stroke(
+        rect.expand(6.0),
+        Rounding::same(radius + 6.0),
+        Stroke::new(12.0_f32, col),
+    );
 }
 
 impl MasonApp {
@@ -405,6 +428,9 @@ impl MasonApp {
             maximized: false,
             textures: HashMap::new(),
             studio_frozen: HashMap::new(),
+            studio_offset: HashMap::new(),
+            orbit_frozen: HashMap::new(),
+            orbit_offset: HashMap::new(),
             start: Instant::now(),
             frames: 0,
             shot_path: std::env::var("MASON_SHOT").ok(),
@@ -1535,12 +1561,25 @@ impl MasonApp {
             let band = (i % 4) as f32;
             let radius = if studio { 255.0 + band * 118.0 } else { 300.0 + band * 130.0 };
             let speed = 0.055 - band * 0.008;
-            let ang = t * speed + i as f32 * std::f32::consts::TAU / n as f32;
+            let offset = if studio {
+                self.studio_offset.get(&i).copied().unwrap_or(0.0)
+            } else {
+                self.orbit_offset.get(&i).copied().unwrap_or(0.0)
+            };
+            let ang = t * speed + i as f32 * std::f32::consts::TAU / n as f32 + offset;
             let pos = centre + Vec2::new(ang.cos() * radius * 1.25, ang.sin() * radius * 0.72);
-            if (pos.x - centre.x).abs() < keep.x && (pos.y - centre.y).abs() < keep.y {
+            let is_frozen = if studio {
+                self.studio_frozen.contains_key(&i)
+            } else {
+                self.orbit_frozen.contains_key(&i)
+            };
+            if !is_frozen
+                && (pos.x - centre.x).abs() < keep.x
+                && (pos.y - centre.y).abs() < keep.y
+            {
                 continue;
             }
-            if !rect.contains(pos) {
+            if !is_frozen && !rect.contains(pos) {
                 continue;
             }
             if studio {
@@ -1553,13 +1592,17 @@ impl MasonApp {
                 let force_hover = std::env::var("MASON_STUDIO_HOVER").is_ok() && tile_idx == 3
                     && (self.studio_frozen.is_empty() || self.studio_frozen.contains_key(&i));
                 let frozen = self.studio_frozen.get(&i).copied();
-                let draw_pos = frozen.map(|off| centre + off).unwrap_or(pos);
+                let draw_pos = frozen.map(|(off, _)| centre + off).unwrap_or(pos);
                 let tile = Rect::from_center_size(draw_pos, size);
                 let hovered = force_hover
                     || pointer.map(|pp| tile.contains(pp)).unwrap_or(false);
                 if hovered {
-                    self.studio_frozen.insert(i, draw_pos - centre);
-                } else if frozen.is_some() {
+                    self.studio_frozen
+                        .entry(i)
+                        .or_insert((draw_pos - centre, t));
+                } else if let Some((_, hover_start)) = frozen {
+                    self.studio_offset
+                        .insert(i, offset - (t - hover_start) * speed);
                     self.studio_frozen.remove(&i);
                 }
                 if let Some(tex) = self.studio_tile_tex(ctx, tile_idx) {
@@ -1585,6 +1628,9 @@ impl MasonApp {
                 }
                 painter.rect_stroke(tile, Rounding::same(14.0), Stroke::new(1.0_f32, p.border));
                 if hovered {
+                    hover_ring(&painter, tile, 14.0, self.dark);
+                }
+                if hovered {
                     let label = studio_tiles::TILE_LABELS[tile_idx];
                     let pill = Rect::from_center_size(
                         Pos2::new(draw_pos.x, tile.max.y + 16.0),
@@ -1607,8 +1653,40 @@ impl MasonApp {
                     ));
                 }
             } else if let Some(tex) = self.tex(ctx, &apps[i % apps.len()].id.clone()) {
-                let icon = Rect::from_center_size(pos, Vec2::splat(76.0));
+                // Hover stops ONLY this icon (frozen in place, thick
+                // light translucent ring + name); every other icon
+                // keeps travelling — none gets stuck for it.
+                let pointer = ctx.input(|inp| inp.pointer.hover_pos());
+                let frozen = self.orbit_frozen.get(&i).copied();
+                let draw_pos = frozen.map(|(off, _)| centre + off).unwrap_or(pos);
+                let icon = Rect::from_center_size(draw_pos, Vec2::splat(76.0));
+                let force_hover = std::env::var("MASON_ORBIT_HOVER").is_ok()
+                    && (frozen.is_some()
+                        || (self.orbit_frozen.is_empty()
+                            && pos.x > centre.x
+                            && pos.y > centre.y));
+                let hovered = force_hover
+                    || pointer.map(|pp| icon.contains(pp)).unwrap_or(false);
+                if hovered {
+                    self.orbit_frozen
+                        .entry(i)
+                        .or_insert((draw_pos - centre, t));
+                } else if let Some((_, hover_start)) = frozen {
+                    self.orbit_offset
+                        .insert(i, offset - (t - hover_start) * speed);
+                    self.orbit_frozen.remove(&i);
+                }
                 painter.image(tex, icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+                if hovered {
+                    hover_ring(&painter, icon, 14.0, self.dark);
+                    let label = apps[i % apps.len()].name.clone();
+                    let pill = Rect::from_center_size(
+                        Pos2::new(draw_pos.x, icon.max.y + 22.0),
+                        Vec2::new(24.0 + label.len() as f32 * 7.0, 24.0),
+                    );
+                    painter.rect(pill, Rounding::same(12.0), Color32::from_rgb(0x11, 0x11, 0x11), Stroke::NONE);
+                    painter.text(pill.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), Color32::WHITE);
+                }
             }
         }
         // Centre block pixel-matched to the website hero: title is the

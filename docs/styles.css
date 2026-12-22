@@ -986,3 +986,10 @@ img,svg,canvas{max-width:100%}
   .toolbar-tools .search-box{flex:1 1 auto;order:0;height:44px}
   .toolbar-tools .icon-btn.boxed{width:44px;height:44px}
 }
+
+/* orbital-hover-v88: hovering an orbital icon/tile stops only that
+   one (orbital.js); it gets a fairly thick, light, translucent
+   border ring around it. contain:none so the ring and name tag
+   are never clipped by the mobile paint containment. */
+.orbit-icon.is-hovered{contain:none;box-shadow:0 0 0 12px rgba(17,17,17,.14)}
+html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,241,246,.18)}

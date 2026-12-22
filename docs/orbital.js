@@ -8,10 +8,10 @@
    arm — a repeating cycle; the arm switch happens while hidden, so
    the radius reset is never seen. Lines stay thin — a thicker,
    darker stretch flows along each arm. Icons near the cursor tilt
-   and repel away; hovering one stops it in place, fully visible,
-   showing its name — and the whole icon train stops with it: icons
-   on the same orbit cannot catch up, icons on neighbouring lines
-   also stay stuck, none can pass by. */
+   and repel away; hovering one stops ONLY that one in place,
+   fully visible, showing its name, with a thick light
+   translucent border ring around it — every other icon keeps
+   travelling, none gets stuck because of the hovered one. */
 (function () {
   "use strict";
   var hero = document.getElementById("orbital-hero");
@@ -373,14 +373,11 @@
     var gap = lineGap(), k = spiralK();
     var rot = time * 0.000012;
     var R = orbitRadius();
-    var hov = null;
-    icons.forEach(function (i) { if (i.hovered) hov = i; });
     icons.forEach(function (item) {
-      /* Hover blocks only the hovered icon and the ones near it
-         (same orbit / neighbouring lines within ~280px); every
-         other icon keeps travelling. */
-      var blocked = item.hovered || (hov && item.pos && hov.pos &&
-        Math.hypot(item.pos.x - hov.pos.x, item.pos.y - hov.pos.y) < 280);
+      /* Hover stops ONLY the hovered icon itself; every other
+         icon — same orbit, neighbouring lines, near or far —
+         keeps travelling and never gets stuck for it. */
+      var blocked = item.hovered;
       if (!blocked && dt > 0) {
         /* Clockwise along the orbit — the same direction the thick
            stretches travel: angle increases, so at the top icons
@@ -398,13 +395,21 @@
          starts its cycle near R - gap/2 and drifts outward along
          that exact arm as it travels; m is re-picked only while
          hidden (cycle wrap), so the radius reset is never seen. */
+      /* While hovered, freeze the spiral rotation too, so the
+         icon truly stops instead of drifting slowly inward. */
+      if (item.hovered) {
+        if (item.hoverRot === undefined || item.hoverRot === null) item.hoverRot = rot;
+      } else {
+        item.hoverRot = null;
+      }
+      var effRot = item.hovered ? item.hoverRot : rot;
       var targetR = R * BANDS[item.band] - gap * 0.45 + k * p; /* drifts outward along the arm as it travels clockwise */
       var r = item.armM === null ? null
-        : k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+        : k * (item.angle - effRot - ARM_BASE + item.armM * Math.PI / 3);
       if (r === null || Math.abs(r - targetR) > gap * 0.8) {
         item.armM = Math.round(
-          (targetR / k - item.angle + rot + ARM_BASE) / (Math.PI / 3));
-        r = k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+          (targetR / k - item.angle + effRot + ARM_BASE) / (Math.PI / 3));
+        r = k * (item.angle - effRot - ARM_BASE + item.armM * Math.PI / 3);
       }
       var pos = { x: cx + Math.cos(item.angle) * r,
                   y: cy + Math.sin(item.angle) * r };
@@ -504,8 +509,8 @@
       var dt = Math.min(Math.max((now || 0) - lastNow, 0), 50);
       lastNow = now || 0;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
-      /* Hover blocks only nearby icons (see updateIcons); the
-         rings and all other icons keep moving. */
+      /* Hover stops only the hovered icon (see updateIcons);
+         the rings and all other icons keep moving. */
       if (!reduced) animTime += dt;
       if (time - keepOutAt > (vw <= 640 ? 5000 : 2000)) { keepOutAt = time; measureKeepOut(); }
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);
