@@ -683,7 +683,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     $("status-line").hidden = showHero;
     if (showHero) $("empty-line").hidden = true;
     if (showHero) {
-      const studioMode = section === "studio";
+      const studioMode = section === "studio"; if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
       const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
       if (_sl) { _sl.hidden = !studioMode; if (studioMode && window.MASON_LOGOS) _sl.src = window.MASON_LOGOS.masonstudio || _sl.src; }
       if (_om) _om.style.display = studioMode ? "none" : "";

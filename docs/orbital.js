@@ -67,7 +67,7 @@
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
     var item = {
-      el: el, label: a[1],
+      el: el, label: a[1], appId: a[0], idx: idx,
       band: idx % BANDS.length,
       angle: -Math.PI / 2 + (idx / arr.length) * Math.PI * 2 +
         (idx % BANDS.length) * 0.55,
@@ -86,6 +86,31 @@
     });
     return item;
   });
+
+
+  /* Studio mode: media tiles (image/video stills) ride the orbit
+     instead of app icons; Home mode keeps the app icons. */
+  var orbitalMode = "home";
+  window.MASON_ORBITAL_MODE = function (mode) {
+    if (mode === orbitalMode) return;
+    orbitalMode = mode; if (typeof measureKeepOut === "function") measureKeepOut();
+    var tiles = window.MASON_STUDIO_TILES || [];
+    icons.forEach(function (item) {
+      var img = item.el.querySelector("img");
+      var tag = item.el.querySelector(".orbit-tag");
+      if (mode === "studio" && tiles.length) {
+        var t = tiles[item.idx % tiles.length];
+        img.src = t.src; tag.textContent = t.label;
+        item.el.classList.add("is-tile");
+        item.el.classList.toggle("is-video", !!t.video);
+        item.el.setAttribute("aria-label", "Mason Studio " + t.label.toLowerCase());
+      } else {
+        img.src = logos[item.appId]; tag.textContent = item.label;
+        item.el.classList.remove("is-tile", "is-video");
+        item.el.setAttribute("aria-label", item.label);
+      }
+    });
+  };
 
   var vw = 0, vh = 0, dpr = 1;
   function resize() {
@@ -130,7 +155,7 @@
       x2 = Math.max(x2, r.right - hr.left); y2 = Math.max(y2, r.bottom - hr.top);
     }
     if (!found) { keepOut = null; return; }
-    var half = vw <= 640 ? 31 : 38; /* icon half-size: edge stays out */
+    var half = orbitalMode === "studio" ? (vw <= 640 ? 46 : 56) : (vw <= 640 ? 31 : 38); /* icon half-size: edge stays out */
     keepOut = {
       cx: (x1 + x2) / 2, cy: (y1 + y2) / 2,
       rx: (x2 - x1) / 2 + half + 18,
@@ -324,7 +349,7 @@
   }
 
   function updateIcons(cx, cy, time, dt) {
-    var half = vw <= 640 ? 31 : 38;
+    var half = orbitalMode === "studio" ? (vw <= 640 ? 46 : 56) : (vw <= 640 ? 31 : 38);
     var gap = lineGap(), k = spiralK();
     var rot = -time * 0.000012;
     var R = orbitRadius();

@@ -742,3 +742,9 @@ body{padding-bottom:calc(42px + var(--sab))}
 .lineup-split .landing-app:nth-child(n+15){transform:translateX(calc(50% + 2px))!important}
 @media(max-width:900px){.lineup-split .landing-apps{gap:14px 2px}.lineup-split .landing-app:nth-child(n+15){transform:translateX(calc(50% + 1px))!important}}
 @media(max-width:560px){.lineup-split .landing-apps{gap:12px 2px}.lineup-split .landing-app img{width:min(40px,92%)}.lineup-split .landing-app b{font-size:clamp(5.5px,1.65vw,9px)}}
+
+/* studio media tiles on the orbit (image/video stills, play badge) */
+.orbit-icon.is-tile{width:108px;height:81px;border-radius:14px;overflow:hidden;background:#111}
+.orbit-icon.is-tile img{border-radius:14px;object-fit:cover}
+.orbit-icon.is-tile.is-video::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-38%,-50%);border-left:16px solid rgba(255,255,255,.95);border-top:10px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+@media(max-width:640px){.orbit-icon.is-tile{width:86px;height:65px}}
