@@ -532,3 +532,10 @@ body{padding-bottom:calc(42px + var(--sab))}
   body{padding-bottom:calc(126px + var(--sab))}
   .toast{bottom:calc(140px + var(--sab));max-width:calc(100vw - 28px - var(--sal) - var(--sar))}
 }
+
+/* icons-final-v43: final icons uncropped, no white corners */
+.app-icon{border-radius:18%;object-fit:contain;background:transparent}
+.landing-app img{border-radius:18%;object-fit:contain;background:transparent;flex:none}
+.orbit-icon{border:0;border-radius:18%;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 30px rgba(17,17,17,.18))}
+.orbit-icon img{border-radius:18%;object-fit:contain;background:transparent}
+.orbit-icon.is-hovered{box-shadow:none;filter:drop-shadow(0 24px 48px rgba(17,17,17,.28))}
