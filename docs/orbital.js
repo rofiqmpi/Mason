@@ -134,13 +134,13 @@
      all the time, and each arm carries SEVERAL thick stretches
      at once. On one arm a new stretch only starts after the
      previous one has travelled some distance along the line
-     (random gap, ~1.0-1.6s of travel), so a train of thick
+     (random gap, ~2.0-3.2s of slow travel), so a train of thick
      stretches flows along every line. Arms run on independent
      random phases — one starts earlier, another later, never
      all together. */
   var pulses = null; /* [{arm, start}] — several per arm */
   var nextSpawnArm = null; /* per-arm next spawn time */
-  function spawnGap() { return 1000 + Math.random() * 600; }
+  function spawnGap() { return 2000 + Math.random() * 1200; }
   function updatePulses(time, period) {
     if (!pulses) {
       /* First frame: every arm already has a train mid-flight,
@@ -150,7 +150,7 @@
       pulses = [];
       nextSpawnArm = [];
       for (var a = 0; a < ARMS; a++) {
-        var age = Math.random() * 1200; /* this arm's random phase */
+        var age = Math.random() * 2400; /* this arm's random phase */
         var youngest = age;
         while (age < period) {
           pulses.push({ arm: a, start: time - age });
@@ -195,7 +195,7 @@
        96px/inch), not a huge sweep: rise 80 + plateau 60 + fall 80. */
     var RISE = 80, PLATEAU = 60, FALL = 80;
     var SEG_LEN = RISE + PLATEAU + FALL;
-    var PERIOD = 7000; /* ms for one effect, centre to outer end */
+    var PERIOD = 14000; /* ms, slow: one effect centre to outer end */
     updatePulses(time, PERIOD);
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
