@@ -11,6 +11,10 @@ Adds:
   window.MasonAndroidInstaller.installApk(path) opens the Android
   system installer for a downloaded APK (or the unknown-apps
   permission screen first, returning "permission").
+- Solid status/navigation bar colours: light #f3f2ee, dark deep navy
+  #101a2e. themes.xml (values + values-night) sets the colour before
+  the WebView loads; window.MasonStatusBar.setStatusBar(dark) from the
+  launcher UI repaints both bars whenever the in-app theme changes.
 """
 import re
 from pathlib import Path
@@ -40,6 +44,41 @@ class MasonInstallerBridge(private val activity: android.app.Activity) {
         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         activity.startActivity(intent)
         return "installing"
+    }
+}
+'''
+
+STATUS_BAR_KT = '''
+class MasonStatusBarBridge(private val activity: android.app.Activity) {
+    @android.webkit.JavascriptInterface
+    fun setStatusBar(dark: Boolean) {
+        activity.runOnUiThread {
+            val window = activity.window
+            val color = android.graphics.Color.parseColor(
+                if (dark) "#101a2e" else "#f3f2ee")
+            window.clearFlags(
+                android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+            window.clearFlags(
+                android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+            window.addFlags(
+                android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            window.statusBarColor = color
+            window.navigationBarColor = color
+            var flags = window.decorView.systemUiVisibility
+            flags = if (dark) {
+                flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+            } else {
+                flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                flags = if (dark) {
+                    flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+                } else {
+                    flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                }
+            }
+            window.decorView.systemUiVisibility = flags
+        }
     }
 }
 '''
@@ -93,7 +132,7 @@ def patch_main_activity() -> None:
         return
     for path in candidates:
         s = path.read_text()
-        if "MasonInstallerBridge" in s:
+        if "MasonInstallerBridge" in s and "MasonStatusBarBridge" in s:
             continue
         if "onWebViewCreate" not in s:
             # Insert the override just before the final closing brace
@@ -103,13 +142,58 @@ def patch_main_activity() -> None:
                 "        super.onWebViewCreate(webView)\n"
                 "        webView.addJavascriptInterface(\n"
                 "            MasonInstallerBridge(this), \"MasonAndroidInstaller\")\n"
+                "        webView.addJavascriptInterface(\n"
+                "            MasonStatusBarBridge(this), \"MasonStatusBar\")\n"
                 "    }\n"
             )
             idx = s.rstrip().rfind("}")
             s = s.rstrip()[:idx] + override + "}\n"
-        s = s.rstrip() + "\n" + BRIDGE_KT
+        elif "MasonStatusBar" not in s:
+            s = s.replace(
+                'MasonInstallerBridge(this), "MasonAndroidInstaller")',
+                'MasonInstallerBridge(this), "MasonAndroidInstaller")\n'
+                "        webView.addJavascriptInterface(\n"
+                '            MasonStatusBarBridge(this), "MasonStatusBar")',
+                1,
+            )
+        if "class MasonInstallerBridge" not in s:
+            s = s.rstrip() + "\n" + BRIDGE_KT
+        if "class MasonStatusBarBridge" not in s:
+            s = s.rstrip() + "\n" + STATUS_BAR_KT
         path.write_text(s)
-        print("installer bridge added:", path)
+        print("installer + status bar bridges added:", path)
+
+
+def patch_themes() -> None:
+    """Solid status/navigation bar colour before the WebView loads."""
+    res = GEN / "app" / "src" / "main" / "res"
+    for folder, color, light_bars in (
+        ("values", "#f3f2ee", "true"),
+        ("values-night", "#101a2e", "false"),
+    ):
+        for name in ("themes.xml", "styles.xml"):
+            path = res / folder / name
+            if not path.is_file():
+                continue
+            s = path.read_text()
+            items = (
+                f'        <item name="android:statusBarColor">{color}</item>\n'
+                f'        <item name="android:navigationBarColor">{color}</item>\n'
+                f'        <item name="android:windowLightStatusBar">{light_bars}</item>\n'
+                f'        <item name="android:windowLightNavigationBar">{light_bars}</item>\n'
+            )
+            # Drop any earlier values for these items, then insert ours
+            # just before the first closing </style>.
+            s = re.sub(
+                r'\s*<item name="android:(?:statusBarColor|navigationBarColor|'
+                r'windowLightStatusBar|windowLightNavigationBar)">[^<]*</item>',
+                "",
+                s,
+            )
+            if "</style>" in s:
+                s = s.replace("</style>", items + "    </style>", 1)
+                path.write_text(s)
+                print("status bar colour patched:", path)
 
 
 def main() -> None:
@@ -117,6 +201,7 @@ def main() -> None:
         print("gen/android not generated yet; run after cargo tauri android init")
         return
     patch_manifest()
+    patch_themes()
     patch_main_activity()
 
 

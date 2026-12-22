@@ -251,6 +251,12 @@ function applyTheme() {
   const dark = theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  // Android status/navigation bars: solid colour matching the theme
+  // (light #f3f2ee, dark deep navy), set natively via the bridge that
+  // tools/android_installer.py injects into the CI-generated project.
+  try { window.MasonStatusBar?.setStatusBar(dark); } catch (e) { /* desktop/web */ }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#101a2e" : "#f3f2ee");
   const btn = $("theme-toggle");
   if (btn) {
     btn.setAttribute("aria-pressed", String(dark));
