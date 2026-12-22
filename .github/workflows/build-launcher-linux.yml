@@ -1,0 +1,56 @@
+name: Build launcher (Linux)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag to upload to (e.g. v0.1.0); empty = build only"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Tauri 2 Linux AppImage, deb and rpm
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Tauri CLI
+        uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
+
+      - name: Build AppImage, deb and rpm
+        working-directory: launcher
+        run: cargo tauri build --bundles appimage,deb,rpm
+
+      - name: List packages
+        run: |
+          find launcher/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print -exec ls -lh {} \; -exec sha256sum {} \;
+          for ext in AppImage deb rpm; do test -n "$(find launcher/src-tauri/target/release/bundle -name "*.$ext" -type f -print -quit)"; done
+
+      - name: Upload packages to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          mapfile -t files < <(find launcher/src-tauri/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \))
+          test "${#files[@]}" -ge 3
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
