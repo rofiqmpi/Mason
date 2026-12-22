@@ -92,6 +92,7 @@ if (window.MASON_LOGOS) {
   const bl = document.getElementById("brand-logo");
   if (bl) bl.src = window.MASON_LOGOS.mason;
   ["brand-m","orbital-m"].forEach(id=>{const m=document.getElementById(id); if(m) m.src=window.MASON_LOGOS["mason-m"]||window.MASON_LOGOS["mason-transparent"]||"";});
+  const sl=document.getElementById("studio-logo"); if(sl) sl.src=window.MASON_LOGOS.masonstudio||"";
   const fav = document.querySelector('link[rel="icon"]');
   if (fav && window.MASON_LOGOS.mason) fav.href = window.MASON_LOGOS.mason;
 }
