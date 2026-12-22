@@ -5,6 +5,7 @@
 const STRINGS = {
   bn: {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
+    heroTagline: "শক্তিশালী Mason টুল, একটাই জায়গায়।", heroSub: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন — Windows, macOS, Linux, Android আর iOS-এর জন্য।", exploreApps: "অ্যাপগুলো দেখুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
     tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
@@ -45,6 +46,7 @@ const STRINGS = {
   },
   en: {
     tagline: "Install, update and uninstall every Mason app from one place",
+    heroTagline: "Capable Mason tools, one launcher.", heroSub: "Install, update and uninstall every Mason app from one place — for Windows, macOS, Linux, Android and iOS.", exploreApps: "Explore Mason Apps",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
     tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
@@ -519,6 +521,45 @@ function render() {
   const platformBtn = $("platform-btn");
   if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
 
+  /* Launcher screen: orbital hero with one centred Download Launcher
+     for the visitor's OS, instead of many launcher cards. */
+  const heroEl = $("orbital-hero");
+  const showHero = section === "launcher" && !$("search").value.trim();
+  if (heroEl) {
+    heroEl.hidden = !showHero;
+    document.querySelector(".toolbar").hidden = showHero;
+    $("cards").hidden = showHero;
+    $("status-line").hidden = showHero;
+    if (showHero) $("empty-line").hidden = true;
+    if (showHero) {
+      $("hero-tagline").textContent = s.heroTagline || "";
+      $("hero-sub").textContent = s.heroSub || "";
+      $("hero-explore").textContent = s.exploreApps || "Explore Mason Apps";
+      const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
+      const provided = (state && state.launcherDownloads) || {};
+      const files = {
+        windows: ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
+        macos: ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos-universal.dmg`],
+        linux: ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux-x86_64.AppImage`],
+        android: ["Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
+        ios: ["iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
+      };
+      const own = files[ownPlatform()] || files.windows;
+      const dl = $("hero-download");
+      dl.href = own[1];
+      dl.textContent = `${s.downloadLauncher} · ${own[0]}`;
+      const nav = $("hero-platforms");
+      nav.innerHTML = "";
+      for (const [key, [label, url]] of Object.entries(files)) {
+        if (key === ownPlatform()) continue;
+        const a = document.createElement("a");
+        a.href = url; a.rel = "noopener"; a.textContent = label;
+        nav.append(a);
+      }
+      if (window.MasonOrbital) window.MasonOrbital.start();
+    } else if (window.MasonOrbital) window.MasonOrbital.stop();
+  }
+
   if (!state) return;
   const updateBanner = $("launcher-update-banner");
   updateBanner.hidden = !state.launcherUpdateVersion;
@@ -706,6 +747,7 @@ $("platform-btn").addEventListener("click", (e) => {
   $("platform-btn").setAttribute("aria-expanded", String(!menu.hidden));
 });
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
+$("hero-explore").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
 document.addEventListener("click", () => {
