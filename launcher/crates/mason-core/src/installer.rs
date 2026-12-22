@@ -63,6 +63,11 @@ fn agent() -> ureq::Agent {
 pub fn fetch_manifest_text(url: &str) -> Result<String, String> {
     let response = agent()
         .get(url)
+        // The manifest asset is replaced in place under a fixed URL; ask
+        // every cache between us and GitHub for the current copy so an
+        // update notice is not delayed by a stale cached manifest.
+        .set("Cache-Control", "no-cache")
+        .set("Pragma", "no-cache")
         .call()
         .map_err(|e| format!("manifest download করা যায়নি (network error): {e}"))?;
     response
