@@ -1,11 +1,14 @@
-/* Mason orbital hero: two large flat concentric rings (hairline pale
-   gray, tick marks and dots) on a warm off-white field, Mason app
-   icons travelling counter-clockwise along the rings (at the top they
-   move right-to-left) in a spaced train — small, faint and blurred at
-   the far edge, large and sharp as they pass the centre/front.
-   Ring lines stay thin — some stretches a little thicker, some paler,
-   some darker. Icons near the cursor tilt and repel away; hovering one
-   pauses it in place and shows its name. */
+/* Mason orbital hero: six spiral arms (hairline pale gray, no tick marks,
+   no dots) on a warm off-white field. Mason app icons travel
+   counter-clockwise exactly along a spiral arm — at the top they move
+   right-to-left, on the right side they move up. Each icon pops in
+   big ("ফুশ" scale overshoot), rides the arm for a set distance,
+   slowly fades transparent and hides, then pops in again on the next
+   arm — a repeating cycle; the arm switch happens while hidden, so
+   the radius reset is never seen. Lines stay thin — a thicker,
+   darker stretch flows along each arm. Icons near the cursor tilt
+   and repel away; hovering one pauses it in place, fully visible,
+   and shows its name. */
 (function () {
   "use strict";
   var hero = document.getElementById("orbital-hero");
@@ -25,18 +28,29 @@
     ["cadmason", "CadMason"], ["gridmason", "GridMason"],
     ["masonanything", "MasonAnything"], ["penfight", "PenFight"],
   ];
-  /* Flat concentric circles (not 3D ellipses), centred behind the
-     hero text like the reference screenshot. Radius is a fraction of
-     the larger hero dimension so rings stay perfectly circular. */
-  /* Measured from the reference screenshot (1920px wide): only TWO
-     large rings, ~195px apart, 1px pale lines. */
-  var RING_GAP = 195;
-  function ringRadii() {
-    if (vw <= 640) { var m = Math.max(300, vw * 0.78); return [m, m + 140]; }
-    var inner = Math.max(300, Math.min(vw * 0.42, vh * 0.62));
-    return [inner, inner + RING_GAP];
+  /* Six spiral arms, one end of each meeting at the centre point,
+     centred behind the hero text like the reference screenshot.
+     Neighbouring lines sit ~80px apart at a 1280px-wide viewport
+     (pixel-measured on the reference screenshot: line crossings at
+     x=18, 96, 174, 252, 329 on one row). Each arm is an Archimedean
+     spiral r = k*theta whose radial pitch per full turn is
+     ARMS*gap, so the six interleaved arms cross any direction every
+     ~80px, like the near-concentric arcs in the screenshot. */
+  var ARMS = 6;
+  var ARM_BASE = 0.35; /* arm a starts at angle a*PI/3 + rot + ARM_BASE */
+  function lineGap() { return Math.min(110, Math.max(52, vw / 16)); }
+  function spiralK() { return (ARMS * lineGap()) / (Math.PI * 2); }
+  /* Icons ride one arm near this radius, drifting inward along it. */
+  function orbitRadius() {
+    if (vw <= 640) return Math.max(320, vw * 0.88);
+    return Math.min(vw * 0.40, vh * 0.62);
   }
-  var RINGS = [{ speed: 0.00038 }, { speed: 0.00038 }];
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Icon cycle, in radians of travel along the arm (~470px visible
+     at desktop radius): pop in big, ride, slowly fade out, hide,
+     pop in again on the next arm. */
+  var CYCLE = 1.42, POP_END = 0.14, FADE_START = 0.72, HIDE_AT = 1.10;
+  var ORBIT_SPEED = 0.00038; /* rad/ms, counter-clockwise */
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
     var el = document.createElement("button");
@@ -47,12 +61,12 @@
     el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
-    var ring = 1; /* icons ride the outer ring */
-    var perRing = arr.length;
-    var slot = idx;
     var item = {
-      el: el, label: a[1], ring: ring,
-      angle: -Math.PI/2 + (slot / perRing) * Math.PI * 2,
+      el: el, label: a[1],
+      angle: -Math.PI / 2 + (idx / arr.length) * Math.PI * 2,
+      /* stagger the pop/fade cycle per icon (golden-ratio offset) */
+      cycle: reduced ? 0.4 : ((idx * 0.618) % 1) * CYCLE,
+      armM: null, /* which spiral arm this icon is riding */
       hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
     el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); });
@@ -93,104 +107,137 @@
   hero.addEventListener("touchend", function () { pointer.active = false; });
 
   function dark() { return document.documentElement.dataset.theme === "dark"; }
-  function ringPoint(ring, angle, cx, cy) {
-    var radius = ring.r * Math.max(vw, vh);
-    return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
-  }
-  /* Soft falloff: 1 at the cursor, fading out over ~260px. */
-  function cursorGlow(x, y) {
-    if (pointer.strength <= 0.01) return 0;
-    var dx = x - pointer.x, dy = y - pointer.y;
-    var d2 = dx * dx + dy * dy, radius = 260;
-    return pointer.strength * Math.exp(-d2 / (radius * radius * 0.5));
+
+  /* Arc length of the spiral from the centre to angle theta. */
+  function spiralArc(k, theta) {
+    return 0.5 * k * (theta * Math.sqrt(theta * theta + 1) +
+      Math.log(theta + Math.sqrt(theta * theta + 1)));
   }
 
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "105,102,96";
-    /* Measured from the reference screenshot: SIX spiral arms, one
-       end of each meeting at the centre point. The arms wind far
-       enough that neighbouring lines sit ~80px apart at a 1280px-wide
-       viewport (pixel-measured on the reference screenshot:
-       line crossings at x=18, 96, 174, 252, 329 on one row), NOT
-       hundreds of px apart: each arm is an Archimedean spiral
-       r = k*theta whose radial pitch per full turn is ARMS*gap,
-       so the six interleaved arms cross any direction every
-       ~80px, like the near-concentric arcs in the screenshot. Thin pale lines; along each arm a
-       thicker, darker stretch (comet) flows slowly outward — that
-       flowing stretch is what makes the spiral look like it is
-       rotating. */
-    var ARMS = 6;
-    var LINE_GAP = Math.min(110, Math.max(52, vw / 16)); /* 80px at 1280 wide */
-    var k = (ARMS * LINE_GAP) / (Math.PI * 2); /* px of radius per radian */
-    var maxR = Math.hypot(vw, vh) / 2 + LINE_GAP;
-    var thetaMax = maxR / k; /* ~1 full turn per arm on desktop */
+    var gap = lineGap();
+    var k = spiralK(); /* px of radius per radian */
+    var maxR = Math.hypot(vw, vh) / 2 + gap;
+    var thetaMax = maxR / k;
     var rot = -time * 0.000012; /* very slow counter-clockwise drift */
-    var SEG = Math.max(160, Math.ceil(thetaMax / 0.018));
+    var SEG = Math.max(220, Math.ceil(thetaMax / 0.014));
+    /* Thick segment: on EACH arm the line goes thin -> gradually
+       thick + dark -> stays thick for a stretch -> gradually thin
+       + light again. That whole effect travels from the very start
+       of the orbit (centre point) to its outer end, then repeats
+       from the centre. Arms are staggered so the flow is always
+       visible somewhere. No tick marks, no dots. */
+    var segScale = gap / 80;
+    var RISE = 260 * segScale, PLATEAU = 180 * segScale, FALL = 260 * segScale;
+    var SEG_LEN = RISE + PLATEAU + FALL;
+    var PERIOD = 14000; /* ms for one arm, start to end, then repeat */
+    var arcMax = spiralArc(k, thetaMax);
     for (var a = 0; a < ARMS; a++) {
-      var base = (a / ARMS) * Math.PI * 2 + rot + 0.35;
+      var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
       var prev = { x: cx, y: cy };
-      var arcLen = 0, nextTick = 90;
-      /* comet centre travels outward along the arm, offset per arm */
-      var cometR = (((time * 0.000028) + a / ARMS) % 1) * maxR;
+      var frac = ((time / PERIOD) + a / ARMS) % 1;
+      var frontS = frac * (arcMax + SEG_LEN); /* leading edge */
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
         var r = k * theta;
         var ang = base + theta;
         var pt = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-        arcLen += Math.hypot(pt.x - prev.x, pt.y - prev.y);
-        var dPx = Math.abs(r - cometR);
-        var comet = Math.exp(-(dPx * dPx) / (2 * 95 * 95)); /* ~200px fade */
-        var alpha = 0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.38;
+        var behind = frontS - spiralArc(k, theta);
+        var comet = 0;
+        if (behind > 0 && behind < SEG_LEN) {
+          if (behind < RISE) { /* চিকন -> ধীরে মোটা+গাঢ় */
+            var u = behind / RISE; comet = u * u * (3 - 2 * u);
+          } else if (behind < RISE + PLATEAU) {
+            comet = 1; /* কিছু পথ মোটা+গাঢ় */
+          } else { /* আবার সরু+হালকা */
+            var v = 1 - (behind - RISE - PLATEAU) / FALL;
+            comet = v * v * (3 - 2 * v);
+          }
+        }
+        var alpha = 0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.5;
         ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
-        ctx.lineWidth = 1 + comet * 2.4; /* 1px line, ~3.4px comet head */
+        ctx.lineWidth = 1 + comet * 3.2; /* 1px thin, ~4.2px thick */
         ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
-        /* tick mark every ~60px of arm, perpendicular to the arm */
-        if (arcLen >= nextTick && r > LINE_GAP * 0.55) {
-          nextTick = arcLen + 60;
-          var dx = pt.x - prev.x, dy = pt.y - prev.y;
-          var dl = Math.hypot(dx, dy) || 1;
-          var nx = -dy / dl, ny = dx / dl;
-          ctx.strokeStyle = "rgba(" + ink + ",0.18)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(pt.x - nx * 5, pt.y - ny * 5);
-          ctx.lineTo(pt.x + nx * 5, pt.y + ny * 5);
-          ctx.stroke();
-        }
         prev = pt;
       }
     }
   }
 
-  function updateIcons(cx, cy) {
+  function easeOutBack(t) {
+    var s = 2.4, u = t - 1;
+    return 1 + (s + 1) * u * u * u + s * u * u;
+  }
+
+  function updateIcons(cx, cy, time, dt) {
     var half = vw <= 640 ? 36 : 44;
+    var gap = lineGap(), k = spiralK();
+    var rot = -time * 0.000012;
+    var R = orbitRadius();
     icons.forEach(function (item) {
-      var ring = RINGS[item.ring];
-      /* Counter-clockwise: angle decreases, so at the top of the ring
-         icons travel right-to-left. Hover pauses that icon. */
-      if (!item.hovered) item.angle -= ring.speed * 16.7;
-      var iconR = ringRadii()[1]; var p = {x: cx + Math.cos(item.angle) * iconR, y: cy + Math.sin(item.angle) * iconR};
-      /* Journey: icons enter small, faint and blurred from the
-         right / top-right edge, grow large and sharp at top-centre,
-         then shrink, fade and blur out through the left edge —
-         smooth fade/scale, never a sudden pop. The return along the
-         bottom stays barely visible. */
+      if (!item.hovered && dt > 0) {
+        /* Counter-clockwise along the orbit: angle decreases, so at
+           the top icons travel right-to-left, on the right side up. */
+        var dAng = ORBIT_SPEED * dt;
+        item.angle -= dAng;
+        item.cycle += dAng;
+        if (item.cycle >= CYCLE) { item.cycle -= CYCLE; item.armM = null; }
+      }
+      var p = item.cycle;
+      /* Snap onto a spiral arm: arm lines satisfy
+         r = k*(angle - rot - ARM_BASE + m*PI/3). Pick m so the icon
+         starts its cycle near R + gap/2 and drifts inward along
+         that exact arm as it travels; m is re-picked only while
+         hidden (cycle wrap), so the radius reset is never seen. */
+      var targetR = R + gap * 0.45 - k * p;
+      var r = item.armM === null ? null
+        : k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+      if (r === null || Math.abs(r - targetR) > gap * 0.8) {
+        item.armM = Math.round(
+          (targetR / k - item.angle + rot + ARM_BASE) / (Math.PI / 3));
+        r = k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+      }
+      var pos = { x: cx + Math.cos(item.angle) * r,
+                  y: cy + Math.sin(item.angle) * r };
+      /* Cycle effect: pop in big, ride a set distance, slowly fade
+         transparent, hide, pop in again. */
+      var scale, opacity, blur = 0;
+      if (p < POP_END) {
+        var t = p / POP_END;
+        scale = 0.45 + 0.55 * easeOutBack(t); /* ফুশ: overshoot > 1 */
+        opacity = Math.min(1, t * 1.7);
+      } else if (p < FADE_START) {
+        scale = 1; opacity = 1;
+      } else if (p < HIDE_AT) {
+        var f = (p - FADE_START) / (HIDE_AT - FADE_START);
+        opacity = 1 - f * f * (3 - 2 * f); /* slow transparent */
+        scale = 1 - f * 0.1;
+        blur = f * 2;
+      } else {
+        scale = 0.45; opacity = 0; /* hidden, arm switch happens here */
+      }
       var sinA = Math.sin(item.angle);
       var bottomness = Math.max(0, (sinA - 0.25) / 0.75);
-      var presence = 1 - bottomness;
-      var scale = (1 - bottomness * 0.22) * (item.hovered ? 1.08 : 1);
-      var opacity = 1 - bottomness * 0.55;
-      var blur = bottomness * 2.5;
-      item.el.style.opacity = opacity.toFixed(2);
+      opacity *= 1 - bottomness * 0.35;
+      scale *= 1 - bottomness * 0.12;
+      blur += bottomness * 1.5;
+      if (item.hovered) { opacity = 1; scale = 1.08; blur = 0; }
+      var hidden = opacity <= 0.02;
+      item.el.style.opacity = opacity.toFixed(3);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
-      item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));
+      item.el.style.visibility = hidden ? "hidden" : "visible";
+      item.el.style.pointerEvents = hidden ? "none" : "auto";
+      item.el.tabIndex = hidden ? -1 : 0;
+      item.el.setAttribute("aria-hidden", hidden ? "true" : "false");
+      item.el.style.zIndex = String(2 + Math.round((1 - bottomness) * 10) +
+        (item.hovered ? 20 : 0));
       /* Near the cursor an icon bends/tilts away (repel); the hovered
          icon itself stays put, paused, showing its name. */
       var tRX = 0, tRY = 0, tTX = 0, tTY = 0, tYaw = 0;
-      if (pointer.active && !item.hovered) {
-        var dx = p.x - pointer.x, dy = p.y - pointer.y;
+      if (pointer.active && !item.hovered && !hidden) {
+        var dx = pos.x - pointer.x, dy = pos.y - pointer.y;
         var dist = Math.hypot(dx, dy), radius = 200;
         if (dist < radius && dist > 1) {
           var strength = 1 - dist / radius;
@@ -208,23 +255,24 @@
       item.tiltY += (tTY - item.tiltY) * lerp;
       item.yaw += (tYaw - item.yaw) * lerp;
       item.el.style.transform =
-        "translate3d(" + (p.x + item.repelX - half).toFixed(1) + "px," +
-        (p.y + item.repelY - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
+        "translate3d(" + (pos.x + item.repelX - half).toFixed(1) + "px," +
+        (pos.y + item.repelY - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
         "deg) rotateY(" + item.tiltY.toFixed(1) + "deg) rotateZ(" + item.yaw.toFixed(1) +
         "deg) scale(" + scale.toFixed(3) + ")";
     });
   }
 
-  var running = false, raf = 0, startTime = 0;
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var running = false, raf = 0, startTime = 0, lastNow = 0;
   function frame(now) {
     if (!running) return;
     try {
-      if (!startTime) startTime = now || 0;
+      if (!startTime) { startTime = now || 0; lastNow = now || 0; }
       var time = (now || 0) - startTime;
+      var dt = Math.min(Math.max((now || 0) - lastNow, 0), 50);
+      lastNow = now || 0;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : time);
-      updateIcons(vw * 0.5, vh * 0.54);
+      updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : time, reduced ? 0 : dt);
     } catch (e) { /* keep the hero usable even if a frame fails */ }
     if (!reduced) raf = requestAnimationFrame(frame);
   }
