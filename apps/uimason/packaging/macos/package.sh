@@ -128,7 +128,7 @@ if [[ "$HAS_CLI" = 1 ]]; then
 fi
 cp "$WORK/UiMason.icns" "$APP/Contents/Resources/UiMason.icns"
 # The licences, the notice and the asset credits, as the nightly app has them (nightly_copy_notices).
-cp "$ROOT/LICENSE-MIT" "$ROOT/LICENSE-APACHE" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" \
+cp "$ROOT/LICENSE-MIT" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" \
   "$APP/Contents/Resources/"
 # Licences of the embedded craft-fonts fonts (only when built with CRAFT_FONTS_DIR).
 if [[ -n "${CRAFT_FONTS_DIR:-}" ]]; then
