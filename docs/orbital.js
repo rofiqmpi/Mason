@@ -106,62 +106,27 @@
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "90,88,82";
-    var SEG = 220;
-    RINGS.forEach(function (ring, ri) {
-      /* Hairline ring, drawn in small segments so the part near the
-         cursor can darken + thicken while the rest stays pale/thin.
-         Front (bottom) of the ellipse is a touch stronger than back. */
-      ctx.lineCap = "round";
-      var prev = ringPoint(ring, 0, cx, cy);
+    var ARMS = 90;
+    var maxR = Math.max(vw, vh) * 0.72;
+    var rot = -time * 0.00008; /* counter-clockwise */
+    for (var a = 0; a < ARMS; a++) {
+      var base = (a / ARMS) * Math.PI * 2 + rot;
+      var SEG = 60, prev = {x: cx, y: cy};
       for (var i = 1; i <= SEG; i++) {
-        var a = (i / SEG) * Math.PI * 2;
-        var p = ringPoint(ring, a, cx, cy);
-        var depth = (Math.sin(a - 0.5 / SEG * Math.PI * 2) + 1) / 2;
-        var wave = 0.5 + 0.5 * Math.sin(a * 3 + ri * 2.1 - time * 0.00012);
-        var wave2 = 0.5 + 0.5 * Math.cos(a * 7 - ri * 1.3 + time * 0.00007);
-        var patch = wave * 0.65 + wave2 * 0.35;
-        var alpha = 0.05 + depth * 0.07 + patch * 0.16;
-        ctx.strokeStyle = "rgba(" + ink + "," + Math.min(alpha, 0.4).toFixed(3) + ")";
-        ctx.lineWidth = 0.55 + patch * 0.85;
-        ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        prev = p;
+        var t = i / SEG;
+        var r = Math.pow(t, 1.35) * maxR;
+        var ang = base + t * 2.4; /* curve outward = spiral arm */
+        var pt = {x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r};
+        var patch = 0.5 + 0.5 * Math.sin(a * 1.7 + t * 6 - time * 0.0002);
+        ctx.strokeStyle = "rgba(" + ink + "," + (0.04 + t * 0.16 + patch * 0.08).toFixed(3) + ")";
+        ctx.lineWidth = 0.5 + patch * 0.8;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        prev = pt;
       }
-      /* Tick marks around the ring, slowly counter-rotating. */
-      var ticks = 72;
-      for (var t = 0; t < ticks; t++) {
-        var ta = (t / ticks) * Math.PI * 2 - time * ring.speed * 0.35;
-        var tp = ringPoint(ring, ta, cx, cy);
-        var dx = tp.x - cx, dy = tp.y - cy;
-        var len = Math.hypot(dx, dy) || 1;
-        var long = t % 6 === 0;
-        var tickLen = long ? 9 : 4.5;
-        var depthT = (Math.sin(ta) + 1) / 2;
-        var patchT = 0.5 + 0.5 * Math.sin(ta * 3 + ri * 2.1 - time * 0.00012);
-        ctx.strokeStyle = "rgba(" + ink + "," +
-          Math.min(0.05 + depthT * 0.07 + patchT * 0.14, 0.35).toFixed(3) + ")";
-        ctx.lineWidth = 0.55 + patchT * 0.6;
-        ctx.beginPath();
-        ctx.moveTo(tp.x - (dx / len) * tickLen * 0.5, tp.y - (dy / len) * tickLen * 0.5);
-        ctx.lineTo(tp.x + (dx / len) * tickLen * 0.5, tp.y + (dy / len) * tickLen * 0.5);
-        ctx.stroke();
-      }
-      /* Dots travelling the ring between the icons. */
-      var dots = 26;
-      for (var d = 0; d < dots; d++) {
-        var da = (d / dots) * Math.PI * 2 - time * ring.speed + ri * 0.3;
-        var dp = ringPoint(ring, da, cx, cy);
-        var depthD = (Math.sin(da) + 1) / 2;
-        var patchD = 0.5 + 0.5 * Math.sin(da * 3 + ri * 2.1 - time * 0.00012);
-        ctx.fillStyle = "rgba(" + ink + "," +
-          Math.min(0.07 + depthD * 0.09 + patchD * 0.14, 0.4).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(dp.x, dp.y, d % 5 === 0 ? 2.2 : 1.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
+      /* dot at rotating outer end */
+      ctx.fillStyle = "rgba(" + ink + ",0.35)";
+      ctx.beginPath(); ctx.arc(prev.x, prev.y, a % 6 === 0 ? 2.2 : 1.2, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function updateIcons(cx, cy) {
@@ -171,7 +136,7 @@
       /* Counter-clockwise: angle decreases, so at the top of the ring
          icons travel right-to-left. Hover pauses that icon. */
       if (!item.hovered) item.angle -= ring.speed * 16.7;
-      var p = ringPoint(ring, item.angle, cx, cy);
+      var iconR = Math.min(vw * 0.46, vh * 0.44); var p = {x: cx + Math.cos(item.angle) * iconR, y: cy + Math.sin(item.angle) * iconR};
       /* Journey: icons enter small, faint and blurred from the
          right / top-right edge, grow large and sharp at top-centre,
          then shrink, fade and blur out through the left edge —
