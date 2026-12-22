@@ -15,7 +15,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     // is handed to winit through the event-loop builder instead.
     let mut options = eframe::NativeOptions::default();
     options.event_loop_builder = Some(Box::new(
-        move |builder: &mut winit::event_loop::EventLoopBuilder<()>| {
+        move |builder: &mut winit::event_loop::EventLoopBuilder<eframe::UserEvent>| {
             use winit::platform::android::EventLoopBuilderExtAndroid;
             builder.with_android_app(app);
         },
