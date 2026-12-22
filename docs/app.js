@@ -489,7 +489,7 @@ function render() {
   const s = t();
   document.documentElement.lang = lang;
   $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
-const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
+const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
     : section === "launcher" ? s.searchLauncher
@@ -789,13 +789,9 @@ function showPage(name, anchor, force) {
   if (anchor) placeDropdown(panel, anchor);
 }
 function openSettings(force) {
-  $("settings-info").textContent = state
-    ? `${t().footer(state.launcherVersion)} · ${state.installRoot || ""}` : "";
   showPage("settings-page", $("settings-btn"), force);
 }
 $("settings-btn").addEventListener("click", () => openSettings(false));
-$("settings-back").addEventListener("click", () => showPage(null));
-$("notifications-back").addEventListener("click", () => showPage(null));
 $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
@@ -816,7 +812,15 @@ function openNotifications(force) {
   if (state && state.launcherUpdateVersion) items.push(s.launcherUpdate(state.launcherUpdateVersion));
   if (state) for (const a of [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((x) => x.updateAvailable)) items.push(`${a.name} — ${s.update} · v${a.latestVersion}`);
   if (!items.length) items.push(s.allUpToDate);
-  for (const text of items) { const d = document.createElement("div"); d.className = "btn page-row notification-row"; d.textContent = text; list.append(d); }
+  const checkIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  const dlIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+  for (const text of items) {
+    const d = document.createElement("div"); d.className = "btn page-row notification-row";
+    const upToDate = text === s.allUpToDate;
+    d.innerHTML = '<span class="row-icon' + (upToDate ? ' is-ok' : '') + '">' + (upToDate ? checkIcon : dlIcon) + '</span><span class="row-text"><b></b><small>' + (upToDate ? 'Nothing to install right now' : 'Open the launcher to install') + '</small></span>';
+    d.querySelector("b").textContent = text.replace(/\s*✓\s*$/, "");
+    list.append(d);
+  }
   showPage("notifications-page", $("notify-btn"), force);
 }
 $("notify-btn").addEventListener("click", () => openNotifications(false));
