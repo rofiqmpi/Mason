@@ -11,7 +11,7 @@ const STRINGS = {
     searchMobile: "মোবাইল অ্যাপ, গেম খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "Community" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "Community" },
+    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "Community" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "Community" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "Community" }, launcherFilters: { all: "সব Launcher", mason: "Mason", community: "Community" }, more: "আরো",
     mobileFilters: { all: "সব", mason: "Mason", community: "Community" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
     install: "Install", open: "খুলুন", update: "Update", uninstall: "Uninstall",
@@ -35,7 +35,7 @@ const STRINGS = {
     yes: "হ্যাঁ, করুন", no: "না",
     uninstalled: (name) => `${name} uninstall হয়েছে ✓`,
     rolledBack: (name, v) => `${name} v${v}-এ ফিরে গেছে ✓`,
-    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।",
+    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।", emptyGames: "এই platform-এর জন্য এখনো কোনো গেম নেই।",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "এইমাত্র Mason API ও GitHub দিয়ে check করা হয়েছে",
     checkedMinutes: (n) => `${n} মিনিট আগে Mason API ও GitHub দিয়ে check করা হয়েছে`,
@@ -51,7 +51,7 @@ const STRINGS = {
     searchMobile: "Search mobile apps, games", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "All apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All games", mason: "Mason", community: "Community" },
+    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "More",
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
@@ -75,7 +75,7 @@ const STRINGS = {
     yes: "Yes", no: "Cancel",
     uninstalled: (name) => `${name} uninstalled ✓`,
     rolledBack: (name, v) => `${name} rolled back to v${v} ✓`,
-    empty: "No apps in this list.", emptyFonts: "No fonts yet.",
+    empty: "No apps in this list.", emptyFonts: "No fonts yet.", emptyGames: "No games for this platform yet.",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "Checked just now using Mason API and GitHub",
     checkedMinutes: (n) => `Checked ${n} minute${n === 1 ? "" : "s"} ago using Mason API and GitHub`,
@@ -114,7 +114,7 @@ const DEFAULT_GAMES = [{
   descriptionEn: "Pen-flicking arcade game — knock rival pens off the desk",
   status: "available", latestVersion: "1.0.105",
   installedVersion: null, previousVersion: null, updateAvailable: false,
-  sizeBytes: 6983516,
+  sizeBytes: 6983516, platforms: ["android", "web"],
 }];
 let state = null;
 const checkedParam = Number(new URLSearchParams(location.search).get("checked"));
@@ -127,6 +127,12 @@ function checkedText() {
   return s.checkedHours(Math.floor(mins / 60));
 }
 const gameItems = () => (state.games && state.games.length ? state.games : DEFAULT_GAMES);
+// Games show only on platforms they exist on (PenFight: Android/Web only,
+// so desktop Windows/macOS/Linux launchers never list it; website lists all).
+const platformGames = () => gameItems().filter((g) => {
+  const plats = g.platforms || (g.id === "penfight" ? ["android", "web"] : null);
+  return !plats || plats.includes(ownPlatform());
+});
 const ownPlatform = () => {
   const param = new URLSearchParams(location.search).get("platform");
   if (param) return param;
@@ -159,11 +165,11 @@ const launcherItems = () => {
 };
 const currentItems = () => {
   if (!state) return [];
-  if (section === "games") return gameItems();
+  if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
   if (section === "launcher") return launcherItems();
   // Mobile (Android/iOS): mobile apps plus games such as PenFight.
-  if (section === "mobile") return [...(state.mobileApps || []), ...gameItems()];
+  if (section === "mobile") return [...(state.mobileApps || []), ...platformGames()];
   // Desktop (Windows/macOS/Linux): the desktop app list.
   return state.apps;
 };
@@ -435,6 +441,10 @@ async function startInstall(app, command) {
   }
 }
 
+const categoryFilters = (s) => section === "games" ? s.gameFilters
+  : section === "fonts" ? s.fontFilters
+  : section === "launcher" ? s.launcherFilters : s.sourceFilters;
+
 function render() {
   const s = t();
   document.documentElement.lang = lang;
@@ -465,17 +475,19 @@ function render() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "filter-btn" + (filter === key ? " active" : "");
-    b.textContent = (section === "games" ? s.gameFilters
-      : section === "mobile" ? s.mobileFilters : s.sourceFilters)[key];
+    b.textContent = categoryFilters(s)[key];
     b.addEventListener("click", () => { filter = key; render(); });
     filtersEl.append(b);
   }
+  const moreBtn = $("tab-more");
+  moreBtn.textContent = (section === "launcher" ? s.tabLauncher : s.more) + " ▾";
+  moreBtn.classList.toggle("active", section === "launcher");
   const statusSel = $("status-select");
   statusSel.innerHTML = "";
   for (const key of ["all", "installed", "updates", "notInstalled"]) {
     const o = document.createElement("option");
     o.value = key;
-    o.textContent = s.filters[key];
+    o.textContent = key === "all" ? categoryFilters(s).all : s.filters[key];
     o.selected = statusFilter === key;
     statusSel.append(o);
   }
@@ -499,7 +511,8 @@ function render() {
     .filter(appMatches);
   for (const app of visible) cardsEl.append(renderCard(app));
   $("empty-line").hidden = visible.length > 0;
-  $("empty-line").textContent = section === "fonts" ? s.emptyFonts : s.empty;
+  $("empty-line").textContent = section === "fonts" ? s.emptyFonts
+    : section === "games" ? s.emptyGames : s.empty;
 
   $("footer-info").textContent = checkedText();
   $("footer-info").title = s.footer(state.launcherVersion);
@@ -534,6 +547,8 @@ async function previewState() {
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
+      platforms: a.id === "penfight" ? ["android", "web"]
+        : Object.keys(a.platforms || {}),
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.win64)
         ? (a.platforms.android || a.platforms.win64).sizeBytes : null,
     })),
@@ -603,11 +618,23 @@ if (appWindow) {
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; render(); });
-$("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
+$("tab-launcher").addEventListener("click", () => {
+  section = "launcher"; $("tab-menu").hidden = true;
+  $("tab-more").setAttribute("aria-expanded", "false"); render();
+});
+$("tab-more").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const menu = $("tab-menu");
+  menu.hidden = !menu.hidden;
+  $("tab-more").setAttribute("aria-expanded", String(!menu.hidden));
+});
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
-document.addEventListener("click", () =>
-  document.querySelectorAll(".menu").forEach((m) => { m.hidden = true; }));
+document.addEventListener("click", () => {
+  document.querySelectorAll(".menu").forEach((m) => { m.hidden = true; });
+  $("tab-menu").hidden = true;
+  $("tab-more").setAttribute("aria-expanded", "false");
+});
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();

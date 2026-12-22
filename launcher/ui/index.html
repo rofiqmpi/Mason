@@ -15,7 +15,12 @@
       <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-apps">Apps</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">Games</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-fonts">Fonts</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-launcher">Launcher</button>
+      <span class="tab-more-wrap">
+        <button class="tab" type="button" id="tab-more" aria-haspopup="true" aria-expanded="false">More ▾</button>
+        <span class="tab-menu" id="tab-menu" hidden>
+          <button class="tab tab-menu-item" type="button" role="tab" aria-selected="false" id="tab-launcher">Launcher</button>
+        </span>
+      </span>
     </nav>
     <div class="search-box">
       <span class="search-icon" aria-hidden="true">⌕</span>
