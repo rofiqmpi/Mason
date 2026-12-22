@@ -107,7 +107,7 @@ const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
-let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support"].includes(sectionParam) ? sectionParam
+let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "launcher";
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
@@ -683,13 +683,13 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     $("status-line").hidden = showHero;
     if (showHero) $("empty-line").hidden = true;
     if (showHero) {
-      const studioMode = section === "studio"; if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
+      const studioMode = section === "studio"; $("orbital-hero").classList.toggle("studio-compact", studioMode); if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
       const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
       if (_sl) { _sl.hidden = !studioMode; if (studioMode && window.MASON_LOGOS) _sl.src = window.MASON_LOGOS.masonstudio || _sl.src; }
       if (_om) _om.style.display = studioMode ? "none" : "";
       if (_tt) { _tt.textContent = studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", studioMode); }
       $("hero-tagline").textContent = studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
-      $("hero-sub").textContent = studioMode ? "Stage your scene in 2D and 3D, then generate with the latest image and video models. Bring your own API key." : (s.heroSub || "");
+      $("hero-sub").textContent = studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
       $("hero-explore").textContent = s.exploreApps || "Explore Mason Apps";
       const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
       const provided = (state && state.launcherDownloads) || {};
