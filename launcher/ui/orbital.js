@@ -103,8 +103,36 @@
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureKeepOut();
   }
 
+  /* Centre-text keep-out: icons never enter the text block
+     (title -> headline -> buttons -> platform links), never pass
+     behind it; they fade out at its edge and back in outside.
+     The block is measured (union of its children) on resize and
+     re-measured every 2s in case language/text changed — no
+     per-frame layout reads, so performance is untouched. */
+  var keepOut = null, keepOutAt = 0;
+  function measureKeepOut() {
+    var box = hero.querySelector(".orbital-center");
+    if (!box) { keepOut = null; return; }
+    var hr = hero.getBoundingClientRect();
+    var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9, found = false;
+    for (var i = 0; i < box.children.length; i++) {
+      var r = box.children[i].getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      found = true;
+      x1 = Math.min(x1, r.left - hr.left); y1 = Math.min(y1, r.top - hr.top);
+      x2 = Math.max(x2, r.right - hr.left); y2 = Math.max(y2, r.bottom - hr.top);
+    }
+    if (!found) { keepOut = null; return; }
+    var half = vw <= 640 ? 31 : 38; /* icon half-size: edge stays out */
+    keepOut = {
+      cx: (x1 + x2) / 2, cy: (y1 + y2) / 2,
+      rx: (x2 - x1) / 2 + half + 18,
+      ry: (y2 - y1) / 2 + half + 14
+    };
+  }
   var pointer = { x: -9999, y: -9999, active: false, strength: 0 };
   hero.addEventListener("mousemove", function (e) {
     var r = hero.getBoundingClientRect();
@@ -351,6 +379,15 @@
       var bottomness = Math.max(0, (sinA - 0.25) / 0.75);
       opacity *= 1 - bottomness * 0.35;
       scale *= 1 - bottomness * 0.12;
+      if (keepOut && !item.hovered) {
+        var kx = (pos.x - keepOut.cx) / keepOut.rx;
+        var ky = (pos.y - keepOut.cy) / keepOut.ry;
+        var q = Math.sqrt(kx * kx + ky * ky);
+        if (q < 1.30) { /* fade band at the text-block edge */
+          var kf = Math.max(0, (q - 1) / 0.30);
+          opacity *= kf * kf * (3 - 2 * kf);
+        }
+      }
       if (item.hovered) { opacity = 1; scale = 1.08; }
       var hidden = opacity <= 0.02;
       if (hidden !== item._hidden) {
@@ -407,6 +444,7 @@
       /* Hover blocks only nearby icons (see updateIcons); the
          rings and all other icons keep moving. */
       if (!reduced) animTime += dt;
+      if (time - keepOutAt > 2000) { keepOutAt = time; measureKeepOut(); }
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);
       updateIcons(vw * 0.5, vh * 0.54, reduced ? 0 : animTime,
         reduced ? 0 : dt);
