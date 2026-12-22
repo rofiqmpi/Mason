@@ -276,7 +276,7 @@ async fn do_open_window(
             .title("ArtCraft Billing")
       .resizable(true)
       .visible(true)
-      .closable(true)
+      
       .min_inner_size(1000.0, 800.0)
       .focused(true)
       .devtools(true)
@@ -284,7 +284,7 @@ async fn do_open_window(
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   let _window_builder = _window_builder.center();
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
-let _window_builder = _window_builder.always_on_top(false);
+let _window_builder = _window_builder.always_on_top(false);#[cfg(not(any(target_os = "android", target_os = "ios")))]let _window_builder = _window_builder.closable(true);
   let _window = _window_builder.build()?;
   //let _webview = window.get_webview(BILLING_WINDOW_NAME)
   //    .ok_or_else(|| anyhow!("no webview found"))?;
