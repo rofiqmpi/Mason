@@ -49,7 +49,7 @@ const STRINGS = {
     heroTagline: "Capable Mason tools, one launcher.", heroSub: "Install, update and uninstall every Mason app from one place — for Windows, macOS, Linux, Android and iOS.", exploreApps: "Explore Mason Apps",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "Fonts", tabLauncher: "HOME", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -242,14 +242,14 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/latest/download";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
   return [
     ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos-universal.dmg`],
-    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux-x86_64.AppImage`],
+    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
+    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
   ];
 }
 function openDesktopDownloads(app) {
@@ -486,7 +486,8 @@ const categoryFilters = (s) => section === "games" ? s.gameFilters
 function render() {
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
+const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
     : section === "launcher" ? s.searchLauncher
@@ -540,8 +541,8 @@ function render() {
       const provided = (state && state.launcherDownloads) || {};
       const files = {
         windows: ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-        macos: ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos-universal.dmg`],
-        linux: ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux-x86_64.AppImage`],
+        macos: ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
+        linux: ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
         android: ["Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
         ios: ["iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
       };
@@ -565,15 +566,42 @@ function render() {
   const updateBanner = $("launcher-update-banner");
   updateBanner.hidden = !state.launcherUpdateVersion;
   if (state.launcherUpdateVersion) {
-    updateBanner.textContent = s.launcherUpdate(state.launcherUpdateVersion);
+    const v = state.launcherUpdateVersion;
+    const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
+    updateBanner.innerHTML = "";
+    const a = document.createElement("a");
+    a.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
+    a.textContent = s.launcherUpdate(v) + " ↓";
+    updateBanner.append(a);
   }
 
   const updates = [...state.apps, ...(state.games || []), ...(state.mobileApps || [])]
     .filter((a) => a.updateAvailable).length;
-  $("notify-dot").hidden = updates === 0;
+  $("notify-dot").hidden = updates === 0 && !state.launcherUpdateVersion;
   $("status-line").textContent = updates ? s.updatesFound(updates) : s.allUpToDate;
 
+  const landing = $("landing");
+  const onHome = section === "launcher" && !$("search").value.trim();
+  if (landing) {
+    landing.hidden = !onHome;
+    const fm = $("foot-m"); if (fm && window.MASON_LOGOS) fm.src = window.MASON_LOGOS["mason-m"] || "";
+    const la = $("landing-apps");
+    if (la && !la.children.length && state.apps) {
+      for (const app of state.apps) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "landing-app";
+        const img = document.createElement("img"); img.alt = ""; img.src = (window.MASON_LOGOS || {})[app.id] || "";
+        const tx = document.createElement("span"); const nm = document.createElement("b"); nm.textContent = app.name;
+        const ds = document.createElement("span"); ds.textContent = lang === "bn" ? (app.descriptionBn || app.descriptionEn || "") : (app.descriptionEn || "");
+        tx.append(nm, ds); b.append(img, tx);
+        b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
+        la.append(b);
+      }
+    }
+  }
+  document.querySelector(".toolbar").style.display = onHome ? "none" : "";
+  $("status-line").style.display = onHome ? "none" : "";
   const cardsEl = $("cards");
+  cardsEl.style.display = onHome ? "none" : "";
   cardsEl.innerHTML = "";
   const visible = currentItems()
     .filter((a) => section === "desktop" || a.installable !== false)

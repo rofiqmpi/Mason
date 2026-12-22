@@ -33,9 +33,7 @@
     "longDescription": "One small setup installs the Mason Launcher; from there you choose which Mason apps to install, update or uninstall. No admin permission needed.",
     "publisher": "Mason",
     "shortDescription": "Mason Launcher \u2014 install and update Mason apps",
-    "targets": [
-      "nsis"
-    ],
+    "targets": "all",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
@@ -43,9 +41,10 @@
           "English"
         ]
       }
-    }
+    },
+    "category": "DeveloperTool"
   },
   "identifier": "io.github.rofiqmpi.mason",
   "productName": "Mason",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

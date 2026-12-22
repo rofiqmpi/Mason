@@ -227,14 +227,14 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/latest/download";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
   return [
     ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos-universal.dmg`],
-    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux-x86_64.AppImage`],
+    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
+    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
   ];
 }
 function openDesktopDownloads(app) {
@@ -461,7 +461,8 @@ const categoryFilters = (s) => section === "games" ? s.gameFilters
 function render() {
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
+const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
     : section === "launcher" ? s.searchLauncher
@@ -511,14 +512,35 @@ function render() {
   const updateBanner = $("launcher-update-banner");
   updateBanner.hidden = !state.launcherUpdateVersion;
   if (state.launcherUpdateVersion) {
-    updateBanner.textContent = s.launcherUpdate(state.launcherUpdateVersion);
+    const v = state.launcherUpdateVersion;
+    const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
+    updateBanner.innerHTML = "";
+    const a = document.createElement("a");
+    a.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
+    a.textContent = s.launcherUpdate(v) + " ↓";
+    updateBanner.append(a);
   }
 
   const updates = [...state.apps, ...(state.games || []), ...(state.mobileApps || [])]
     .filter((a) => a.updateAvailable).length;
-  $("notify-dot").hidden = updates === 0;
+  $("notify-dot").hidden = updates === 0 && !state.launcherUpdateVersion;
   $("status-line").textContent = updates ? s.updatesFound(updates) : s.allUpToDate;
 
+  const heroEl = $("orbital-hero");
+  const showHero = section === "launcher" && !$("search").value.trim();
+  if (heroEl) {
+    heroEl.hidden = !showHero;
+    if (showHero) {
+      $("hero-tagline").textContent = s.heroTagline || "Capable Mason tools, one launcher.";
+      $("hero-sub").textContent = s.heroSub || "";
+      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.1";
+      const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
+      dl.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
+      dl.textContent = (state.launcherUpdateVersion ? "UPDATE LAUNCHER · v" + v : "DOWNLOAD LAUNCHER · v" + v);
+      $("hero-explore").textContent = s.exploreApps || "Explore Mason Apps";
+      if (window.MasonOrbital) window.MasonOrbital.start();
+    } else if (window.MasonOrbital) window.MasonOrbital.stop();
+  }
   const cardsEl = $("cards");
   cardsEl.innerHTML = "";
   const visible = currentItems()
@@ -690,6 +712,7 @@ if (appWindow) {
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; render(); });
+$("hero-explore") && $("hero-explore").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-launcher").addEventListener("click", () => {
   section = "launcher"; $("tab-menu").hidden = true;
   $("tab-more").setAttribute("aria-expanded", "false"); render();

@@ -9,7 +9,7 @@
   <title>Mason — Apps, Games & Launcher</title>
   <meta name="description" content="Download the Mason Launcher and Mason apps for Windows, macOS, Linux, Android, iOS, Web and FreeBSD." />
   <link rel="icon" href="https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/mason.png" />
-  <link rel="stylesheet" href="styles.css?v=20261222-1327-flat-rings-m-v18" />
+  <link rel="stylesheet" href="styles.css?v=20261222-1327-full-site-v19" />
 </head>
 <body>
   <header class="topbar">
@@ -17,9 +17,9 @@
       <span class="brand-word" aria-hidden="true"><img class="brand-m" id="brand-m" alt="" />ASON</span>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">Launcher</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-apps">Apps</button>
-      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">Games</button>
+      <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">HOME</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-apps">MASON APPS</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">GAMES</button>
       <span class="tab-more-wrap">
         <button class="tab" type="button" id="tab-more" aria-haspopup="true" aria-expanded="false">More ▾</button>
         <span class="tab-menu" id="tab-menu" hidden>
@@ -64,6 +64,39 @@
       <nav id="hero-platforms" class="orbital-platforms" aria-label="Other platforms"></nav>
     </div>
   </section>
+
+  <div id="landing">
+    <section class="land-section" id="lineup">
+      <p class="land-kicker">01 · Mason Apps</p>
+      <h2>Seventeen apps. One Mason.</h2>
+      <p class="land-lead">Image, vector, video, photo, PDF, effects, animation, design, interface, texture, material, sound, documents, slides, CAD, spreadsheets and MasonAnything — one launcher installs and updates them all.</p>
+      <div id="landing-apps" class="landing-apps"></div>
+    </section>
+    <section class="land-section land-alt" id="principles">
+      <p class="land-kicker">02 · Principles</p>
+      <h2>Built to be yours.</h2>
+      <div class="principle-grid">
+        <article><span>01</span><h3>Free to use</h3><p>Download the launcher and every Mason app without a subscription.</p></article>
+        <article><span>02</span><h3>Native &amp; fast</h3><p>Real desktop and mobile apps for Windows, macOS, Linux, Android and iOS.</p></article>
+        <article><span>03</span><h3>Your files stay yours</h3><p>Work locally on your own computer and phone.</p></article>
+        <article><span>04</span><h3>One launcher</h3><p>Install, update, roll back and uninstall from one Mason store.</p></article>
+        <article><span>05</span><h3>Also in your browser</h3><p>Mason apps are coming to the web, alongside desktop and mobile.</p></article>
+        <article><span>06</span><h3>Made to grow</h3><p>New apps, games, fonts and more categories can join the Mason store.</p></article>
+      </div>
+    </section>
+    <section class="land-section" id="anything">
+      <p class="land-kicker">03 · MasonAnything</p>
+      <h2>Understand software. Build your own.</h2>
+      <p class="land-lead">MasonAnything studies how an app works — with the REA reverse-engineering engine connected inside — so you can build your own version.</p>
+      <button class="orbital-btn orbital-btn-primary" type="button" onclick="document.getElementById('tab-apps').click()">EXPLORE MASON APPS</button>
+    </section>
+    <footer class="land-footer">
+      <div class="land-foot-brand"><span class="brand-word"><img class="brand-m" id="foot-m" alt="" />ASON</span><p>Capable Mason tools, one launcher.</p></div>
+      <nav><h4>Mason Apps</h4><a href="#lineup">The lineup</a><a href="#principles">Principles</a><a href="#anything">MasonAnything</a></nav>
+      <nav><h4>Download</h4><a href="https://github.com/rofiqmpi/Mason/releases">Launcher downloads</a><a href="https://github.com/rofiqmpi/Mason">GitHub</a></nav>
+      <nav><h4>Platforms</h4><span>Windows · macOS · Linux</span><span>Android · iOS · Web</span><span>No subscription required</span></nav>
+    </footer>
+  </div>
 
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
@@ -145,6 +178,7 @@
     <div class="full-page-body">
       <p id="settings-info" class="page-info"></p>
       <div class="page-rows">
+        <button id="settings-update" class="btn page-row" type="button">Check for updates</button>
         <button id="settings-theme" class="btn page-row" type="button">Theme</button>
         <button id="settings-lang" class="btn page-row" type="button">Language</button>
       </div>
@@ -170,9 +204,9 @@
     </div>
   </div>
 
-  <script src="logos.js?v=20261222-1327-flat-rings-m-v18"></script>
-  <script src="i18n.js?v=20261222-1327-flat-rings-m-v18"></script>
-  <script src="orbital.js?v=20261222-1327-flat-rings-m-v18"></script>
-  <script src="app.js?v=20261222-1327-flat-rings-m-v18"></script>
+  <script src="logos.js?v=20261222-1327-full-site-v19"></script>
+  <script src="i18n.js?v=20261222-1327-full-site-v19"></script>
+  <script src="orbital.js?v=20261222-1327-full-site-v19"></script>
+  <script src="app.js?v=20261222-1327-full-site-v19"></script>
 </body>
 </html>

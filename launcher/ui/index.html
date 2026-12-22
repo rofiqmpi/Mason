@@ -56,6 +56,20 @@
 
   <div id="launcher-update-banner" class="banner" hidden></div>
 
+  <section id="orbital-hero" class="orbital-hero" hidden aria-label="Mason Launcher">
+    <canvas id="orbital-canvas" aria-hidden="true"></canvas>
+    <div id="orbital-icons" class="orbital-icons" aria-hidden="false"></div>
+    <div class="orbital-center">
+      <h1 class="orbital-title"><img class="orbital-m" id="orbital-m" src="assets/mason-m.png" alt="" />ASON</h1>
+      <p id="hero-tagline" class="orbital-tagline"></p>
+      <p id="hero-sub" class="orbital-sub"></p>
+      <div class="orbital-actions">
+        <a id="hero-download" class="orbital-btn orbital-btn-primary" href="#" rel="noopener"></a>
+        <button id="hero-explore" class="orbital-btn" type="button"></button>
+      </div>
+      <nav id="hero-platforms" class="orbital-platforms" aria-label="Other platforms"></nav>
+    </div>
+  </section>
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
     <div class="status-filter">
@@ -138,6 +152,7 @@
     <div class="full-page-body">
       <p id="settings-info" class="page-info"></p>
       <div class="page-rows">
+        <button id="settings-update" class="btn page-row" type="button">Check for updates</button>
         <button id="settings-theme" class="btn page-row" type="button">Theme</button>
         <button id="settings-lang" class="btn page-row" type="button">Language</button>
       </div>
@@ -164,6 +179,7 @@
   </div>
 
   <script src="i18n.js"></script>
+  <script src="orbital.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
