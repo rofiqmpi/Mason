@@ -12,7 +12,7 @@ name: Build launcher (macOS)
 permissions:
   contents: write
 concurrency:
-  group: build-launcher-macos-${{ github.ref }}
+  group: build-launcher-macos-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
