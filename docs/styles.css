@@ -632,3 +632,18 @@ body{padding-bottom:calc(42px + var(--sab))}
   .lineup-split .landing-app img{width:min(44px,90%)}
   .lineup-split .landing-app b{font-size:clamp(6px,1.8vw,9px)}
 }
+
+/* header-flush-v55: no top padding; every tab hover/active is full header height, flush top and bottom */
+.topbar{padding-top:var(--sat);padding-bottom:0;align-items:stretch;box-sizing:border-box}
+.brand,.topbar-actions,.launch-app{align-self:stretch}
+.brand{display:flex;align-items:center}
+.tabs{height:100%;align-items:stretch}
+.tab{height:100%;align-self:stretch;display:flex;align-items:center;margin:0}
+.tab.active{height:100%;align-self:stretch;margin:0;padding:0 18px;background:#111;color:#fff}
+.tab:hover{background:#111;color:#fff}
+@media(max-width:780px){
+  .topbar{padding-top:var(--sat);padding-bottom:0}
+  .tabs{height:44px}
+  .tab{height:100%}
+  .tab.active{margin:0;padding:0 12px}
+}

@@ -454,3 +454,16 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 .orbit-icon{border:0;border-radius:18%;background:transparent;box-shadow:none;filter:none;will-change:transform}
 .orbit-icon img{border-radius:18%;object-fit:contain;background:transparent}
 .orbit-icon.is-hovered{border-color:transparent;box-shadow:none;filter:none}
+
+/* header-flush-v55: no top padding; tab hover/active full header height, flush top and bottom (synced with website) */
+.topbar{padding-top:var(--sat);padding-bottom:0;align-items:stretch}
+.brand,.search-box,.topbar-actions{align-self:center}
+.window-controls{margin-top:0;margin-bottom:0}
+.tabs{align-self:stretch;border-top:0;border-bottom:0}
+.tab{display:flex;align-items:center;justify-content:center}
+.tab.active{background:#111;color:#fff}
+.tab.active::after{display:none}
+@media(max-width:780px){
+  .topbar{padding-top:var(--sat);padding-bottom:0}
+  .tabs{align-self:auto}
+}
