@@ -1,0 +1,73 @@
+name: Build launcher (Android)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag to upload to (e.g. v0.1.0); empty = build only"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Tauri 2 Android debug APK
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and NDK 27
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install Rust stable with Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Install Tauri CLI
+        uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli@2
+
+      - name: Initialize Android project
+        working-directory: launcher
+        run: cargo tauri android init
+
+      - name: Build debug APK
+        working-directory: launcher
+        run: cargo tauri android build --debug --apk
+
+      - name: List APK
+        run: |
+          find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f -print -exec ls -lh {} \; -exec sha256sum {} \;
+          test -n "$(find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f -print -quit)"
+
+      - name: Upload APK to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          mapfile -t files < <(find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f)
+          test "${#files[@]}" -gt 0
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
