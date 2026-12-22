@@ -108,35 +108,46 @@
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "105,102,96";
-    /* Measured from the desktop screenshot: SIX spiral arms only,
-       one end of each meeting at the centre point, large gaps
-       between arms, thin pale lines. Along each arm a thicker,
-       darker stretch (comet) flows slowly outward — that flowing
-       stretch is what makes the spiral look like it is rotating. */
+    /* Measured from the reference screenshot: SIX spiral arms, one
+       end of each meeting at the centre point. The arms wind far
+       enough that neighbouring lines sit ~195px apart (the pitch
+       measured on the reference), NOT thousands of px apart: each
+       arm is an Archimedean spiral r = k*theta whose radial pitch
+       per full turn is ARMS*195px, so the six interleaved arms
+       cross any direction every 195px, like the near-concentric
+       arcs in the screenshot. Thin pale lines; along each arm a
+       thicker, darker stretch (comet) flows slowly outward — that
+       flowing stretch is what makes the spiral look like it is
+       rotating. */
     var ARMS = 6;
-    var maxR = Math.max(vw, vh) * 0.78;
+    var LINE_GAP = vw <= 640 ? Math.max(120, vw * 0.36) : 195;
+    var k = (ARMS * LINE_GAP) / (Math.PI * 2); /* px of radius per radian */
+    var maxR = Math.hypot(vw, vh) / 2 + LINE_GAP;
+    var thetaMax = maxR / k; /* ~1 full turn per arm on desktop */
     var rot = -time * 0.000012; /* very slow counter-clockwise drift */
-    var armLen = maxR * 1.35;
+    var SEG = Math.max(160, Math.ceil(thetaMax / 0.018));
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + 0.35;
-      var SEG = 140, prev = { x: cx, y: cy };
+      var prev = { x: cx, y: cy };
+      var arcLen = 0, nextTick = 90;
       /* comet centre travels outward along the arm, offset per arm */
-      var cometT = ((time * 0.000028) + a / ARMS) % 1;
+      var cometR = (((time * 0.000028) + a / ARMS) % 1) * maxR;
       for (var i = 1; i <= SEG; i++) {
-        var t = i / SEG;
-        var r = Math.pow(t, 1.18) * maxR;
-        var ang = base + t * 2.15;
+        var theta = (i / SEG) * thetaMax;
+        var r = k * theta;
+        var ang = base + theta;
         var pt = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-        /* distance along arm from comet centre, in px */
-        var dPx = Math.abs(t - cometT) * armLen;
+        arcLen += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+        var dPx = Math.abs(r - cometR);
         var comet = Math.exp(-(dPx * dPx) / (2 * 95 * 95)); /* ~200px fade */
-        var alpha = 0.16 + t * 0.14 + comet * 0.5;
+        var alpha = 0.20 + Math.min(r / maxR, 1) * 0.10 + comet * 0.38;
         ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
-        ctx.lineWidth = 1 + comet * 4.2; /* 1px line, ~5px comet head */
+        ctx.lineWidth = 1 + comet * 2.4; /* 1px line, ~3.4px comet head */
         ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
         /* tick mark every ~60px of arm, perpendicular to the arm */
-        if (i % 9 === 0 && t > 0.18) {
+        if (arcLen >= nextTick && r > LINE_GAP * 0.55) {
+          nextTick = arcLen + 60;
           var dx = pt.x - prev.x, dy = pt.y - prev.y;
           var dl = Math.hypot(dx, dy) || 1;
           var nx = -dy / dl, ny = dx / dl;
