@@ -1,0 +1,538 @@
+"use strict";
+/* Mason Launcher GUI. Talks to the Rust backend through Tauri commands;
+   in a plain browser it falls back to a read-only preview of ../manifest.json. */
+
+const STRINGS = {
+  bn: {
+    tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
+    refresh: "আবার check করুন",
+    search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন",
+    searchMobile: "মোবাইল অ্যাপ, গেম খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
+    mobile: "মোবাইল", desktop: "ডেস্কটপ",
+    byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
+    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "Community" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "Community" },
+    mobileFilters: { all: "সব", mason: "Mason", community: "Community" },
+    filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
+    install: "Install", open: "খুলুন", update: "Update", uninstall: "Uninstall",
+    rollback: (v) => `আগের v${v}-এ ফিরুন`,
+    comingSoon: "শীঘ্রই আসছে", upToDate: "Up to date ✓",
+    notInstalledBadge: "Install করা নেই",
+    installedBadge: (v) => `Install করা আছে — v${v}`,
+    updateBadge: (v) => `Update পাওয়া গেছে — v${v}`,
+    version: (v) => `Version v${v}`,
+    size: (mb) => `আকার: ${mb} MB`,
+    cancel: "বাতিল",
+    phases: { downloading: "Download হচ্ছে…", verifying: "যাচাই হচ্ছে (checksum)…", extracting: "খোলা হচ্ছে…", installing: "Install হচ্ছে…", done: "হয়ে গেছে ✓" },
+    allUpToDate: "সব অ্যাপ up to date আছে ✓",
+    updatesFound: (n) => `${n}টি update পাওয়া গেছে`,
+    launcherUpdate: (v) => `Mason Launcher-এর নতুন version v${v} এসেছে। নতুন Mason-Setup নামিয়ে চালালেই update হবে; install করা অ্যাপ অক্ষত থাকবে।`,
+    confirmUninstall: (name) => `${name} uninstall করবেন? আপনার save করা কাজের ফাইল ও settings মুছবে না।`,
+    confirmRollback: (name, v) => `${name} আগের version v${v}-এ ফিরিয়ে নেবেন?`,
+    yes: "হ্যাঁ, করুন", no: "না",
+    uninstalled: (name) => `${name} uninstall হয়েছে ✓`,
+    rolledBack: (name, v) => `${name} v${v}-এ ফিরে গেছে ✓`,
+    empty: "এই তালিকায় কোনো অ্যাপ নেই।",
+    footer: (version) => `Mason Launcher v${version}`,
+    checkedJustNow: "এইমাত্র Mason API ও GitHub দিয়ে check করা হয়েছে",
+    checkedMinutes: (n) => `${n} মিনিট আগে Mason API ও GitHub দিয়ে check করা হয়েছে`,
+    checkedHours: (n) => `${n} ঘণ্টা আগে Mason API ও GitHub দিয়ে check করা হয়েছে`,
+    checkedShort: (n) => n < 1 ? "এইমাত্র check করা হয়েছে" : n < 60 ? `${n} মিনিট আগে check করা হয়েছে` : `${Math.floor(n/60)} ঘণ্টা আগে check করা হয়েছে`,
+    loadFailed: (e) => `তালিকা লোড করা যায়নি: ${e}`,
+  },
+  en: {
+    tagline: "Install, update and uninstall every Mason app from one place",
+    refresh: "Check again",
+    search: "Search apps, games", searchGames: "Search games",
+    searchMobile: "Search mobile apps, games", searchDesktop: "Search desktop apps",
+    mobile: "Mobile", desktop: "Desktop",
+    byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
+    sourceFilters: { all: "All apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All games", mason: "Mason", community: "Community" },
+    mobileFilters: { all: "All", mason: "Mason", community: "Community" },
+    filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
+    install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
+    rollback: (v) => `Roll back to v${v}`,
+    comingSoon: "Coming soon", upToDate: "Up to date ✓",
+    notInstalledBadge: "Not installed",
+    installedBadge: (v) => `Installed — v${v}`,
+    updateBadge: (v) => `Update available — v${v}`,
+    version: (v) => `Version v${v}`,
+    size: (mb) => `Size: ${mb} MB`,
+    cancel: "Cancel",
+    phases: { downloading: "Downloading…", verifying: "Verifying checksum…", extracting: "Extracting…", installing: "Installing…", done: "Done ✓" },
+    allUpToDate: "All apps are up to date ✓",
+    updatesFound: (n) => `${n} update(s) available`,
+    launcherUpdate: (v) => `Mason Launcher v${v} is available. Run the new Mason-Setup to update; installed apps stay untouched.`,
+    confirmUninstall: (name) => `Uninstall ${name}? Your saved work files and settings will be kept.`,
+    confirmRollback: (name, v) => `Roll ${name} back to v${v}?`,
+    yes: "Yes", no: "Cancel",
+    uninstalled: (name) => `${name} uninstalled ✓`,
+    rolledBack: (name, v) => `${name} rolled back to v${v} ✓`,
+    empty: "No apps in this list.",
+    footer: (version) => `Mason Launcher v${version}`,
+    checkedJustNow: "Checked just now using Mason API and GitHub",
+    checkedMinutes: (n) => `Checked ${n} minute${n === 1 ? "" : "s"} ago using Mason API and GitHub`,
+    checkedHours: (n) => `Checked ${n} hour${n === 1 ? "" : "s"} ago using Mason API and GitHub`,
+    checkedShort: (n) => n < 1 ? "Checked just now" : n < 60 ? `Checked ${n} min ago` : `Checked ${Math.floor(n/60)} h ago`,
+    loadFailed: (e) => `Could not load the app list: ${e}`,
+  },
+};
+
+const tauri = window.__TAURI__ || null;
+const invoke = tauri ? tauri.core.invoke : null;
+
+let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mason-lang") || "bn";
+let theme = new URLSearchParams(location.search).get("theme") ||
+  localStorage.getItem("mason-theme") || "system";
+const sectionParam = new URLSearchParams(location.search).get("section");
+let section = ["games", "mobile", "desktop"].includes(sectionParam) ? sectionParam : "apps";
+let filter = "all";       // source: all | mason | community
+let statusFilter = "all"; // all | installed | updates | notInstalled
+const ACCENTS = {
+  vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
+  lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
+  animason: "#79b224", designmason: "#30a6a6", uimason: "#3930a6",
+  texturemason: "#30a672", materialmason: "#a66230", soundmason: "#30a64a",
+  wordmason: "#3065a6", deckmason: "#b6202f", cadmason: "#0d97c9",
+  gridmason: "#30a637", masonanything: "#1e74b7", penfight: "#c62828",
+};
+const DEFAULT_GAMES = [{
+  id: "penfight", name: "PenFight",
+  descriptionBn: "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন",
+  descriptionEn: "Pen-flicking arcade game — knock rival pens off the desk",
+  status: "available", latestVersion: "1.0.105",
+  installedVersion: null, previousVersion: null, updateAvailable: false,
+  sizeBytes: 6983516,
+}];
+let state = null;
+const checkedParam = Number(new URLSearchParams(location.search).get("checked"));
+let lastCheckedAt = Date.now() - (checkedParam > 0 ? checkedParam * 60000 : 0);
+function checkedText() {
+  const s = t();
+  const mins = Math.floor((Date.now() - lastCheckedAt) / 60000);
+  if (mins < 1) return s.checkedJustNow;
+  if (mins < 60) return s.checkedMinutes(mins);
+  return s.checkedHours(Math.floor(mins / 60));
+}
+const gameItems = () => (state.games && state.games.length ? state.games : DEFAULT_GAMES);
+const currentItems = () => {
+  if (!state) return [];
+  if (section === "games") return gameItems();
+  // Mobile (Android/iOS): mobile apps plus games such as PenFight.
+  if (section === "mobile") return [...(state.mobileApps || []), ...gameItems()];
+  // Desktop (Windows/macOS/Linux): the desktop app list.
+  return state.apps;
+};
+const busy = new Set();
+const progressByApp = new Map();
+
+const $ = (id) => document.getElementById(id);
+const t = () => STRINGS[lang];
+
+function applyTheme() {
+  const dark = theme === "dark" ||
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const btn = $("theme-toggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    btn.title = dark ? "Theme: dark — click for light" : "Theme: light — click for dark";
+  }
+}
+
+function toast(message, isError) {
+  const el = $("toast");
+  el.textContent = message;
+  el.className = "toast" + (isError ? " toast-error" : "");
+  el.hidden = false;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { el.hidden = true; }, isError ? 9000 : 4500);
+}
+
+function confirmDialog(text) {
+  return new Promise((resolve) => {
+    $("confirm-text").textContent = text;
+    $("confirm-ok").textContent = t().yes;
+    $("confirm-cancel").textContent = t().no;
+    $("confirm-overlay").hidden = false;
+    const done = (value) => {
+      $("confirm-overlay").hidden = true;
+      $("confirm-ok").onclick = null;
+      $("confirm-cancel").onclick = null;
+      resolve(value);
+    };
+    $("confirm-ok").onclick = () => done(true);
+    $("confirm-cancel").onclick = () => done(false);
+  });
+}
+
+function formatMB(bytes) {
+  if (!bytes) return "—";
+  return (bytes / (1024 * 1024)).toFixed(bytes >= 100 * 1024 * 1024 ? 0 : 1);
+}
+
+function appMatches(app) {
+  const q = $("search").value.trim().toLowerCase();
+  if (q && !(app.name.toLowerCase().includes(q) ||
+             app.descriptionBn.includes(q) ||
+             app.descriptionEn.toLowerCase().includes(q))) return false;
+  if (filter === "community") return false; // all current apps are Mason's own
+  if (statusFilter === "installed") return !!app.installedVersion;
+  if (statusFilter === "updates") return app.updateAvailable;
+  if (statusFilter === "notInstalled") return !app.installedVersion;
+  return true;
+}
+
+function button(label, className, onClick, disabled) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn " + (className || "");
+  b.textContent = label;
+  b.disabled = !!disabled;
+  if (onClick) b.addEventListener("click", onClick);
+  return b;
+}
+
+async function runAction(fn) {
+  try { await fn(); } catch (e) { toast(String(e), true); }
+}
+
+function nameHtml(name) {
+  const esc = name.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  if (esc.startsWith("Mason")) return `<span class="accent">Mason</span>${esc.slice(5)}`;
+  if (esc === "PenFight") return 'Pen<span class="accent">Fight</span>';
+  return esc.replace(/Mason$/, '<span class="accent">Mason</span>');
+}
+
+function renderCard(app) {
+  const s = t();
+  const card = document.createElement("article");
+  card.className = "card";
+  card.id = `card-${app.id}`;
+  card.style.setProperty("--app-accent", ACCENTS[app.id] || "#2f5fe8");
+  const isBusy = busy.has(app.id);
+  const previewOnly = !invoke && !new URLSearchParams(location.search).has("demo");
+
+  const main = document.createElement("div");
+  main.className = "card-main";
+  const img = document.createElement("img");
+  img.className = "app-icon";
+  img.alt = "";
+  img.src = `assets/icons/${app.id}.png`;
+  img.onerror = () => img.remove();
+  const tile = document.createElement("span");
+  tile.className = "app-tile";
+  tile.textContent = app.name.replace(/^Mason/, "M").charAt(0);
+  const text = document.createElement("div");
+  text.className = "card-text";
+  const h2 = document.createElement("h2");
+  h2.innerHTML = nameHtml(app.name);
+  const desc = document.createElement("p");
+  desc.className = "desc";
+  desc.textContent = lang === "bn" ? app.descriptionBn : app.descriptionEn;
+  const byRow = document.createElement("div");
+  byRow.className = "by-row";
+  const by = document.createElement("span");
+  by.innerHTML = s.byMason;
+  const ver = document.createElement("span");
+  ver.className = "version";
+  if (app.installedVersion && !app.updateAvailable) {
+    ver.innerHTML = `${s.currentVersion} · <b>${app.installedVersion}</b>`;
+  } else if (app.latestVersion) {
+    ver.innerHTML = `${s.availableVersion} · <b>${app.latestVersion}</b>` +
+      (app.updateAvailable ? ` <span class="badge-update">(${s.update})</span>` : "");
+  }
+  byRow.append(by, ver);
+  text.append(h2, desc, byRow);
+  main.append(img, tile, text);
+  card.append(main);
+
+  // "..." menu: secondary actions
+  const menuBtn = document.createElement("button");
+  menuBtn.type = "button";
+  menuBtn.className = "menu-btn";
+  menuBtn.textContent = "···";
+  menuBtn.setAttribute("aria-label", app.name + " options");
+  const menu = document.createElement("div");
+  menu.className = "menu";
+  menu.hidden = true;
+  const menuItem = (label, onClick, disabled) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.disabled = !!disabled;
+    if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
+    menu.append(b);
+  };
+  if (app.installedVersion && app.previousVersion) {
+    menuItem(s.rollback(app.previousVersion), () =>
+      runAction(async () => {
+        if (!(await confirmDialog(s.confirmRollback(app.name, app.previousVersion)))) return;
+        const record = await invoke("rollback_app", { appId: app.id });
+        toast(s.rolledBack(app.name, record.version));
+        await loadState(false);
+      }), isBusy || previewOnly);
+  }
+  if (app.installedVersion) {
+    menuItem(s.uninstall, () =>
+      runAction(async () => {
+        if (!(await confirmDialog(s.confirmUninstall(app.name)))) return;
+        await invoke("uninstall_app", { appId: app.id });
+        toast(s.uninstalled(app.name));
+        await loadState(false);
+      }), isBusy || previewOnly);
+  }
+  if (!menu.children.length) menuItem(s.upToDate, null, true);
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll(".menu").forEach((m) => { if (m !== menu) m.hidden = true; });
+    menu.hidden = !menu.hidden;
+  });
+  card.append(menuBtn, menu);
+
+  const progressWrap = document.createElement("div");
+  progressWrap.className = "progress-wrap";
+  const progressLabel = document.createElement("span");
+  const track = document.createElement("div");
+  track.className = "progress-track";
+  const bar = document.createElement("div");
+  bar.className = "progress-bar";
+  track.append(bar);
+  progressWrap.append(progressLabel, track);
+  const progress = progressByApp.get(app.id);
+  if (isBusy && progress) {
+    progressWrap.classList.add("active");
+    const pct = progress.percent == null ? "" : ` ${progress.percent}%`;
+    progressLabel.textContent =
+      `${s.phases[progress.phase] || progress.phase}${pct} · ${formatMB(progress.downloadedBytes)} / ${formatMB(progress.totalBytes)} MB`;
+    bar.style.width = `${progress.percent || 0}%`;
+  }
+  card.append(progressWrap);
+
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  if (app.sizeBytes && !app.installedVersion) {
+    const size = document.createElement("span");
+    size.className = "size-label";
+    size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
+    actions.append(size);
+  }
+  if (app.status !== "available") {
+    actions.append(button(s.comingSoon, "btn-primary", null, true));
+  } else if (!app.installedVersion) {
+    actions.append(button(s.install, "btn-primary", () =>
+      runAction(() => startInstall(app, "install_app")), isBusy || previewOnly));
+  } else if (app.updateAvailable) {
+    actions.append(button(s.update, "btn-primary", () =>
+      runAction(() => startInstall(app, "update_app")), isBusy || previewOnly));
+  } else {
+    actions.append(button(s.open, "btn-primary", () =>
+      runAction(() => invoke("open_app", { appId: app.id })), isBusy || previewOnly));
+  }
+  if (isBusy) {
+    actions.append(button(s.cancel, "", () =>
+      runAction(() => invoke("cancel_install", { appId: app.id })), previewOnly));
+  }
+  card.append(actions);
+  return card;
+}
+
+async function startInstall(app, command) {
+  busy.add(app.id);
+  progressByApp.set(app.id, { phase: "downloading", downloadedBytes: 0, totalBytes: app.sizeBytes || 0, percent: 0 });
+  render();
+  try {
+    await invoke(command, { appId: app.id });
+    // Completion arrives via the install-finished event.
+  } catch (e) {
+    busy.delete(app.id);
+    progressByApp.delete(app.id);
+    render();
+    throw e;
+  }
+}
+
+function render() {
+  const s = t();
+  document.documentElement.lang = lang;
+  $("lang-toggle").textContent = lang === "bn" ? "EN" : "বাংলা";
+  $("search").placeholder = section === "games" ? s.searchGames
+    : section === "mobile" ? s.searchMobile
+    : section === "desktop" ? s.searchDesktop : s.search;
+  $("tab-apps").classList.toggle("active", section === "apps");
+  $("tab-apps").setAttribute("aria-selected", section === "apps");
+  $("tab-games").classList.toggle("active", section === "games");
+  $("tab-games").setAttribute("aria-selected", section === "games");
+  const bottomMobileActive = section === "mobile" || section === "games";
+  $("bottom-mobile").classList.toggle("active", bottomMobileActive);
+  $("bottom-mobile").setAttribute("aria-pressed", String(bottomMobileActive));
+  $("bottom-desktop").classList.toggle("active", !bottomMobileActive);
+  $("bottom-desktop").setAttribute("aria-pressed", String(!bottomMobileActive));
+  $("bottom-mobile-label").textContent = s.mobile;
+  $("bottom-desktop-label").textContent = s.desktop;
+
+  const filtersEl = $("filters");
+  filtersEl.innerHTML = "";
+  for (const key of ["all", "mason", "community"]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "filter-btn" + (filter === key ? " active" : "");
+    b.textContent = (section === "games" ? s.gameFilters
+      : section === "mobile" ? s.mobileFilters : s.sourceFilters)[key];
+    b.addEventListener("click", () => { filter = key; render(); });
+    filtersEl.append(b);
+  }
+  const statusSel = $("status-select");
+  statusSel.innerHTML = "";
+  for (const key of ["all", "installed", "updates", "notInstalled"]) {
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = key === "all" ? s.filters.installed : s.filters[key];
+    o.selected = statusFilter === key;
+    statusSel.append(o);
+  }
+
+  if (!state) return;
+  const updateBanner = $("launcher-update-banner");
+  updateBanner.hidden = !state.launcherUpdateVersion;
+  if (state.launcherUpdateVersion) {
+    updateBanner.textContent = s.launcherUpdate(state.launcherUpdateVersion);
+  }
+
+  const updates = state.apps.filter((a) => a.updateAvailable).length;
+  $("status-line").textContent = updates ? s.updatesFound(updates) : s.allUpToDate;
+
+  const cardsEl = $("cards");
+  cardsEl.innerHTML = "";
+  const visible = currentItems().filter(appMatches);
+  for (const app of visible) cardsEl.append(renderCard(app));
+  $("empty-line").hidden = visible.length > 0;
+  $("empty-line").textContent = s.empty;
+
+  $("footer-info").textContent = checkedText();
+  $("footer-info").title = s.footer(state.launcherVersion);
+}
+
+/* Browser: build card data from the manifest next to ui/. */
+async function previewState() {
+  const response = await fetch("../manifest.json");
+  const manifest = await response.json();
+  return {
+    launcherVersion: manifest.launcher ? manifest.launcher.version : "0.1.0",
+    launcherUpdateVersion: null,
+    manifestSource: "../manifest.json",
+    installRoot: "%LOCALAPPDATA%\\Mason",
+    apps: manifest.apps.map((a) => ({
+      id: a.id, name: a.name,
+      descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
+      status: a.status, latestVersion: a.version || null,
+      installedVersion: null, previousVersion: null, updateAvailable: false,
+      sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
+    })),
+    mobileApps: (manifest.mobileApps || []).map((a) => ({
+      id: a.id, name: a.name,
+      descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
+      status: a.status, latestVersion: a.version || null,
+      installedVersion: null, previousVersion: null, updateAvailable: false,
+      sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
+        ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
+    })),
+    games: (manifest.games || []).map((a) => ({
+      id: a.id, name: a.name,
+      descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
+      status: a.status, latestVersion: a.version || null,
+      installedVersion: null, previousVersion: null, updateAvailable: false,
+      sizeBytes: a.platforms && (a.platforms.android || a.platforms.win64)
+        ? (a.platforms.android || a.platforms.win64).sizeBytes : null,
+    })),
+  };
+}
+
+async function loadState(refresh) {
+  if (refresh) lastCheckedAt = Date.now();
+  try {
+    state = invoke
+      ? await invoke(refresh ? "refresh_manifest" : "get_state")
+      : await previewState();
+  } catch (e) {
+    toast(t().loadFailed(e), true);
+    return;
+  }
+  render();
+}
+
+$("lang-toggle").addEventListener("click", () => {
+  lang = lang === "bn" ? "en" : "bn";
+  localStorage.setItem("mason-lang", lang);
+  render();
+});
+$("theme-toggle").addEventListener("click", () => {
+  theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("mason-theme", theme);
+  applyTheme();
+});
+$("settings-btn").addEventListener("click", () => toast(t().comingSoon));
+$("refresh-btn").addEventListener("click", () => loadState(true));
+$("search").addEventListener("input", render);
+$("status-select").addEventListener("change", (e) => {
+  statusFilter = e.target.value === "all" && statusFilter !== "all" ? "all" : e.target.value;
+  render();
+});
+$("grid-btn").addEventListener("click", () => {
+  const cards = $("cards");
+  cards.style.gridTemplateColumns =
+    cards.style.gridTemplateColumns === "1fr" ? "" : "1fr";
+});
+$("notify-btn").addEventListener("click", () => {
+  const updates = state ? state.apps.filter((a) => a.updateAvailable).length : 0;
+  toast(updates ? t().updatesFound(updates) : t().allUpToDate);
+});
+/* Window controls + titlebar drag (custom titlebar; native decorations off).
+   In a plain browser these are inert, exactly like a screenshot of the app. */
+const appWindow = tauri && tauri.window ? tauri.window.getCurrentWindow() : null;
+if (appWindow) {
+  $("win-minimize").addEventListener("click", () => appWindow.minimize());
+  $("win-maximize").addEventListener("click", () => appWindow.toggleMaximize());
+  $("win-close").addEventListener("click", () => appWindow.close());
+  document.querySelector(".topbar").addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest("button, input, select, a, kbd")) return;
+    if (e.detail === 2) appWindow.toggleMaximize();
+    else appWindow.startDragging();
+  });
+}
+$("tab-apps").addEventListener("click", () => { section = "apps"; render(); });
+$("tab-games").addEventListener("click", () => { section = "games"; render(); });
+$("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
+$("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
+document.addEventListener("click", () =>
+  document.querySelectorAll(".menu").forEach((m) => { m.hidden = true; }));
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    $("search").focus();
+  }
+});
+
+if (tauri) {
+  tauri.event.listen("install-progress", (event) => {
+    progressByApp.set(event.payload.appId, event.payload);
+    render();
+  });
+  tauri.event.listen("install-finished", async (event) => {
+    busy.delete(event.payload.appId);
+    progressByApp.delete(event.payload.appId);
+    toast(event.payload.message, !event.payload.ok);
+    await loadState(false);
+  });
+}
+
+document.querySelectorAll(".social-link").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    if (a.getAttribute("href") === "#") { e.preventDefault(); toast(t().comingSoon); }
+  });
+});
+setInterval(() => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); }, 30000);
+window.addEventListener("resize", () => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); });
+
+applyTheme();
+render();
+loadState(false);

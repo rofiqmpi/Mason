@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-21T17:03:36+06:00",
+  "placeholder": true,
+  "note": "PLACEHOLDER SAMPLE ONLY: example.com URLs, all-zero SHA-256 and guessed sizes. The release workflow must regenerate this file with real GitHub Release URLs, sizes and SHA-256 checksums before publishing. Do not ship this sample as the live manifest. Structure: top-level 'apps' = Apps tab, top-level 'games' = Games tab (same entry shape; games may use platforms.android).",
+  "launcher": {
+    "version": "0.1.0",
+    "url": "https://example.com/mason/releases/launcher-v0.1.0/Mason-Launcher-0.1.0-win64.zip",
+    "sizeBytes": 8388608,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "minSupportedVersion": "0.1.0"
+  },
+  "apps": [
+    {
+      "id": "vectormason",
+      "name": "VectorMason",
+      "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ",
+      "descriptionEn": "Vector illustration editor",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/vectormason-v0.1.0/VectorMason-0.1.0-win64.zip",
+          "sizeBytes": 44040192,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "VectorMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "photomason",
+      "name": "PhotoMason",
+      "descriptionBn": "ছবি সম্পাদনার অ্যাপ",
+      "descriptionEn": "Photo editor",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/photomason-v0.1.0/PhotoMason-0.1.0-win64.zip",
+          "sizeBytes": 50331648,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "PhotoMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "filmmason",
+      "name": "FilmMason",
+      "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ",
+      "descriptionEn": "Video editor",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/filmmason-v0.1.0/FilmMason-0.1.0-win64.zip",
+          "sizeBytes": 68157440,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "FilmMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "lightmason",
+      "name": "LightMason",
+      "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা",
+      "descriptionEn": "Photo library & RAW developer",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/lightmason-v0.1.0/LightMason-0.1.0-win64.zip",
+          "sizeBytes": 46137344,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "LightMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "pdfmason",
+      "name": "PdfMason",
+      "descriptionBn": "PDF পড়া ও সম্পাদনা",
+      "descriptionEn": "PDF reader & editor",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/pdfmason-v0.1.0/PdfMason-0.1.0-win64.zip",
+          "sizeBytes": 31457280,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "PdfMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "effectmason",
+      "name": "EffectMason",
+      "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট",
+      "descriptionEn": "Motion graphics & VFX",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/effectmason-v0.1.0/EffectMason-0.1.0-win64.zip",
+          "sizeBytes": 60817408,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "EffectMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "animason",
+      "name": "AniMason",
+      "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
+      "descriptionEn": "2D animation studio",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/animason-v0.1.0/AniMason-0.1.0-win64.zip",
+          "sizeBytes": 41943040,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "AniMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "designmason",
+      "name": "DesignMason",
+      "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন",
+      "descriptionEn": "Page layout & publishing design",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/designmason-v0.1.0/DesignMason-0.1.0-win64.zip",
+          "sizeBytes": 48234496,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "DesignMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "uimason",
+      "name": "UiMason",
+      "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন",
+      "descriptionEn": "UI/UX interface design",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/uimason-v0.1.0/UiMason-0.1.0-win64.zip",
+          "sizeBytes": 39845888,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "UiMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "texturemason",
+      "name": "TextureMason",
+      "descriptionBn": "3D মডেলের টেক্সচার আঁকা",
+      "descriptionEn": "3D texture painting",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/texturemason-v0.1.0/TextureMason-0.1.0-win64.zip",
+          "sizeBytes": 54525952,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "TextureMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "materialmason",
+      "name": "MaterialMason",
+      "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি",
+      "descriptionEn": "Procedural material creation",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/materialmason-v0.1.0/MaterialMason-0.1.0-win64.zip",
+          "sizeBytes": 37748736,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "MaterialMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "soundmason",
+      "name": "SoundMason",
+      "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা",
+      "descriptionEn": "Audio recording & editing",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/soundmason-v0.1.0/SoundMason-0.1.0-win64.zip",
+          "sizeBytes": 35651584,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "SoundMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "wordmason",
+      "name": "WordMason",
+      "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি",
+      "descriptionEn": "Word processor",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/wordmason-v0.1.0/WordMason-0.1.0-win64.zip",
+          "sizeBytes": 33554432,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "WordMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "deckmason",
+      "name": "DeckMason",
+      "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ",
+      "descriptionEn": "Presentation maker",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/deckmason-v0.1.0/DeckMason-0.1.0-win64.zip",
+          "sizeBytes": 34603008,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "DeckMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "cadmason",
+      "name": "CadMason",
+      "descriptionBn": "CAD ড্রাফটিং ও নকশা",
+      "descriptionEn": "CAD drafting",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/cadmason-v0.1.0/CadMason-0.1.0-win64.zip",
+          "sizeBytes": 52428800,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "CadMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "gridmason",
+      "name": "GridMason",
+      "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা",
+      "descriptionEn": "Spreadsheet",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/gridmason-v0.1.0/GridMason-0.1.0-win64.zip",
+          "sizeBytes": 32505856,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "GridMason.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "masonanything",
+      "name": "MasonAnything",
+      "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা",
+      "descriptionEn": "Software creation & exploration",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/masonanything-v0.1.0/MasonAnything-0.1.0-win64.zip",
+          "sizeBytes": 57671680,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "MasonAnything.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
+    }
+  ],
+  "games": [
+    {
+      "id": "penfight",
+      "name": "PenFight",
+      "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন",
+      "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk",
+      "status": "available",
+      "version": "1.0.105",
+      "platforms": {
+        "android": {
+          "url": "https://example.com/mason/releases/penfight-v1.0.105/PenFight-1.0.105.apk",
+          "sizeBytes": 6983516,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "PenFight.apk"
+        }
+      },
+      "releaseNotesBn": "Games ট্যাবের প্রথম গেম (placeholder URL)।",
+      "releaseNotesEn": "First game in the Games tab (placeholder URL)."
+    }
+  ]
+}

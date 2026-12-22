@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    },
+    "windows": [
+      {
+        "height": 780,
+        "label": "main",
+        "minHeight": 520,
+        "minWidth": 760,
+        "resizable": true,
+        "title": "Mason",
+        "width": 1180,
+        "decorations": false
+      }
+    ],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "longDescription": "One small setup installs the Mason Launcher; from there you choose which Mason apps to install, update or uninstall. No admin permission needed.",
+    "publisher": "Mason",
+    "shortDescription": "Mason Launcher \u2014 install and update Mason apps",
+    "targets": [
+      "nsis"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English"
+        ]
+      }
+    }
+  },
+  "identifier": "io.github.rofiqmpi.mason",
+  "productName": "Mason",
+  "version": "1.0.0"
+}
