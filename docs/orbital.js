@@ -110,17 +110,18 @@
     var ink = dark() ? "226,231,240" : "105,102,96";
     /* Measured from the reference screenshot: SIX spiral arms, one
        end of each meeting at the centre point. The arms wind far
-       enough that neighbouring lines sit ~195px apart (the pitch
-       measured on the reference), NOT thousands of px apart: each
-       arm is an Archimedean spiral r = k*theta whose radial pitch
-       per full turn is ARMS*195px, so the six interleaved arms
-       cross any direction every 195px, like the near-concentric
-       arcs in the screenshot. Thin pale lines; along each arm a
+       enough that neighbouring lines sit ~80px apart at a 1280px-wide
+       viewport (pixel-measured on the reference screenshot:
+       line crossings at x=18, 96, 174, 252, 329 on one row), NOT
+       hundreds of px apart: each arm is an Archimedean spiral
+       r = k*theta whose radial pitch per full turn is ARMS*gap,
+       so the six interleaved arms cross any direction every
+       ~80px, like the near-concentric arcs in the screenshot. Thin pale lines; along each arm a
        thicker, darker stretch (comet) flows slowly outward — that
        flowing stretch is what makes the spiral look like it is
        rotating. */
     var ARMS = 6;
-    var LINE_GAP = vw <= 640 ? Math.max(120, vw * 0.36) : 195;
+    var LINE_GAP = Math.min(110, Math.max(52, vw / 16)); /* 80px at 1280 wide */
     var k = (ARMS * LINE_GAP) / (Math.PI * 2); /* px of radius per radian */
     var maxR = Math.hypot(vw, vh) / 2 + LINE_GAP;
     var thetaMax = maxR / k; /* ~1 full turn per arm on desktop */
@@ -140,7 +141,7 @@
         arcLen += Math.hypot(pt.x - prev.x, pt.y - prev.y);
         var dPx = Math.abs(r - cometR);
         var comet = Math.exp(-(dPx * dPx) / (2 * 95 * 95)); /* ~200px fade */
-        var alpha = 0.20 + Math.min(r / maxR, 1) * 0.10 + comet * 0.38;
+        var alpha = 0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.38;
         ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
         ctx.lineWidth = 1 + comet * 2.4; /* 1px line, ~3.4px comet head */
         ctx.lineCap = "round";
@@ -151,7 +152,7 @@
           var dx = pt.x - prev.x, dy = pt.y - prev.y;
           var dl = Math.hypot(dx, dy) || 1;
           var nx = -dy / dl, ny = dx / dl;
-          ctx.strokeStyle = "rgba(" + ink + ",0.30)";
+          ctx.strokeStyle = "rgba(" + ink + ",0.18)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pt.x - nx * 5, pt.y - ny * 5);
