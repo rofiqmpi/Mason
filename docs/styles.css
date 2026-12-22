@@ -606,3 +606,29 @@ body{padding-bottom:calc(42px + var(--sab))}
 /* orbital-perf-v53: no drop-shadow/blur on travelling icons (repaint cost) */
 .orbit-icon{filter:none;box-shadow:none;will-change:transform}
 .orbit-icon.is-hovered{filter:none;box-shadow:none}
+
+/* lineup-compact-v54: smaller icons, grid takes less space, names normal weight */
+.lineup-split{padding:64px 48px;gap:clamp(32px,4vw,64px)}
+.lineup-split .landing-apps{max-width:660px;width:100%;margin-inline:auto;gap:18px 8px}
+.lineup-split .landing-app{padding:2px;gap:6px}
+.lineup-split .landing-app img{width:clamp(52px,4.6vw,76px)}
+.lineup-split .landing-app b{font-weight:400;font-size:.82rem}
+@media(max-width:1100px){
+  .lineup-split{padding:52px 32px}
+  .lineup-split .landing-apps{max-width:560px;gap:16px 6px}
+  .lineup-split .landing-app img{width:clamp(46px,6vw,64px)}
+  .lineup-split .landing-app b{font-size:.76rem}
+}
+@media(max-width:900px){
+  .lineup-split{padding:44px 20px;gap:32px}
+  .lineup-split .landing-apps{max-width:520px;gap:16px 4px}
+  .lineup-split .landing-app{gap:5px}
+  .lineup-split .landing-app img{width:min(64px,88%)}
+  .lineup-split .landing-app b{font-size:clamp(6px,1.8vw,11px)}
+}
+@media(max-width:560px){
+  .lineup-split{padding:40px 12px}
+  .lineup-split .landing-apps{max-width:420px;gap:14px 3px}
+  .lineup-split .landing-app img{width:min(44px,90%)}
+  .lineup-split .landing-app b{font-size:clamp(6px,1.8vw,9px)}
+}
