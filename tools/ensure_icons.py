@@ -37,7 +37,7 @@ def ensure_app(entry):
     src = ROOT / "branding" / f"{app_id}.png"
     if not src.exists():
         src = ROOT / "branding" / "png" / f"{app_id}.png"
-      if not src.exists(): print(app_id, "skip: no branding logo"); return []
+        if not src.exists(): print(app_id, "skip: no branding logo"); return []
     img = Image.open(src).convert("RGBA")
     made = []
 
