@@ -84,6 +84,7 @@ jobs:
           cadcraft       apps/cadmason
           gridcraft      apps/gridmason
           craft-anything apps/masonanything
+          artcraft       apps/masonstudio
           "
 
           echo "$MAP" | while read -r upstream dest; do
