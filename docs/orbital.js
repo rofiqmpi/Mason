@@ -106,42 +106,30 @@
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "105,102,96";
-    /* Sparse: only a few huge concentric arcs, wide gaps between them
-       (reference screenshot), hairline with slightly thicker/darker
-       stretches, small radial tick marks and a few tiny dots. */
-    var radii = [0.17, 0.29, 0.42, 0.57, 0.74, 0.94];
-    var base = Math.max(vw, vh);
-    radii.forEach(function (rf, ri) {
-      var R = rf * base;
-      var SEG = 220;
-      for (var i = 0; i < SEG; i++) {
-        var a0 = (i / SEG) * Math.PI * 2, a1 = ((i + 1) / SEG) * Math.PI * 2;
-        var patch = 0.5 + 0.5 * Math.sin(a0 * 3 + ri * 1.9) * Math.sin(a0 * 7 - ri);
-        ctx.strokeStyle = "rgba(" + ink + "," + (0.10 + patch * 0.30).toFixed(3) + ")";
-        ctx.lineWidth = 0.7 + patch * 1.1;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
-        ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
-        ctx.stroke();
+    /* Spiral arms from the centre point, thin pale lines; along each
+       arm a thicker, darker stretch flows outward over time. */
+    var ARMS = 90;
+    var maxR = Math.max(vw, vh) * 0.72;
+    var rot = -time * 0.00008; /* counter-clockwise */
+    for (var a = 0; a < ARMS; a++) {
+      var base = (a / ARMS) * Math.PI * 2 + rot;
+      var SEG = 60, prev = {x: cx, y: cy};
+      for (var i = 1; i <= SEG; i++) {
+        var t = i / SEG;
+        var r = Math.pow(t, 1.35) * maxR;
+        var ang = base + t * 2.4;
+        var pt = {x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r};
+        /* flowing band: phase moves outward with time, offset per arm */
+        var phase = Math.sin(t * 9 - time * 0.0016 + a * 0.7);
+        var band = Math.pow(Math.max(0, phase), 6);
+        ctx.strokeStyle = "rgba(" + ink + "," + (0.05 + t * 0.10 + band * 0.45).toFixed(3) + ")";
+        ctx.lineWidth = 0.6 + band * 2.2;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        prev = pt;
       }
-      /* tick marks crossing the arc */
-      ctx.strokeStyle = "rgba(" + ink + ",0.28)"; ctx.lineWidth = 1;
-      for (var t = 0; t < 24; t++) {
-        var a = (t / 24) * Math.PI * 2 + ri * 0.13;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6));
-        ctx.lineTo(cx + Math.cos(a) * (R + 6), cy + Math.sin(a) * (R + 6));
-        ctx.stroke();
-      }
-      /* sparse dots on the arc */
-      ctx.fillStyle = "rgba(" + ink + ",0.4)";
-      for (var d = 0; d < 5; d++) {
-        var da = ri * 1.1 + d * 1.37;
-        ctx.beginPath();
-        ctx.arc(cx + Math.cos(da) * R, cy + Math.sin(da) * R, 1.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
+      ctx.fillStyle = "rgba(" + ink + ",0.35)";
+      ctx.beginPath(); ctx.arc(prev.x, prev.y, a % 6 === 0 ? 2.2 : 1.2, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function updateIcons(cx, cy) {
