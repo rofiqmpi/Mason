@@ -5,6 +5,7 @@
 
 use crate::i18n::{self, Strings};
 use crate::manifest::{self, AppEntry, InstalledMap, Manifest, PlatformAsset, Progress};
+use crate::studio_tiles;
 use eframe::egui;
 use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Rounding, Sense, Stroke, Vec2};
 use std::collections::{BTreeMap, HashMap};
@@ -30,6 +31,109 @@ enum Dropdown {
     More,
     Platform,
     Card(String),
+}
+
+/// Header icons drawn as vectors, matching the website's Lucide-style SVGs
+/// (docs/index.html + docs/app.js): globe+arrow, bell, moon/sun, gear.
+/// Glyphs must not be used here: a music note (♪) once stood in for the bell.
+#[derive(Clone, Copy, PartialEq)]
+enum HeaderIcon {
+    Globe,
+    Bell,
+    Moon,
+    Sun,
+    Gear,
+}
+
+fn draw_header_icon(painter: &egui::Painter, center: Pos2, icon: HeaderIcon, col: Color32) {
+    // Website icons are 20-21px in a 24-unit viewBox, stroke 1.8-1.9.
+    let s = 20.0 / 24.0;
+    let stroke = Stroke::new(1.8_f32, col);
+    let pt = |x: f32, y: f32| center + Vec2::new((x - 12.0) * s, (y - 12.0) * s);
+    let line = |pts: &[(f32, f32)]| {
+        for w in pts.windows(2) {
+            painter.line_segment([pt(w[0].0, w[0].1), pt(w[1].0, w[1].1)], stroke);
+        }
+    };
+    let arc = |cx: f32, cy: f32, rx: f32, ry: f32, a0: f32, a1: f32| {
+        let n = 28;
+        let pts: Vec<(f32, f32)> = (0..=n)
+            .map(|i| {
+                let a = a0 + (a1 - a0) * i as f32 / n as f32;
+                (cx + rx * a.cos(), cy + ry * a.sin())
+            })
+            .collect();
+        line(&pts);
+    };
+    use std::f32::consts::PI;
+    match icon {
+        HeaderIcon::Bell => {
+            // M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8
+            arc(12.0, 8.0, 6.0, 6.0, PI, 2.0 * PI);
+            line(&[(6.0, 8.0), (6.0, 11.5), (5.2, 14.0), (3.6, 15.6), (3.0, 16.0)]);
+            line(&[(3.0, 16.0), (21.0, 16.0)]);
+            line(&[(21.0, 16.0), (20.4, 15.6), (18.8, 14.0), (18.0, 11.5), (18.0, 8.0)]);
+            // Clapper: M13.7 20a2 2 0 0 1-3.4 0
+            arc(12.0, 19.2, 1.8, 1.8, 0.15 * PI, 0.85 * PI);
+        }
+        HeaderIcon::Globe => {
+            // Circle + equator + meridian ellipse, arrow at its right
+            // (globe stays centred in its button, arrow to the right).
+            let c = center + Vec2::new(-3.5, 0.0);
+            painter.circle_stroke(c, 10.0 * s, stroke);
+            painter.line_segment([c + Vec2::new(-10.0 * s, 0.0), c + Vec2::new(10.0 * s, 0.0)], stroke);
+            let n = 28;
+            let pts: Vec<Pos2> = (0..=n)
+                .map(|i| {
+                    let a = 2.0 * PI * i as f32 / n as f32;
+                    c + Vec2::new(4.6 * s * a.cos(), 10.0 * s * a.sin())
+                })
+                .collect();
+            for w in pts.windows(2) {
+                painter.line_segment([w[0], w[1]], stroke);
+            }
+            // Outline chevron only, no filled shapes in header icons.
+            let a = center + Vec2::new(11.5, 0.0);
+            painter.line_segment([a + Vec2::new(-3.2, -2.0), a + Vec2::new(0.0, 2.0)], stroke);
+            painter.line_segment([a + Vec2::new(0.0, 2.0), a + Vec2::new(3.2, -2.0)], stroke);
+        }
+        HeaderIcon::Moon => {
+            // M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z (outline crescent)
+            arc(12.0, 12.0, 9.0, 9.0, -0.95, -5.35);
+            line(&[
+                (17.3, 4.6),
+                (14.2, 5.6),
+                (12.2, 8.2),
+                (12.0, 11.8),
+                (13.2, 15.2),
+                (15.8, 17.6),
+                (19.2, 18.6),
+            ]);
+        }
+        HeaderIcon::Sun => {
+            painter.circle_stroke(center, 4.0 * s, stroke);
+            for i in 0..8 {
+                let a = PI / 4.0 * i as f32;
+                let (dx, dy) = (a.cos(), a.sin());
+                painter.line_segment(
+                    [pt(12.0 + 6.6 * dx, 12.0 + 6.6 * dy), pt(12.0 + 9.4 * dx, 12.0 + 9.4 * dy)],
+                    stroke,
+                );
+            }
+        }
+        HeaderIcon::Gear => {
+            painter.circle_stroke(center, 3.2 * s, stroke);
+            painter.circle_stroke(center, 7.0 * s, stroke);
+            for i in 0..8 {
+                let a = PI / 4.0 * i as f32 + PI / 8.0;
+                let (dx, dy) = (a.cos(), a.sin());
+                painter.line_segment(
+                    [pt(12.0 + 6.6 * dx, 12.0 + 6.6 * dy), pt(12.0 + 9.6 * dx, 12.0 + 9.6 * dy)],
+                    stroke,
+                );
+            }
+        }
+    }
 }
 
 fn fallback_entry(id: &str, name: &str, desc: &str) -> AppEntry {
@@ -157,6 +261,7 @@ pub struct MasonApp {
     dropdown: Dropdown,
     detail: Option<AppEntry>,
     platform_filter: String, // "all" or platform key
+    list_view: bool,
     manifest: Option<Manifest>,
     manifest_status: String,
     installed: InstalledMap,
@@ -164,6 +269,7 @@ pub struct MasonApp {
     notice: String,
     maximized: bool,
     textures: HashMap<String, egui::TextureHandle>,
+    studio_frozen: HashMap<usize, Vec2>,
     start: Instant,
     frames: u64,
     shot_path: Option<String>,
@@ -171,6 +277,10 @@ pub struct MasonApp {
     manifest_rx: Option<Receiver<Result<Manifest, String>>>,
     progress_rx: Receiver<Progress>,
     progress_tx: std::sync::mpsc::Sender<Progress>,
+}
+
+fn circ_badge(painter: &egui::Painter, c: Pos2) {
+    painter.circle_filled(c, 21.0, Color32::from_black_alpha(105));
 }
 
 impl MasonApp {
@@ -209,6 +319,7 @@ impl MasonApp {
             dropdown,
             detail,
             platform_filter: "all".into(),
+            list_view: false,
             manifest: None,
             manifest_status: "…".into(),
             installed: manifest::load_installed(),
@@ -216,6 +327,7 @@ impl MasonApp {
             notice: String::new(),
             maximized: false,
             textures: HashMap::new(),
+            studio_frozen: HashMap::new(),
             start: Instant::now(),
             frames: 0,
             shot_path: std::env::var("MASON_SHOT").ok(),
@@ -347,6 +459,21 @@ impl MasonApp {
         self.textures.get(id).map(|t| t.id())
     }
 
+    /// Studio cartoon-video sprite sheet texture (same videos as website).
+    fn studio_tile_tex(&mut self, ctx: &egui::Context, idx: usize) -> Option<egui::TextureId> {
+        let id = format!("studio-tile-{idx}");
+        if !self.textures.contains_key(&id) {
+            let bytes = studio_tiles::decode_b64(studio_tiles::TILE_SPRITES_B64[idx])?;
+            let img = image::load_from_memory(&bytes).ok()?.to_rgba8();
+            let (w, h) = img.dimensions();
+            let color =
+                egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], img.as_raw());
+            let handle = ctx.load_texture(&id, color, egui::TextureOptions::LINEAR);
+            self.textures.insert(id.clone(), handle);
+        }
+        self.textures.get(&id).map(|t| t.id())
+    }
+
     /// Header pixel-matched to the website/launcher topbar:
     /// 64px high, #f4f4ef, brand = cut-out M image (.92em) + "ASON" 23px
     /// (no extra M letter), tabs 13px letterspaced full-height, active/hover
@@ -389,13 +516,12 @@ impl MasonApp {
                         self.detail = None;
                     }
                     // Tabs: 13px, letter-spacing .13em, padding 0 18px, full height.
+                    // Only HOME / MASON APPS / STUDIO in the header;
+                    // Games, Fonts, Support live in the More dropdown.
                     let tabs = [
                         (Tab::Home, s.home),
                         (Tab::Apps, s.apps),
-                        (Tab::Games, s.games),
-                        (Tab::Fonts, s.fonts),
                         (Tab::Studio, s.studio),
-                        (Tab::Support, s.support),
                     ];
                     for (tab, label) in tabs {
                         let active = self.tab == tab && self.detail.is_none();
@@ -419,10 +545,14 @@ impl MasonApp {
                         }
                     }
                     let (rect, resp) = ui.allocate_exact_size(Vec2::new(96.0, 64.0), Sense::click());
-                    if resp.hovered() || self.dropdown == Dropdown::More {
+                    let in_more = matches!(self.tab, Tab::Games | Tab::Fonts | Tab::Support);
+                    if resp.hovered() {
+                        self.dropdown = Dropdown::More;
+                    }
+                    if resp.hovered() || in_more || self.dropdown == Dropdown::More {
                         ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
                     }
-                    let col = if resp.hovered() || self.dropdown == Dropdown::More {
+                    let col = if resp.hovered() || in_more || self.dropdown == Dropdown::More {
                         Color32::WHITE
                     } else if self.dark {
                         p.muted
@@ -476,13 +606,15 @@ impl MasonApp {
                         }
                         // Settings / theme / notifications / language:
                         // 52px, full height, border-left (settings also border-right).
-                        let buttons: [(&str, Dropdown); 4] = [
-                            ("⚙", Dropdown::Settings),
-                            (if self.dark { "☀" } else { "◐" }, Dropdown::None),
-                            ("♪", Dropdown::Notifications),
-                            ("🌐", Dropdown::Language),
+                        // Right-to-left layout: visual order is globe, bell,
+                        // moon/sun, gear — same as the website header.
+                        let buttons: [(HeaderIcon, Dropdown); 4] = [
+                            (HeaderIcon::Gear, Dropdown::Settings),
+                            (if self.dark { HeaderIcon::Sun } else { HeaderIcon::Moon }, Dropdown::None),
+                            (HeaderIcon::Bell, Dropdown::Notifications),
+                            (HeaderIcon::Globe, Dropdown::Language),
                         ];
-                        for (glyph, dd) in buttons {
+                        for (icon, dd) in buttons {
                             let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 64.0), Sense::click());
                             let open = dd != Dropdown::None && self.dropdown == dd;
                             if resp.hovered() || open {
@@ -492,19 +624,19 @@ impl MasonApp {
                                 [Pos2::new(rect.min.x, rect.min.y), Pos2::new(rect.min.x, rect.max.y)],
                                 Stroke::new(1.0_f32, topbar_border),
                             );
-                            if glyph == "⚙" {
+                            if icon == HeaderIcon::Gear {
                                 ui.painter().line_segment(
                                     [Pos2::new(rect.max.x, rect.min.y), Pos2::new(rect.max.x, rect.max.y)],
                                     Stroke::new(1.0_f32, topbar_border),
                                 );
                             }
                             let col = if resp.hovered() || open { Color32::WHITE } else { p.muted };
-                            ui.painter().text(rect.center(), Align2::CENTER_CENTER, glyph, FontId::proportional(17.0), col);
-                            if (glyph == "♪" || glyph == "⚙") && self.update_count() > 0 {
+                            draw_header_icon(ui.painter(), rect.center(), icon, col);
+                            if (icon == HeaderIcon::Bell || icon == HeaderIcon::Gear) && self.update_count() > 0 {
                                 ui.painter().circle_filled(rect.min + Vec2::new(40.0, 14.0), 4.5, p.accent);
                             }
                             if resp.clicked() {
-                                if glyph == "◐" || glyph == "☀" {
+                                if icon == HeaderIcon::Moon || icon == HeaderIcon::Sun {
                                     self.dark = !self.dark;
                                 } else {
                                     self.dropdown = if self.dropdown == dd { Dropdown::None } else { dd };
@@ -572,7 +704,7 @@ impl MasonApp {
         let (x, y) = match &self.dropdown {
             Dropdown::Platform => (300.0, 190.0),
             Dropdown::Card(_) => (screen.width() - 350.0, 220.0),
-            Dropdown::More => (560.0, 64.0),
+            Dropdown::More => (451.0, 64.0),
             _ => (screen.width() - 366.0, 64.0),
         };
         let mut close = false;
@@ -659,12 +791,17 @@ impl MasonApp {
                                 }
                             }
                             Dropdown::More => {
-                                if self.dropdown_row(ui, p, "▦", "Launcher", "Mason Launcher", false) {
-                                    self.tab = Tab::Apps;
+                                if self.dropdown_row(ui, p, "▦", s.games, "", self.tab == Tab::Games) {
+                                    self.tab = Tab::Games;
                                     self.detail = None;
                                     close = true;
                                 }
-                                if self.dropdown_row(ui, p, "?", s.support, "", false) {
+                                if self.dropdown_row(ui, p, "▦", s.fonts, "", self.tab == Tab::Fonts) {
+                                    self.tab = Tab::Fonts;
+                                    self.detail = None;
+                                    close = true;
+                                }
+                                if self.dropdown_row(ui, p, "?", s.support, "", self.tab == Tab::Support) {
                                     self.tab = Tab::Support;
                                     self.detail = None;
                                     close = true;
@@ -933,26 +1070,44 @@ impl MasonApp {
         ui.add_space(14.0);
         ui.horizontal(|ui| {
             ui.add_space(30.0);
+            // Filter bar: square corners, buttons joined with no gap
+            // (shared borders), one 52px height — as the previous design.
+            ui.spacing_mut().item_spacing.x = -1.0;
             for f in [s.all_apps, "Mason", s.community] {
-                let (rect, resp) = ui.allocate_exact_size(Vec2::new(f.chars().count() as f32 * 8.0 + 30.0, 40.0), Sense::click());
+                let (rect, resp) = ui.allocate_exact_size(Vec2::new(f.chars().count() as f32 * 8.5 + 44.0, 52.0), Sense::click());
                 let first = f == s.all_apps;
-                if first || resp.hovered() {
-                    ui.painter().rect(rect, Rounding::same(6.0), p.dark_btn, Stroke::NONE);
+                let (bg, col) = if resp.hovered() {
+                    (p.dark_btn, Color32::WHITE)
+                } else if first {
+                    (p.surface, p.text)
                 } else {
-                    ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
+                    (p.muted_surface, p.muted)
+                };
+                ui.painter().rect(rect, Rounding::ZERO, bg, Stroke::new(1.0_f32, p.border));
+                if first && !resp.hovered() {
+                    ui.painter().line_segment(
+                        [Pos2::new(rect.min.x, rect.max.y - 1.0), Pos2::new(rect.max.x, rect.max.y - 1.0)],
+                        Stroke::new(2.0_f32, p.accent),
+                    );
                 }
-                let col = if (first || resp.hovered()) && !self.dark { Color32::WHITE } else { p.text };
-                ui.painter().text(rect.center(), Align2::CENTER_CENTER, f, FontId::proportional(13.5), col);
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, f, FontId::proportional(14.5), col);
             }
-            // Platform filter dropdown + refresh (real manifest re-check).
+            // Platform filter dropdown (joined to the same bar).
             let plat_label = if self.platform_filter == "all" {
-                format!("{}  v", s.all_platforms)
+                s.all_platforms.to_string()
             } else {
-                format!("{}  v", self.platform_filter)
+                self.platform_filter.clone()
             };
-            let (rect, resp) = ui.allocate_exact_size(Vec2::new(plat_label.chars().count() as f32 * 8.0 + 30.0, 40.0), Sense::click());
-            ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
-            ui.painter().text(rect.center(), Align2::CENTER_CENTER, &plat_label, FontId::proportional(13.5), p.text);
+            let (rect, resp) = ui.allocate_exact_size(Vec2::new(plat_label.chars().count() as f32 * 8.5 + 44.0, 52.0), Sense::click());
+            let (bg, col) = if resp.hovered() { (p.dark_btn, Color32::WHITE) } else { (p.surface, p.text) };
+            ui.painter().rect(rect, Rounding::ZERO, bg, Stroke::new(1.0_f32, p.border));
+            ui.painter().text(rect.center() + Vec2::new(-7.0, 0.0), Align2::CENTER_CENTER, &plat_label, FontId::proportional(14.5), col);
+            {
+                let a = Pos2::new(rect.max.x - 16.0, rect.center().y);
+                let stroke = Stroke::new(1.8_f32, col);
+                ui.painter().line_segment([a + Vec2::new(-4.0, -2.5), a + Vec2::new(0.0, 2.5)], stroke);
+                ui.painter().line_segment([a + Vec2::new(0.0, 2.5), a + Vec2::new(4.0, -2.5)], stroke);
+            }
             if resp.clicked() {
                 self.dropdown = if self.dropdown == Dropdown::Platform {
                     Dropdown::None
@@ -960,16 +1115,56 @@ impl MasonApp {
                     Dropdown::Platform
                 };
             }
-            let (rect, resp) = ui.allocate_exact_size(Vec2::new(48.0, 40.0), Sense::click());
-            if resp.hovered() {
-                ui.painter().rect(rect, Rounding::same(6.0), p.dark_btn, Stroke::NONE);
-            } else {
-                ui.painter().rect(rect, Rounding::same(6.0), p.surface, Stroke::new(1.0_f32, p.border));
+            // Refresh (real manifest re-check), outline icon.
+            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 52.0), Sense::click());
+            let (bg, col) = if resp.hovered() { (p.dark_btn, Color32::WHITE) } else { (p.surface, p.text) };
+            ui.painter().rect(rect, Rounding::ZERO, bg, Stroke::new(1.0_f32, p.border));
+            {
+                let c = rect.center();
+                let stroke = Stroke::new(1.8_f32, col);
+                let n = 24;
+                let pts: Vec<Pos2> = (0..=n)
+                    .map(|i| {
+                        let a = -0.35 * std::f32::consts::PI
+                            + 1.65 * std::f32::consts::PI * i as f32 / n as f32;
+                        c + Vec2::new(8.0 * a.cos(), 8.0 * a.sin())
+                    })
+                    .collect();
+                for w in pts.windows(2) {
+                    ui.painter().line_segment([w[0], w[1]], stroke);
+                }
+                let tip = c + Vec2::new(5.7, -5.7);
+                ui.painter().line_segment([tip, tip + Vec2::new(0.5, -5.5)], stroke);
+                ui.painter().line_segment([tip, tip + Vec2::new(5.5, -0.5)], stroke);
             }
-            let col = if resp.hovered() && !self.dark { Color32::WHITE } else { p.text };
-            ui.painter().text(rect.center(), Align2::CENTER_CENTER, "⟳", FontId::proportional(16.0), col);
             if resp.clicked() {
                 self.refresh_manifest();
+            }
+            // Grid/list toggle, icon follows the current view.
+            let (rect, resp) = ui.allocate_exact_size(Vec2::new(52.0, 52.0), Sense::click());
+            let (bg, col) = if resp.hovered() { (p.dark_btn, Color32::WHITE) } else { (p.surface, p.text) };
+            ui.painter().rect(rect, Rounding::ZERO, bg, Stroke::new(1.0_f32, p.border));
+            {
+                let c = rect.center();
+                let stroke = Stroke::new(1.8_f32, col);
+                if self.list_view {
+                    for dy in [-7.0_f32, 0.0, 7.0] {
+                        ui.painter().line_segment(
+                            [c + Vec2::new(-9.0, dy), c + Vec2::new(9.0, dy)],
+                            stroke,
+                        );
+                    }
+                } else {
+                    for dx in [-8.5_f32, 1.5] {
+                        for dy in [-8.5_f32, 1.5] {
+                            let sq = Rect::from_min_size(c + Vec2::new(dx, dy), Vec2::splat(7.0));
+                            ui.painter().rect_stroke(sq, Rounding::ZERO, stroke);
+                        }
+                    }
+                }
+            }
+            if resp.clicked() {
+                self.list_view = !self.list_view;
             }
         });
         ui.add_space(18.0);
@@ -992,7 +1187,7 @@ impl MasonApp {
                 });
             }
             let avail = ui.available_width() - 60.0;
-            let cols = if avail > 1180.0 { 3 } else if avail > 720.0 { 2 } else { 1 };
+            let cols = if self.list_view { 1 } else if avail > 1180.0 { 3 } else if avail > 720.0 { 2 } else { 1 };
             let gap = 20.0;
             let w = (avail - gap * (cols as f32 - 1.0)) / cols as f32;
             for row in shown.chunks(cols) {
@@ -1204,10 +1399,67 @@ impl MasonApp {
                 continue;
             }
             if studio {
-                let tile = Rect::from_center_size(pos, Vec2::new(150.0, 96.0));
-                painter.rect(tile, Rounding::same(14.0), p.muted_surface, Stroke::new(1.0_f32, p.border));
-                let labels = ["Image", "Video", "3D", "Audio", "World"];
-                painter.text(pos, Align2::CENTER_CENTER, labels[i % labels.len()], FontId::proportional(15.0), p.muted);
+                // Real cartoon video tile, same 8 videos as the website:
+                // poster frame until hovered, then frames play at 8fps;
+                // mouse leaving stops and resets. Hovered tile stays put.
+                let tile_idx = i % studio_tiles::TILE_SPRITES_B64.len();
+                let size = Vec2::new(144.0, 108.0);
+                let pointer = ctx.input(|inp| inp.pointer.hover_pos());
+                let force_hover = std::env::var("MASON_STUDIO_HOVER").is_ok() && i == 3;
+                let frozen = self.studio_frozen.get(&i).copied();
+                let draw_pos = frozen.map(|off| centre + off).unwrap_or(pos);
+                let tile = Rect::from_center_size(draw_pos, size);
+                let hovered = force_hover
+                    || pointer.map(|pp| tile.contains(pp)).unwrap_or(false);
+                if hovered {
+                    self.studio_frozen.insert(i, draw_pos - centre);
+                } else if frozen.is_some() {
+                    self.studio_frozen.remove(&i);
+                }
+                if let Some(tex) = self.studio_tile_tex(ctx, tile_idx) {
+                    let frame = if hovered {
+                        ((t * studio_tiles::TILE_FPS) as usize) % studio_tiles::TILE_FRAMES
+                    } else {
+                        2 // poster frame
+                    };
+                    let (col, row) = (frame % studio_tiles::TILE_COLS, frame / studio_tiles::TILE_COLS);
+                    let uv = Rect::from_min_max(
+                        Pos2::new(
+                            col as f32 / studio_tiles::TILE_COLS as f32,
+                            row as f32 / studio_tiles::TILE_ROWS as f32,
+                        ),
+                        Pos2::new(
+                            (col + 1) as f32 / studio_tiles::TILE_COLS as f32,
+                            (row + 1) as f32 / studio_tiles::TILE_ROWS as f32,
+                        ),
+                    );
+                    painter.image(tex, tile, uv, Color32::WHITE);
+                } else {
+                    painter.rect(tile, Rounding::same(14.0), p.muted_surface, Stroke::NONE);
+                }
+                painter.rect_stroke(tile, Rounding::same(14.0), Stroke::new(1.0_f32, p.border));
+                if hovered {
+                    let label = studio_tiles::TILE_LABELS[tile_idx];
+                    let pill = Rect::from_center_size(
+                        Pos2::new(draw_pos.x, tile.max.y + 16.0),
+                        Vec2::new(84.0, 24.0),
+                    );
+                    painter.rect(pill, Rounding::same(12.0), Color32::from_rgb(0x11, 0x11, 0x11), Stroke::NONE);
+                    painter.text(pill.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), Color32::WHITE);
+                } else {
+                    // Play badge, like the website tile.
+                    let c = draw_pos;
+                    circ_badge(&painter, c);
+                    painter.add(egui::Shape::convex_polygon(
+                        vec![
+                            Pos2::new(c.x - 6.0, c.y - 10.0),
+                            Pos2::new(c.x - 6.0, c.y + 10.0),
+                            Pos2::new(c.x + 11.0, c.y),
+                        ],
+                        Color32::from_white_alpha(242),
+                        Stroke::NONE,
+                    ));
+                }
             } else if let Some(tex) = self.tex(ctx, &apps[i % apps.len()].id.clone()) {
                 let icon = Rect::from_center_size(pos, Vec2::splat(76.0));
                 painter.image(tex, icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
