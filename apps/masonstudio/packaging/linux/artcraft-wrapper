@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# ArtCraft Studio is a Tauri (WebKitGTK) desktop app.
+# Mason Studio is a Tauri (WebKitGTK) desktop app.
 #
 # Keep WebKitGTK's accelerated path on, the opposite of the older recipe of
 # disabling the DMABUF renderer. On org.gnome.Platform//51 the unaccelerated
