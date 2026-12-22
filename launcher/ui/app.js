@@ -14,7 +14,9 @@ const STRINGS = {
     mobileFilters: { all: "সব", mason: "Mason", community: "Community" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
     install: "Install", open: "খুলুন", update: "Update", uninstall: "Uninstall",
-    desktopOnly: "শুধু ডেস্কটপে",
+    desktopDownloadTitle: (name) => `${name} ডেস্কটপের জন্য`,
+    desktopDownloadText: "এটা ডেস্কটপ অ্যাপ, ফোনে install হবে না। আপনার কম্পিউটারে Mason Launcher download করে সেখান থেকে install করুন।",
+    downloadFor: (os) => `${os}-এর জন্য download`, close: "বন্ধ করুন",
     rollback: (v) => `আগের v${v}-এ ফিরুন`,
     comingSoon: "শীঘ্রই আসছে", upToDate: "Up to date ✓",
     notInstalledBadge: "Install করা নেই",
@@ -51,7 +53,9 @@ const STRINGS = {
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
-    desktopOnly: "Desktop only",
+    desktopDownloadTitle: (name) => `${name} is for desktop`,
+    desktopDownloadText: "This is a desktop app and cannot be installed on your phone. Download the Mason Launcher for your computer, then install it from there.",
+    downloadFor: (os) => `Download for ${os}`, close: "Close",
     rollback: (v) => `Roll back to v${v}`,
     comingSoon: "Coming soon", upToDate: "Up to date ✓",
     notInstalledBadge: "Not installed",
@@ -172,6 +176,37 @@ function confirmDialog(text) {
     $("confirm-cancel").onclick = () => done(false);
   });
 }
+
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/latest/download";
+function desktopDownloads(app) {
+  const v = (state && state.launcherVersion) || "latest";
+  const provided = (state && state.launcherDownloads) || {};
+  return [
+    ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
+    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos-universal.dmg`],
+    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux-x86_64.AppImage`],
+  ];
+}
+function openDesktopDownloads(app) {
+  const s = t();
+  $("desktop-download-title").textContent = s.desktopDownloadTitle(app.name);
+  $("desktop-download-text").textContent = s.desktopDownloadText;
+  $("desktop-download-close").textContent = s.close;
+  const list = $("desktop-download-links"); list.innerHTML = "";
+  for (const [os, url] of desktopDownloads(app)) {
+    const a = document.createElement("a");
+    a.className = "btn download-link"; a.href = url; a.textContent = s.downloadFor(os);
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (invoke) runAction(() => invoke("open_url", { url }));
+      else window.open(url, "_blank", "noopener");
+    });
+    list.append(a);
+  }
+  $("desktop-download-overlay").hidden = false;
+  $("desktop-download-close").focus();
+}
+function closeDesktopDownloads() { $("desktop-download-overlay").hidden = true; }
 
 function formatMB(bytes) {
   if (!bytes) return "—";
@@ -318,18 +353,14 @@ function renderCard(app) {
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
-  if (app.sizeBytes && !app.installedVersion && !desktopOnly) {
+  if (app.sizeBytes && !app.installedVersion) {
     const size = document.createElement("span");
     size.className = "size-label";
     size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
     actions.append(size);
   }
-  if (desktopOnly) {
-    const b = button(s.desktopOnly, "btn-primary btn-desktop-only", null, true);
-    b.setAttribute("aria-disabled", "true");
-    actions.append(b);
-  } else if (app.installable === false) {
-    actions.append(button(s.desktopOnly, "btn-primary btn-desktop-only", null, true));
+  if (desktopOnly || app.installable === false) {
+    actions.append(button(s.install, "btn-primary", () => openDesktopDownloads(app)));
   } else if (app.status !== "available") {
     actions.append(button(s.comingSoon, "btn-primary", null, true));
   } else if (!app.installedVersion) {
@@ -561,6 +592,13 @@ document.querySelectorAll(".social-link").forEach((a) => {
 setInterval(() => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); }, 30000);
 window.addEventListener("resize", () => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); });
 
+$("desktop-download-close").addEventListener("click", closeDesktopDownloads);
+$("desktop-download-overlay").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) closeDesktopDownloads();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDesktopDownloads();
+});
 applyTheme();
 render();
 loadState(false);
