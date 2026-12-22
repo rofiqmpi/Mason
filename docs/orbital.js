@@ -130,63 +130,46 @@
       Math.log(theta + Math.sqrt(theta * theta + 1)));
   }
 
-  /* Random thick-effect scheduler: 3-5 arms carry the effect at
-     any moment, each on a random arm (never an arm already
-     carrying one). Effects NEVER start together: a new one only
-     begins after the previous one has travelled some path —
-     starts are staggered 1-2s apart (lifetime is 7s, so
-     4-5 are normally mid-flight, never fewer than 3, never
-     more than 5). */
-  var pulses = null; /* [{arm, start}] */
-  var nextSpawn = 0;
-  var lastSpawn = -1e9;
-  function randomFreeArm() {
-    var used = pulses.map(function (p) { return p.arm; });
-    var free = [];
-    for (var a = 0; a < ARMS; a++) if (used.indexOf(a) < 0) free.push(a);
-    if (!free.length) return -1;
-    return free[Math.floor(Math.random() * free.length)];
-  }
-  function spawnPulse(time, ageMs) {
-    var arm = randomFreeArm();
-    if (arm < 0) return false;
-    pulses.push({ arm: arm, start: time - (ageMs || 0) });
-    lastSpawn = time - (ageMs || 0);
-    return true;
-  }
+  /* Dense thick-effect scheduler: EVERY arm carries the effect
+     all the time, and each arm carries SEVERAL thick stretches
+     at once. On one arm a new stretch only starts after the
+     previous one has travelled some distance along the line
+     (random gap, ~1.0-1.6s of travel), so a train of thick
+     stretches flows along every line. Arms run on independent
+     random phases — one starts earlier, another later, never
+     all together. */
+  var pulses = null; /* [{arm, start}] — several per arm */
+  var nextSpawnArm = null; /* per-arm next spawn time */
+  function spawnGap() { return 1000 + Math.random() * 600; }
   function updatePulses(time, period) {
     if (!pulses) {
-      /* First frame: four effects already mid-flight on random
-         arms, their starts staggered well apart (each already
-         travelled a different stretch of path), so 3-5 are
-         running from load and none began together. */
+      /* First frame: every arm already has a train mid-flight,
+         each arm at its own random phase, stretches on one arm
+         spaced by random travel gaps — dense from load, and no
+         two arms began together. */
       pulses = [];
-      var ages = [500 + Math.random() * 400];
-      for (var i = 1; i < 4; i++) {
-        ages.push(ages[i - 1] + 1200 + Math.random() * 800);
+      nextSpawnArm = [];
+      for (var a = 0; a < ARMS; a++) {
+        var age = Math.random() * 1200; /* this arm's random phase */
+        var youngest = age;
+        while (age < period) {
+          pulses.push({ arm: a, start: time - age });
+          age += spawnGap();
+        }
+        /* Next one starts once the youngest has travelled a
+           random stretch further. */
+        nextSpawnArm[a] = time - youngest + spawnGap();
       }
-      for (var j = ages.length - 1; j >= 0; j--) {
-        spawnPulse(time, ages[j]); /* oldest first, youngest last */
-      }
-      nextSpawn = lastSpawn + 1200 + Math.random() * 800;
       return;
     }
     pulses = pulses.filter(function (p) { return time - p.start < period; });
-    if (time >= nextSpawn && time - lastSpawn >= 1200) {
-      if (pulses.length < 5) {
-        spawnPulse(time, 0);
-        /* Next effect starts only after this one has travelled
-           some path: 1-2s later, never at the same moment. */
-        nextSpawn = time + 1200 + Math.random() * 800;
-      } else {
-        nextSpawn = time + 300; /* 5 already running: wait a bit */
+    for (var b = 0; b < ARMS; b++) {
+      if (time >= nextSpawnArm[b]) {
+        pulses.push({ arm: b, start: time });
+        /* The next stretch on this same line starts only after
+           this one has travelled some distance. */
+        nextSpawnArm[b] = time + spawnGap();
       }
-    }
-    /* Safety floor: never fewer than 3 — but still one at a
-       time, respecting the stagger gap. */
-    if (pulses.length < 3 && time - lastSpawn >= 1200) {
-      spawnPulse(time, 0);
-      nextSpawn = time + 1200 + Math.random() * 800;
     }
   }
 
@@ -202,11 +185,10 @@
     /* Thick segment: the line goes thin -> gradually thick + dark
        -> stays thick for a stretch -> gradually thin + light again,
        travelling from the centre to the outer end of its arm.
-       NOT all six arms together: each effect starts at a random
-       time on a random arm. A scheduler keeps 3-5 effects running
-       at all times (starts staggered 1-2s apart, each lasts
-       PERIOD), so the display is never left without the effect,
-       and never has it on more than five lines at once.
+       The effect runs densely on ALL six arms at the same time,
+       several stretches per arm, but arms start at random phases
+       (one earlier, one later) and on one arm a new stretch only
+       begins after the previous has travelled some distance.
        No tick marks, no dots. */
     var segScale = gap / 80;
     /* Whole thick stretch is only 2-2.5 inch long (220px at
@@ -218,44 +200,49 @@
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
       var prev = { x: cx, y: cy };
-      var pulse = null;
-      for (var p = 0; p < pulses.length; p++) {
-        if (pulses[p].arm === a) { pulse = pulses[p]; break; }
-      }
       /* Travel stays in the visible band (centre out to just
-         past the screen edge) so the 3-5 running effects are
+         past the screen edge) so the running effects are
          actually seen on the display, not lost outside it;
-         the segment fades away gently at the end of its run. */
+         each segment fades away gently at the end of its run. */
       var sStart = spiralArc(k, 110 / k);
       var rEnd = Math.min(maxR, Math.max(vw, vh) * 0.46);
       var sEnd = spiralArc(k, rEnd / k);
-      var prog = pulse ? (time - pulse.start) / PERIOD : -1;
-      var frontS = pulse
-        ? sStart + prog * (sEnd - sStart + SEG_LEN)
-        : -1e9; /* no effect on this arm right now */
-      var pulseFade = 1;
-      if (prog > 0.85) {
-        var fv = Math.max(0, 1 - (prog - 0.85) / 0.15);
-        pulseFade = fv * fv * (3 - 2 * fv);
+      /* Several thick stretches ride this arm at once. */
+      var fronts = [];
+      for (var p = 0; p < pulses.length; p++) {
+        if (pulses[p].arm !== a) continue;
+        var prog = (time - pulses[p].start) / PERIOD;
+        var fade = 1;
+        if (prog > 0.85) {
+          var fv = Math.max(0, 1 - (prog - 0.85) / 0.15);
+          fade = fv * fv * (3 - 2 * fv);
+        }
+        fronts.push({
+          s: sStart + prog * (sEnd - sStart + SEG_LEN), fade: fade,
+        });
       }
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
         var r = k * theta;
         var ang = base + theta;
         var pt = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-        var behind = frontS - spiralArc(k, theta);
+        var sHere = spiralArc(k, theta);
         var comet = 0;
-        if (behind > 0 && behind < SEG_LEN) {
+        for (var f = 0; f < fronts.length; f++) {
+          var behind = fronts[f].s - sHere;
+          if (behind <= 0 || behind >= SEG_LEN) continue;
+          var c;
           if (behind < RISE) { /* চিকন -> ধীরে মোটা+গাঢ় */
-            var u = behind / RISE; comet = u * u * (3 - 2 * u);
+            var u = behind / RISE; c = u * u * (3 - 2 * u);
           } else if (behind < RISE + PLATEAU) {
-            comet = 1; /* কিছু পথ মোটা+গাঢ় */
+            c = 1; /* কিছু পথ মোটা+গাঢ় */
           } else { /* আবার সরু+হালকা */
             var v = 1 - (behind - RISE - PLATEAU) / FALL;
-            comet = v * v * (3 - 2 * v);
+            c = v * v * (3 - 2 * v);
           }
+          c *= fronts[f].fade;
+          if (c > comet) comet = c;
         }
-        comet *= pulseFade;
         /* Centre point stays invisible: lines fade in gradually
            from fully transparent at the centre, no hard white cut. */
         var cf = Math.min(r / (220 * segScale), 1);
