@@ -208,10 +208,10 @@ jobs:
           test -n "$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Version: $v"
-      - name: Build iOS binary
+      - name: Build iOS binary (wgpu; glutin has no iOS backend)
         env:
           IPHONEOS_DEPLOYMENT_TARGET: "15.0"
-        run: cargo build --release --locked --manifest-path launcher-egui/Cargo.toml --target aarch64-apple-ios --bin mason-launcher-egui
+        run: sed -i '' 's/"glow"/"wgpu"/' launcher-egui/Cargo.toml && grep '^eframe' launcher-egui/Cargo.toml && cargo build --release --manifest-path launcher-egui/Cargo.toml --target aarch64-apple-ios --bin mason-launcher-egui
       - name: Package unsigned IPA
         env:
           VERSION: ${{ steps.version.outputs.version }}
