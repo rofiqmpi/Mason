@@ -1,7 +1,8 @@
 /* Mason orbital hero: six spiral arms (hairline pale gray, no tick marks,
    no dots) on a warm off-white field. Mason app icons travel
-   counter-clockwise exactly along a spiral arm — at the top they move
-   right-to-left, on the right side they move up. Each icon pops in
+   clockwise exactly along a spiral arm, the SAME direction the
+   thick stretches travel — at the top they move left-to-right,
+   on the right side they move down. Each icon pops in
    big ("ফুশ" scale overshoot), rides the arm for a set distance,
    slowly fades transparent and hides, then pops in again on the next
    arm — a repeating cycle; the arm switch happens while hidden, so
@@ -55,7 +56,7 @@
   /* Icons are spread over ALL orbits, not one: four orbit bands
      (fractions of orbitRadius), each icon rides its own band. */
   var BANDS = [0.58, 0.78, 0.98, 1.18];
-  var ORBIT_SPEED = 0.00009; /* rad/ms, counter-clockwise */
+  var ORBIT_SPEED = 0.00009; /* rad/ms, clockwise — same way as the thick effect */
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
     var el = document.createElement("button");
@@ -271,7 +272,7 @@
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     if (!baseCanvas || baseDark !== dark()) prerenderBase();
-    var rot = -time * 0.000012; /* very slow counter-clockwise drift */
+    var rot = time * 0.000012; /* very slow clockwise drift, same way as icons + thick effect */
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(rot);
     ctx.drawImage(baseCanvas, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
@@ -351,7 +352,7 @@
   function updateIcons(cx, cy, time, dt) {
     var half = orbitalMode === "studio" ? (vw <= 640 ? 46 : 56) : (vw <= 640 ? 31 : 38);
     var gap = lineGap(), k = spiralK();
-    var rot = -time * 0.000012;
+    var rot = time * 0.000012;
     var R = orbitRadius();
     var hov = null;
     icons.forEach(function (i) { if (i.hovered) hov = i; });
@@ -362,22 +363,23 @@
       var blocked = item.hovered || (hov && item.pos && hov.pos &&
         Math.hypot(item.pos.x - hov.pos.x, item.pos.y - hov.pos.y) < 280);
       if (!blocked && dt > 0) {
-        /* Counter-clockwise along the orbit: angle decreases, so at
-           the top icons travel right-to-left, on the right side up. */
+        /* Clockwise along the orbit — the same direction the thick
+           stretches travel: angle increases, so at the top icons
+           travel left-to-right, on the right side down. */
         /* inner orbits turn a little faster, outer a little slower */
         var speedScale = Math.min(1.45, Math.max(0.82, 1 / BANDS[item.band]));
         var dAng = ORBIT_SPEED * dt * speedScale;
-        item.angle -= dAng;
+        item.angle += dAng;
         item.cycle += dAng;
         if (item.cycle >= CYCLE) { item.cycle -= CYCLE; item.armM = null; }
       }
       var p = item.cycle;
       /* Snap onto a spiral arm: arm lines satisfy
          r = k*(angle - rot - ARM_BASE + m*PI/3). Pick m so the icon
-         starts its cycle near R + gap/2 and drifts inward along
+         starts its cycle near R - gap/2 and drifts outward along
          that exact arm as it travels; m is re-picked only while
          hidden (cycle wrap), so the radius reset is never seen. */
-      var targetR = R * BANDS[item.band] + gap * 0.45 - k * p;
+      var targetR = R * BANDS[item.band] - gap * 0.45 + k * p; /* drifts outward along the arm as it travels clockwise */
       var r = item.armM === null ? null
         : k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
       if (r === null || Math.abs(r - targetR) > gap * 0.8) {
