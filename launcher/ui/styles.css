@@ -1,8 +1,10 @@
 :root {
-  --sat: env(safe-area-inset-top, 0px);
-  --sab: env(safe-area-inset-bottom, 0px);
-  --sal: env(safe-area-inset-left, 0px);
-  --sar: env(safe-area-inset-right, 0px);
+  /* No safe area on desktop. Android/iOS only (html.is-mobile): just leave
+     space for the system status/navigation bars -- no custom status bar. */
+  --sat: 0px;
+  --sab: 0px;
+  --sal: 0px;
+  --sar: 0px;
   --bg: #f3f5f9;
   --surface: #ffffff;
   --surface-muted: #f7f9fc;
@@ -11,6 +13,12 @@
   --border: #d6dce6;
   --accent: #2f5fe8;
   --danger: #b3261e;
+}
+html.is-mobile {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
 }
 html[data-theme="dark"] {
   --bg: #14171d;

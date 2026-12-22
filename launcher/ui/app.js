@@ -96,6 +96,7 @@ const sectionParam = new URLSearchParams(location.search).get("section");
 const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+document.documentElement.classList.toggle("is-mobile", isMobileDevice);
 let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "apps";
 let filter = "all";       // source: all | mason | community
