@@ -192,12 +192,10 @@
     pointer.active = true;
   }, { passive: true });
   hero.addEventListener("mouseleave", function () { pointer.active = false; });
-  /* Phones: no cursor repel while scrolling — touchmove only
-     invalidates the cached rect, zero layout reads, zero work. */
-  addEventListener("scroll", function () { heroRect = null; scrolling = true;
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function () { scrolling = false; }, 160);
-  }, { passive: true });
+  /* Scroll only invalidates the cached rect — zero layout reads.
+     The orbital keeps turning while scrolling (user direction);
+     the 30fps phone cap in frame() keeps it cheap. */
+  addEventListener("scroll", function () { heroRect = null; }, { passive: true });
   hero.addEventListener("touchend", function () { pointer.active = false; });
 
   function dark() { return document.documentElement.dataset.theme === "dark"; }
@@ -485,15 +483,15 @@
   }
 
   var running = false, raf = 0, startTime = 0, lastNow = 0, animTime = 0;
-  var scrolling = false, scrollTimer = 0, lastDraw = 0;
+  var lastDraw = 0;
   function frame(now) {
     if (!running) return;
-    /* Phones: cap the (very slow) orbital at 30fps and pause it
-       entirely while the user is scrolling — half the canvas/icon
-       work, scroll stays on the compositor. Same visual spec:
-       motion is slow enough that 30fps is indistinguishable. */
+    /* Phones: cap the (very slow) orbital at 30fps — half the
+       canvas/icon work — but NEVER pause it for scrolling: the
+       rings and icons keep turning while the page scrolls.
+       Motion is slow enough that 30fps is indistinguishable. */
     if (vw <= 640 && !reduced) {
-      if (scrolling || now - lastDraw < 33) {
+      if (now - lastDraw < 33) {
         lastNow = now; /* no time jump when drawing resumes */
         raf = requestAnimationFrame(frame);
         return;
