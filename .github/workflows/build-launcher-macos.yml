@@ -41,8 +41,8 @@ jobs:
 
       - name: List DMG
         run: |
-          find launcher/src-tauri/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -exec ls -lh {} \; -exec shasum -a 256 {} \;
-          test -n "$(find launcher/src-tauri/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -quit)"
+          find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -exec ls -lh {} \; -exec shasum -a 256 {} \;
+          test -n "$(find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -quit)"
 
       - name: Upload DMG to release
         if: inputs.release_tag != ''
@@ -51,6 +51,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           files=()
-          while IFS= read -r -d '' file; do files+=("$file"); done < <(find launcher/src-tauri/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print0)
+          while IFS= read -r -d '' file; do files+=("$file"); done < <(find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print0)
           test "${#files[@]}" -gt 0
           gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
