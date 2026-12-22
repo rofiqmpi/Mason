@@ -274,7 +274,6 @@ async fn do_open_window(
   // TODO(bt,2025-09-01): We probably need to open this in a real browser to get autocomplete.
   let _window_builder = WebviewWindowBuilder::new(app, BILLING_WINDOW_NAME, url)
             .title("ArtCraft Billing")
-      .center()
       .resizable(true)
       .visible(true)
       .closable(true)
@@ -283,7 +282,9 @@ async fn do_open_window(
       .devtools(true)
       ;
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
-  let _window_builder = _window_builder.always_on_top(false);
+  let _window_builder = _window_builder.center();
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+let _window_builder = _window_builder.always_on_top(false);
   let _window = _window_builder.build()?;
   //let _webview = window.get_webview(BILLING_WINDOW_NAME)
   //    .ok_or_else(|| anyhow!("no webview found"))?;
