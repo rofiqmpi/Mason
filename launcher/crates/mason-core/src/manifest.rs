@@ -8,7 +8,16 @@ use crate::version::is_valid_version;
 
 pub const SUPPORTED_SCHEMA_VERSION: u32 = 1;
 /// Platform key used for the first (Windows x64) release.
+#[cfg(windows)]
 pub const PLATFORM: &str = "win64";
+#[cfg(target_os = "macos")]
+pub const PLATFORM: &str = "macos";
+#[cfg(target_os = "android")]
+pub const PLATFORM: &str = "android";
+#[cfg(target_os = "ios")]
+pub const PLATFORM: &str = "ios";
+#[cfg(all(not(windows), not(target_os = "macos"), not(target_os = "android"), not(target_os = "ios")))]
+pub const PLATFORM: &str = "linux";
 
 /// Where the live manifest will be published.
 ///
@@ -34,6 +43,10 @@ pub struct Manifest {
     #[serde(default)]
     pub launcher: Option<LauncherInfo>,
     pub apps: Vec<AppEntry>,
+    #[serde(default)]
+    pub games: Vec<AppEntry>,
+    #[serde(default)]
+    pub mobile_apps: Vec<AppEntry>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -57,6 +70,9 @@ pub struct AppEntry {
     pub description_en: String,
     /// "available" | "coming-soon"
     pub status: String,
+    /// "mason" | "community"
+    #[serde(default = "default_source")]
+    pub source: String,
     #[serde(default)]
     pub version: Option<String>,
     #[serde(default)]
@@ -66,6 +82,8 @@ pub struct AppEntry {
     #[serde(default)]
     pub release_notes_en: Option<String>,
 }
+
+fn default_source() -> String { "mason".into() }
 
 impl AppEntry {
     pub fn is_available(&self) -> bool {
@@ -115,13 +133,10 @@ fn is_allowed_url(url: &str) -> bool {
         || url.starts_with("http://localhost")
 }
 
-/// The exe must be a plain file name: no folders, no `..`, ends in `.exe`.
+/// Plain file name only: no folders, no `..`. Windows .exe, Android .apk,
+/// macOS/Linux plain binary or .app name.
 fn is_plain_exe_name(exe: &str) -> bool {
-    !exe.is_empty()
-        && !exe.contains('/')
-        && !exe.contains('\\')
-        && !exe.contains("..")
-        && exe.to_ascii_lowercase().ends_with(".exe")
+    !exe.is_empty() && !exe.contains('/') && !exe.contains('\\') && !exe.contains("..")
 }
 
 impl Manifest {
@@ -136,7 +151,7 @@ impl Manifest {
             return Err("manifest-এ কোনো অ্যাপ নেই (no apps in manifest)".into());
         }
         let mut seen: HashSet<&str> = HashSet::new();
-        for app in &self.apps {
+        for app in self.apps.iter().chain(&self.games).chain(&self.mobile_apps) {
             if !is_slug(&app.id) {
                 return Err(format!("অ্যাপের id ঠিক নয় (invalid app id): {:?}", app.id));
             }
@@ -156,9 +171,10 @@ impl Manifest {
                             app.id, app.version
                         ));
                     }
-                    let pkg = app.package().ok_or_else(|| {
-                        format!("{}: {PLATFORM} প্যাকেজ নেই (missing {PLATFORM} package)", app.id)
-                    })?;
+                    // An app may have no package for this platform (e.g.
+                    // desktop apps browsed from the phone launcher): it is
+                    // then browse-only here, not a manifest error.
+                    for pkg in app.platforms.values() {
                     if !is_allowed_url(&pkg.url) {
                         return Err(format!(
                             "{}: download URL অবশ্যই HTTPS হতে হবে (URL must be HTTPS): {}",
@@ -179,6 +195,7 @@ impl Manifest {
                             "{}: exe শুধু ফাইলের নাম হতে হবে (exe must be a plain .exe file name): {:?}",
                             app.id, pkg.exe
                         ));
+                    }
                     }
                 }
                 other => {
@@ -201,7 +218,8 @@ impl Manifest {
     }
 
     pub fn app(&self, id: &str) -> Option<&AppEntry> {
-        self.apps.iter().find(|a| a.id == id)
+        self.apps.iter().chain(&self.games).chain(&self.mobile_apps)
+            .find(|a| a.id == id)
     }
 }
 
@@ -223,19 +241,19 @@ mod tests {
     #[test]
     fn rejects_http_and_bad_checksum() {
         let mut m = sample();
-        m.apps[0].platforms.get_mut(PLATFORM).unwrap().url =
+        m.apps[0].platforms.values_mut().next().unwrap().url =
             "http://example.com/x.zip".into();
         assert!(m.validate().is_err());
 
         let mut m = sample();
-        m.apps[0].platforms.get_mut(PLATFORM).unwrap().sha256 = "xyz".into();
+        m.apps[0].platforms.values_mut().next().unwrap().sha256 = "xyz".into();
         assert!(m.validate().is_err());
     }
 
     #[test]
     fn rejects_path_traversal_exe_and_duplicate_ids() {
         let mut m = sample();
-        m.apps[0].platforms.get_mut(PLATFORM).unwrap().exe = "..\\evil.exe".into();
+        m.apps[0].platforms.values_mut().next().unwrap().exe = "..\\evil.exe".into();
         assert!(m.validate().is_err());
 
         let mut m = sample();
