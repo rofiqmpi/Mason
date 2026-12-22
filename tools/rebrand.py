@@ -27,17 +27,23 @@ What it does (idempotent; safe to re-run):
      to match the Mason name already written into code strings, and
      updates exact old-basename references in text files (licence /
      attribution files excluded). Only assets/** and packaging/**
-     files, only display-name forms: lowercase package names
-     (anicraft.ico, ai.storyteller.anicraft.desktop) are internal
-     identifiers referenced by build/packaging scripts and are NOT
-     renamed. Crate dirs and Cargo.toml-referenced paths never move.
+     files, only display-name forms. Crate dirs and
+     Cargo.toml-referenced paths never move.
   6. Repairs missing include_bytes!/include_str! targets under
      assets/** (e.g. MasonAnything icon PNGs deleted with the old
      trademark icon folder) from branding/<app>.<ext> when present.
      --verify fails loudly listing every missing include target.
+  7. Mason-brands the reverse-DNS app ids: ai.storyteller.<craft> ->
+     io.github.rofiqmpi.<mason> everywhere they appear (packaging
+     APP_ID, .desktop/metainfo/mime/thumbnailer/flatpak files and
+     their filenames, hicolor icon filenames, macOS bundle ids, and
+     the code/test references that must match them, e.g. APP_ID
+     constants and include_str! paths). Licence/attribution files
+     are excluded. --verify fails if ai.storyteller remains in
+     packaging/**.
 
 What it deliberately does NOT do:
-  - Rename crates, folders, binaries, env vars or app ids (internal names;
+  - Rename crates, folders, binaries or env vars (internal names;
     renaming would break the workspace — see
     REBRAND-NOTES.md).
   - Touch LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md, licenses/.
@@ -468,6 +474,85 @@ def _update_renamed_references(app_root: Path, renames) -> None:
             path.write_text(new_text, encoding="utf-8")
 
 
+# ------------------------------------------------------- app-id rebrand
+# ai.storyteller.<craft> -> io.github.rofiqmpi.<mason folder>, in file
+# contents and filenames, so packaging APP_ID / desktop / icon names
+# and the code references matching them stay consistent.
+_OLD_ID_PREFIX = "ai." + "storyteller"
+_NEW_ID_PREFIX = "io.github.rofiqmpi"
+_ID_BINARY_EXTS = {".png", ".ico", ".icns", ".jpg", ".jpeg", ".gif",
+                   ".webp", ".ttf", ".otf", ".woff", ".woff2", ".zip",
+                   ".gz", ".bin", ".pdf", ".mp3", ".wav", ".ogg",
+                   ".mp4", ".db", ".sqlite", ".tiff", ".dmg"}
+
+
+def _id_pairs() -> list[tuple[str, str]]:
+    pairs = []
+    for folder, mason, _old, repo in APPS:
+        for seg in {repo, mason, mason.lower(), folder}:
+            pairs.append((f"{_OLD_ID_PREFIX}.{seg}",
+                          f"{_NEW_ID_PREFIX}.{folder}"))
+    # Longest first so e.g. craft-anything wins over a shorter segment.
+    return sorted(set(pairs), key=lambda p: -len(p[0]))
+
+
+def _replace_ids(text: str) -> str:
+    for old, new in _id_pairs():
+        text = text.replace(old, new)
+    # Bare developer id (metainfo <developer id="ai.storyteller">).
+    return text.replace(_OLD_ID_PREFIX, _NEW_ID_PREFIX)
+
+
+def rebrand_app_ids(app_root: Path) -> tuple[int, list[tuple[str, str]]]:
+    """Mason-brand reverse-DNS app ids in contents and filenames.
+
+    Licence/attribution files (LICENSE*, NOTICE*, ATTRIBUTION*,
+    ASSETS.md, *.attribution, licenses/) are never touched.
+    Returns (files changed, [(old rel, new rel)] renames).
+    """
+    changed = 0
+    for path in sorted(app_root.rglob("*")):
+        if not path.is_file() or path.suffix.lower() in _ID_BINARY_EXTS:
+            continue
+        rel = path.relative_to(app_root)
+        if "vendor" in rel.parts or "licenses" in rel.parts \
+                or path.name in SKIP_NAMES or path.name == "ASSETS.md" \
+                or path.name == "CHANGELOG.md" \
+                or path.name.startswith(("LICENSE", "NOTICE", "ATTRIBUTION")) \
+                or path.name.endswith(".attribution"):
+            continue
+        try:
+            if path.stat().st_size > 3_000_000:
+                continue
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if _OLD_ID_PREFIX not in text:
+            continue
+        new_text = _replace_ids(text)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+            changed += 1
+    renames = []
+    for path in sorted(app_root.rglob("*")):
+        if not path.is_file() or _OLD_ID_PREFIX not in path.name:
+            continue
+        rel = path.relative_to(app_root)
+        if "vendor" in rel.parts or "licenses" in rel.parts \
+                or path.name.startswith(("LICENSE", "NOTICE", "ATTRIBUTION")):
+            continue
+        dest = path.with_name(_replace_ids(path.name))
+        if dest == path:
+            continue
+        if dest.exists():
+            print(f"  id rename skipped (target exists): {dest}")
+            continue
+        path.rename(dest)
+        renames.append((rel.as_posix(),
+                        dest.relative_to(app_root).as_posix()))
+    return changed, renames
+
+
 def repair_missing_asset_includes(app_root: Path, folder: str) -> list[str]:
     """Create missing assets/** include targets from branding/ art.
 
@@ -579,6 +664,10 @@ def remove_trademark_assets(app_root: Path, folder: str) -> list[str]:
 def rebrand_app(folder: str, mason: str, old_name: str, repo: str) -> dict:
     app_root = ROOT / ("launcher" if folder == "launcher" else f"apps/{folder}")
     removed = remove_trademark_assets(app_root, folder)
+    id_changed, id_renamed = rebrand_app_ids(app_root)
+    if id_changed or id_renamed:
+        print(f"  app ids: {id_changed} files rewritten, "
+              f"{len(id_renamed)} files renamed")
     renamed = rename_brand_assets(app_root)
     for old, new in renamed:
         print(f"  renamed asset: {old} -> {new}")
@@ -765,6 +854,8 @@ def verify() -> int:
             if not path.is_file() or path.name.endswith(".attribution"):
                 continue
             rel = path.relative_to(app_root).as_posix()
+            if rel.startswith("packaging/") and _OLD_ID_PREFIX in path.name:
+                bad.append(f"apps/{folder}/{rel}: old app id in filename")
             if not (rel.startswith("packaging/") or path.name == "tauri.conf.json"
                     or path.suffix == ".desktop" or ".metainfo.xml" in path.name
                     or path.name == "index.html"):
@@ -776,6 +867,8 @@ def verify() -> int:
             except (UnicodeDecodeError, OSError):
                 continue
             for i, ln in enumerate(text.splitlines(), 1):
+                if rel.startswith("packaging/") and _OLD_ID_PREFIX in ln:
+                    bad.append(f"apps/{folder}/{rel}:{i}: old app id: {ln.strip()[:160]}")
                 if NAME_RE.search(ln.replace("--persist=" + "Art" + "craft", "").replace("/" + "Art" + "craft", "")):  # internal data-root path token exempted
                     bad.append(f"apps/{folder}/{rel}:{i}: {ln.strip()[:160]}")
     if bad:
