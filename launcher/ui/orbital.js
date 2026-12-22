@@ -63,7 +63,7 @@
     el.type = "button";
     el.className = "orbit-icon";
     el.setAttribute("aria-label", a[1]);
-    el.innerHTML = '<img alt="" draggable="false" decoding="async"><span class="orbit-tag"></span>';
+    el.innerHTML = '<img alt="" draggable="false" decoding="async"><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="orbit-tag"></span>';
     el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
@@ -77,8 +77,12 @@
       armM: null, /* which spiral arm this icon is riding */
       hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
-    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); });
-    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered"); });
+    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered");
+      var v = el.querySelector("video");
+      if (v && v.getAttribute("src")) { el.classList.add("is-playing"); v.play().catch(function () {}); } });
+    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered", "is-playing");
+      var v = el.querySelector("video");
+      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } });
     el.addEventListener("focus", function () { item.hovered = true; el.classList.add("is-hovered"); });
     el.addEventListener("blur", function () { item.hovered = false; el.classList.remove("is-hovered"); });
     el.addEventListener("click", function () {
@@ -102,11 +106,16 @@
       if (mode === "studio" && tiles.length) {
         var t = tiles[item.idx % tiles.length];
         img.src = t.src; tag.textContent = t.label;
+        var v = item.el.querySelector("video");
+        if (v) { v.poster = t.src; if (t.videoSrc) v.src = t.videoSrc; }
         item.el.classList.add("is-tile");
         item.el.classList.toggle("is-video", !!t.video);
         item.el.setAttribute("aria-label", "Mason Studio " + t.label.toLowerCase());
       } else {
         img.src = logos[item.appId]; tag.textContent = item.label;
+        var v2 = item.el.querySelector("video");
+        if (v2) { v2.pause(); v2.removeAttribute("src"); v2.load(); }
+        item.el.classList.remove("is-playing");
         item.el.classList.remove("is-tile", "is-video");
         item.el.setAttribute("aria-label", item.label);
       }

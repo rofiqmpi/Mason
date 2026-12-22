@@ -904,3 +904,11 @@ img,svg,canvas{max-width:100%}
 }
 @media(max-width:400px){.tab{font-size:9.5px}}
 @media(max-width:340px){.tab{font-size:9px}}
+
+/* Studio tile hover video: muted loop plays on hover, stops on leave */
+.orbit-icon video { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 14px; opacity: 0; pointer-events: none;
+  transition: opacity .25s ease; }
+.orbit-icon.is-tile.is-playing video { opacity: 1; }
+.orbit-icon.is-tile.is-playing img { opacity: 0; }
+.orbit-icon.is-tile.is-playing::after { opacity: 0; }
