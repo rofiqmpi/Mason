@@ -117,7 +117,7 @@ html[data-theme="dark"] .btn-primary:hover { border-color: var(--accent); color:
   margin: 14px 30px 0; padding: 10px 14px; background: var(--surface-muted);
   border: 1px solid var(--border); font-size: 14px;
 }
-.toolbar { display: flex; align-items: center; gap: 16px; padding: 26px 30px 4px; flex-wrap: wrap; }
+.toolbar { display: flex; align-items: stretch; gap: 16px; padding: 26px 30px 4px; flex-wrap: wrap; }
 .segmented { display: flex; border: 1px solid var(--border); background: var(--surface-muted); }
 .filter-btn {
   border: 0; background: transparent; color: var(--muted); cursor: pointer;
@@ -326,3 +326,8 @@ button:active{transform:scale(.97)}
 button:hover,a:hover,.tab:hover,.filter-btn:hover,.btn:hover,.icon-btn:hover,.social-link:hover,.menu button:hover,.tab-menu-item:hover,.lang-menu button:hover,.platform-menu button:hover,.bottom-nav-btn:hover,.menu-btn:hover{background:#111!important;color:#fff!important;border-color:#111!important}
 button:hover svg,a:hover svg{color:#fff}
 .win-close:hover{background:#e81123!important;color:#fff!important}
+
+/* All filter-row controls share one height */
+.toolbar .segmented,.toolbar .filter-btn,.toolbar .platform-wrap,.toolbar .platform-btn,.toolbar #status-select,.toolbar .lock-box,.toolbar .icon-btn.boxed{height:52px;box-sizing:border-box}
+.toolbar .filter-btn,.toolbar .platform-btn{display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:760px){.toolbar .segmented,.toolbar .filter-btn,.toolbar .platform-wrap,.toolbar .platform-btn,.toolbar #status-select,.toolbar .lock-box,.toolbar .icon-btn.boxed{height:44px}}
