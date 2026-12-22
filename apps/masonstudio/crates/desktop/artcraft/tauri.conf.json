@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2.0.0-rc",
-  "productName": "ArtCraft",
+  "productName": "Mason",
   "version": "0.42.1",
   "identifier": "ai.artcraft.app",
   "build": {

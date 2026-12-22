@@ -1,8 +1,9 @@
 [package]
 name = "artcraft_native"
-description = "ArtCraft desktop app in pure Rust: an egui UI over the ArtCraft API client (no Tauri, no webview)"
+description = "Mason desktop app in pure Rust: an egui UI over the Mason API client (no Tauri, no webview)"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
 publish = false
 
 [[bin]]

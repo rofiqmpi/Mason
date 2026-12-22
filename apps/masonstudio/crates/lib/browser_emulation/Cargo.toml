@@ -1,6 +1,7 @@
 [package]
 name = "browser_emulation"
 edition = "2024"
+license.workspace = true
 version = "0.0.1"
 publish = false
 

@@ -1,6 +1,7 @@
 [package]
 name = "test_data"
 edition = "2021"
+license.workspace = true
 version = "0.0.1"
 publish = false
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify the packaged macOS DMG for ArtCraft Native without rebuilding or modifying it.
+# Verify the packaged macOS DMG for Mason Native without rebuilding or modifying it.
 #
 # Usage: packaging/macos/verify.sh [--arch aarch64|x86_64|universal]
 #
@@ -9,10 +9,10 @@
 #
 # Checks:
 #   - $DIST/artcraft-native-$VERSION-macos-$ARCH.dmg exists and its signature verifies
-#   - Mounted and ditto-copied ArtCraft.app pass `codesign --verify --strict --deep`
-#   - Every Mach-O inside ArtCraft.app has the exact expected `lipo -archs` set
+#   - Mounted and ditto-copied Mason.app pass `codesign --verify --strict --deep`
+#   - Every Mach-O inside Mason.app has the exact expected `lipo -archs` set
 #   - When Developer ID + notarization secrets are configured, `stapler validate` and
-#     `spctl --assess` are also required on both the DMG and ArtCraft.app
+#     `spctl --assess` are also required on both the DMG and Mason.app
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
@@ -62,7 +62,7 @@ verify_dmg_app "$DMG" "$STRICT" "$ARCH"
 if [[ "$STRICT" = 1 ]]; then
   result="signed (Developer ID, hardened runtime), notarized and stapled; Mach-O archs verified ($ARCH)"
 else
-  result="DMG and ArtCraft.app signatures and Mach-O archs ($ARCH) verified; Developer ID and notarization not required (no signing secrets)"
+  result="DMG and Mason.app signatures and Mach-O archs ($ARCH) verified; Developer ID and notarization not required (no signing secrets)"
 fi
 echo "==> verified: $result"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

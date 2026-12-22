@@ -7,11 +7,11 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>ArtCraft</string>
+  <string>Mason</string>
   <key>CFBundleName</key>
-  <string>ArtCraft</string>
+  <string>Mason</string>
   <key>CFBundleExecutable</key>
-  <string>ArtCraft</string>
+  <string>Mason</string>
   <key>CFBundleIdentifier</key>
   <string>@APP_ID@</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -24,12 +24,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>ArtCraftVersion</key>
+  <key>MasonVersion</key>
   <string>@VERSION@</string>
-  <key>ArtCraftBuildCommit</key>
+  <key>MasonBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>ArtCraft</string>
+  <string>Mason</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
   <!-- Keep in sync with MACOSX_DEPLOYMENT_TARGET in package.sh. -->
@@ -42,6 +42,6 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © ArtCraft Team and the ArtCraft contributors. MIT OR Apache-2.0.</string>
+  <string>Copyright © Mason Team and the Mason contributors. MIT OR Apache-2.0.</string>
 </dict>
 </plist>

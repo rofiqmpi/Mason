@@ -30,7 +30,7 @@ if [[ "${desktops[0]}" != "$work/$base/share/applications/ai.artcraft.app.deskto
   mv "${desktops[0]}" "$work/$base/share/applications/ai.artcraft.app.desktop"
 fi
 install -Dm644 "$script_dir/ai.artcraft.app.metainfo.xml" "$work/$base/share/metainfo/ai.artcraft.app.metainfo.xml"
-sed -i 's/^Name=.*/Name=ArtCraft Studio/' "$work/$base/share/applications/ai.artcraft.app.desktop"
+sed -i 's/^Name=.*/Name=Mason Studio/' "$work/$base/share/applications/ai.artcraft.app.desktop"
 [[ -x "$work/$base/bin/artcraft" ]]
 case "$arch" in
   x86_64) machine='Advanced Micro Devices X86-64' ;;

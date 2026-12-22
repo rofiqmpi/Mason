@@ -10,7 +10,7 @@ mkdir -p crates/desktop/artcraft target/x86_64-unknown-linux-gnu/release/bundle/
 printf '{"version":"0.42.0"}\n' > crates/desktop/artcraft/tauri.conf.json
 mkdir -p stage/{DEBIAN,usr/bin,usr/share/applications}
 cp /bin/true stage/usr/bin/artcraft
-printf '[Desktop Entry]\nType=Application\nName=ArtCraft\nExec=artcraft\n' > stage/usr/share/applications/ArtCraft.desktop
+printf '[Desktop Entry]\nType=Application\nName=Mason\nExec=artcraft\n' > stage/usr/share/applications/Mason.desktop
 cat > stage/DEBIAN/control <<'CONTROL'
 Package: artcraft
 Version: 0.42.0
@@ -18,7 +18,7 @@ Architecture: amd64
 Maintainer: Fixture <fixture@example.invalid>
 Description: Packaging fixture
 CONTROL
-dpkg-deb --build stage target/x86_64-unknown-linux-gnu/release/bundle/deb/ArtCraft.deb
+dpkg-deb --build stage target/x86_64-unknown-linux-gnu/release/bundle/deb/Mason.deb
 mkdir -p rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 cat > rpmbuild/SPECS/artcraft.spec <<'SPEC'
 Name: artcraft
@@ -36,7 +36,7 @@ cp /bin/true %{buildroot}/usr/bin/artcraft
 SPEC
 rpmbuild --define "_topdir $work/rpmbuild" -bb rpmbuild/SPECS/artcraft.spec
 find rpmbuild/RPMS -name '*.rpm' -exec cp {} target/x86_64-unknown-linux-gnu/release/bundle/rpm/ \;
-printf 'appimage fixture\n' > target/x86_64-unknown-linux-gnu/release/bundle/appimage/ArtCraft.AppImage
+printf 'appimage fixture\n' > target/x86_64-unknown-linux-gnu/release/bundle/appimage/Mason.AppImage
 "$script" x86_64 x86_64-unknown-linux-gnu
 for format in deb rpm AppImage AppImage.zsync tar.gz; do [[ -s "dist/release/artcraft-0.42.0-linux-x86_64.$format" ]]; done
 mkdir unpacked

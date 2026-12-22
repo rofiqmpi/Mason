@@ -1,6 +1,7 @@
 [package]
 name = "file_to_base64_url"
 edition = "2021"
+license.workspace = true
 version = "0.0.1"
 publish = false
 

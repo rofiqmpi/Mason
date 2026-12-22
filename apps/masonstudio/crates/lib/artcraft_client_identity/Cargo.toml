@@ -1,6 +1,7 @@
 [package]
 name = "artcraft_client_identity"
 edition = "2024"
+license.workspace = true
 version = "0.0.1"
 publish = false
 

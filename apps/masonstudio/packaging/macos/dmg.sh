@@ -54,7 +54,7 @@ assert_app_macho_archs() {
   fi
 }
 
-# Verify the mounted ArtCraft.app inside $1 and a ditto-copied ArtCraft.app.
+# Verify the mounted Mason.app inside $1 and a ditto-copied Mason.app.
 # Integrity and exact Mach-O architectures are always required; stapling and Gatekeeper
 # assessment are checked strictly when $2 = 1.
 verify_dmg_app() (
@@ -87,7 +87,7 @@ verify_dmg_app() (
   check_app() {
     local app="$1"
     if [ -L "$app" ] || [ ! -d "$app" ]; then
-      echo "error: missing ArtCraft.app directory: $app" >&2
+      echo "error: missing Mason.app directory: $app" >&2
       return 1
     fi
     if [ -n "$arch" ]; then
@@ -100,7 +100,7 @@ verify_dmg_app() (
     fi
   }
 
-  check_app "$check_work/mounted/ArtCraft.app"
-  ditto "$check_work/mounted/ArtCraft.app" "$check_work/copied/ArtCraft.app"
-  check_app "$check_work/copied/ArtCraft.app"
+  check_app "$check_work/mounted/Mason.app"
+  ditto "$check_work/mounted/Mason.app" "$check_work/copied/Mason.app"
+  check_app "$check_work/copied/Mason.app"
 )
