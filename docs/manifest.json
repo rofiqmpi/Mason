@@ -310,6 +310,24 @@
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
       "releaseNotesEn": "First release (placeholder)."
+    },
+    {
+      "id": "masonstudio",
+      "name": "Mason Studio",
+      "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও",
+      "descriptionEn": "AI image and video studio",
+      "status": "available",
+      "version": "0.1.0",
+      "platforms": {
+        "win64": {
+          "url": "https://example.com/mason/releases/masonstudio-v0.1.0/MasonStudio-0.1.0-win64.zip",
+          "sizeBytes": 0,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "exe": "Mason Studio.exe"
+        }
+      },
+      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
+      "releaseNotesEn": "First release (placeholder)."
     }
   ],
   "games": [

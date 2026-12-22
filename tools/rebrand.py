@@ -80,6 +80,7 @@ APPS = [
     ("cadmason", "CadMason", "CAD"+_C, "cadcraft"),
     ("gridmason", "GridMason", "Grid"+_C, "gridcraft"),
     ("masonanything", "MasonAnything", _C+" Anything", "craft-anything"),
+    ("masonstudio", "Mason Studio", _AC, "artcraft"),
 ]
 LAUNCHER = ("launcher", "Mason Launcher", _AC+" Launcher", "craft-launcher")
 

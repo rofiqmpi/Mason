@@ -20,6 +20,7 @@
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab active" type="button" role="tab" aria-selected="true" id="tab-launcher">HOME</button><button class="tab" type="button" onclick="document.getElementById('tab-apps').click()">SUPPORT</button>
+      <button class="tab" type="button" id="tab-studio" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">STUDIO</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-apps">MASON APPS</button>
       <button class="tab" type="button" role="tab" aria-selected="false" id="tab-games">GAMES</button>
       <span class="tab-more-wrap">
@@ -80,6 +81,12 @@
         <p class="lineup-meta">WINDOWS · MACOS · LINUX · ANDROID · IOS · WEB<br />NO SUBSCRIPTION REQUIRED</p>
       </div>
       <div id="landing-apps" class="landing-apps"></div>
+    </section>
+    <section class="land-section" id="studio">
+      <h2>Mason Studio</h2>
+      <p>AI image and video studio — stage your scene in 2D and 3D, then generate. Bring your own API key; generation runs on the provider you choose.</p>
+      <div class="lineup-actions"><button class="lineup-btn lineup-btn-primary" type="button" onclick="document.getElementById('hero-download').click()">Download Launcher</button></div>
+      <p class="lineup-meta">WINDOWS · MACOS · LINUX · ANDROID · WEB</p>
     </section>
     <footer class="land-footer">
       <div class="land-foot-brand"><span class="brand-word"><img class="brand-m" id="foot-m" alt="" />ASON</span><p>Capable Mason tools, one launcher.</p></div>
