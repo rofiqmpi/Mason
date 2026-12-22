@@ -27,7 +27,9 @@ pub async fn open_midjourney_login_window(app: &AppHandle, app_data_root: &AppDa
 
   let url = WebviewUrl::External(START_URL.clone());
 
-  let window_builder = WebviewWindowBuilder::new(app, MIDJOURNEY_LOGIN_WINDOW_NAME, url).user_agent(MIDJOURNEY_USER_AGENT).title("Login to Midjourney").center().resizable(true).visible(true).closable(true).min_inner_size(200.0, 800.0).focused(true).devtools(true);
+  let window_builder = WebviewWindowBuilder::new(app, MIDJOURNEY_LOGIN_WINDOW_NAME, url).user_agent(MIDJOURNEY_USER_AGENT).title("Login to Midjourney").resizable(true).visible(true).closable(true).min_inner_size(200.0, 800.0).focused(true).devtools(true);
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let window_builder = window_builder.center();
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   let window_builder = window_builder.always_on_top(false);
   let window = window_builder.build()?;
