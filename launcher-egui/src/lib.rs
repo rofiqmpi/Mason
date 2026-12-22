@@ -4,6 +4,7 @@
 pub mod app;
 pub mod i18n;
 pub mod manifest;
+pub mod studio_tiles;
 
 pub use app::run;
 

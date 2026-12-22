@@ -1384,11 +1384,11 @@ impl MasonApp {
                 }
             }
         }
-        let keep = Vec2::new(540.0, 230.0);
-        let n = 14;
+        let keep = if studio { Vec2::new(400.0, 205.0) } else { Vec2::new(540.0, 230.0) };
+        let n = if studio { 18 } else { 14 };
         for i in 0..n {
             let band = (i % 4) as f32;
-            let radius = 300.0 + band * 130.0;
+            let radius = if studio { 255.0 + band * 118.0 } else { 300.0 + band * 130.0 };
             let speed = 0.055 - band * 0.008;
             let ang = t * speed + i as f32 * std::f32::consts::TAU / n as f32;
             let pos = centre + Vec2::new(ang.cos() * radius * 1.25, ang.sin() * radius * 0.72);
@@ -1405,7 +1405,8 @@ impl MasonApp {
                 let tile_idx = i % studio_tiles::TILE_SPRITES_B64.len();
                 let size = Vec2::new(144.0, 108.0);
                 let pointer = ctx.input(|inp| inp.pointer.hover_pos());
-                let force_hover = std::env::var("MASON_STUDIO_HOVER").is_ok() && i == 3;
+                let force_hover = std::env::var("MASON_STUDIO_HOVER").is_ok() && tile_idx == 3
+                    && (self.studio_frozen.is_empty() || self.studio_frozen.contains_key(&i));
                 let frozen = self.studio_frozen.get(&i).copied();
                 let draw_pos = frozen.map(|off| centre + off).unwrap_or(pos);
                 let tile = Rect::from_center_size(draw_pos, size);

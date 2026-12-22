@@ -77,14 +77,23 @@
       armM: null, /* which spiral arm this icon is riding */
       hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
-    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered");
+    function playTile() {
       var v = el.querySelector("video");
-      if (v && v.getAttribute("src")) { el.classList.add("is-playing"); v.play().catch(function () {}); } });
-    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered", "is-playing");
+      if (v && v.getAttribute("src")) {
+        var pr = v.play();
+        if (pr && pr.then) pr.then(function () { el.classList.add("is-playing"); }).catch(function () {});
+        else el.classList.add("is-playing");
+      }
+    }
+    function stopTile() {
+      el.classList.remove("is-playing");
       var v = el.querySelector("video");
-      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } });
-    el.addEventListener("focus", function () { item.hovered = true; el.classList.add("is-hovered"); });
-    el.addEventListener("blur", function () { item.hovered = false; el.classList.remove("is-hovered"); });
+      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+    }
+    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); playTile(); });
+    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered"); stopTile(); });
+    el.addEventListener("focus", function () { item.hovered = true; el.classList.add("is-hovered"); playTile(); });
+    el.addEventListener("blur", function () { item.hovered = false; el.classList.remove("is-hovered"); stopTile(); });
     el.addEventListener("click", function () {
       var tab = document.getElementById("tab-apps");
       if (tab) tab.click();
@@ -93,7 +102,8 @@
   });
 
 
-  /* Studio mode: media tiles (image/video stills) ride the orbit
+  /* Studio mode: real cartoon video tiles ride the orbit (hover plays,
+     leave stops);
      instead of app icons; Home mode keeps the app icons. */
   var orbitalMode = "home";
   window.MASON_ORBITAL_MODE = function (mode) {
