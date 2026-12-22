@@ -88,6 +88,7 @@
   });
 
   var vw = 0, vh = 0, dpr = 1;
+  var exclude = { x: 340, y: 250 }; /* centre text keep-out ellipse */
   function resize() {
     /* Hero height is exactly 100dvh (CSS); pull it up behind the
        header by the header's exact measured height so the effect
@@ -101,6 +102,23 @@
     var r = hero.getBoundingClientRect();
     vw = Math.max(r.width, 1); vh = Math.max(r.height, 1);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* Measure the centre text block: icons must orbit OUTSIDE it,
+       never enter the text area. */
+    var centre = hero.querySelector(".orbital-center");
+    if (centre && centre.children.length) {
+      var hr = hero.getBoundingClientRect(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (var ci = 0; ci < centre.children.length; ci++) {
+        var cr = centre.children[ci].getBoundingClientRect();
+        if (!cr.width) continue;
+        x0 = Math.min(x0, cr.left - hr.left); x1 = Math.max(x1, cr.right - hr.left);
+        y0 = Math.min(y0, cr.top - hr.top); y1 = Math.max(y1, cr.bottom - hr.top);
+      }
+      if (x1 > x0) {
+        var ih = vw <= 640 ? 31 : 38;
+        exclude.x = (x1 - x0) / 2 + ih + 22;
+        exclude.y = (y1 - y0) / 2 + ih + 22;
+      }
+    }
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -355,9 +373,21 @@
       item.tiltX += (tTX - item.tiltX) * lerp;
       item.tiltY += (tTY - item.tiltY) * lerp;
       item.yaw += (tYaw - item.yaw) * lerp;
+      /* Keep-out: if the icon would enter the centre text ellipse,
+         push it straight out along its angle to the ellipse edge,
+         so icons always travel around the outside of the text. */
+      var fx = pos.x + item.repelX, fy = pos.y + item.repelY;
+      var nx = (fx - cx) / exclude.x, ny = (fy - cy) / exclude.y;
+      var nd = nx * nx + ny * ny;
+      if (nd < 1) {
+        var push = nd > 0.0001 ? 1 / Math.sqrt(nd) : 1;
+        if (nd <= 0.0001) { fx = cx + exclude.x; fy = cy; }
+        else { fx = cx + (fx - cx) * push; fy = cy + (fy - cy) * push; }
+      }
+      item.pos = { x: fx, y: fy };
       item.el.style.transform =
-        "translate3d(" + (pos.x + item.repelX - half).toFixed(1) + "px," +
-        (pos.y + item.repelY - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
+        "translate3d(" + (fx - half).toFixed(1) + "px," +
+        (fy - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
         "deg) rotateY(" + item.tiltY.toFixed(1) + "deg) rotateZ(" + item.yaw.toFixed(1) +
         "deg) scale(" + scale.toFixed(3) + ")";
     });
