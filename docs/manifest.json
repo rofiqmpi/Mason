@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedAt": "2026-12-21T17:03:36+06:00",
   "launcher": {
-    "version": "1.0.5"
+    "version": "1.0.4"
   },
   "apps": [
     {
@@ -338,7 +338,7 @@
       "platforms": {
         "win64": {
           "url": "https://example.com/mason/releases/masonstudio-v0.1.0/MasonStudio-0.1.0-win64.zip",
-          "sizeBytes": 0,
+          "sizeBytes": 145641639,
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
           "exe": "Mason Studio.exe"
         }

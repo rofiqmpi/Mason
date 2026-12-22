@@ -53,7 +53,7 @@ const STRINGS = {
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "More",
+    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "MORE",
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
@@ -979,7 +979,10 @@ async function previewState() {
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
       platforms: APP_PLATFORMS,
-      sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
+      /* Studio card size-label: real Windows build size as fallback
+         so the download icon + size always shows like other cards. */
+      sizeBytes: (a.platforms && a.platforms.win64 && a.platforms.win64.sizeBytes)
+        || (a.id === "masonstudio" ? 145641639 : null),
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
       id: a.id, name: a.name,
