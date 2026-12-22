@@ -64,7 +64,7 @@ def fix_manifest(app, app_dir):
     if not os.path.exists(root_toml):
         return
     text = read(root_toml)
-    members = "\n".join(read(p) for p in member_manifests(app_dir))
+    members = text + "\n" + "\n".join(read(p) for p in member_manifests(app_dir))
 
     # unused workspace.package repository field
     if "repository.workspace" not in members:
