@@ -748,3 +748,18 @@ body{padding-bottom:calc(42px + var(--sab))}
 .orbit-icon.is-tile img{border-radius:14px;object-fit:cover}
 .orbit-icon.is-tile.is-video::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-38%,-50%);border-left:16px solid rgba(255,255,255,.95);border-top:10px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
 @media(max-width:640px){.orbit-icon.is-tile{width:86px;height:65px}}
+
+/* compact gaps v65: sections/footer/platform text closer everywhere */
+.lineup-split{padding-top:40px;padding-bottom:16px}
+#studio.land-section{padding-top:16px;padding-bottom:40px}
+.land-footer{padding-top:34px;padding-bottom:34px;gap:20px}
+.lineup-meta{margin-top:16px;line-height:1.7}
+.lineup-actions{margin-top:24px}
+@media(max-width:900px){.lineup-split{padding-top:32px;padding-bottom:12px}#studio.land-section{padding-top:12px;padding-bottom:32px}}
+@media(max-width:560px){.lineup-split{padding-top:28px;padding-bottom:10px}#studio.land-section{padding-top:10px;padding-bottom:28px}.land-footer{padding-top:26px;padding-bottom:26px}}
+/* language globe dead-centre, arrow to the right */
+.lang-btn{position:relative;min-width:64px}
+.lang-btn svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.lang-btn span{position:absolute;right:7px;top:50%;transform:translateY(-50%)}
+.support-page{padding-top:36px;padding-bottom:40px}
+@media(max-width:760px){.support-page{padding-top:26px;padding-bottom:32px}}
