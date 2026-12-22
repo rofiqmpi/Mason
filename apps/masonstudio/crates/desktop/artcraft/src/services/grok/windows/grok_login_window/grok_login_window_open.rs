@@ -37,10 +37,9 @@ pub async fn grok_login_window_open(
 
   let url = WebviewUrl::External(START_URL.clone());
 
-  let window = WebviewWindowBuilder::new(app, GROK_LOGIN_WINDOW_NAME, url)
+  let window_builder = WebviewWindowBuilder::new(app, GROK_LOGIN_WINDOW_NAME, url)
       //.user_agent(openai_sora_client::credentials::USER_AGENT)
-      .always_on_top(false)
-      .title("Login to Grok")
+            .title("Login to Grok")
       .center()
       .resizable(true)
       .visible(true)
@@ -48,8 +47,10 @@ pub async fn grok_login_window_open(
       .min_inner_size(200.0, 800.0)
       .focused(true)
       .devtools(true)
-      .build()?;
-
+      ;
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let window_builder = window_builder.always_on_top(false);
+  let window = window_builder.build()?;
   let webview = window.get_webview(GROK_LOGIN_WINDOW_NAME)
       .ok_or_else(|| anyhow!("no webview found"))?;
 
