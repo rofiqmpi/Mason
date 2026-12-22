@@ -93,10 +93,10 @@ jobs:
 
       - name: Add 8GB swap
         run: |
-          sudo fallocate -l 8G /swapfile-extra || sudo dd if=/dev/zero of=/swapfile-extra bs=1M count=8192
-          sudo chmod 600 /swapfile-extra
-          sudo mkswap /swapfile-extra
-          sudo swapon /swapfile-extra
+          sudo fallocate -l 8G /swapfile2 || sudo dd if=/dev/zero of=/swapfile2 bs=1M count=8192
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
           free -h
 
       - name: Package web zip (trunk build --release)
