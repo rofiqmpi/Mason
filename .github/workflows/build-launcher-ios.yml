@@ -34,7 +34,7 @@ jobs:
           tool: tauri-cli@2
 
       - name: Install iOS tools (ARM native, no Rosetta)
-        run: arch -arm64 brew install xcodegen cocoapods || true
+        run: arch -arm64 brew install xcodegen cocoapods libimobiledevice
 
       - name: Initialize iOS project
         working-directory: launcher
