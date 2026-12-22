@@ -41,10 +41,10 @@ jobs:
           mkdir -p dist
           f=$(find launcher/target -name "*.dmg" | head -n1); test -n "$f"
           v=$(python3 -c "import json;print(json.load(open('launcher/src-tauri/tauri.conf.json'))['version'])")
-          out="dist/Mason-Launcher-$v-macos-universal.dmg"; cp "$f" "$out"; shasum -a 256 "$out"; ls -l "$out"
+          out="dist/Mason-Launcher-$v-macos.dmg"; cp "$f" "$out"; shasum -a 256 "$out"; ls -l "$out"
           echo "path=$out" >> "$GITHUB_OUTPUT"
       - name: Upload to Release
         if: inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ inputs.release_tag }}" "${{ steps.pkg.outputs.path }}" --clobber
+        run: gh release view "${{ inputs.release_tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.release_tag }}" --title "Mason Launcher" --notes "Mason Launcher"; gh release upload "${{ inputs.release_tag }}" "${{ steps.pkg.outputs.path }}" --clobber
