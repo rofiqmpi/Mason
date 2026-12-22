@@ -560,3 +560,43 @@ body{padding-bottom:calc(42px + var(--sab))}
 .landing-app.is-hover img{transform:scale(1.16)}
 .landing-app.is-near img{transform:scale(1.08)}
 @media(max-width:760px){.landing-app{flex-basis:calc(33.333% - 6px)}.landing-app img{width:52px;height:52px}.landing-app b{font-size:.82rem}}
+
+/* lineup-split-v51: text left, icons right 6/6/5 (last row offset half a cell);
+   small screens stack text above the icon grid. Hover grows self + 4 neighbours, never dark. */
+.lineup-split{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:clamp(36px,4.5vw,84px);align-items:center;max-width:1520px;padding:84px 48px}
+.lineup-text h2{font-size:clamp(2.7rem,4.3vw,4.7rem);line-height:1.04;margin:12px 0 22px}
+.lineup-accent{color:#2f5fe8}
+.lineup-text .land-lead{font-size:1.22rem;line-height:1.62;max-width:600px}
+.lineup-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.lineup-btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:19px 30px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.lineup-btn:hover{background:#111;color:#fff;border-color:#111}
+.lineup-btn-primary{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.lineup-btn-primary:hover{background:#2f5fe8;border-color:#2f5fe8}
+.lineup-meta{margin-top:26px;font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.14em;line-height:1.9;color:#8a8a83}
+.lineup-split .landing-apps{display:grid;grid-template-columns:repeat(6,1fr);gap:30px 14px;max-width:none;margin:0}
+.lineup-split .landing-app{flex:none;width:auto;padding:4px 2px;gap:10px}
+.lineup-split .landing-app img{width:clamp(70px,6.4vw,112px);height:auto;aspect-ratio:1}
+.lineup-split .landing-app b{font-size:.95rem}
+.lineup-split .landing-app:nth-child(n+13){transform:translateX(50%)}
+@media(max-width:1100px){
+  .lineup-split{grid-template-columns:minmax(280px,5fr) 7fr;padding:64px 32px}
+  .lineup-split .landing-app img{width:clamp(58px,7.5vw,84px)}
+  .lineup-split .landing-app b{font-size:.84rem}
+}
+@media(max-width:900px){
+  .lineup-split{grid-template-columns:1fr;gap:44px;padding:56px 24px}
+  .lineup-text h2{font-size:clamp(2.4rem,9vw,3.4rem)}
+  .lineup-text .land-lead{font-size:1.08rem}
+  .lineup-split .landing-apps{grid-template-columns:repeat(4,1fr);gap:24px 10px}
+  .lineup-split .landing-app:nth-child(n+13){transform:none}
+  .lineup-split .landing-app img{width:clamp(60px,14vw,88px)}
+  .lineup-split .landing-app b{font-size:.86rem}
+}
+@media(max-width:560px){
+  .lineup-split{padding:48px 18px}
+  .lineup-actions{flex-direction:column}
+  .lineup-btn{width:100%;padding:17px 20px}
+  .lineup-split .landing-apps{grid-template-columns:repeat(3,1fr);gap:22px 8px}
+  .lineup-split .landing-app img{width:clamp(58px,19vw,76px)}
+  .lineup-split .landing-app b{font-size:.82rem}
+}
