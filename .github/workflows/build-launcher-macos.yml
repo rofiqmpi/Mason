@@ -1,56 +1,50 @@
 name: Build launcher (macOS)
-
 "on":
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional release tag to upload to (e.g. v0.1.0); empty = build only"
+        description: "Optional GitHub Release tag to upload DMG to"
         required: false
         default: ""
-        type: string
-
+  push:
+    branches: [main]
+    paths: ["launcher/**", ".github/workflows/build-launcher-macos.yml"]
 permissions:
   contents: write
-
+concurrency:
+  group: build-launcher-macos-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    name: Tauri 2 universal macOS DMG (ad-hoc signed)
     runs-on: macos-15
-    defaults:
-      run:
-        shell: bash
-    env:
-      APPLE_SIGNING_IDENTITY: "-"
+    timeout-minutes: 120
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Install Rust stable with macOS targets
-        uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
-
-      - name: Install Tauri CLI
-        uses: taiki-e/install-action@v2
+      - uses: Swatinem/rust-cache@v2
         with:
-          tool: tauri-cli@2
-
-      - name: Build universal DMG
+          workspaces: launcher
+          shared-key: mason-launcher-macos
+          cache-on-failure: true
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build universal DMG (ad-hoc signed, free path)
         working-directory: launcher
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
         run: cargo tauri build --target universal-apple-darwin --bundles dmg
-
-      - name: List DMG
+      - name: Collect + checksum
+        id: pkg
         run: |
-          find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -exec ls -lh {} \; -exec shasum -a 256 {} \;
-          test -n "$(find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print -quit)"
-
-      - name: Upload DMG to release
+          mkdir -p dist
+          f=$(find launcher/target -name "*.dmg" | head -n1); test -n "$f"
+          v=$(python3 -c "import json;print(json.load(open('launcher/src-tauri/tauri.conf.json'))['version'])")
+          out="dist/Mason-Launcher-$v-macos-universal.dmg"; cp "$f" "$out"; shasum -a 256 "$out"; ls -l "$out"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+      - name: Upload to Release
         if: inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          files=()
-          while IFS= read -r -d '' file; do files+=("$file"); done < <(find launcher/target/universal-apple-darwin/release/bundle/dmg -name '*.dmg' -type f -print0)
-          test "${#files[@]}" -gt 0
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+        run: gh release upload "${{ inputs.release_tag }}" "${{ steps.pkg.outputs.path }}" --clobber
