@@ -35,7 +35,7 @@ enum Dropdown {
 
 /// Header icons drawn as vectors, matching the website's Lucide-style SVGs
 /// (docs/index.html + docs/app.js): globe+arrow, bell, moon/sun, gear.
-/// Glyphs must not be used here: a music note (♪) once stood in for the bell.
+/// Glyphs must not be used here: a music note once stood in for the bell.
 #[derive(Clone, Copy, PartialEq)]
 enum HeaderIcon {
     Globe,
