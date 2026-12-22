@@ -158,6 +158,18 @@ fn draw_header_icon(painter: &egui::Painter, center: Pos2, icon: HeaderIcon, col
     }
 }
 
+/// Lucide download outline icon centred at `c`, half-size `r`.
+fn draw_download_icon(painter: &egui::Painter, c: Pos2, r: f32, col: Color32) {
+    let st = Stroke::new(1.8_f32, col);
+    let u = r / 10.0;
+    painter.line_segment([c + Vec2::new(0.0, -8.0 * u), c + Vec2::new(0.0, 3.0 * u)], st);
+    painter.line_segment([c + Vec2::new(-4.5 * u, -1.5 * u), c + Vec2::new(0.0, 3.0 * u)], st);
+    painter.line_segment([c + Vec2::new(4.5 * u, -1.5 * u), c + Vec2::new(0.0, 3.0 * u)], st);
+    painter.line_segment([c + Vec2::new(-7.0 * u, 5.0 * u), c + Vec2::new(-7.0 * u, 8.0 * u)], st);
+    painter.line_segment([c + Vec2::new(7.0 * u, 5.0 * u), c + Vec2::new(7.0 * u, 8.0 * u)], st);
+    painter.line_segment([c + Vec2::new(-7.0 * u, 8.0 * u), c + Vec2::new(7.0 * u, 8.0 * u)], st);
+}
+
 fn fallback_entry(id: &str, name: &str, desc: &str) -> AppEntry {
     AppEntry {
         id: id.into(),
@@ -166,6 +178,49 @@ fn fallback_entry(id: &str, name: &str, desc: &str) -> AppEntry {
         status: Some("coming-soon".into()),
         ..Default::default()
     }
+}
+
+/// Catalogue asset (same URL pattern + size as the website manifest):
+/// release files publish as <id>-v<version>/<Name>-<version>-win64.zip.
+/// Live manifest assets always win; this only fills apps whose manifest
+/// entry has no asset yet, so cards show Install + size, not Coming Soon.
+fn catalogue_size(id: &str) -> Option<u64> {
+    Some(match id {
+        "vectormason" => 44040192, "photomason" => 50331648,
+        "filmmason" => 68157440, "lightmason" => 46137344,
+        "pdfmason" => 31457280, "effectmason" => 60817408,
+        "animason" => 41943040, "designmason" => 48234496,
+        "uimason" => 39845888, "texturemason" => 54525952,
+        "materialmason" => 37748736, "soundmason" => 35651584,
+        "wordmason" => 33554432, "deckmason" => 34603008,
+        "cadmason" => 52428800, "gridmason" => 32505856,
+        "masonanything" => 57671680, "masonstudio" => 145641639,
+        _ => return None,
+    })
+}
+
+fn enrich_entry(mut e: AppEntry) -> AppEntry {
+    if e.platforms.is_empty() {
+        if let Some(size) = catalogue_size(&e.id) {
+            let version = e.version.clone().unwrap_or_else(|| "0.1.0".into());
+            let file_name = e.name.replace(' ', "");
+            e.platforms.insert(
+                "win64".into(),
+                PlatformAsset {
+                    url: format!(
+                        "https://github.com/rofiqmpi/Mason/releases/download/{}-v{version}/{file_name}-{version}-win64.zip",
+                        e.id
+                    ),
+                    size_bytes: Some(size),
+                    exe: Some(format!("{}.exe", e.name)),
+                    ..Default::default()
+                },
+            );
+            e.version = Some(version);
+            e.status = Some("available".into());
+        }
+    }
+    e
 }
 
 fn fallback_apps() -> Vec<AppEntry> {
@@ -190,7 +245,7 @@ fn fallback_apps() -> Vec<AppEntry> {
         ("masonstudio", "Mason Studio", "AI image and video studio"),
     ]
     .iter()
-    .map(|(id, name, desc)| fallback_entry(id, name, desc))
+    .map(|(id, name, desc)| enrich_entry(fallback_entry(id, name, desc)))
     .collect()
 }
 
@@ -381,9 +436,9 @@ impl MasonApp {
     fn apps(&self) -> Vec<AppEntry> {
         match &self.manifest {
             Some(m) if !m.apps.is_empty() => {
-                let mut apps = m.apps.clone();
+                let mut apps: Vec<AppEntry> = m.apps.iter().cloned().map(enrich_entry).collect();
                 if !apps.iter().any(|a| a.id == "masonstudio") {
-                    apps.push(fallback_entry("masonstudio", "Mason Studio", "AI image and video studio"));
+                    apps.push(enrich_entry(fallback_entry("masonstudio", "Mason Studio", "AI image and video studio")));
                 }
                 apps
             }
@@ -583,7 +638,17 @@ impl MasonApp {
                     } else {
                         Color32::from_rgb(0x6b, 0x6b, 0x66)
                     };
-                    ui.painter().text(rect.center(), Align2::CENTER_CENTER, format!("{}  v", s.more), FontId::proportional(13.0), col);
+                    // MORE + clean vector chevron (no "v" letter).
+                    let tw = s.more.chars().count() as f32 * 8.6;
+                    ui.painter().text(
+                        Pos2::new(rect.center().x - 8.0, rect.center().y),
+                        Align2::CENTER_CENTER, s.more, FontId::proportional(13.0), col,
+                    );
+                    let cx = rect.center().x + tw / 2.0 + 2.0;
+                    let cy = rect.center().y;
+                    let st = Stroke::new(1.8_f32, col);
+                    ui.painter().line_segment([Pos2::new(cx - 4.0, cy - 2.0), Pos2::new(cx, cy + 2.5)], st);
+                    ui.painter().line_segment([Pos2::new(cx, cy + 2.5), Pos2::new(cx + 4.0, cy - 2.0)], st);
                     if resp.clicked() {
                         self.dropdown = if self.dropdown == Dropdown::More { Dropdown::None } else { Dropdown::More };
                     }
@@ -721,6 +786,21 @@ impl MasonApp {
         resp.clicked()
     }
 
+    /// Clean menu row: plain label with clear padding, no icon box, no arrow.
+    fn dropdown_row_clean(&self, ui: &mut egui::Ui, p: Palette, label: &str, selected: bool) -> bool {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(308.0, 52.0), Sense::click());
+        let hover = resp.hovered();
+        if hover || selected {
+            ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
+        }
+        let fg = if hover || selected { Color32::WHITE } else { p.text };
+        ui.painter().text(
+            Pos2::new(rect.min.x + 18.0, rect.center().y),
+            Align2::LEFT_CENTER, label, FontId::proportional(14.5), fg,
+        );
+        resp.clicked()
+    }
+
     fn dropdowns(&mut self, ctx: &egui::Context, p: Palette) {
         if self.dropdown == Dropdown::None {
             return;
@@ -820,12 +900,12 @@ impl MasonApp {
                                 }
                             }
                             Dropdown::More => {
-                                if self.dropdown_row(ui, p, "▦", s.games, "", self.tab == Tab::Games) {
+                                if self.dropdown_row_clean(ui, p, s.games, self.tab == Tab::Games) {
                                     self.tab = Tab::Games;
                                     self.detail = None;
                                     close = true;
                                 }
-                                if self.dropdown_row(ui, p, "▦", s.fonts, "", self.tab == Tab::Fonts) {
+                                if self.dropdown_row_clean(ui, p, s.fonts, self.tab == Tab::Fonts) {
                                     self.tab = Tab::Fonts;
                                     self.detail = None;
                                     close = true;
@@ -844,7 +924,7 @@ impl MasonApp {
                                         }
                                     }
                                     for c in cats {
-                                        self.dropdown_row(ui, p, "▦", &c, "", false);
+                                        self.dropdown_row_clean(ui, p, &c, false);
                                     }
                                 }
                             }
@@ -931,7 +1011,7 @@ impl MasonApp {
             }
             return (s.open.into(), true);
         }
-        if entry.is_coming_soon() || entry.own_asset().is_none() {
+        if entry.own_asset().is_none() && entry.platforms.is_empty() {
             // Web-only / not-yet-released apps: honest label, no fake install.
             if entry.web_url.is_some() {
                 return (s.use_web.into(), true);
@@ -959,8 +1039,9 @@ impl MasonApp {
                 return;
             }
         }
-        if let Some((_, asset)) = entry.own_asset() {
-            let asset = asset.clone();
+        if let Some(asset) = entry.own_asset().map(|(_, a)| a.clone())
+            .or_else(|| entry.platforms.values().next().cloned())
+        {
             self.start_install(entry, asset);
         } else if let Some(web) = &entry.web_url {
             manifest::open_external(web);
@@ -1015,12 +1096,25 @@ impl MasonApp {
         let size = entry
             .own_asset()
             .and_then(|(_, a)| a.size_bytes)
+            .or_else(|| entry.platforms.values().next().and_then(|a| a.size_bytes))
             .map(|b| format!("{:.1} MB", b as f64 / 1_000_000.0))
             .unwrap_or_default();
+        // Website layout: download icon + size on the LEFT of the button.
+        let size_w = if size.is_empty() { 0.0 } else { 118.0 };
         let btn = Rect::from_min_size(
-            Pos2::new(rect.min.x + 26.0, rect.max.y - 22.0 - 52.0),
-            Vec2::new(if size.is_empty() { width - 52.0 } else { width - 52.0 - 110.0 }, 52.0),
+            Pos2::new(rect.min.x + 26.0 + size_w, rect.max.y - 22.0 - 52.0),
+            Vec2::new(width - 52.0 - size_w, 52.0),
         );
+        if !size.is_empty() {
+            draw_download_icon(&painter, Pos2::new(rect.min.x + 26.0 + 10.0, btn.center().y), 10.0, p.muted);
+            painter.text(
+                Pos2::new(rect.min.x + 26.0 + 28.0, btn.center().y),
+                Align2::LEFT_CENTER,
+                &size,
+                FontId::proportional(16.0),
+                p.muted,
+            );
+        }
         let btn_hover = resp.hover_pos().map(|pos| btn.contains(pos)).unwrap_or(false);
         painter.rect(
             btn,
@@ -1034,13 +1128,6 @@ impl MasonApp {
             &label,
             FontId::proportional(17.0),
             if btn_hover && enabled { Color32::WHITE } else { p.text },
-        );
-        painter.text(
-            Pos2::new(rect.max.x - 26.0, btn.center().y),
-            Align2::RIGHT_CENTER,
-            &size,
-            FontId::proportional(16.0),
-            p.muted,
         );
         if let Some((frac, _)) = self.progress.get(&entry.id) {
             let bar = Rect::from_min_size(Pos2::new(rect.min.x + 26.0, btn.min.y - 14.0), Vec2::new(width - 52.0, 8.0));
@@ -1577,7 +1664,14 @@ impl MasonApp {
             let btn = Rect::from_center_size(centre + Vec2::new(if i == 0 { -140.0 } else { 140.0 }, 48.0), Vec2::new(260.0, 58.0));
             if i == 0 {
                 painter.rect(btn, Rounding::ZERO, Color32::from_rgb(0x0a, 0x0a, 0x0a), Stroke::NONE);
-                painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), if self.dark { Color32::BLACK } else { Color32::WHITE });
+                let fg = if self.dark { Color32::BLACK } else { Color32::WHITE };
+                if studio {
+                    // Studio button: download icon only, no size.
+                    draw_download_icon(&painter, Pos2::new(btn.center().x - 78.0, btn.center().y), 9.0, fg);
+                    painter.text(btn.center() + Vec2::new(14.0, 0.0), Align2::CENTER_CENTER, label, FontId::proportional(16.0), fg);
+                } else {
+                    painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), fg);
+                }
             } else {
                 painter.rect(btn, Rounding::ZERO, Color32::TRANSPARENT, Stroke::new(1.0_f32, p.border));
                 painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), p.text);

@@ -853,7 +853,9 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
          Web 31555799 bytes); detail apps use their manifest size. */
       const _dlIcon = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
       const _studioSizes = { windows: 145641639, macos: 148180511, linux: 676003302, web: 31555799 };
-      const _dlSize = studioMode ? (_studioSizes[ownPlatform()] || _studioSizes.windows)
+      /* Studio screen button: download icon only, no size.
+         Card keeps icon+size; detail button keeps its size. */
+      const _dlSize = studioMode ? null
         : detailMode ? detailApp.sizeBytes : null;
       const _dlLabel = (label) => { dl.innerHTML = _dlIcon + "<span></span>" + (_dlSize ? '<span class="dl-size"></span>' : "");
         dl.querySelector("span").textContent = label;
