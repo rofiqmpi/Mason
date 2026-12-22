@@ -550,3 +550,23 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 .lang-btn{position:relative;min-width:64px}
 .lang-btn svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .lang-btn span{position:absolute;right:7px;top:50%;transform:translateY(-50%)}
+
+/* studio-compact-v66: Studio centre text tight so the platform line
+   fits the first screen without scrolling (desktop + mobile) */
+#orbital-hero.studio-compact .orbital-center{justify-content:center;padding-top:0;padding-bottom:24px}
+#orbital-hero.studio-compact .studio-logo-hero{width:76px;height:76px;margin-bottom:10px}
+#orbital-hero.studio-compact .orbital-title.studio-title{font-size:clamp(2.2rem,4.6vw,3.6rem);margin-bottom:8px}
+#orbital-hero.studio-compact .orbital-tagline{font-size:clamp(1.15rem,1.9vw,1.55rem);margin-bottom:6px}
+#orbital-hero.studio-compact .orbital-sub{font-size:1.05rem;line-height:1.45;max-width:820px;margin-bottom:18px}
+#orbital-hero.studio-compact .orbital-btn{padding:16px 28px}
+#orbital-hero.studio-compact .hero-meta{margin-top:20px}
+#orbital-hero.studio-compact .orbital-platforms{margin-top:10px}
+@media(max-width:780px){
+#orbital-hero.studio-compact .orbital-center{justify-content:center;padding-top:0;padding-bottom:16px}
+#orbital-hero.studio-compact .studio-logo-hero{width:62px;height:62px;margin-bottom:8px}
+#orbital-hero.studio-compact .orbital-title.studio-title{font-size:2rem;margin-bottom:6px}
+#orbital-hero.studio-compact .orbital-tagline{font-size:1.05rem;margin-bottom:4px}
+#orbital-hero.studio-compact .orbital-sub{font-size:.92rem;max-width:94vw;margin-bottom:14px}
+#orbital-hero.studio-compact .orbital-btn{padding:14px 22px}
+#orbital-hero.studio-compact .hero-meta{display:block;margin-top:16px;font-size:10px}
+}

@@ -57,17 +57,17 @@
   var BANDS = [0.58, 0.78, 0.98, 1.18];
   var ORBIT_SPEED = 0.00009; /* rad/ms, counter-clockwise */
   var logos = window.MASON_LOGOS || {};
-  var icons = APPS.map(function (a, idx, arr) {
+  var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
     var el = document.createElement("button");
     el.type = "button";
     el.className = "orbit-icon";
     el.setAttribute("aria-label", a[1]);
     el.innerHTML = '<img alt="" draggable="false" decoding="async"><span class="orbit-tag"></span>';
-    el.querySelector("img").src = logos[a[0]] || ("assets/icons/" + a[0] + ".png");
+    el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
     var item = {
-      el: el, label: a[1],
+      el: el, label: a[1], appId: a[0], idx: idx,
       band: idx % BANDS.length,
       angle: -Math.PI / 2 + (idx / arr.length) * Math.PI * 2 +
         (idx % BANDS.length) * 0.55,
@@ -87,13 +87,42 @@
     return item;
   });
 
+
+  /* Studio mode: media tiles (image/video stills) ride the orbit
+     instead of app icons; Home mode keeps the app icons. */
+  var orbitalMode = "home";
+  window.MASON_ORBITAL_MODE = function (mode) {
+    if (mode === orbitalMode) return;
+    orbitalMode = mode; if (typeof measureKeepOut === "function") measureKeepOut();
+    var tiles = window.MASON_STUDIO_TILES || [];
+    icons.forEach(function (item) {
+      var img = item.el.querySelector("img");
+      var tag = item.el.querySelector(".orbit-tag");
+      if (mode === "studio" && tiles.length) {
+        var t = tiles[item.idx % tiles.length];
+        img.src = t.src; tag.textContent = t.label;
+        item.el.classList.add("is-tile");
+        item.el.classList.toggle("is-video", !!t.video);
+        item.el.setAttribute("aria-label", "Mason Studio " + t.label.toLowerCase());
+      } else {
+        img.src = logos[item.appId]; tag.textContent = item.label;
+        item.el.classList.remove("is-tile", "is-video");
+        item.el.setAttribute("aria-label", item.label);
+      }
+    });
+  };
+
   var vw = 0, vh = 0, dpr = 1;
   function resize() {
     /* Hero height is exactly 100dvh (CSS); pull it up behind the
        header by the header's exact measured height so the effect
        spans the full first window, top to bottom, at any width. */
-    hero.style.marginTop = "0px";
-    hero.style.paddingTop = "0px";
+    var bar = document.querySelector(".topbar");
+    if (bar) {
+      var bh = bar.getBoundingClientRect().height;
+      hero.style.marginTop = (-bh) + "px";
+      hero.style.paddingTop = bh + "px";
+    }
     var r = hero.getBoundingClientRect();
     vw = Math.max(r.width, 1); vh = Math.max(r.height, 1);
     /* DPR cap: phones render at most 1.5x (was 2x) — far fewer
@@ -126,7 +155,7 @@
       x2 = Math.max(x2, r.right - hr.left); y2 = Math.max(y2, r.bottom - hr.top);
     }
     if (!found) { keepOut = null; return; }
-    var half = vw <= 640 ? 31 : 38; /* icon half-size: edge stays out */
+    var half = orbitalMode === "studio" ? (vw <= 640 ? 46 : 56) : (vw <= 640 ? 31 : 38); /* icon half-size: edge stays out */
     keepOut = {
       cx: (x1 + x2) / 2, cy: (y1 + y2) / 2,
       rx: (x2 - x1) / 2 + half + 18,
@@ -320,7 +349,7 @@
   }
 
   function updateIcons(cx, cy, time, dt) {
-    var half = vw <= 640 ? 31 : 38;
+    var half = orbitalMode === "studio" ? (vw <= 640 ? 46 : 56) : (vw <= 640 ? 31 : 38);
     var gap = lineGap(), k = spiralK();
     var rot = -time * 0.000012;
     var R = orbitRadius();

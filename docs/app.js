@@ -107,8 +107,10 @@ const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
-let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio"].includes(sectionParam) ? sectionParam
+let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "launcher";
+let detailApp = null;
+function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{detailApp=app;section="detail";} render(); window.scrollTo(0,0); }
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
@@ -363,6 +365,9 @@ function renderCard(app) {
   }
   byRow.append(by, ver);
   text.append(h2, desc, byRow);
+  img.style.cursor = "pointer"; h2.style.cursor = "pointer";
+  img.addEventListener("click", () => openDetail(app));
+  h2.addEventListener("click", () => openDetail(app));
   main.append(img, tile, text);
   card.append(main);
 
@@ -567,7 +572,7 @@ const supportIcon = (name) => '<span class="row-icon"><svg viewBox="0 0 24 24" w
 /* Site footer only on Home, Support and Studio screens. */
 function syncSiteFooter() {
   const f = $("site-footer"); if (!f) return;
-  const show = ["launcher", "support", "studio"].includes(section) && !$("search").value.trim();
+  const show = ["launcher", "support", "studio", "detail"].includes(section) && !$("search").value.trim();
   f.hidden = !show;
   if (show) { const fm = $("foot-m"); if (fm && window.MASON_LOGOS) fm.src = window.MASON_LOGOS["mason-m"] || fm.src; }
 }
@@ -675,7 +680,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   /* Launcher screen: orbital hero with one centred Download Launcher
      for the visitor's OS, instead of many launcher cards. */
   const heroEl = $("orbital-hero");
-  const showHero = (section === "launcher" || section === "studio") && !$("search").value.trim();
+  const showHero = (section === "launcher" || section === "studio" || section === "detail") && !$("search").value.trim();
   if (heroEl) {
     heroEl.hidden = !showHero;
     document.querySelector(".toolbar").hidden = showHero;
@@ -683,14 +688,14 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     $("status-line").hidden = showHero;
     if (showHero) $("empty-line").hidden = true;
     if (showHero) {
-      const studioMode = section === "studio"; $("orbital-hero").classList.toggle("studio-compact", studioMode); if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
+      const studioMode = section === "studio"; if (section === "detail" && !detailApp && state && state.apps) detailApp = state.apps.find(x => x.id === new URLSearchParams(location.search).get("app")) || state.apps[0]; const detailMode = section === "detail" && detailApp; const compactMode = studioMode || detailMode; $("orbital-hero").classList.toggle("studio-compact", compactMode); if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
       const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
-      if (_sl) { _sl.hidden = !studioMode; if (studioMode && window.MASON_LOGOS) _sl.src = window.MASON_LOGOS.masonstudio || _sl.src; }
-      if (_om) _om.style.display = studioMode ? "none" : "";
-      if (_tt) { _tt.textContent = studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", studioMode); }
-      $("hero-tagline").textContent = studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
-      $("hero-sub").textContent = studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
-      $("hero-explore").textContent = studioMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
+      if (_sl) { _sl.hidden = !compactMode; if (compactMode && window.MASON_LOGOS) _sl.src = (detailMode ? (window.MASON_LOGOS[detailApp.id] || detailApp.icon || "") : window.MASON_LOGOS.masonstudio) || _sl.src; }
+      if (_om) _om.style.display = compactMode ? "none" : "";
+      if (_tt) { _tt.textContent = detailMode ? detailApp.name : studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", compactMode); }
+      $("hero-tagline").textContent = detailMode ? (lang==="bn" ? detailApp.descriptionBn : detailApp.descriptionEn) : studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
+      $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
+      $("hero-explore").textContent = compactMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
       const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
       const provided = (state && state.launcherDownloads) || {};
       const files = {
@@ -703,12 +708,13 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
       dl.href = own[1];
-      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; }
+      dl.textContent = s.downloadLauncher;      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; }
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";
-      for (const [key, [label, url]] of Object.entries(files)) {
-        if (key === ownPlatform()) continue;
+      const navFiles = compactMode ? {windows:["Windows","https://github.com/rofiqmpi/Mason/releases"],macos:["macOS","https://github.com/rofiqmpi/Mason/releases"],linux:["Linux","https://github.com/rofiqmpi/Mason/releases"],android:["Android","https://github.com/rofiqmpi/Mason/releases"],ios:["iOS","https://github.com/rofiqmpi/Mason/releases"],web:["Web","https://github.com/rofiqmpi/Mason/releases"]} : files;
+      for (const [key, [label, url]] of Object.entries(navFiles)) {
+        if (!compactMode && key === ownPlatform()) continue;
         const a = document.createElement("a");
         a.href = url; a.rel = "noopener"; a.textContent = label;
         nav.append(a);
@@ -764,7 +770,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
         const img = document.createElement("img"); img.alt = ""; img.src = (window.MASON_LOGOS || {})[app.id] || "";
         const nm = document.createElement("b"); nm.textContent = app.name;
         b.append(img, nm);
-        b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
+        b.addEventListener("click", () => openDetail(app));
         la.append(b);
       }
       /* 18th lineup icon: Mason Studio, if not already listed (rows 7/7/4) */
@@ -1030,7 +1036,7 @@ hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
 const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
 const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
-$("hero-explore").addEventListener("click", () => { if (section === "studio") { window.open("https://github.com/rofiqmpi/Mason/releases", "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
+$("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open("https://github.com/rofiqmpi/Mason/releases", "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
 const _goStudio = $("go-studio"); if (_goStudio) _goStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
