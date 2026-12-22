@@ -57,13 +57,13 @@ pub async fn worldlabs_login_window_open(
       .visible(true)
       
       .min_inner_size(800.0, 800.0)
-      .focused(true)
+      
       .devtools(true)
       ;
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   let window_builder = window_builder.center();
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
-  let window_builder = window_builder.always_on_top(false);#[cfg(not(any(target_os = "android", target_os = "ios")))]let window_builder = window_builder.closable(true);
+  let window_builder = window_builder.always_on_top(false);#[cfg(not(any(target_os = "android", target_os = "ios")))]let window_builder = window_builder.closable(true); #[cfg(not(any(target_os = "android", target_os = "ios")))] let window_builder = window_builder.focused(true);
   let window = window_builder.build()?;
   let webview = window.get_webview(WORLDLABS_LOGIN_WINDOW_NAME)
       .ok_or_else(|| anyhow!("no webview found"))?;
