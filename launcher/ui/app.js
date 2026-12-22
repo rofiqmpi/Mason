@@ -279,7 +279,7 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.4";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.5";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
