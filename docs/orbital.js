@@ -1,4 +1,4 @@
-/* Mason orbital hero: large elliptical orbital rings (hairline pale
+/* Mason orbital hero: large flat concentric circular rings (hairline pale
    gray, tick marks and dots) on a warm off-white field, Mason app
    icons travelling counter-clockwise along the rings (at the top they
    move right-to-left) in a spaced train — small, faint and blurred at
@@ -25,11 +25,14 @@
     ["cadmason", "CadMason"], ["gridmason", "GridMason"],
     ["masonanything", "MasonAnything"], ["penfight", "PenFight"],
   ];
-  /* Three elliptical rings; icons are shared across them like a train. */
+  /* Flat concentric circles (not 3D ellipses), centred behind the
+     hero text like the reference screenshot. Radius is a fraction of
+     the larger hero dimension so rings stay perfectly circular. */
   var RINGS = [
-    { rx: 0.46, ry: 0.40, tilt: -0.10, speed: 0.00062 },
-    { rx: 0.38, ry: 0.325, tilt: -0.10, speed: 0.00076 },
-    { rx: 0.535, ry: 0.465, tilt: -0.10, speed: 0.00052 },
+    { r: 0.205, speed: 0.00062 },
+    { r: 0.315, speed: 0.00076 },
+    { r: 0.435, speed: 0.00052 },
+    { r: 0.565, speed: 0.00044 },
   ];
   var logos = window.MASON_LOGOS || {};
   var icons = APPS.filter(function (a) { return logos[a[0]]; }).map(function (a, idx, arr) {
@@ -88,10 +91,8 @@
 
   function dark() { return document.documentElement.dataset.theme === "dark"; }
   function ringPoint(ring, angle, cx, cy) {
-    var rx = ring.rx * vw, ry = ring.ry * vh;
-    var x = Math.cos(angle) * rx, y = Math.sin(angle) * ry;
-    var c = Math.cos(ring.tilt), s = Math.sin(ring.tilt);
-    return { x: cx + x * c - y * s, y: cy + x * s + y * c };
+    var radius = ring.r * Math.max(vw, vh);
+    return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
   }
   /* Soft falloff: 1 at the cursor, fading out over ~260px. */
   function cursorGlow(x, y) {
@@ -175,11 +176,10 @@
          then shrink, fade and blur out through the left edge —
          smooth fade/scale, never a sudden pop. The return along the
          bottom stays barely visible. */
-      var topness = Math.max(0, -Math.sin(item.angle)); /* 1 at top-centre */
-      var presence = Math.pow(topness, 1.35);
-      var scale = (0.34 + presence * 0.86) * (item.hovered ? 1.18 : 1);
-      var opacity = Math.min(1, presence * 1.15) * 0.97;
-      var blur = item.hovered ? 0 : (1 - presence) * 4.2;
+      var presence = 1; /* icons ride the full perimeter, all around */
+      var scale = item.hovered ? 1.12 : 1;
+      var opacity = 0.97;
+      var blur = 0;
       item.el.style.opacity = opacity.toFixed(2);
       item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
       item.el.style.zIndex = String(2 + Math.round(presence * 10) + (item.hovered ? 20 : 0));
@@ -220,8 +220,8 @@
       if (!startTime) startTime = now || 0;
       var time = (now || 0) - startTime;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
-      drawRings(vw * 0.5, vh * 0.52, reduced ? 0 : time);
-      updateIcons(vw * 0.5, vh * 0.52);
+      drawRings(vw * 0.5, vh * 0.50, reduced ? 0 : time);
+      updateIcons(vw * 0.5, vh * 0.50);
     } catch (e) { /* keep the hero usable even if a frame fails */ }
     if (!reduced) raf = requestAnimationFrame(frame);
   }
