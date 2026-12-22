@@ -734,3 +734,11 @@ body{padding-bottom:calc(42px + var(--sab))}
 .lineup-split .landing-app:nth-child(13){grid-column:2}
 .lineup-split .landing-app:nth-child(17){grid-column:3}
 .lineup-split .landing-app:nth-child(18){grid-column:4}
+
+/* lineup-774-v62: 18 icons in rows 7/7/4, third row centred, desktop+mobile */
+.lineup-split .landing-apps{grid-template-columns:repeat(7,1fr);gap:12px 4px;max-width:660px}
+.lineup-split .landing-app:nth-child(13),.lineup-split .landing-app:nth-child(17),.lineup-split .landing-app:nth-child(18){grid-column:auto}
+.lineup-split .landing-app:nth-child(15){grid-column:2}
+.lineup-split .landing-app:nth-child(n+15){transform:translateX(calc(50% + 2px))!important}
+@media(max-width:900px){.lineup-split .landing-apps{gap:14px 2px}.lineup-split .landing-app:nth-child(n+15){transform:translateX(calc(50% + 1px))!important}}
+@media(max-width:560px){.lineup-split .landing-apps{gap:12px 2px}.lineup-split .landing-app img{width:min(40px,92%)}.lineup-split .landing-app b{font-size:clamp(5.5px,1.65vw,9px)}}

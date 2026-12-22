@@ -767,7 +767,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
         b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
         la.append(b);
       }
-      /* 18th lineup icon: Mason Studio, if not already listed (rows 6/6/4/2) */
+      /* 18th lineup icon: Mason Studio, if not already listed (rows 7/7/4) */
       if (!state.apps.some(a => a.id === "masonstudio")) {
       const sb = document.createElement("button"); sb.type = "button"; sb.className = "landing-app";
       const simg = document.createElement("img"); simg.alt = ""; simg.src = (window.MASON_LOGOS || {}).masonstudio || "";
