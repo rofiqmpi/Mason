@@ -89,6 +89,15 @@
 
   var vw = 0, vh = 0, dpr = 1;
   function resize() {
+    /* Hero height is exactly 100dvh (CSS); pull it up behind the
+       header by the header's exact measured height so the effect
+       spans the full first window, top to bottom, at any width. */
+    var bar = document.querySelector(".topbar");
+    if (bar) {
+      var bh = bar.getBoundingClientRect().height;
+      hero.style.marginTop = (-bh) + "px";
+      hero.style.paddingTop = bh + "px";
+    }
     var r = hero.getBoundingClientRect();
     vw = Math.max(r.width, 1); vh = Math.max(r.height, 1);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,6 +130,45 @@
       Math.log(theta + Math.sqrt(theta * theta + 1)));
   }
 
+  /* Random thick-effect scheduler: 1-3 arms carry the effect at
+     any moment, each starting at a random time on a random arm
+     (never an arm already carrying one). Spawn interval (2.8-6s)
+     is well under the effect lifetime, so a new effect always
+     begins before the last running one ends — the display is
+     never empty of the effect. */
+  var pulses = null; /* [{arm, start}] */
+  var nextSpawn = 0;
+  function randomFreeArm() {
+    var used = pulses.map(function (p) { return p.arm; });
+    var free = [];
+    for (var a = 0; a < ARMS; a++) if (used.indexOf(a) < 0) free.push(a);
+    if (!free.length) return -1;
+    return free[Math.floor(Math.random() * free.length)];
+  }
+  function spawnPulse(time, ageMs) {
+    var arm = randomFreeArm();
+    if (arm < 0) return false;
+    pulses.push({ arm: arm, start: time - (ageMs || 0) });
+    return true;
+  }
+  function updatePulses(time, period) {
+    if (!pulses) {
+      /* First frame: two effects already mid-flight on random
+         arms, so the display is never bare, even at load. */
+      pulses = [];
+      spawnPulse(time, period * (0.35 + Math.random() * 0.25));
+      spawnPulse(time, period * (0.05 + Math.random() * 0.15));
+      nextSpawn = time + 2800 + Math.random() * 3200;
+      return;
+    }
+    pulses = pulses.filter(function (p) { return time - p.start < period; });
+    if (time >= nextSpawn) {
+      if (pulses.length < 3) spawnPulse(time, 0);
+      nextSpawn = time + 2800 + Math.random() * 3200;
+    }
+    if (!pulses.length) spawnPulse(time, 0); /* safety: never zero */
+  }
+
   function drawRings(cx, cy, time) {
     ctx.clearRect(0, 0, vw, vh);
     var ink = dark() ? "226,231,240" : "105,102,96";
@@ -130,23 +178,31 @@
     var thetaMax = maxR / k;
     var rot = -time * 0.000012; /* very slow counter-clockwise drift */
     var SEG = Math.max(220, Math.ceil(thetaMax / 0.014));
-    /* Thick segment: on EACH arm the line goes thin -> gradually
-       thick + dark -> stays thick for a stretch -> gradually thin
-       + light again. That whole effect travels from the very start
-       of the orbit (centre point) to its outer end, then repeats
-       from the centre. All six arms run the effect together, in
-       the same phase, so every line thickens/darkens at once.
+    /* Thick segment: the line goes thin -> gradually thick + dark
+       -> stays thick for a stretch -> gradually thin + light again,
+       travelling from the centre to the outer end of its arm.
+       NOT all six arms together: each effect starts at a random
+       time on a random arm. A scheduler keeps 1-3 effects running
+       at all times (a new one spawns every ~2.8-6s, each lasts
+       PERIOD), so the display is never left without the effect,
+       and never has it on more than three lines at once.
        No tick marks, no dots. */
     var segScale = gap / 80;
     var RISE = 260 * segScale, PLATEAU = 180 * segScale, FALL = 260 * segScale;
     var SEG_LEN = RISE + PLATEAU + FALL;
-    var PERIOD = 14000; /* ms for one arm, start to end, then repeat */
+    var PERIOD = 14000; /* ms for one effect, centre to outer end */
     var arcMax = spiralArc(k, thetaMax);
+    updatePulses(time, PERIOD);
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
       var prev = { x: cx, y: cy };
-      var frac = (time / PERIOD) % 1; /* same phase on all 6 arms */
-      var frontS = frac * (arcMax + SEG_LEN); /* leading edge */
+      var pulse = null;
+      for (var p = 0; p < pulses.length; p++) {
+        if (pulses[p].arm === a) { pulse = pulses[p]; break; }
+      }
+      var frontS = pulse
+        ? ((time - pulse.start) / PERIOD) * (arcMax + SEG_LEN)
+        : -1e9; /* no effect on this arm right now */
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
         var r = k * theta;

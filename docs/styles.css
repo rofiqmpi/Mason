@@ -487,8 +487,11 @@ html[data-theme="dark"] .topbar{background:var(--surface)}
 .tabs{flex:1}
 @media(max-width:780px){.tabs{flex:1 1 100%}}
 
-/* orbit-fullheight-v31: desktop effect fills the full viewport */
-@media(min-width:781px){
-  .topbar{position:relative;z-index:10}
-  .orbital-hero{height:100dvh;min-height:100dvh;margin-top:-64px;padding-top:64px;box-sizing:border-box}
-}
+/* orbit-fullheight: the effect is EXACTLY the first window height
+   (100dvh — no more, no less) at every width. The hero is pulled
+   up behind the header by the header's measured height (set in
+   orbital.js resize()), so hero top = window top and hero bottom
+   = window bottom; scrolling then reveals the sections below. */
+.topbar{position:relative;z-index:10}
+.orbital-hero{height:100dvh;min-height:100dvh;margin-top:-64px;padding-top:64px;box-sizing:border-box}
+@media(max-width:780px){.topbar{height:auto}}
