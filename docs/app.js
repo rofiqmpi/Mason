@@ -739,3 +739,8 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") showPage(null); });
+
+// Keep card app names on one line: shrink font until the name fits.
+function fitCardTitles(){document.querySelectorAll(".card h2").forEach(h=>{h.style.fontSize="";let s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&s>12){s-=0.5;h.style.fontSize=s+"px";}});}
+new MutationObserver(()=>requestAnimationFrame(fitCardTitles)).observe(document.getElementById("cards"),{childList:true});
+addEventListener("resize",fitCardTitles); requestAnimationFrame(fitCardTitles);

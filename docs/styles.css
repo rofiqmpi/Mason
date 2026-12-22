@@ -178,7 +178,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .card-main { gap: 14px; min-width: 0; }
   .app-icon, .app-tile { width: 72px; height: 72px; border-radius: 14px; }
   .card-text { padding-right: 44px; }
-  .card h2 { font-size: 20px; overflow-wrap: anywhere; }
+  .card h2 { font-size: clamp(15px, 5.4vw, 20px); white-space: nowrap; letter-spacing: -0.01em; }
   .desc { font-size: 14px; overflow-wrap: anywhere; }
   .menu-btn { top: 18px; right: 16px; width: 40px; height: 40px; }
   .menu { top: 64px; right: 16px; }
@@ -198,7 +198,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .app-icon + .app-tile { display: none; }
 .card-text { padding-right: 52px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.card h2 { margin: 2px 0 0; font-size: 22px; font-weight: 650; }
+.card h2 { margin: 2px 0 0; font-size: 22px; font-weight: 650; white-space: nowrap; }
 .card h2 .accent { color: var(--app-accent, var(--accent)); }
 .desc { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 .by-row {
