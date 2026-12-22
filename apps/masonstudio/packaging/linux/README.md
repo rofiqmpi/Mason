@@ -1,4 +1,4 @@
-# ArtCraft Studio Linux releases
+# Mason Studio Linux releases
 
 The Linux workflow builds every package before the release job signs and uploads them to the
 existing `artcraft-v<version>` draft, retaining Windows and macOS assets. The version comes from
@@ -13,7 +13,7 @@ existing `artcraft-v<version>` draft, retaining Windows and macOS assets. The ve
 Native AppImages also include zsync delta-update metadata.
 
 Flatpak uses native Ubuntu 24.04 runners and GNOME 51 for GTK3/WebKitGTK 4.1. Its build checks
-for missing ELF dependencies inside the sandbox, grants `--persist=Artcraft` so settings and task
+for missing ELF dependencies inside the sandbox, grants `--persist=MasonStudio` so settings and task
 data survive restarts, and provides a launcher wrapper keeping WebKitGTK's accelerated rendering
 path enabled. RISC-V packages require Ubuntu 24.04-era libraries; x86_64 and ARM64 use Ubuntu 22.04
 as their build baseline. The suite does not publish RISC-V AppImages, Arch packages or Flatpaks.
