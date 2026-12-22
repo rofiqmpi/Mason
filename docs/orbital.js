@@ -190,7 +190,7 @@
     baseCanvas.width = Math.floor(size * dpr);
     baseCanvas.height = Math.floor(size * dpr);
     var c = baseCanvas.getContext("2d");
-    c.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
+    c.setTransform(dpr, 0, 0, dpr, size * dpr / 2, size * dpr / 2); /* centre in device px: translation must scale with dpr, else static lines shift off the effect centre */
     var ink = dark() ? "226,231,240" : "105,102,96";
     baseDark = dark();
     var maxR = size / 2 + gap;
