@@ -214,7 +214,6 @@
     var RISE = 80, PLATEAU = 60, FALL = 80;
     var SEG_LEN = RISE + PLATEAU + FALL;
     var PERIOD = 7000; /* ms for one effect, centre to outer end */
-    var arcMax = spiralArc(k, thetaMax);
     updatePulses(time, PERIOD);
     for (var a = 0; a < ARMS; a++) {
       var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
@@ -223,9 +222,22 @@
       for (var p = 0; p < pulses.length; p++) {
         if (pulses[p].arm === a) { pulse = pulses[p]; break; }
       }
+      /* Travel stays in the visible band (centre out to just
+         past the screen edge) so the 3-5 running effects are
+         actually seen on the display, not lost outside it;
+         the segment fades away gently at the end of its run. */
+      var sStart = spiralArc(k, 110 / k);
+      var rEnd = Math.min(maxR, Math.max(vw, vh) * 0.46);
+      var sEnd = spiralArc(k, rEnd / k);
+      var prog = pulse ? (time - pulse.start) / PERIOD : -1;
       var frontS = pulse
-        ? ((time - pulse.start) / PERIOD) * (arcMax + SEG_LEN)
+        ? sStart + prog * (sEnd - sStart + SEG_LEN)
         : -1e9; /* no effect on this arm right now */
+      var pulseFade = 1;
+      if (prog > 0.85) {
+        var fv = Math.max(0, 1 - (prog - 0.85) / 0.15);
+        pulseFade = fv * fv * (3 - 2 * fv);
+      }
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
         var r = k * theta;
@@ -243,6 +255,7 @@
             comet = v * v * (3 - 2 * v);
           }
         }
+        comet *= pulseFade;
         /* Centre point stays invisible: lines fade in gradually
            from fully transparent at the centre, no hard white cut. */
         var cf = Math.min(r / (220 * segScale), 1);
