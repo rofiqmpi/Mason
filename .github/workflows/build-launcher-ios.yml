@@ -39,6 +39,10 @@ jobs:
       - name: Initialize iOS project
         working-directory: launcher
         run: arch -arm64 cargo tauri ios init --ci
+      - name: Mason mobile icons (cut-out M)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/mobile_icons.py
 
       - name: Build unsigned IPA
         working-directory: launcher
