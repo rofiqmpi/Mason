@@ -164,7 +164,11 @@
             comet = v * v * (3 - 2 * v);
           }
         }
-        var alpha = 0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.5;
+        /* Centre point stays invisible: lines fade in gradually
+           from fully transparent at the centre, no hard white cut. */
+        var cf = Math.min(r / (220 * segScale), 1);
+        var centreFade = cf * cf * (3 - 2 * cf);
+        var alpha = (0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.5) * centreFade;
         ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
         ctx.lineWidth = 1 + comet * 3.2; /* 1px thin, ~4.2px thick */
         ctx.lineCap = "round";
