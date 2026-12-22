@@ -285,7 +285,7 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.4";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.5";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
@@ -870,7 +870,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
           } else _tag.append(document.createTextNode(part));
         }); }
       $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
-      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.4";
+      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.5";
       const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
       dl.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
       dl.textContent = (state.launcherUpdateVersion ? "UPDATE LAUNCHER · v" + v : "DOWNLOAD LAUNCHER · v" + v);
