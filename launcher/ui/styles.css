@@ -342,8 +342,8 @@ button:hover svg,a:hover svg{color:#fff}
 .toolbar[hidden],.cards[hidden],.status-line[hidden],.empty-line[hidden]{display:none!important}
 
 /* Settings/Notifications: custom square-corner dropdown panels (not full screen) */
-.full-page{position:fixed!important;top:96px;right:30px;left:auto;inset:auto;width:min(430px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;z-index:80;background:var(--surface);border:1px solid var(--border);border-radius:0;box-shadow:0 18px 44px rgba(0,0,0,.20);animation:panel-in .18s ease}
-@keyframes panel-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.full-page{position:fixed!important;top:96px;right:30px;left:auto;inset:auto;width:min(320px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;z-index:80;background:var(--surface);border:1px solid var(--border);border-radius:0;box-shadow:0 18px 44px rgba(0,0,0,.20);animation:panel-in .18s ease}
+@keyframes panel-in{from{opacity:0}to{opacity:1}}
 .full-page-head{padding:14px 16px}
 .full-page-head h1{font-size:19px}
 .full-page-body{max-width:none;margin:0;padding:16px}
@@ -355,3 +355,21 @@ button:hover svg,a:hover svg{color:#fff}
 /* Card names: one line at every width (final override, after base rules) */
 @media (max-width:780px){.card h2{font-size:clamp(14px,5.6vw,20px)}}
 @media (max-width:340px){.app-icon,.app-tile{width:60px;height:60px}.card-text{padding-right:40px}.card h2{font-size:clamp(13px,5.4vw,18px)}}
+
+/* Dropdowns: flush to button bottom border, auto-side edge-aligned (JS placeDropdown) */
+.tab-menu,.platform-menu{top:calc(100% - 1px)}
+.menu{top:71px}
+@media (max-width:780px){.menu{top:57px}}
+.lang-menu,.tab-menu,.platform-menu,.menu,.status-menu{z-index:200}
+.status-wrap{position:relative;display:flex}
+.status-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;height:52px;box-sizing:border-box}
+@media (max-width:760px){.status-btn{height:44px}}
+.status-menu{position:absolute;top:calc(100% - 1px);left:-1px;display:flex;flex-direction:column;min-width:180px;background:var(--surface);border:1px solid var(--border);border-radius:0;box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px}
+.status-menu[hidden]{display:none}
+.status-menu button{text-align:start;padding:9px 12px;border:0;background:transparent;color:var(--text);cursor:pointer;font:inherit;border-radius:0}
+.status-menu button:hover,.status-menu button.active{background:#111;color:#fff}
+/* Settings/Notifications panel: narrower (was 430px), flush under its button */
+.full-page{width:min(320px,calc(100vw - 28px))}
+@media (max-width:780px){.full-page{width:min(320px,calc(100vw - 28px));right:auto}}
+.full-page-head{padding:12px 14px}
+.full-page-body{padding:14px}

@@ -378,7 +378,7 @@ function renderCard(app) {
   menuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     document.querySelectorAll(".menu").forEach((m) => { if (m !== menu) m.hidden = true; });
-    menu.hidden = !menu.hidden;
+    toggleDropdown(menu, menuBtn);
   });
   card.append(menuBtn, menu);
 
@@ -495,14 +495,16 @@ function render() {
   const moreBtn = $("tab-more");
   moreBtn.textContent = (section === "launcher" ? s.tabLauncher : s.more) + " ▾";
   moreBtn.classList.toggle("active", section === "launcher");
-  const statusSel = $("status-select");
-  statusSel.innerHTML = "";
+  const statusBtn = $("status-btn"), statusMenu = $("status-menu");
+  statusMenu.innerHTML = "";
   for (const key of ["all", "installed", "updates", "notInstalled"]) {
-    const o = document.createElement("option");
-    o.value = key;
-    o.textContent = key === "all" ? categoryFilters(s).all : s.filters[key];
-    o.selected = statusFilter === key;
-    statusSel.append(o);
+    const label = key === "all" ? categoryFilters(s).all : s.filters[key];
+    if (statusFilter === key) statusBtn.textContent = label + " ▾";
+    const o = document.createElement("button");
+    o.type = "button"; o.textContent = label;
+    o.classList.toggle("active", statusFilter === key);
+    o.addEventListener("click", () => { statusFilter = key; statusMenu.hidden = true; render(); });
+    statusMenu.append(o);
   }
 
   if (!state) return;
@@ -582,6 +584,35 @@ async function loadState(refresh) {
   render();
 }
 
+
+// Dropdown placement: flush against the button's bottom border (no gap),
+// opening to whichever side has room, with its edge in a straight line
+// with the button's left edge (opens right) or right edge (opens left).
+function placeDropdown(el, anchor) {
+  el._anchor = anchor;
+  const r = anchor.getBoundingClientRect();
+  el.style.position = "fixed";
+  el.style.right = "auto";
+  el.style.top = (r.bottom - 1) + "px";
+  const w = el.offsetWidth;
+  let left;
+  if (r.left + w <= innerWidth - 8) { left = r.left; el.dataset.side = "left"; }
+  else if (r.right - w >= 8) { left = r.right - w; el.dataset.side = "right"; }
+  else { left = Math.max(8, Math.min(r.left, innerWidth - w - 8)); el.dataset.side = "clamp"; }
+  el.style.left = left + "px";
+}
+function toggleDropdown(el, anchor) {
+  const wasHidden = el.hidden;
+  el.hidden = false;
+  if (wasHidden) placeDropdown(el, anchor); else el.hidden = true;
+  return wasHidden;
+}
+addEventListener("resize", () => {
+  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
+    if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
+  });
+});
+
 $("lang-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
   let menu = $("lang-menu");
@@ -595,9 +626,7 @@ $("lang-toggle").addEventListener("click", (e) => {
     document.body.append(menu);
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
-  const r = $("lang-toggle").getBoundingClientRect();
-  const wasHidden = menu.hidden; menu.style.top = (r.bottom + 6) + "px"; menu.hidden = false; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.right = "auto";
-  menu.hidden = !wasHidden;
+  toggleDropdown(menu, $("lang-toggle"));
 });
 document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
@@ -611,11 +640,7 @@ function showPage(name, anchor) {
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
   if (!name || wasOpen) return;
   panel.hidden = false;
-  if (anchor) {
-    const r = anchor.getBoundingClientRect();
-    panel.style.top = (r.bottom + 8) + "px";
-    panel.style.right = Math.max(14, innerWidth - r.right) + "px";
-  }
+  if (anchor) placeDropdown(panel, anchor);
 }
 $("settings-btn").addEventListener("click", () => {
   $("settings-info").textContent = state
@@ -628,10 +653,7 @@ $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
-$("status-select").addEventListener("change", (e) => {
-  statusFilter = e.target.value === "all" && statusFilter !== "all" ? "all" : e.target.value;
-  render();
-});
+$("status-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleDropdown($("status-menu"), $("status-btn")); });
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   const list = cards.classList.toggle("list-view");
@@ -672,12 +694,7 @@ $("tab-launcher").addEventListener("click", () => {
   section = "launcher"; $("tab-menu").hidden = true;
   $("tab-more").setAttribute("aria-expanded", "false"); render();
 });
-$("tab-more").addEventListener("click", (e) => {
-  e.stopPropagation();
-  const menu = $("tab-menu");
-  menu.hidden = !menu.hidden;
-  $("tab-more").setAttribute("aria-expanded", String(!menu.hidden));
-});
+$("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 $("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
 $("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
 document.addEventListener("click", () => {

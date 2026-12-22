@@ -398,7 +398,7 @@ function renderCard(app) {
   menuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     document.querySelectorAll(".menu").forEach((m) => { if (m !== menu) m.hidden = true; });
-    menu.hidden = !menu.hidden;
+    toggleDropdown(menu, menuBtn);
   });
   card.append(menuBtn, menu);
 
@@ -598,6 +598,35 @@ async function loadState(refresh) {
   render();
 }
 
+
+// Dropdown placement: flush against the button's bottom border (no gap),
+// opening to whichever side has room, with its edge in a straight line
+// with the button's left edge (opens right) or right edge (opens left).
+function placeDropdown(el, anchor) {
+  el._anchor = anchor;
+  const r = anchor.getBoundingClientRect();
+  el.style.position = "fixed";
+  el.style.right = "auto";
+  el.style.top = (r.bottom - 1) + "px";
+  const w = el.offsetWidth;
+  let left;
+  if (r.left + w <= innerWidth - 8) { left = r.left; el.dataset.side = "left"; }
+  else if (r.right - w >= 8) { left = r.right - w; el.dataset.side = "right"; }
+  else { left = Math.max(8, Math.min(r.left, innerWidth - w - 8)); el.dataset.side = "clamp"; }
+  el.style.left = left + "px";
+}
+function toggleDropdown(el, anchor) {
+  const wasHidden = el.hidden;
+  el.hidden = false;
+  if (wasHidden) placeDropdown(el, anchor); else el.hidden = true;
+  return wasHidden;
+}
+addEventListener("resize", () => {
+  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
+    if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
+  });
+});
+
 $("lang-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
   let menu = $("lang-menu");
@@ -611,11 +640,9 @@ $("lang-toggle").addEventListener("click", (e) => {
     document.body.append(menu);
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
-  const r = $("lang-toggle").getBoundingClientRect();
-  const wasHidden = menu.hidden; menu.style.top = (r.bottom + 6) + "px"; menu.hidden = false; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + "px"; menu.style.right = "auto";
-  menu.hidden = !wasHidden;
+  toggleDropdown(menu, $("lang-toggle"));
 });
-document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; });
+document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; });
 $("theme-toggle").addEventListener("click", () => {
   theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("mason-theme", theme);
@@ -627,11 +654,7 @@ function showPage(name, anchor) {
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
   if (!name || wasOpen) return;
   panel.hidden = false;
-  if (anchor) {
-    const r = anchor.getBoundingClientRect();
-    panel.style.top = (r.bottom + 8) + "px";
-    panel.style.right = Math.max(14, innerWidth - r.right) + "px";
-  }
+  if (anchor) placeDropdown(panel, anchor);
 }
 $("settings-btn").addEventListener("click", () => {
   $("settings-info").textContent = state
@@ -666,7 +689,7 @@ $("notify-btn").addEventListener("click", () => {
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
-$("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); m.hidden = !m.hidden; $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
+$("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 $("platform-btn").addEventListener("click", (e) => {
   e.stopPropagation();
   let menu = $("platform-menu");
@@ -679,7 +702,7 @@ $("platform-btn").addEventListener("click", (e) => {
     }
   }
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.platform === platformFilter));
-  menu.hidden = !menu.hidden;
+  toggleDropdown(menu, $("platform-btn"));
   $("platform-btn").setAttribute("aria-expanded", String(!menu.hidden));
 });
 $("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
