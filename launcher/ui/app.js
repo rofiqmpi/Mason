@@ -632,10 +632,11 @@ $("status-select").addEventListener("change", (e) => {
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   const list = cards.classList.toggle("list-view");
+  // Icon matches the current view: list icon in list view, grid icon in grid view.
   $("grid-btn").innerHTML = list
-    ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'
-    : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>';
-  $("grid-btn").setAttribute("aria-label", list ? "Grid view" : "List view");
+    ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
+  $("grid-btn").setAttribute("aria-label", list ? "List view" : "Grid view");
 });
 $("notify-btn").addEventListener("click", () => {
   const s = t();

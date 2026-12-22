@@ -7,7 +7,7 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", openLauncher: "Mason Launcher খুলুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
@@ -47,7 +47,7 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", openLauncher: "Open Mason Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -100,8 +100,12 @@ let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop"].includ
   : isMobileDevice ? "mobile" : "launcher";
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
-let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "auto"; // auto = detected OS first
-const PLATFORMS = [["auto","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
+const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
+// "all" shows every platform (detected OS launcher first); a specific
+// platform shows only items that exist on that platform.
+let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
+if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all"; // migrates old "auto"
+const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
 const ACCENTS = {
   vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
   lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
@@ -155,6 +159,7 @@ const launcherItems = () => {
     descriptionBn: `${os}-এর জন্য Mason Launcher`, descriptionEn: `Mason Launcher for ${os}`,
     status: "available", latestVersion: update || v, installedVersion: null,
     previousVersion: null, updateAvailable: !!update, sizeBytes: null,
+    platforms: [id.replace("launcher-", "")],
     downloadUrl: url || `${RELEASE_BASE}/${file}`,
   });
   // Launcher shows only this device's own platform; the website lists all.
@@ -167,7 +172,7 @@ const launcherItems = () => {
     web: mk("launcher-web", "Web", "", "https://rofiqmpi.github.io/Mason/"),
     freebsd: mk("launcher-freebsd", "FreeBSD", `Mason-Launcher-${dl}-freebsd.tar.gz`, provided.freebsd),
   };
-  const order=[ownPlatform(),"windows","macos","linux","android","ios","web","freebsd"]; const sorted=order.filter((k,i)=>all[k]&&order.indexOf(k)===i).map(k=>all[k]); return platformFilter==="auto"?sorted:sorted.filter(x=>x.id==="launcher-"+platformFilter);
+  const order=[ownPlatform(),"windows","macos","linux","android","ios","web","freebsd"]; const sorted=order.filter((k,i)=>all[k]&&order.indexOf(k)===i).map(k=>all[k]); return platformFilter==="all"?sorted:sorted.filter(x=>x.id==="launcher-"+platformFilter);
 };
 const currentItems = () => {
   if (!state) return [];
@@ -270,6 +275,10 @@ function appMatches(app) {
              app.descriptionBn.includes(q) ||
              app.descriptionEn.toLowerCase().includes(q))) return false;
   if (filter !== "all" && (app.source || "mason") !== filter) return false;
+  if (platformFilter !== "all") {
+    const plats = app.platforms || (app.isLauncher ? [app.id.replace("launcher-", "")] : null);
+    if (!plats || !plats.includes(platformFilter)) return false;
+  }
   if (statusFilter === "installed") return !!app.installedVersion;
   if (statusFilter === "updates") return app.updateAvailable;
   if (statusFilter === "notInstalled") return !app.installedVersion;
@@ -498,9 +507,7 @@ function render() {
   const moreBtn = $("tab-more");
   if (moreBtn) { moreBtn.textContent = (section === "fonts" ? s.tabFonts : s.more) + " ▾"; moreBtn.classList.toggle("active", section === "fonts"); }
   const platformBtn = $("platform-btn");
-  if (platformBtn) { const cur = platformFilter === "auto" ? ownPlatform() : platformFilter; platformBtn.textContent = (PLATFORMS.find(([k]) => k === cur) || PLATFORMS[0])[1] + " ▾"; }
-  const openLauncherBtn = $("open-launcher-btn");
-  if (openLauncherBtn) openLauncherBtn.textContent = s.openLauncher || "Open Mason Launcher";
+  if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
 
   if (!state) return;
   const updateBanner = $("launcher-update-banner");
@@ -543,6 +550,7 @@ async function previewState() {
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
+      platforms: APP_PLATFORMS,
       sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
@@ -550,6 +558,7 @@ async function previewState() {
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
+      platforms: Object.keys(a.platforms || {}),
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
         ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
     })),
@@ -622,14 +631,14 @@ $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
-$("open-launcher-btn").addEventListener("click", () => { section = "launcher"; render(); });
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   const list = cards.classList.toggle("list-view");
+  // Icon matches the current view: list icon in list view, grid icon in grid view.
   $("grid-btn").innerHTML = list
-    ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'
-    : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>';
-  $("grid-btn").setAttribute("aria-label", list ? "Grid view" : "List view");
+    ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
+  $("grid-btn").setAttribute("aria-label", list ? "List view" : "Grid view");
 });
 $("notify-btn").addEventListener("click", () => {
   const s = t();
