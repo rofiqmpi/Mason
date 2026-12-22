@@ -592,9 +592,8 @@ const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(
       for (const app of state.apps) {
         const b = document.createElement("button"); b.type = "button"; b.className = "landing-app";
         const img = document.createElement("img"); img.alt = ""; img.src = (window.MASON_LOGOS || {})[app.id] || "";
-        const tx = document.createElement("span"); const nm = document.createElement("b"); nm.textContent = app.name;
-        const ds = document.createElement("span"); ds.textContent = lang === "bn" ? (app.descriptionBn || app.descriptionEn || "") : (app.descriptionEn || "");
-        tx.append(nm, ds); b.append(img, tx);
+        const nm = document.createElement("b"); nm.textContent = app.name;
+        b.append(img, nm);
         b.addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
         la.append(b);
       }
