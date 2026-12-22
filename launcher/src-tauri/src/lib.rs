@@ -42,6 +42,9 @@ struct AppCard {
     previous_version: Option<String>,
     update_available: bool,
     size_bytes: Option<u64>,
+    source: String,
+    /// False when this platform has no package (browse-only card).
+    installable: bool,
     release_notes_bn: Option<String>,
     release_notes_en: Option<String>,
 }
@@ -55,6 +58,8 @@ struct LauncherState {
     placeholder: bool,
     install_root: String,
     apps: Vec<AppCard>,
+    games: Vec<AppCard>,
+    mobile_apps: Vec<AppCard>,
 }
 
 #[derive(Serialize, Clone)]
@@ -78,32 +83,33 @@ fn ensure_manifest(inner: &Inner) -> Result<(Manifest, String), String> {
 fn build_state(inner: &Inner) -> Result<LauncherState, String> {
     let (manifest, source) = ensure_manifest(inner)?;
     let installed = mason_core::load_installed(&inner.paths);
-    let apps = manifest
-        .apps
-        .iter()
-        .map(|app| {
-            let record = installed.get(&app.id);
-            let installed_version = record.map(|r| r.version.clone());
-            let update_available = match (&app.version, &installed_version) {
-                (Some(latest), Some(current)) => app.is_available() && is_newer(latest, current),
-                _ => false,
-            };
-            AppCard {
-                id: app.id.clone(),
-                name: app.name.clone(),
-                description_bn: app.description_bn.clone(),
-                description_en: app.description_en.clone(),
-                status: app.status.clone(),
-                latest_version: app.version.clone(),
-                installed_version,
-                previous_version: record.and_then(|r| r.previous_version.clone()),
-                update_available,
-                size_bytes: app.package().map(|p| p.size_bytes),
-                release_notes_bn: app.release_notes_bn.clone(),
-                release_notes_en: app.release_notes_en.clone(),
-            }
-        })
-        .collect();
+    let card = |app: &mason_core::manifest::AppEntry| {
+        let record = installed.get(&app.id);
+        let installed_version = record.map(|r| r.version.clone());
+        let update_available = match (&app.version, &installed_version) {
+            (Some(latest), Some(current)) => app.is_available() && is_newer(latest, current),
+            _ => false,
+        };
+        AppCard {
+            id: app.id.clone(),
+            name: app.name.clone(),
+            description_bn: app.description_bn.clone(),
+            description_en: app.description_en.clone(),
+            status: app.status.clone(),
+            latest_version: app.version.clone(),
+            installed_version,
+            previous_version: record.and_then(|r| r.previous_version.clone()),
+            update_available,
+            size_bytes: app.package().map(|p| p.size_bytes),
+            source: app.source.clone(),
+            installable: app.package().is_some(),
+            release_notes_bn: app.release_notes_bn.clone(),
+            release_notes_en: app.release_notes_en.clone(),
+        }
+    };
+    let apps: Vec<AppCard> = manifest.apps.iter().map(&card).collect();
+    let games: Vec<AppCard> = manifest.games.iter().map(&card).collect();
+    let mobile_apps: Vec<AppCard> = manifest.mobile_apps.iter().map(&card).collect();
     let launcher_update_version = manifest
         .launcher
         .as_ref()
@@ -116,6 +122,8 @@ fn build_state(inner: &Inner) -> Result<LauncherState, String> {
         placeholder: manifest.placeholder,
         install_root: inner.paths.root.display().to_string(),
         apps,
+        games,
+        mobile_apps,
     })
 }
 
@@ -244,6 +252,22 @@ fn open_app(state: State<'_, AppState>, app_id: String) -> Result<(), String> {
     mason_core::open_app(&state.inner.paths, &app_id)
 }
 
+/// Open an https link in the system browser (never inside the launcher).
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("only https links can be opened".into());
+    }
+    #[cfg(target_os = "windows")]
+    let mut cmd = { let mut c = std::process::Command::new("cmd"); c.args(["/C", "start", "", &url]); c };
+    #[cfg(target_os = "macos")]
+    let mut cmd = { let mut c = std::process::Command::new("open"); c.arg(&url); c };
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let mut cmd = { let mut c = std::process::Command::new("xdg-open"); c.arg(&url); c };
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let paths = MasonPaths::discover();
     let _ = paths.ensure_base_dirs();
@@ -264,7 +288,8 @@ pub fn run() {
             cancel_install,
             uninstall_app,
             rollback_app,
-            open_app
+            open_app,
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("error while running Mason Launcher");
