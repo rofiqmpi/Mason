@@ -86,6 +86,12 @@ const STRINGS = {
 };
 
 const tauri = window.__TAURI__ || null;
+if (window.MASON_LOGOS) {
+  const bl = document.getElementById("brand-logo");
+  if (bl) bl.src = window.MASON_LOGOS["mason-transparent"] || window.MASON_LOGOS.mason;
+  const fav = document.querySelector('link[rel="icon"]');
+  if (fav && window.MASON_LOGOS.mason) fav.href = window.MASON_LOGOS.mason;
+}
 const invoke = tauri ? tauri.core.invoke : null;
 
 let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mason-lang") || "en";
@@ -155,7 +161,7 @@ const launcherItems = () => {
   const dl = update || v || "latest";
   const provided = (state && state.launcherDownloads) || {};
   const mk = (id, os, file, url) => ({
-    id, name: "Mason", icon: "https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/mason.png", source: "mason", isLauncher: true,
+    id, name: "Mason", icon: (window.MASON_LOGOS||{}).mason, source: "mason", isLauncher: true,
     descriptionBn: `${os}-এর জন্য Mason Launcher`, descriptionEn: `Mason Launcher for ${os}`,
     status: "available", latestVersion: update || v, installedVersion: null,
     previousVersion: null, updateAvailable: !!update, sizeBytes: null,
@@ -322,8 +328,12 @@ function renderCard(app) {
   const img = document.createElement("img");
   img.className = "app-icon";
   img.alt = "";
-  img.src = app.icon || `https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/icons/${app.id}.png`;
-  img.onerror = () => img.remove();
+  img.src = (window.MASON_LOGOS || {})[app.id] || app.icon ||
+    `https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/icons/${app.id}.png`;
+  img.onerror = () => {
+    const fb = `https://raw.githubusercontent.com/rofiqmpi/Mason/main/launcher/ui/assets/icons/${app.id}.png`;
+    if (img.src !== fb && !img.src.startsWith("data:")) img.src = fb; else img.remove();
+  };
   const tile = document.createElement("span");
   tile.className = "app-tile";
   tile.textContent = app.name.replace(/^Mason/, "M").charAt(0);
