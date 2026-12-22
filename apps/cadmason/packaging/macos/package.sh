@@ -137,7 +137,7 @@ cp "$WORK/bin/cadcraft" "$APP/Contents/MacOS/CadMason"
 cp "$WORK/bin/cadcraft-cli" "$APP/Contents/MacOS/cadcraft-cli"
 cp "$ROOT/assets/app-icon/cadcraft.icns" "$APP/Contents/Resources/CadMason.icns"
 # The licences and the bundled dependency font notices are installed before the app is signed.
-cp "$ROOT/LICENSE-MIT" "$ROOT/LICENSE-APACHE" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" \
+cp "$ROOT/LICENSE-MIT" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" \
   "$APP/Contents/Resources/"
 # Licences of the embedded craft-fonts fonts (only when built with CRAFT_FONTS_DIR).
 copy_font_licences "$APP/Contents/Resources"
