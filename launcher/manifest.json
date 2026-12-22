@@ -4,8 +4,8 @@
   "placeholder": true,
   "note": "PLACEHOLDER SAMPLE ONLY: example.com URLs, all-zero SHA-256 and guessed sizes. The release workflow must regenerate this file with real GitHub Release URLs, sizes and SHA-256 checksums before publishing. Do not ship this sample as the live manifest. Structure: top-level 'apps' = Apps tab, top-level 'games' = Games tab (same entry shape; games may use platforms.android).",
   "launcher": {
-    "version": "1.0.3",
-    "url": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.3/Mason-Launcher-1.0.3-win64.zip",
+    "version": "1.0.4",
+    "url": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.4/Mason-Launcher-1.0.4-win64.zip",
     "sizeBytes": 8388608,
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
     "minSupportedVersion": "0.1.0"

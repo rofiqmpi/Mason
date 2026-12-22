@@ -62,7 +62,7 @@
     el.type = "button";
     el.className = "orbit-icon";
     el.setAttribute("aria-label", a[1]);
-    el.innerHTML = '<img alt="" draggable="false"><span class="orbit-tag"></span>';
+    el.innerHTML = '<img alt="" draggable="false" decoding="async"><span class="orbit-tag"></span>';
     el.querySelector("img").src = logos[a[0]];
     el.querySelector(".orbit-tag").textContent = a[1];
     layer.appendChild(el);
@@ -88,7 +88,6 @@
   });
 
   var vw = 0, vh = 0, dpr = 1;
-  var exclude = { x: 340, y: 250, cx: 0, cy: 0 }; /* centre text keep-out ellipse */
   function resize() {
     /* Hero height is exactly 100dvh (CSS); pull it up behind the
        header by the header's exact measured height so the effect
@@ -101,25 +100,10 @@
     }
     var r = hero.getBoundingClientRect();
     vw = Math.max(r.width, 1); vh = Math.max(r.height, 1);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    /* Measure the centre text block: icons must orbit OUTSIDE it,
-       never enter the text area. */
-    var centre = hero.querySelector(".orbital-center");
-    if (centre && centre.children.length) {
-      var hr = hero.getBoundingClientRect(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (var ci = 0; ci < centre.children.length; ci++) {
-        var cr = centre.children[ci].getBoundingClientRect();
-        if (!cr.width) continue;
-        x0 = Math.min(x0, cr.left - hr.left); x1 = Math.max(x1, cr.right - hr.left);
-        y0 = Math.min(y0, cr.top - hr.top); y1 = Math.max(y1, cr.bottom - hr.top);
-      }
-      if (x1 > x0) {
-        var ih = vw <= 640 ? 31 : 38;
-        exclude.x = Math.min((x1 - x0) / 2 + ih + 22, vw / 2 - ih - 2);
-        exclude.y = (y1 - y0) / 2 + ih + 22;
-        exclude.cx = (x0 + x1) / 2; exclude.cy = (y0 + y1) / 2;
-      }
-    }
+    /* DPR cap: phones render at most 1.5x (was 2x) — far fewer
+       canvas pixels to fill while scrolling; desktop keeps 2x. */
+    dpr = Math.min(window.devicePixelRatio || 1, vw <= 900 ? 1.5 : 2);
+    baseCanvas = null; /* static lines re-render at the new size */
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -130,7 +114,7 @@
     var r = hero.getBoundingClientRect();
     pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
     pointer.active = true;
-  });
+  }, { passive: true });
   hero.addEventListener("mouseleave", function () { pointer.active = false; });
   hero.addEventListener("touchmove", function (e) {
     if (!e.touches.length) return;
@@ -159,7 +143,7 @@
      all together. */
   var pulses = null; /* [{arm, start}] — several per arm */
   var nextSpawnArm = null; /* per-arm next spawn time */
-  function spawnGap() { return 2000 + Math.random() * 1200; }
+  function spawnGap() { return (vw <= 640 ? 2600 : 2000) + Math.random() * 1200; }
   function updatePulses(time, period) {
     if (!pulses) {
       /* First frame: every arm already has a train mid-flight,
@@ -192,87 +176,117 @@
     }
   }
 
-  function drawRings(cx, cy, time) {
-    ctx.clearRect(0, 0, vw, vh);
+  /* Static spiral lines are pre-rendered once to an offscreen
+     canvas (oversized square so the very slow rotation never
+     exposes a corner); each frame only blits that image rotated
+     and draws the travelling thick stretches on top, batched
+     into a few strokes. Same look, a fraction of the work. */
+  var baseCanvas = null, baseDark = null, baseSize = 0;
+  function prerenderBase() {
+    var gap = lineGap(), k = spiralK();
+    var size = Math.ceil(Math.hypot(vw, vh)) + 8;
+    baseSize = size;
+    baseCanvas = document.createElement("canvas");
+    baseCanvas.width = Math.floor(size * dpr);
+    baseCanvas.height = Math.floor(size * dpr);
+    var c = baseCanvas.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
     var ink = dark() ? "226,231,240" : "105,102,96";
-    var gap = lineGap();
-    var k = spiralK(); /* px of radius per radian */
-    var maxR = Math.hypot(vw, vh) / 2 + gap;
+    baseDark = dark();
+    var maxR = size / 2 + gap;
     var thetaMax = maxR / k;
-    var rot = -time * 0.000012; /* very slow counter-clockwise drift */
     var SEG = Math.max(220, Math.ceil(thetaMax / 0.014));
-    /* Thick segment: the line goes thin -> gradually thick + dark
-       -> stays thick for a stretch -> gradually thin + light again,
-       travelling from the centre to the outer end of its arm.
-       The effect runs densely on ALL six arms at the same time,
-       several stretches per arm, but arms start at random phases
-       (one earlier, one later) and on one arm a new stretch only
-       begins after the previous has travelled some distance.
-       No tick marks, no dots. */
     var segScale = gap / 80;
-    /* Whole thick stretch is only 2-2.5 inch long (220px at
-       96px/inch), not a huge sweep: rise 80 + plateau 60 + fall 80. */
-    var RISE = 80, PLATEAU = 60, FALL = 80;
-    var SEG_LEN = RISE + PLATEAU + FALL;
-    var PERIOD = 14000; /* ms, slow: one effect centre to outer end */
-    updatePulses(time, PERIOD);
+    c.lineWidth = 1; c.lineCap = "round";
     for (var a = 0; a < ARMS; a++) {
-      var base = (a / ARMS) * Math.PI * 2 + rot + ARM_BASE;
-      var prev = { x: cx, y: cy };
-      /* Travel stays in the visible band (centre out to just
-         past the screen edge) so the running effects are
-         actually seen on the display, not lost outside it;
-         each segment fades away gently at the end of its run. */
-      var sStart = spiralArc(k, 110 / k);
-      var rEnd = Math.min(maxR, Math.max(vw, vh) * 0.46);
-      var sEnd = spiralArc(k, rEnd / k);
-      /* Several thick stretches ride this arm at once. */
-      var fronts = [];
-      for (var p = 0; p < pulses.length; p++) {
-        if (pulses[p].arm !== a) continue;
-        var prog = (time - pulses[p].start) / PERIOD;
-        var fade = 1;
-        if (prog > 0.85) {
-          var fv = Math.max(0, 1 - (prog - 0.85) / 0.15);
-          fade = fv * fv * (3 - 2 * fv);
-        }
-        fronts.push({
-          s: sStart + prog * (sEnd - sStart + SEG_LEN), fade: fade,
-        });
-      }
+      var base = (a / ARMS) * Math.PI * 2 + ARM_BASE;
+      var px = 0, py = 0;
       for (var i = 1; i <= SEG; i++) {
         var theta = (i / SEG) * thetaMax;
-        var r = k * theta;
-        var ang = base + theta;
-        var pt = { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-        var sHere = spiralArc(k, theta);
-        var comet = 0;
-        for (var f = 0; f < fronts.length; f++) {
-          var behind = fronts[f].s - sHere;
-          if (behind <= 0 || behind >= SEG_LEN) continue;
-          var c;
-          if (behind < RISE) { /* চিকন -> ধীরে মোটা+গাঢ় */
-            var u = behind / RISE; c = u * u * (3 - 2 * u);
-          } else if (behind < RISE + PLATEAU) {
-            c = 1; /* কিছু পথ মোটা+গাঢ় */
-          } else { /* আবার সরু+হালকা */
-            var v = 1 - (behind - RISE - PLATEAU) / FALL;
-            c = v * v * (3 - 2 * v);
-          }
-          c *= fronts[f].fade;
-          if (c > comet) comet = c;
-        }
-        /* Centre point stays invisible: lines fade in gradually
-           from fully transparent at the centre, no hard white cut. */
+        var r = k * theta, ang = base + theta;
+        var x = Math.cos(ang) * r, y = Math.sin(ang) * r;
         var cf = Math.min(r / (220 * segScale), 1);
         var centreFade = cf * cf * (3 - 2 * cf);
-        var alpha = (0.13 + Math.min(r / maxR, 1) * 0.07 + comet * 0.5) * centreFade;
-        ctx.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
-        ctx.lineWidth = 1 + comet * 3.2; /* 1px thin, ~4.2px thick */
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
-        prev = pt;
+        var alpha = (0.13 + Math.min(r / maxR, 1) * 0.07) * centreFade;
+        c.strokeStyle = "rgba(" + ink + "," + alpha.toFixed(3) + ")";
+        c.beginPath(); c.moveTo(px, py); c.lineTo(x, y); c.stroke();
+        px = x; py = y;
       }
+    }
+  }
+
+  function drawRings(cx, cy, time) {
+    ctx.clearRect(0, 0, vw, vh);
+    if (!baseCanvas || baseDark !== dark()) prerenderBase();
+    var rot = -time * 0.000012; /* very slow counter-clockwise drift */
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.drawImage(baseCanvas, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+    ctx.restore();
+    /* Travelling thick stretches only: thin -> gradually thick +
+       dark -> stays thick -> gradually thin + light, 220px total
+       (2-2.5 inch), dense on all six arms, random phases. */
+    var ink = dark() ? "226,231,240" : "105,102,96";
+    var gap = lineGap(), k = spiralK();
+    var maxR = Math.hypot(vw, vh) / 2 + gap;
+    var segScale = gap / 80;
+    var RISE = 80, PLATEAU = 60, FALL = 80;
+    var SEG_LEN = RISE + PLATEAU + FALL;
+    var PERIOD = 14000;
+    updatePulses(time, PERIOD);
+    var sStart = spiralArc(k, 110 / k);
+    var rEnd = Math.min(maxR, Math.max(vw, vh) * 0.46);
+    var sEnd = spiralArc(k, rEnd / k);
+    var step = vw <= 640 ? 16 : 12; /* coarser steps on phones */
+    var LEVELS = 8, buckets = [];
+    for (var q = 0; q < LEVELS; q++) buckets.push([]);
+    for (var p = 0; p < pulses.length; p++) {
+      var pulse = pulses[p];
+      var prog = (time - pulse.start) / PERIOD;
+      var fade = 1;
+      if (prog > 0.85) {
+        var fv = Math.max(0, 1 - (prog - 0.85) / 0.15);
+        fade = fv * fv * (3 - 2 * fv);
+      }
+      if (fade <= 0.01) continue;
+      var front = sStart + prog * (sEnd - sStart + SEG_LEN);
+      var base = (pulse.arm / ARMS) * Math.PI * 2 + rot + ARM_BASE;
+      var prevX = null, prevY = null;
+      for (var behind = 0; behind <= SEG_LEN; behind += step) {
+        var sHere = front - behind;
+        if (sHere < 0) { prevX = null; continue; }
+        var theta = Math.sqrt(2 * sHere / k);
+        var r = k * theta, ang = base + theta;
+        var x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        var c;
+        if (behind < RISE) { var u = behind / RISE; c = u * u * (3 - 2 * u); }
+        else if (behind < RISE + PLATEAU) c = 1;
+        else { var v = 1 - (behind - RISE - PLATEAU) / FALL; c = v * v * (3 - 2 * v); }
+        c *= fade;
+        var cf2 = Math.min(r / (220 * segScale), 1);
+        c *= cf2 * cf2 * (3 - 2 * cf2);
+        if (prevX !== null && c > 0.02 &&
+            !(x < -60 && prevX < -60) && !(x > vw + 60 && prevX > vw + 60) &&
+            !(y < -60 && prevY < -60) && !(y > vh + 60 && prevY > vh + 60)) {
+          var lvl = Math.min(LEVELS - 1, Math.floor(c * LEVELS));
+          buckets[lvl].push(prevX, prevY, x, y);
+        }
+        prevX = x; prevY = y;
+      }
+    }
+    ctx.lineCap = "round";
+    for (var b = 0; b < LEVELS; b++) {
+      var segs = buckets[b];
+      if (!segs.length) continue;
+      var mid = (b + 0.5) / LEVELS;
+      ctx.strokeStyle = "rgba(" + ink + "," + (mid * 0.5).toFixed(3) + ")";
+      ctx.lineWidth = 1 + mid * 3.2;
+      ctx.beginPath();
+      for (var j = 0; j < segs.length; j += 4) {
+        ctx.moveTo(segs[j], segs[j + 1]);
+        ctx.lineTo(segs[j + 2], segs[j + 3]);
+      }
+      ctx.stroke();
     }
   }
 
@@ -323,7 +337,7 @@
       item.pos = pos;
       /* Cycle effect: pop in big, ride a set distance, slowly fade
          transparent, hide, pop in again. */
-      var scale, opacity, blur = 0;
+      var scale, opacity;
       if (p < POP_END) {
         var t = p / POP_END;
         scale = 0.45 + 0.55 * easeOutBack(t); /* ফুশ: overshoot > 1 */
@@ -334,7 +348,6 @@
         var f = (p - FADE_START) / (HIDE_AT - FADE_START);
         opacity = 1 - f * f * (3 - 2 * f); /* slow transparent */
         scale = 1 - f * 0.1;
-        blur = f * 2;
       } else {
         scale = 0.45; opacity = 0; /* hidden, arm switch happens here */
       }
@@ -342,17 +355,21 @@
       var bottomness = Math.max(0, (sinA - 0.25) / 0.75);
       opacity *= 1 - bottomness * 0.35;
       scale *= 1 - bottomness * 0.12;
-      blur += bottomness * 1.5;
-      if (item.hovered) { opacity = 1; scale = 1.08; blur = 0; }
+      if (item.hovered) { opacity = 1; scale = 1.08; }
       var hidden = opacity <= 0.02;
-      item.el.style.opacity = opacity.toFixed(3);
-      item.el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "";
-      item.el.style.visibility = hidden ? "hidden" : "visible";
-      item.el.style.pointerEvents = hidden ? "none" : "auto";
-      item.el.tabIndex = hidden ? -1 : 0;
-      item.el.setAttribute("aria-hidden", hidden ? "true" : "false");
+      if (hidden !== item._hidden) {
+        item._hidden = hidden;
+        item.el.style.visibility = hidden ? "hidden" : "visible";
+        item.el.style.pointerEvents = hidden ? "none" : "auto";
+        item.el.tabIndex = hidden ? -1 : 0;
+        item.el.setAttribute("aria-hidden", hidden ? "true" : "false");
+      }
+      if (hidden) return;
+      var op = opacity.toFixed(3);
+      if (op !== item._op) { item._op = op; item.el.style.opacity = op; }
       /* behind the centre text, above it only while hovered */
-      item.el.style.zIndex = item.hovered ? "20" : "1";
+      var zi = item.hovered ? "20" : "1";
+      if (zi !== item._zi) { item._zi = zi; item.el.style.zIndex = zi; }
       /* Near the cursor an icon bends/tilts away (repel); the hovered
          icon itself stays put, paused, showing its name. */
       var tRX = 0, tRY = 0, tTX = 0, tTY = 0, tYaw = 0;
@@ -374,26 +391,11 @@
       item.tiltX += (tTX - item.tiltX) * lerp;
       item.tiltY += (tTY - item.tiltY) * lerp;
       item.yaw += (tYaw - item.yaw) * lerp;
-      /* Centre text: icons travel around the outside; when their
-         path takes them behind the text block they hide (fade out
-         at the edge, fully hidden inside), then reappear outside. */
-      var fx = pos.x + item.repelX, fy = pos.y + item.repelY;
-      var ecx = exclude.cx || cx, ecy = exclude.cy || cy;
-      var nx = (fx - ecx) / exclude.x, ny = (fy - ecy) / exclude.y;
-      var nd = Math.sqrt(nx * nx + ny * ny);
-      if (!item.hovered && nd < 1.12) {
-        var hf = Math.max(0, Math.min(1, (nd - 0.92) / 0.2));
-        opacity *= hf * hf * (3 - 2 * hf);
-        item.el.style.opacity = opacity.toFixed(3);
-        item.el.style.visibility = opacity <= 0.02 ? "hidden" : "visible";
-        item.el.style.pointerEvents = opacity <= 0.02 ? "none" : "auto";
-      }
-      item.pos = { x: fx, y: fy };
-      item.el.style.transform =
-        "translate3d(" + (fx - half).toFixed(1) + "px," +
-        (fy - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
+      var tr = "translate3d(" + (pos.x + item.repelX - half).toFixed(1) + "px," +
+        (pos.y + item.repelY - half).toFixed(1) + "px,0) rotateX(" + item.tiltX.toFixed(1) +
         "deg) rotateY(" + item.tiltY.toFixed(1) + "deg) rotateZ(" + item.yaw.toFixed(1) +
         "deg) scale(" + scale.toFixed(3) + ")";
+      if (tr !== item._tr) { item._tr = tr; item.el.style.transform = tr; }
     });
   }
 
@@ -415,23 +417,38 @@
     } catch (e) { /* keep the hero usable even if a frame fails */ }
     if (!reduced) raf = requestAnimationFrame(frame);
   }
-  function start() {
-    if (running) return;
-    resize();
-    running = true;
-    startTime = 0;
-    raf = requestAnimationFrame(frame);
+  /* Pause whenever the hero is offscreen (scrolled past), the
+     tab/app is hidden, or the hero section itself is hidden —
+     scrolling the rest of the page then costs no animation. */
+  var wanted = false, inView = true;
+  function syncRun() {
+    var should = wanted && inView && !document.hidden && !hero.hidden;
+    if (should && !running) {
+      resize();
+      running = true;
+      startTime = 0;
+      raf = requestAnimationFrame(frame);
+    } else if (!should && running) {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
   }
-  function stop() {
-    running = false;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-  }
+  function start() { wanted = true; syncRun(); }
+  function stop() { wanted = false; syncRun(); }
   window.MasonOrbital = { start: start, stop: stop, resize: resize };
-  window.addEventListener("resize", function () { if (running) resize(); });
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) stop();
-    else if (!hero.hidden) start();
-  });
+  var resizeQueued = false;
+  window.addEventListener("resize", function () {
+    if (!running || resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () { resizeQueued = false; if (running) resize(); });
+  }, { passive: true });
+  document.addEventListener("visibilitychange", syncRun);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      syncRun();
+    }, { threshold: 0.02 }).observe(hero);
+  }
   if (!hero.hidden) start();
 })();

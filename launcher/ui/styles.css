@@ -449,3 +449,8 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 
 /* center-m-bigger-v45: hero M larger, synced with website */
 .orbital-m{height:.90em;vertical-align:-.04em}
+
+/* orbital-perf-v53: final icons, no border/shadow/blur (synced with website) */
+.orbit-icon{border:0;border-radius:18%;background:transparent;box-shadow:none;filter:none;will-change:transform}
+.orbit-icon img{border-radius:18%;object-fit:contain;background:transparent}
+.orbit-icon.is-hovered{border-color:transparent;box-shadow:none;filter:none}

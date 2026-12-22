@@ -158,6 +158,11 @@ def main():
     save_ico(app_icon, icons/"icon.ico")
     save_icns(app_icon, icons/"icon.icns")
     print("launcher icons done")
+    # Mobile launcher icons (Android mipmap/adaptive + iOS AppIcon)
+    # from the cut-out M; CI also runs this after android/ios init,
+    # whose generated projects otherwise ship the default Tauri icon.
+    import mobile_icons
+    mobile_icons.main()
 
 if __name__ == "__main__":
     main()
