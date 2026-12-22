@@ -99,6 +99,29 @@ jobs:
           sudo swapon /swapfile2
           free -h
 
+      # Prebuilt wasm-bindgen matching the app's Cargo.lock, on PATH so
+      # trunk uses it instead of `cargo install`-ing wasm-bindgen-cli
+      # from source (OOM-killed the runner in pilot run 50947752781).
+      - name: Install prebuilt wasm-bindgen (matching Cargo.lock)
+        shell: bash
+        run: |
+          set -uo pipefail
+          version="$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/"/,"",$3); print $3; exit}' "${{ matrix.dir }}/Cargo.lock")"
+          if [ -z "$version" ]; then
+            echo "::warning::No wasm-bindgen version in ${{ matrix.dir }}/Cargo.lock; leaving it to trunk"
+            exit 0
+          fi
+          echo "wasm-bindgen version from ${{ matrix.dir }}/Cargo.lock: $version"
+          asset="wasm-bindgen-${version}-x86_64-unknown-linux-musl.tar.gz"
+          url="https://github.com/rustwasm/wasm-bindgen/releases/download/${version}/${asset}"
+          tmp="$(mktemp -d)"
+          if curl -fsSL "$url" -o "$tmp/$asset" && tar -xzf "$tmp/$asset" -C "$tmp"; then
+            install -m 0755 "$tmp/wasm-bindgen-${version}-x86_64-unknown-linux-musl/wasm-bindgen" "$HOME/.cargo/bin/wasm-bindgen"
+            wasm-bindgen --version
+          else
+            echo "::warning::Failed to download prebuilt wasm-bindgen $version from $url; leaving it to trunk"
+          fi
+
       - name: Package web zip (trunk build --release)
         shell: bash
         env:
