@@ -30,10 +30,17 @@ if [[ "${1:-}" != "--skip-build" ]]; then
     grep -q -- '--converge' "$INDEX" && { echo "error: --converge still in $INDEX" >&2; exit 1; }
   fi
   (cd "$ROOT/apps/photocraft-web" && trunk build --release)
+    # Snapshot the app site before the boot build: the boot trunk build must
+    # never be able to clean or replace the app output (run 50992234250 lost
+    # the app glue JS between the two builds). Keep the snapshot outside
+    # dist/ so no trunk dist cleaning can reach it.
+    APP_SNAPSHOT="$CARGO_TARGET_DIR/photomason-web-app"
+    rm -rf "$APP_SNAPSHOT"
+    cp -R "$ROOT/dist/web" "$APP_SNAPSHOT"
   (cd "$ROOT/apps/photocraft-web-boot" && trunk build --release)
 fi
 
-APP="$ROOT/dist/web"       # the app: index.html, wasm-bindgen glue, one .wasm
+APP="${APP_SNAPSHOT:-$ROOT/dist/web}" # the app: index.html, wasm-bindgen glue, one .wasm
 BOOT="$ROOT/dist/web-boot" # the page that ships, and the module that starts the app from parts
 for site in "$APP" "$BOOT"; do
   [[ -f "$site/index.html" ]] || { echo "error: $site/index.html missing; run without --skip-build" >&2; exit 1; }
@@ -62,8 +69,17 @@ for wasm in "$APP"/*_bg.wasm; do
 done
 [[ -n "$WASM" ]] || { echo "error: no .wasm in $APP" >&2; exit 1; }
 STEM="$(basename "$WASM" _bg.wasm)" # photocraft-web-<content hash>
-GLUE="$APP/$STEM.js"
-[[ -f "$GLUE" ]] || { echo "error: $GLUE missing" >&2; exit 1; }
+# Trunk hashes the glue JS and the wasm independently, so the JS name does
+# not always share the wasm stem (run 50992234250: glue check failed on
+# $STEM.js after both builds succeeded). Take the one glue file trunk
+# actually emitted instead of deriving its name from the wasm.
+GLUE=""
+for js in "$APP"/photocraft-web-*.js; do
+  [[ -f "$js" ]] || continue
+  [[ -z "$GLUE" ]] || { echo "error: more than one photocraft-web-*.js in $APP; remove extras and run without --skip-build" >&2; ls -la "$APP" >&2; exit 1; }
+  GLUE="$js"
+done
+[[ -n "$GLUE" && -s "$GLUE" ]] || { echo "error: no photocraft-web-*.js glue in $APP" >&2; ls -la "$APP" >&2; exit 1; }
 
 NAME="photocraft-web-$VERSION"
 WORK="$CARGO_TARGET_DIR/web-package"
