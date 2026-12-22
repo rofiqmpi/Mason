@@ -79,12 +79,12 @@ body {
   background: var(--accent);
 }
 .search-box {
-  flex: 1; max-width: 720px; display: flex; align-items: center; gap: 10px;
+  flex: 1; min-width: 0; max-width: 720px; display: flex; align-items: center; gap: 10px;
   border: 1px solid var(--border); background: var(--surface-muted); padding: 0 16px;
 }
 .search-icon { color: var(--muted); font-size: 20px; }
 #search {
-  flex: 1; border: 0; outline: 0; background: transparent; color: var(--text);
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text);
   padding: 14px 0; font-size: 16px;
 }
 .search-box kbd { color: var(--muted); font-family: inherit; font-size: 14px; }
@@ -155,7 +155,7 @@ html[data-theme="dark"] .btn-primary:hover { border-color: var(--accent); color:
 /* ---------- mobile: no horizontal overflow (360-430px) ---------- */
 html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 780px) {
-  .topbar { flex-wrap: wrap; gap: 12px; padding: calc(12px + var(--sat)) calc(14px + var(--sar)) 12px calc(14px + var(--sal)); }
+  .topbar { flex-wrap: wrap; gap: 12px; padding: calc(12px + var(--sat)) calc(22px + var(--sar)) 12px calc(14px + var(--sal)); }
   .window-controls { display: none; }
   .brand { font-size: 24px; min-width: 0; }
   .brand-logo { height: 42px; }
@@ -351,3 +351,7 @@ button:hover svg,a:hover svg{color:#fff}
 /* Every dropdown: custom square-corner design */
 .lang-menu,.platform-menu,.tab-menu,.menu{border-radius:0!important;border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px;background:var(--surface)}
 .lang-menu button,.platform-menu button,.tab-menu-item,.menu button{border-radius:0!important}
+
+/* Card names: one line at every width (final override, after base rules) */
+@media (max-width:780px){.card h2{font-size:clamp(14px,5.6vw,20px)}}
+@media (max-width:340px){.app-icon,.app-tile{width:60px;height:60px}.card-text{padding-right:40px}.card h2{font-size:clamp(13px,5.4vw,18px)}}
