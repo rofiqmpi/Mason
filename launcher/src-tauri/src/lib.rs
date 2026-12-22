@@ -60,6 +60,9 @@ struct LauncherState {
     apps: Vec<AppCard>,
     games: Vec<AppCard>,
     mobile_apps: Vec<AppCard>,
+    categories: Vec<mason_core::Category>,
+    fonts: Vec<AppCard>,
+    category_items: std::collections::HashMap<String, Vec<AppCard>>,
 }
 
 #[derive(Serialize, Clone)]
@@ -115,7 +118,18 @@ fn build_state(inner: &Inner) -> Result<LauncherState, String> {
         .as_ref()
         .filter(|l| is_newer(&l.version, LAUNCHER_VERSION))
         .map(|l| l.version.clone());
+    let fonts: Vec<AppCard> = manifest.fonts.iter().map(&card).collect();
+    let mut category_items: std::collections::HashMap<String, Vec<AppCard>> =
+        std::collections::HashMap::new();
+    for item in &manifest.items {
+        if let Some(cat) = &item.category {
+            category_items.entry(cat.clone()).or_default().push(card(item));
+        }
+    }
     Ok(LauncherState {
+        categories: manifest.categories.clone(),
+        fonts,
+        category_items,
         launcher_version: LAUNCHER_VERSION.to_string(),
         launcher_update_version,
         manifest_source: source,
@@ -252,6 +266,104 @@ fn open_app(state: State<'_, AppState>, app_id: String) -> Result<(), String> {
     mason_core::open_app(&state.inner.paths, &app_id)
 }
 
+
+/// Download an app's package inside the launcher and return its path
+/// (Android APKs are then handed to the system installer bridge).
+#[tauri::command]
+async fn download_package(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    app_id: String,
+) -> Result<String, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (manifest, _) = ensure_manifest(&inner)?;
+        let entry = manifest
+            .app(&app_id)
+            .cloned()
+            .ok_or_else(|| format!("manifest-এ {app_id} নেই (unknown app)"))?;
+        let pkg = entry
+            .package()
+            .cloned()
+            .ok_or_else(|| format!("{}: এই platform-এর প্যাকেজ নেই।", entry.name))?;
+        let file_name = pkg
+            .url
+            .rsplit('/')
+            .next()
+            .filter(|n| !n.is_empty())
+            .unwrap_or("package.apk")
+            .to_string();
+        let cancel = AtomicBool::new(false);
+        let progress_app = app.clone();
+        let path = mason_core::download_verified(
+            &inner.paths,
+            &entry.id,
+            &pkg.url,
+            pkg.size_bytes,
+            &pkg.sha256,
+            &file_name,
+            &cancel,
+            &move |progress| {
+                let _ = progress_app.emit("install-progress", progress);
+            },
+        )?;
+        Ok(path.display().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Launcher self-update, fully in-app: download the new launcher for
+/// this OS with progress, verify it, then hand it to the system
+/// installer. Returns the downloaded path (Android bridge uses it);
+/// never opens a GitHub/browser link.
+#[tauri::command]
+async fn update_launcher(app: AppHandle, state: State<'_, AppState>) -> Result<String, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (manifest, _) = ensure_manifest(&inner)?;
+        let info = manifest
+            .launcher
+            .clone()
+            .ok_or_else(|| "manifest-এ launcher update তথ্য নেই।".to_string())?;
+        let v = &info.version;
+        let file_name = if cfg!(target_os = "windows") {
+            format!("Mason-Setup-{v}.exe")
+        } else if cfg!(target_os = "macos") {
+            format!("Mason-Launcher-{v}-macos.dmg")
+        } else if cfg!(target_os = "android") {
+            format!("Mason-Launcher-{v}-android.apk")
+        } else if cfg!(target_os = "ios") {
+            return Err("iOS-এ launcher update sideload করা যায় না।".into());
+        } else {
+            format!("Mason-Launcher-{v}-linux.AppImage")
+        };
+        // Manifest launcher URL may name another platform's file;
+        // keep its release folder, swap in this OS's file name.
+        let base = info.url.rsplit_once('/').map(|(b, _)| b).unwrap_or(&info.url);
+        let url = format!("{base}/{file_name}");
+        let cancel = AtomicBool::new(false);
+        let progress_app = app.clone();
+        let path = mason_core::download_verified(
+            &inner.paths,
+            "mason-launcher",
+            &url,
+            info.size_bytes,
+            &info.sha256,
+            &file_name,
+            &cancel,
+            &move |progress| {
+                let _ = progress_app.emit("install-progress", progress);
+            },
+        )?;
+        #[cfg(not(target_os = "android"))]
+        mason_core::launch_installer_file(&path)?;
+        Ok(path.display().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Open an https link in the system browser (never inside the launcher).
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
@@ -289,6 +401,8 @@ pub fn run() {
             uninstall_app,
             rollback_app,
             open_app,
+            download_package,
+            update_launcher,
             open_url
         ])
         .run(tauri::generate_context!())

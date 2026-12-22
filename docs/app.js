@@ -49,7 +49,7 @@ const STRINGS = {
     heroTagline: "Capable Mason tools, one launcher.", heroSub: "Install, update and uninstall every Mason app from one place — for Windows, macOS, Linux, Android and iOS.", exploreApps: "Explore Mason Apps",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "Fonts", tabLauncher: "HOME", tabSupport: "SUPPORT", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "FONTS", tabStudio: "STUDIO", tabLauncher: "HOME", tabSupport: "SUPPORT", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -108,7 +108,7 @@ const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
 let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
-  : isMobileDevice ? "mobile" : "launcher";
+  : "launcher"; /* website opens on Home */
 let detailApp = null;
 function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{detailApp=app;section="detail";} render(); window.scrollTo(0,0); }
 let filter = "all";       // source: all | mason | community
@@ -187,6 +187,47 @@ const launcherItems = () => {
   };
   const order=[ownPlatform(),"windows","macos","linux","android","ios","web","freebsd"]; const sorted=order.filter((k,i)=>all[k]&&order.indexOf(k)===i).map(k=>all[k]); return platformFilter==="all"?sorted:sorted.filter(x=>x.id==="launcher-"+platformFilter);
 };
+
+/* Extensible categories: header keeps Apps/Games/Fonts/Studio;
+   any extra category in the manifest appears automatically in the
+   More dropdown (header:false or a brand-new id), with its items
+   from manifest[categoryId] or manifest.items[].category. */
+const DEFAULT_CATEGORIES = [
+  { id: "apps", label: "Mason Apps", header: true },
+  { id: "games", label: "Games", header: true },
+  { id: "fonts", label: "Fonts", header: true },
+  { id: "studio", label: "Studio", header: true },
+];
+const categories = () =>
+  (state && Array.isArray(state.categories) && state.categories.length)
+    ? state.categories : DEFAULT_CATEGORIES;
+const extraCategories = () =>
+  categories().filter((c) => c && c.id && c.header !== true &&
+    !["apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(c.id));
+const isExtraCategory = (id) => extraCategories().some((c) => c.id === id);
+function renderMoreMenu() {
+  const menu = $("tab-menu"); if (!menu) return;
+  menu.innerHTML = "";
+  const extras = extraCategories();
+  if (!extras.length) {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "tab tab-menu-item"; d.disabled = true;
+    d.textContent = "\u2014"; menu.append(d); return;
+  }
+  for (const c of extras) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tab tab-menu-item"; b.setAttribute("role", "tab");
+    b.textContent = c.label || c.id;
+    b.classList.toggle("active", section === c.id);
+    b.addEventListener("click", () => {
+      section = c.id; menu.hidden = true;
+      $("tab-more").setAttribute("aria-expanded", "false");
+      render(); window.scrollTo(0, 0);
+    });
+    menu.append(b);
+  }
+}
+
 const currentItems = () => {
   if (!state) return [];
   if ($("search").value.trim()) {
@@ -196,6 +237,7 @@ const currentItems = () => {
   }
   if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
+  if (isExtraCategory(section)) return (state.categoryItems && state.categoryItems[section]) || [];
   if (section === "launcher") return launcherItems();
   // Mobile first screen is Apps only; games live in the Games category.
   if (section === "mobile") return state.apps;
@@ -702,7 +744,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     : section === "launcher" ? s.searchLauncher
     : section === "mobile" ? s.searchMobile
     : section === "desktop" ? s.searchDesktop : s.search;
-  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher",s.tabLauncher],["tab-support","support",s.tabSupport||"SUPPORT"],["tab-studio","studio",s.tabStudio||"STUDIO"]]) {
+  for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher","HOME"],["tab-support","support",s.tabSupport||"SUPPORT"],["tab-studio","studio",s.tabStudio||"STUDIO"]]) {
     const el = $(id); if (!el) continue; el.textContent = label;
     const active = section === key || (key === "apps" && (section === "mobile" || section === "desktop"));
     el.classList.toggle("active", active);
@@ -728,7 +770,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     filtersEl.append(b);
   }
   const moreBtn = $("tab-more");
-  if (moreBtn) { moreBtn.textContent = (section === "fonts" ? s.tabFonts : s.more) + " ▾"; moreBtn.classList.toggle("active", section === "fonts"); }
+  renderMoreMenu();
+  if (moreBtn) { const _ec = extraCategories().find((c) => c.id === section); moreBtn.textContent = (_ec ? (_ec.label || _ec.id) : s.more) + " \u25be"; moreBtn.classList.toggle("active", !!_ec); }
   const platformBtn = $("platform-btn");
   if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
 
@@ -906,6 +949,28 @@ async function previewState() {
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
         ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
     })),
+    categories: manifest.categories || null,
+    fonts: (manifest.fonts || []).map((a) => ({
+      id: a.id, name: a.name, category: "fonts",
+      descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
+      status: a.status || "available", source: a.source || "mason",
+      latestVersion: a.version || null, installedVersion: null,
+      previousVersion: null, updateAvailable: false,
+      platforms: Object.keys(a.platforms || {}), sizeBytes: null,
+    })),
+    categoryItems: Object.fromEntries((manifest.categories || [])
+      .filter((c) => c && c.id)
+      .map((c) => [c.id, [...(manifest[c.id] || []),
+        ...(manifest.items || []).filter((a) => a.category === c.id)]
+        .map((a) => ({
+          id: a.id, name: a.name, category: c.id,
+          descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
+          status: a.status || "available", source: a.source || "mason",
+          latestVersion: a.version || null, installedVersion: null,
+          previousVersion: null, updateAvailable: false,
+          platforms: Object.keys(a.platforms || {}),
+          downloadUrl: a.downloadUrl || null, sizeBytes: null,
+        }))])),
     games: (manifest.games || []).map((a) => ({
       id: a.id, name: a.name,
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,

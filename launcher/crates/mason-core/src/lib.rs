@@ -9,7 +9,7 @@ pub mod paths;
 pub mod state;
 pub mod version;
 
-pub use installer::{install_or_update, load_manifest, open_app, rollback, uninstall, Progress};
-pub use manifest::{AppEntry, Manifest};
+pub use installer::{download_verified, install_or_update, launch_installer_file, load_manifest, open_app, rollback, uninstall, Progress};
+pub use manifest::{AppEntry, Category, Manifest};
 pub use paths::MasonPaths;
 pub use state::{load_installed, InstalledRecord};

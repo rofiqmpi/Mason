@@ -129,7 +129,7 @@ pub fn sha256_of_file(path: &Path) -> Result<String, String> {
 }
 
 fn download(
-    app: &AppEntry,
+    app_id: &str,
     url: &str,
     expected_size: u64,
     dest_part: &Path,
@@ -152,7 +152,7 @@ fn download(
         .map_err(|e| format!("download ফাইল তৈরি করা যায়নি: {e}"))?;
     let mut downloaded: u64 = 0;
     let mut buf = [0u8; 64 * 1024];
-    report(cb, &app.id, "downloading", 0, expected_size);
+    report(cb, app_id, "downloading", 0, expected_size);
     loop {
         if cancel.load(Ordering::Relaxed) {
             drop(file);
@@ -176,7 +176,7 @@ fn download(
                     .into(),
             );
         }
-        report(cb, &app.id, "downloading", downloaded, expected_size);
+        report(cb, app_id, "downloading", downloaded, expected_size);
     }
     file.flush().map_err(|e| e.to_string())?;
     drop(file);
@@ -273,7 +273,7 @@ pub fn install_or_update(
     };
 
     // 1) Download to a .part file, exact-size checked while streaming.
-    if let Err(e) = download(app, &pkg.url, pkg.size_bytes, &part_path, cancel, cb) {
+    if let Err(e) = download(&app.id, &pkg.url, pkg.size_bytes, &part_path, cancel, cb) {
         cleanup(&staging, &part_path, &zip_path);
         return Err(e);
     }
@@ -616,4 +616,66 @@ mod tests {
         let _ = std::fs::remove_dir_all(&paths.root);
     }
 
+}
+
+/// Download one package file inside the launcher (progress events,
+/// exact size + SHA-256 when the manifest provides them) and return
+/// its path. Used for launcher self-update and Android APKs, which
+/// are then handed to the system installer — never a browser link.
+pub fn download_verified(
+    paths: &MasonPaths,
+    id: &str,
+    url: &str,
+    size_bytes: u64,
+    sha256: &str,
+    file_name: &str,
+    cancel: &AtomicBool,
+    cb: ProgressFn,
+) -> Result<PathBuf, String> {
+    if !url.starts_with("https://") {
+        return Err("download URL অবশ্যই HTTPS হতে হবে (URL must be HTTPS)".into());
+    }
+    if size_bytes == 0 {
+        return Err("manifest-এ download-এর size নেই, তাই in-app download বন্ধ (missing size)".into());
+    }
+    paths.ensure_base_dirs()?;
+    let dest = paths.downloads_dir().join(file_name);
+    let part = paths.downloads_dir().join(format!("{file_name}.part"));
+    download(id, url, size_bytes, &part, cancel, cb)?;
+    report(cb, id, "verifying", size_bytes, size_bytes);
+    if !sha256.is_empty() && !sha256.chars().all(|c| c == '0') {
+        let actual = sha256_of_file(&part)?;
+        if !actual.eq_ignore_ascii_case(sha256) {
+            let _ = std::fs::remove_file(&part);
+            return Err("Download করা ফাইলটি ঠিকমতো নামেনি (checksum মেলেনি)। (SHA-256 mismatch)".into());
+        }
+    }
+    std::fs::rename(&part, &dest).map_err(|e| e.to_string())?;
+    report(cb, id, "installing", size_bytes, size_bytes);
+    Ok(dest)
+}
+
+/// Hand a downloaded installer package to the OS installer
+/// (Windows Setup / macOS DMG / Linux AppImage). Android APKs go
+/// through the Kotlin FileProvider bridge in the UI instead, and
+/// iOS cannot sideload — both return the path / an honest error.
+pub fn launch_installer_file(path: &Path) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    let mut cmd = { let mut c = std::process::Command::new(path); c };
+    #[cfg(target_os = "macos")]
+    let mut cmd = { let mut c = std::process::Command::new("open"); c.arg(path); c };
+    #[cfg(target_os = "linux")]
+    let mut cmd = {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = std::fs::metadata(path) {
+            let mut perms = meta.permissions();
+            perms.set_mode(perms.mode() | 0o755);
+            let _ = std::fs::set_permissions(path, perms);
+        }
+        let mut c = std::process::Command::new(path); c
+    };
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    return Err("এই platform-এ system installer bridge লাগবে (Android) বা sideload সম্ভব নয় (iOS)।".into());
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
 }

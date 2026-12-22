@@ -27,7 +27,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "photomason",
@@ -45,7 +46,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "filmmason",
@@ -63,7 +65,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "lightmason",
@@ -81,7 +84,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "pdfmason",
@@ -99,7 +103,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "effectmason",
@@ -117,7 +122,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "animason",
@@ -135,7 +141,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "designmason",
@@ -153,7 +160,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "uimason",
@@ -171,7 +179,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "texturemason",
@@ -189,7 +198,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "materialmason",
@@ -207,7 +217,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "soundmason",
@@ -225,7 +236,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "wordmason",
@@ -243,7 +255,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "deckmason",
@@ -261,7 +274,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "cadmason",
@@ -279,7 +293,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "gridmason",
@@ -297,7 +312,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "masonanything",
@@ -315,7 +331,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     },
     {
       "id": "masonstudio",
@@ -333,7 +350,8 @@
         }
       },
       "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder)."
+      "releaseNotesEn": "First release (placeholder).",
+      "category": "apps"
     }
   ],
   "games": [
@@ -353,7 +371,30 @@
         }
       },
       "releaseNotesBn": "Games ট্যাবের প্রথম গেম (placeholder URL)।",
-      "releaseNotesEn": "First game in the Games tab (placeholder URL)."
+      "releaseNotesEn": "First game in the Games tab (placeholder URL).",
+      "category": "games"
+    }
+  ],
+  "categories": [
+    {
+      "id": "apps",
+      "label": "Mason Apps",
+      "header": true
+    },
+    {
+      "id": "games",
+      "label": "Games",
+      "header": true
+    },
+    {
+      "id": "fonts",
+      "label": "Fonts",
+      "header": true
+    },
+    {
+      "id": "studio",
+      "label": "Studio",
+      "header": true
     }
   ]
 }

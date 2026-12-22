@@ -47,6 +47,24 @@ pub struct Manifest {
     pub games: Vec<AppEntry>,
     #[serde(default)]
     pub mobile_apps: Vec<AppEntry>,
+    /// Extensible store categories. Header categories stay in the
+    /// header; any extra category appears in the More dropdown.
+    #[serde(default)]
+    pub categories: Vec<Category>,
+    #[serde(default)]
+    pub fonts: Vec<AppEntry>,
+    /// Items for extra categories (each carries its `category` id).
+    #[serde(default)]
+    pub items: Vec<AppEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Category {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub header: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -73,6 +91,8 @@ pub struct AppEntry {
     /// "mason" | "community"
     #[serde(default = "default_source")]
     pub source: String,
+    #[serde(default)]
+    pub category: Option<String>,
     #[serde(default)]
     pub version: Option<String>,
     #[serde(default)]
@@ -151,7 +171,7 @@ impl Manifest {
             return Err("manifest-এ কোনো অ্যাপ নেই (no apps in manifest)".into());
         }
         let mut seen: HashSet<&str> = HashSet::new();
-        for app in self.apps.iter().chain(&self.games).chain(&self.mobile_apps) {
+        for app in self.apps.iter().chain(&self.games).chain(&self.mobile_apps).chain(&self.fonts).chain(&self.items) {
             if !is_slug(&app.id) {
                 return Err(format!("অ্যাপের id ঠিক নয় (invalid app id): {:?}", app.id));
             }
@@ -218,7 +238,7 @@ impl Manifest {
     }
 
     pub fn app(&self, id: &str) -> Option<&AppEntry> {
-        self.apps.iter().chain(&self.games).chain(&self.mobile_apps)
+        self.apps.iter().chain(&self.games).chain(&self.mobile_apps).chain(&self.fonts).chain(&self.items)
             .find(|a| a.id == id)
     }
 }
