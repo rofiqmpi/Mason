@@ -545,3 +545,7 @@ body{padding-bottom:calc(42px + var(--sab))}
 /* home-width-v46: active HOME tab width matches other tabs */
 .tab.active{padding:0 18px;margin:0 8px}
 @media(max-width:780px){.tab.active{padding:0 12px;margin:0 6px}}
+
+/* settings-launch-gap-v49: clear gap between Settings and LAUNCH APP so hover never merges them */
+.launch-app{margin-left:16px}
+@media(max-width:780px){.launch-app{margin-left:10px}}
