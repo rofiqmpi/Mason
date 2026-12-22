@@ -53,7 +53,6 @@ pub async fn worldlabs_login_window_open(
         NewWindowResponse::Allow
       })
             .title("Login to WorldLabs")
-      .center()
       .resizable(true)
       .visible(true)
       .closable(true)
@@ -61,6 +60,8 @@ pub async fn worldlabs_login_window_open(
       .focused(true)
       .devtools(true)
       ;
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let window_builder = window_builder.center();
   #[cfg(not(any(target_os = "android", target_os = "ios")))]
   let window_builder = window_builder.always_on_top(false);
   let window = window_builder.build()?;
