@@ -542,3 +542,7 @@ body{padding-bottom:calc(42px + var(--sab))}
 
 /* center-m-bigger-v45: hero M larger than ASON cap height */
 .orbital-m{height:.90em;vertical-align:-.04em}
+
+/* home-width-v46: active HOME tab width matches other tabs */
+.tab.active{padding:0 18px;margin:0 8px}
+@media(max-width:780px){.tab.active{padding:0 12px;margin:0 6px}}

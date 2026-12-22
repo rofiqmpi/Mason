@@ -719,19 +719,20 @@ $("theme-toggle").addEventListener("click", () => {
   localStorage.setItem("mason-theme", theme);
   applyTheme();
 });
-function showPage(name, anchor) {
+function showPage(name, anchor, force) {
   const panel = name ? $(name) : null;
   const wasOpen = panel && !panel.hidden;
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
-  if (!name || wasOpen) return;
+  if (!name || (wasOpen && !force)) return;
   panel.hidden = false;
   if (anchor) placeDropdown(panel, anchor);
 }
-$("settings-btn").addEventListener("click", () => {
+function openSettings(force) {
   $("settings-info").textContent = state
     ? `${t().footer(state.launcherVersion)} · ${state.installRoot || ""}` : "";
-  showPage("settings-page", $("settings-btn"));
-});
+  showPage("settings-page", $("settings-btn"), force);
+}
+$("settings-btn").addEventListener("click", () => openSettings(false));
 $("settings-back").addEventListener("click", () => showPage(null));
 $("notifications-back").addEventListener("click", () => showPage(null));
 $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
@@ -747,7 +748,7 @@ $("grid-btn").addEventListener("click", () => {
     : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
   $("grid-btn").setAttribute("aria-label", list ? "List view" : "Grid view");
 });
-$("notify-btn").addEventListener("click", () => {
+function openNotifications(force) {
   const s = t();
   const list = $("notifications-list"); list.innerHTML = "";
   const items = [];
@@ -755,8 +756,9 @@ $("notify-btn").addEventListener("click", () => {
   if (state) for (const a of [...state.apps, ...(state.games || []), ...(state.mobileApps || [])].filter((x) => x.updateAvailable)) items.push(`${a.name} — ${s.update} · v${a.latestVersion}`);
   if (!items.length) items.push(s.allUpToDate);
   for (const text of items) { const d = document.createElement("div"); d.className = "btn page-row notification-row"; d.textContent = text; list.append(d); }
-  showPage("notifications-page", $("notify-btn"));
-});
+  showPage("notifications-page", $("notify-btn"), force);
+}
+$("notify-btn").addEventListener("click", () => openNotifications(false));
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
 $("tab-games").addEventListener("click", () => { section = "games"; render(); });
 $("tab-fonts").addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
@@ -839,3 +841,17 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") showPage(n
 function fitCardTitles(){document.querySelectorAll(".card h2").forEach(h=>{h.style.fontSize="";let s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&s>10){s-=0.5;h.style.fontSize=s+"px";}});}
 new MutationObserver(()=>requestAnimationFrame(fitCardTitles)).observe(document.getElementById("cards"),{childList:true});
 addEventListener("resize",fitCardTitles); requestAnimationFrame(fitCardTitles);
+
+// Notification/Settings: open on hover (mouse), click still toggles for touch.
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  for (const [btnId, panelId, open] of [["notify-btn","notifications-page",openNotifications],["settings-btn","settings-page",openSettings]]) {
+    const btn = $(btnId), panel = $(panelId);
+    let timer = null;
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    const closeSoon = () => { cancel(); timer = setTimeout(() => { panel.hidden = true; }, 250); };
+    btn.addEventListener("mouseenter", () => { cancel(); open(true); });
+    btn.addEventListener("mouseleave", closeSoon);
+    panel.addEventListener("mouseenter", cancel);
+    panel.addEventListener("mouseleave", closeSoon);
+  }
+}
