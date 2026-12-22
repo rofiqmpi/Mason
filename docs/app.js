@@ -7,7 +7,7 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", openLauncher: "Mason Launcher খুলুন", settings: "সেটিংস", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
@@ -47,7 +47,7 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "Apps", tabGames: "Games", tabFonts: "Fonts", tabLauncher: "Launcher", download: "Download", downloadLauncher: "Download Launcher", openLauncher: "Open Mason Launcher", settings: "Settings", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
@@ -488,15 +488,8 @@ function render() {
     b.addEventListener("click", () => { filter = key; render(); });
     filtersEl.append(b);
   }
-  const statusSel = $("status-select");
-  statusSel.innerHTML = "";
-  for (const key of ["all", "installed", "updates", "notInstalled"]) {
-    const o = document.createElement("option");
-    o.value = key;
-    o.textContent = key === "all" ? categoryFilters(s).all : s.filters[key];
-    o.selected = statusFilter === key;
-    statusSel.append(o);
-  }
+  const openLauncherBtn = $("open-launcher-btn");
+  if (openLauncherBtn) openLauncherBtn.textContent = s.openLauncher || "Open Mason Launcher";
 
   if (!state) return;
   const updateBanner = $("launcher-update-banner");
@@ -608,10 +601,7 @@ $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => loadState(true));
 $("search").addEventListener("input", render);
-$("status-select").addEventListener("change", (e) => {
-  statusFilter = e.target.value === "all" && statusFilter !== "all" ? "all" : e.target.value;
-  render();
-});
+$("open-launcher-btn").addEventListener("click", () => { section = "launcher"; render(); });
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   cards.style.gridTemplateColumns =

@@ -45,12 +45,9 @@
   <section class="toolbar">
     <nav id="filters" class="segmented" role="tablist"></nav>
     <select id="platform-filter" aria-label="Platform"><option value="auto">Auto (my device)</option><option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option><option value="web">Web</option><option value="freebsd">FreeBSD</option></select><script>const pf=document.getElementById("platform-filter");pf.value=new URLSearchParams(location.search).get("platformFilter")||localStorage.getItem("mason-platform-filter")||"auto";pf.addEventListener("change",()=>{localStorage.setItem("mason-platform-filter",pf.value);location.search="?platformFilter="+pf.value;});</script>
-    <div class="status-filter">
-      <select id="status-select" aria-label="Install status"></select>
-      <span class="lock-box" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      </span>
-    </div>
+    <!-- Website cannot detect apps installed on this device (browser limit);
+         installed/update tracking lives in the Mason Launcher app. -->
+    <button id="open-launcher-btn" class="btn" type="button">Open Mason Launcher</button>
     <div class="toolbar-spacer"></div>
     <button id="refresh-btn" class="icon-btn boxed" type="button" aria-label="Refresh">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
