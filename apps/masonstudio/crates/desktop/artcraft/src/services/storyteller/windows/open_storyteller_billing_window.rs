@@ -272,9 +272,8 @@ async fn do_open_window(
   info!("Opening checkout window...");
 
   // TODO(bt,2025-09-01): We probably need to open this in a real browser to get autocomplete.
-  let _window = WebviewWindowBuilder::new(app, BILLING_WINDOW_NAME, url)
-      .always_on_top(false)
-      .title("ArtCraft Billing")
+  let _window_builder = WebviewWindowBuilder::new(app, BILLING_WINDOW_NAME, url)
+            .title("ArtCraft Billing")
       .center()
       .resizable(true)
       .visible(true)
@@ -282,8 +281,10 @@ async fn do_open_window(
       .min_inner_size(1000.0, 800.0)
       .focused(true)
       .devtools(true)
-      .build()?;
-
+      ;
+  #[cfg(not(any(target_os = "android", target_os = "ios")))]
+  let _window_builder = _window_builder.always_on_top(false);
+  let _window = _window_builder.build()?;
   //let _webview = window.get_webview(BILLING_WINDOW_NAME)
   //    .ok_or_else(|| anyhow!("no webview found"))?;
 
