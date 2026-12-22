@@ -127,6 +127,16 @@ function checkedText() {
   return s.checkedHours(Math.floor(mins / 60));
 }
 const gameItems = () => (state.games && state.games.length ? state.games : DEFAULT_GAMES);
+const ownPlatform = () => {
+  const param = new URLSearchParams(location.search).get("platform");
+  if (param) return param;
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (/Mac/i.test(ua)) return "macos";
+  if (/Linux/i.test(ua)) return "linux";
+  return "windows";
+};
 const launcherItems = () => {
   const v = (state && state.launcherVersion) || null;
   const provided = (state && state.launcherDownloads) || {};
@@ -137,13 +147,15 @@ const launcherItems = () => {
     previousVersion: null, updateAvailable: false, sizeBytes: null,
     downloadUrl: url || `${RELEASE_BASE}/${file}`,
   });
-  return [
-    mk("launcher-windows", "Windows", `Mason-Setup-${v || "latest"}.exe`, provided.windows),
-    mk("launcher-macos", "macOS", `Mason-Launcher-${v || "latest"}-macos-universal.dmg`, provided.macos),
-    mk("launcher-linux", "Linux", `Mason-Launcher-${v || "latest"}-linux-x86_64.AppImage`, provided.linux),
-    mk("launcher-android", "Android", `Mason-Launcher-${v || "latest"}-android.apk`, provided.android),
-    mk("launcher-ios", "iOS", `Mason-Launcher-${v || "latest"}-ios.ipa`, provided.ios),
-  ];
+  // Launcher shows only this device's own platform; the website lists all.
+  const all = {
+    windows: mk("launcher-windows", "Windows", `Mason-Setup-${v || "latest"}.exe`, provided.windows),
+    macos: mk("launcher-macos", "macOS", `Mason-Launcher-${v || "latest"}-macos-universal.dmg`, provided.macos),
+    linux: mk("launcher-linux", "Linux", `Mason-Launcher-${v || "latest"}-linux-x86_64.AppImage`, provided.linux),
+    android: mk("launcher-android", "Android", `Mason-Launcher-${v || "latest"}-android.apk`, provided.android),
+    ios: mk("launcher-ios", "iOS", `Mason-Launcher-${v || "latest"}-ios.ipa`, provided.ios),
+  };
+  return [all[ownPlatform()] || all.windows];
 };
 const currentItems = () => {
   if (!state) return [];
@@ -482,7 +494,9 @@ function render() {
 
   const cardsEl = $("cards");
   cardsEl.innerHTML = "";
-  const visible = currentItems().filter(appMatches);
+  const visible = currentItems()
+    .filter((a) => section === "desktop" || a.installable !== false)
+    .filter(appMatches);
   for (const app of visible) cardsEl.append(renderCard(app));
   $("empty-line").hidden = visible.length > 0;
   $("empty-line").textContent = section === "fonts" ? s.emptyFonts : s.empty;
