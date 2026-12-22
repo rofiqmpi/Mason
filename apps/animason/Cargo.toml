@@ -189,7 +189,7 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["user", "
 # smaller. The browser glue is wasm-bindgen's (MIT OR Apache-2.0), already under eframe's web
 # backend.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
