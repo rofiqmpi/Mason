@@ -419,3 +419,22 @@ html[data-theme="dark"] .orbit-icon.is-hovered{border-color:rgba(238,241,246,.7)
 
 /* Android/mobile: orbital hero fills the visible area above the bottom nav */
 @media (max-width:780px){.orbital-hero{height:calc(100dvh - 300px);min-height:500px}.orbital-title{font-size:clamp(2.6rem,13vw,4rem)}}
+.platform-wrap{position:relative;display:flex}
+.platform-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.platform-menu{position:absolute;top:calc(100% - 1px);left:-1px;z-index:200;display:flex;flex-direction:column;min-width:180px;background:var(--surface);border:1px solid var(--border);box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px}
+.platform-menu[hidden]{display:none}
+.platform-menu button{text-align:start;padding:9px 12px;border:0;background:transparent;color:var(--text);cursor:pointer;font:inherit}
+.platform-menu button.active{background:#111;color:#fff}
+
+/* Safe areas: status bar (top), gesture/home bar (bottom), notch sides */
+.overlay{padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
+@media (max-width:780px){
+  .toolbar{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+  .cards{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+  .status-line{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar))}
+  .banner{margin-left:calc(14px + var(--sal));margin-right:calc(14px + var(--sar))}
+  .bottom-nav{padding-left:var(--sal);padding-right:var(--sar)}
+  .footer.status-bar{padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+  .toast{bottom:calc(140px + var(--sab));max-width:calc(100vw - 28px - var(--sal) - var(--sar))}
+  .full-page{max-height:calc(100dvh - var(--sat) - var(--sab) - 120px)}
+}

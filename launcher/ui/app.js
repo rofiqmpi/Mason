@@ -99,7 +99,10 @@ const isMobileDevice = deviceParam === "mobile" ||
 let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop"].includes(sectionParam) ? sectionParam
   : isMobileDevice ? "mobile" : "apps";
 let filter = "all";       // source: all | mason | community
-let statusFilter = "all"; // all | installed | updates | notInstalled
+const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
+const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
+let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
+if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all";
 const ACCENTS = {
   vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
   lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
@@ -273,9 +276,12 @@ function appMatches(app) {
              app.descriptionBn.includes(q) ||
              app.descriptionEn.toLowerCase().includes(q))) return false;
   if (filter !== "all" && (app.source || "mason") !== filter) return false;
-  if (statusFilter === "installed") return !!app.installedVersion;
-  if (statusFilter === "updates") return app.updateAvailable;
-  if (statusFilter === "notInstalled") return !app.installedVersion;
+  if (platformFilter !== "all") {
+    let plats = app.platforms || (app.isLauncher ? [app.id.replace("launcher-", "")] : APP_PLATFORMS);
+    if (!Array.isArray(plats)) plats = Object.keys(plats);
+    plats = plats.map((x) => x === "win64" ? "windows" : x);
+    if (!plats.includes(platformFilter)) return false;
+  }
   return true;
 }
 
@@ -501,16 +507,15 @@ const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(
   const moreBtn = $("tab-more");
   moreBtn.textContent = (section === "launcher" ? s.tabLauncher : s.more) + " ▾";
   moreBtn.classList.toggle("active", section === "launcher");
-  const statusBtn = $("status-btn"), statusMenu = $("status-menu");
-  statusMenu.innerHTML = "";
-  for (const key of ["all", "installed", "updates", "notInstalled"]) {
-    const label = key === "all" ? categoryFilters(s).all : s.filters[key];
-    if (statusFilter === key) statusBtn.textContent = label + " ▾";
+  const platformBtn = $("platform-btn"), platformMenu = $("platform-menu");
+  platformMenu.innerHTML = "";
+  for (const [key, label] of PLATFORMS) {
+    if (platformFilter === key) platformBtn.textContent = label + " ▾";
     const o = document.createElement("button");
     o.type = "button"; o.textContent = label;
-    o.classList.toggle("active", statusFilter === key);
-    o.addEventListener("click", () => { statusFilter = key; statusMenu.hidden = true; render(); });
-    statusMenu.append(o);
+    o.classList.toggle("active", platformFilter === key);
+    o.addEventListener("click", () => { platformFilter = key; localStorage.setItem("mason-platform-filter", key); platformMenu.hidden = true; render(); });
+    platformMenu.append(o);
   }
 
   if (!state) return;
@@ -575,6 +580,7 @@ async function previewState() {
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
+      platforms: APP_PLATFORMS,
       sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
@@ -582,6 +588,7 @@ async function previewState() {
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
+      platforms: ["android", "ios"],
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
         ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
     })),
@@ -680,7 +687,7 @@ $("settings-theme").addEventListener("click", () => $("theme-toggle").click());
 $("settings-lang").addEventListener("click", () => $("lang-toggle").click());
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
-$("status-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleDropdown($("status-menu"), $("status-btn")); });
+$("platform-btn").addEventListener("click", (e) => { e.stopPropagation(); const m = $("platform-menu"); toggleDropdown(m, $("platform-btn")); $("platform-btn").setAttribute("aria-expanded", String(!m.hidden)); });
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   const list = cards.classList.toggle("list-view");
