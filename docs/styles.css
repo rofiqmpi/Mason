@@ -486,3 +486,9 @@ html[data-theme="dark"] .topbar{background:var(--surface)}
 @media(max-width:780px){.tab-more-wrap{display:inline-flex}.orbital-center{padding-top:36px}.orbital-sub{font-size:1rem}.orbital-btn{padding:16px 22px}}
 .tabs{flex:1}
 @media(max-width:780px){.tabs{flex:1 1 100%}}
+
+/* orbit-fullheight-v31: desktop effect fills the full viewport */
+@media(min-width:781px){
+  .topbar{position:relative;z-index:10}
+  .orbital-hero{height:100dvh;min-height:100dvh;margin-top:-64px;padding-top:64px;box-sizing:border-box}
+}
