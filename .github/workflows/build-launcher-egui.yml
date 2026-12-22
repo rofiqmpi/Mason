@@ -26,7 +26,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-launcher-egui-${{ github.ref }}
+  group: build-launcher-egui-${{ github.ref }}-${{ github.event_name }}-${{ inputs.release_tag }}
   cancel-in-progress: false
 
 env:
