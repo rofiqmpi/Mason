@@ -9,7 +9,8 @@
 # Artifact-free: no artifact-upload action (storage exhausted). The
 # zip is listed + hashed, then discarded, unless release_tag is
 # given, in which case it is uploaded straight to that Release.
-# Publishing the sites themselves (GitHub Pages) is a later step.
+# Unless publish_pages is false, the built site is also published
+# to docs/apps/<app-id>/ for GitHub Pages (tools/publish_web.py).
 # Public repo => Actions minutes are free.
 name: Build apps (Web)
 
@@ -26,9 +27,14 @@ name: Build apps (Web)
         required: false
         default: ""
         type: string
+      publish_pages:
+        description: "Publish built site to docs/apps/<app-id>/ for GitHub Pages"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
-  contents: write # only used when release_tag is given (gh release upload)
+  contents: write # release upload + publish commit push to docs/apps
 
 concurrency:
   group: build-web-${{ github.ref }}
@@ -158,3 +164,45 @@ jobs:
           for f in "$DIST"/*.zip; do
             [ -e "$f" ] && gh release upload "${{ inputs.release_tag }}" "$f" --clobber
           done
+
+      # Matrix jobs run in parallel and each pushes its own
+      # docs/apps/<app-id>/ commit to the same branch, so a rejected
+      # push is retried after rebasing onto the updated branch.
+      - name: Publish to GitHub Pages (docs/apps)
+        if: inputs.publish_pages
+        shell: bash
+        env:
+          DIST: ${{ github.workspace }}/dist/${{ matrix.id }}
+          APP_ID: ${{ matrix.id }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          zip="$(find "$DIST" -maxdepth 1 -name '*.zip' -print -quit)"
+          if [ -z "$zip" ]; then
+            echo "::error::No web zip found in $DIST"
+            exit 1
+          fi
+          python3 tools/publish_web.py "$APP_ID" "$zip"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f docs/apps
+          if git diff --cached --quiet; then
+            echo "docs/apps/$APP_ID is unchanged; nothing to publish"
+            exit 0
+          fi
+          git commit -m "publish(web): $APP_ID to docs/apps/$APP_ID"
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt of 5); rebasing onto origin/$BRANCH"
+            git fetch origin "$BRANCH"
+            if ! git rebase "origin/$BRANCH"; then
+              git rebase --abort
+              echo "::error::Rebase onto origin/$BRANCH conflicted"
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push docs/apps/$APP_ID after 5 attempts"
+          exit 1
