@@ -374,17 +374,19 @@
       item.tiltX += (tTX - item.tiltX) * lerp;
       item.tiltY += (tTY - item.tiltY) * lerp;
       item.yaw += (tYaw - item.yaw) * lerp;
-      /* Keep-out: if the icon would enter the centre text ellipse,
-         push it straight out along its angle to the ellipse edge,
-         so icons always travel around the outside of the text. */
+      /* Centre text: icons travel around the outside; when their
+         path takes them behind the text block they hide (fade out
+         at the edge, fully hidden inside), then reappear outside. */
       var fx = pos.x + item.repelX, fy = pos.y + item.repelY;
       var ecx = exclude.cx || cx, ecy = exclude.cy || cy;
       var nx = (fx - ecx) / exclude.x, ny = (fy - ecy) / exclude.y;
-      var nd = nx * nx + ny * ny;
-      if (nd < 1) {
-        var push = nd > 0.0001 ? 1 / Math.sqrt(nd) : 1;
-        if (nd <= 0.0001) { fx = ecx + exclude.x; fy = ecy; }
-        else { fx = ecx + (fx - ecx) * push; fy = ecy + (fy - ecy) * push; }
+      var nd = Math.sqrt(nx * nx + ny * ny);
+      if (!item.hovered && nd < 1.12) {
+        var hf = Math.max(0, Math.min(1, (nd - 0.92) / 0.2));
+        opacity *= hf * hf * (3 - 2 * hf);
+        item.el.style.opacity = opacity.toFixed(3);
+        item.el.style.visibility = opacity <= 0.02 ? "hidden" : "visible";
+        item.el.style.pointerEvents = opacity <= 0.02 ? "none" : "auto";
       }
       item.pos = { x: fx, y: fy };
       item.el.style.transform =
