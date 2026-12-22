@@ -178,8 +178,12 @@ const currentItems = () => {
   if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
   if (section === "launcher") return launcherItems();
-  // Mobile first screen is Apps only; games live in the Games category.
-  if (section === "mobile") return state.mobileApps || [];
+  // Mobile first screen is Apps; until real mobile apps exist it
+  // shows the Mason app catalogue (browse-only on a phone) instead
+  // of an empty screen. Games live in the Games category.
+  if (section === "mobile") {
+    return (state.mobileApps && state.mobileApps.length) ? state.mobileApps : state.apps;
+  }
   // Desktop (Windows/macOS/Linux): the desktop app list.
   return state.apps;
 };
@@ -227,7 +231,7 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.2";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
@@ -305,7 +309,8 @@ function renderCard(app) {
   const isBusy = busy.has(app.id);
   const previewOnly = !invoke && !new URLSearchParams(location.search).has("demo");
   // On a phone, Desktop-tab apps are browse-only: no install/update/open.
-  const desktopOnly = isMobileDevice && (section === "desktop" || section === "apps");
+  const desktopOnly = isMobileDevice && section !== "games" && !app.isLauncher &&
+    !((state && state.mobileApps) || []).some((m) => m.id === app.id);
 
   const main = document.createElement("div");
   main.className = "card-main";
@@ -533,7 +538,7 @@ const st=$("settings-theme"), sl=$("settings-lang"), sc=$("settings-close"); if(
     if (showHero) {
       $("hero-tagline").textContent = s.heroTagline || "Capable Mason tools, one launcher.";
       $("hero-sub").textContent = s.heroSub || "";
-      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.1";
+      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.2";
       const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
       dl.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
       dl.textContent = (state.launcherUpdateVersion ? "UPDATE LAUNCHER · v" + v : "DOWNLOAD LAUNCHER · v" + v);

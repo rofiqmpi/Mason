@@ -50,6 +50,20 @@ def _square(img):
     out.paste(img, ((side-img.width)//2, (side-img.height)//2), img)
     return out
 
+
+def _padded(img, frac=0.70, bg=(243,242,238,255)):
+    """Cut-out M centred with clear margin on a warm off-white square,
+    so Android adaptive-icon masks (circle/squircle) never crop it
+    and it stays visible on any launcher wallpaper. bg=None keeps
+    transparency (in-app card)."""
+    side = 1024
+    out = Image.new("RGBA", (side, side), bg if bg else (0,0,0,0))
+    w = int(side * frac)
+    h = int(img.height * w / img.width)
+    m = img.resize((w, h), Image.LANCZOS)
+    out.paste(m, ((side-w)//2, (side-h)//2), m)
+    return out
+
 def save_png(img, dest, size):
     dest.parent.mkdir(parents=True, exist_ok=True)
     _square(img).resize((size,size), Image.LANCZOS).save(dest)
@@ -132,16 +146,17 @@ def main():
     for app in APPS:
         save_png(src_png(app), ROOT/"launcher/ui/assets/icons"/f"{app}.png", 256)
     mason = src_png("mason")
-    save_png(mason, ROOT/"launcher/ui/assets/mason.png", 512)
+    save_png(_padded(mason, 0.80, bg=None), ROOT/"launcher/ui/assets/mason.png", 512)
     _embedded(MASON_M_B64).save(ROOT/"launcher/ui/assets/mason-m.png")
     _embedded(MASON_M_B64).save(ROOT/"launcher/ui/assets/mason-transparent.png")
     icons = ROOT/"launcher/src-tauri/icons"
-    save_png(mason, icons/"icon.png", 1024)
-    save_png(mason, icons/"32x32.png", 32)
-    save_png(mason, icons/"128x128.png", 128)
-    save_png(mason, icons/"128x128@2x.png", 256)
-    save_ico(mason, icons/"icon.ico")
-    save_icns(mason, icons/"icon.icns")
+    app_icon = _padded(mason, 0.70)
+    save_png(app_icon, icons/"icon.png", 1024)
+    save_png(app_icon, icons/"32x32.png", 32)
+    save_png(app_icon, icons/"128x128.png", 128)
+    save_png(app_icon, icons/"128x128@2x.png", 256)
+    save_ico(app_icon, icons/"icon.ico")
+    save_icns(app_icon, icons/"icon.icns")
     print("launcher icons done")
 
 if __name__ == "__main__":
