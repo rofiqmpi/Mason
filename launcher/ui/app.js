@@ -443,15 +443,29 @@ function attachDownloadMenu(btn, items) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }, 250);
     };
-    wrap.addEventListener("mouseenter", open);
-    wrap.addEventListener("mouseleave", closeSoon);
-    wrap.addEventListener("focusin", open);
-    wrap.addEventListener("focusout", closeSoon);
+    // Touch taps synthesize mouseenter/focus before click; those must
+    // not pre-open the menu or the click would download/toggle closed.
+    let lastTouchAt = 0, touchOpenedAt = 0;
+    wrap.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" || e.pointerType === "pen") lastTouchAt = Date.now();
+    }, true);
+    wrap.addEventListener("touchstart", () => { lastTouchAt = Date.now(); }, { passive: true, capture: true });
+    const isTouchy = () => matchMedia("(hover: none)").matches || Date.now() - lastTouchAt < 800;
+    wrap.addEventListener("mouseenter", () => { if (!isTouchy()) open(); });
+    wrap.addEventListener("mouseleave", () => { if (!isTouchy()) closeSoon(); });
+    wrap.addEventListener("focusin", () => { if (!isTouchy()) open(); });
+    wrap.addEventListener("focusout", () => { if (!isTouchy()) closeSoon(); });
     menu.addEventListener("click", () => menu.classList.remove("open"));
-    // Touch: first tap opens the platform menu, second tap downloads.
+    // Touch: first tap opens the platform menu only; second tap on the
+    // button downloads (button's own handler) and closes the menu.
     btn.addEventListener("click", (e) => {
-      if (matchMedia("(hover: none)").matches && !menu.classList.contains("open")) {
-        e.preventDefault(); e.stopPropagation(); open();
+      if (!isTouchy()) return;
+      if (!menu.classList.contains("open") || Date.now() - touchOpenedAt < 350) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        open(); touchOpenedAt = Date.now();
+      } else {
+        menu.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
       }
     }, true);
   }
@@ -1167,7 +1181,19 @@ function placeDropdown(el, anchor) {
   el.style.maxWidth = "calc(100vw - 16px)";
   const w = el.offsetWidth;
   const h = el.offsetHeight;
-  const roomBelow = innerHeight - r.bottom;
+  // Effective viewport bottom: fixed bottom nav + status strip above it
+  // are not usable space; a dropdown must never overlap them.
+  let bottomLimit = innerHeight;
+  for (const sel of [".bottom-nav", ".footer.status-bar"]) {
+    const bar = document.querySelector(sel);
+    if (!bar) continue;
+    const cs = getComputedStyle(bar);
+    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const br = bar.getBoundingClientRect();
+    if (br.height > 0 && br.bottom > innerHeight - 4 && br.top < bottomLimit)
+      bottomLimit = Math.max(0, br.top);
+  }
+  const roomBelow = bottomLimit - r.bottom;
   const roomAbove = r.top;
   let top;
   if (h <= roomBelow - 8 || roomBelow >= roomAbove) {
