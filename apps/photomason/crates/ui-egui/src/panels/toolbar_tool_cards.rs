@@ -44,6 +44,16 @@ impl ToolTips<Tool> for ToolCards {
 
     fn show(&self, tool: &Tool, ui: &mut egui::Ui) {
         let Some((name, about)) = card(*tool) else { return };
+        // Dark card background with padding: the tooltip area itself paints none, so bare text
+        // floated over the canvas. Width is capped so the card stays inside the viewport.
+        egui::Frame::new()
+            .fill(egui::Color32::from_rgb(24, 24, 28))
+            .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgb(70, 70, 78)))
+            .corner_radius(6)
+            .inner_margin(egui::Margin::symmetric(10, 8))
+            .show(ui, |ui| {
+                ui.set_max_width(280.0);
+                ui.visuals_mut().override_text_color = Some(egui::Color32::from_rgb(240, 240, 242));
         Stack::new().gap(Gap::Tight).show(ui, |ui, _| {
             Row::new().gap(Gap::Inline).align(RowAlign::Center).show(ui, |ui, _| {
                 Text::new(name.to_owned()).role(TypeRole::BodyStrong).show(ui);
@@ -52,6 +62,7 @@ impl ToolTips<Tool> for ToolCards {
             });
             Text::new(about.to_owned()).show(ui);
         });
+            });
     }
 
     fn independent_of_plain_tooltips(&self) -> bool {
