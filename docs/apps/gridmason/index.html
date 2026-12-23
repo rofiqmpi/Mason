@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GridMason</title>
+  <link rel="icon" href="./gridcraft-3101e5fdb22daa69.ico" integrity="sha384-6Ehn4c+RO0WP2Fi0elZkch9cmvms/hWZ7PMxQpE2iDHP4is1nlT/wjS/sG71YPlX"/>
+  
+<script type="module">
+import init, * as bindings from './gridcraft-web-fd567fe1c62de082.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: './gridcraft-web-6210c56ff376a487_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f3f3f3; }
+    #gridcraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #gridcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #555; font: 14px system-ui, sans-serif; pointer-events: none; }
+  </style>
+<link rel="modulepreload" href="./gridcraft-web-fd567fe1c62de082.js" crossorigin="anonymous" integrity="sha384-3Jr6NwAZlABhHNGemVu21prhGqHjzA4y/X9TeqoZobsvKiL/khdf9DIpTAzl9nTx"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./gridcraft-web-6210c56ff376a487_bg.wasm" crossorigin="anonymous" integrity="sha384-PNQrxEjJ8+zMB8Qy0bQorOg6K83XWmNfQdpDIGeDQG7cS5NvK67XA6LTlhEMwggq" as="fetch" type="application/wasm"></head>
+<body>
+  <canvas id="gridcraft_canvas"></canvas>
+  <div id="gridcraft_loading">Loading GridMason&hellip;</div>
+</body>
+</html>
