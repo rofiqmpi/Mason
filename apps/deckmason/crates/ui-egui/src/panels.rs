@@ -71,6 +71,28 @@ pub(crate) enum Pane {
 struct Content<'a, 'b> {
     app: &'a RefCell<&'b mut SlideApp>,
     words: &'a TaskPaneWords,
+    /// On a narrow window, the most a side pane may take this frame (see
+    /// [`narrow_side_cap`]); `None` on a wide window, where saved widths rule.
+    side_cap: Option<f32>,
+}
+
+/// Below this window width (egui points, so a phone in portrait) side panes are capped
+/// instead of taking their saved desktop widths: thumbnails (236) plus a task pane (300)
+/// leave no canvas at all on a phone. Mason's other egui apps use the same threshold;
+/// the ones with icon docks collapse to icons, DeckMason's panes have no icon form, so
+/// they narrow. The cap is render-only: saved widths are neither read into it nor
+/// overwritten by a narrow-frame resize, so widening restores them exactly.
+const NARROW_PANE_WIDTH: f32 = 700.0;
+
+/// The per-pane cap for `side_panes` side panes in a window `width` points wide: one
+/// pane may take 45% of it, two share 30% each (the canvas keeps the rest either way).
+/// `None` when wide, and for a width under 200 points (no real window yet: a headless
+/// or sizing pass), where the saved widths stand.
+fn narrow_side_cap(width: f32, side_panes: usize) -> Option<f32> {
+    if !width.is_finite() || !(200.0..NARROW_PANE_WIDTH).contains(&width) || side_panes == 0 {
+        return None;
+    }
+    Some(width * if side_panes > 1 { 0.30 } else { 0.45 })
 }
 
 impl Content<'_, '_> {
@@ -101,9 +123,11 @@ impl Content<'_, '_> {
         for request in requests {
             match request {
                 PaneRequest::Close(Pane::Task(_)) => run(&mut app, "view.pane", json!({"pane": null})),
-                PaneRequest::Resize(Pane::Thumbs, size) => app.ui.thumbs_width = size,
+                // A narrow frame's capped size is not the user's width: never save it
+                // over the desktop width it was capped from.
+                PaneRequest::Resize(Pane::Thumbs, size) if self.side_cap.is_none() => app.ui.thumbs_width = size,
                 PaneRequest::Resize(Pane::Notes, size) => app.ui.notes_height = size,
-                PaneRequest::Resize(Pane::Task(_), size) => app.ui.pane_width = size,
+                PaneRequest::Resize(Pane::Task(_), size) if self.side_cap.is_none() => app.ui.pane_width = size,
                 _ => {}
             }
         }
@@ -112,12 +136,18 @@ impl Content<'_, '_> {
 
 impl PaneContent<Pane> for Content<'_, '_> {
     fn spec(&self, pane: &Pane) -> PaneSpec {
-        let (edge, size, min, max) = match pane {
+        let (edge, size, min, max): (PaneEdge, f32, f32, f32) = match pane {
             Pane::Thumbs => (PaneEdge::Start, 236.0, 150.0, 420.0),
             Pane::Outline => (PaneEdge::Start, 360.0, 240.0, 520.0),
             // Two lines of notes: the notes pane opens at its least height, as 0.19's did.
             Pane::Notes => (PaneEdge::Bottom, 160.0, 78.0, 400.0),
             Pane::Task(_) => (PaneEdge::End, 300.0, 240.0, 520.0),
+        };
+        // On a narrow window the cap also lowers the minimum, or the framework would
+        // enforce the desktop minimum (240) straight past the cap.
+        let (size, min) = match (self.side_cap, pane) {
+            (Some(cap), Pane::Thumbs | Pane::Outline | Pane::Task(_)) => (size.min(cap), min.min(cap)),
+            _ => (size, min),
         };
         let mut spec = PaneSpec::new(self.title(pane), PaneState::docked(edge, size), vec2(size, size));
         spec.movable = false;
@@ -138,11 +168,12 @@ impl PaneContent<Pane> for Content<'_, '_> {
 
     fn state(&self, pane: &Pane) -> Option<PaneState> {
         let app = self.app.borrow();
+        let capped = |width: f32| self.side_cap.map_or(width, |cap| width.min(cap));
         Some(match pane {
-            Pane::Thumbs => PaneState::docked(PaneEdge::Start, app.ui.thumbs_width),
-            Pane::Outline => PaneState::docked(PaneEdge::Start, 360.0),
+            Pane::Thumbs => PaneState::docked(PaneEdge::Start, capped(app.ui.thumbs_width)),
+            Pane::Outline => PaneState::docked(PaneEdge::Start, capped(360.0)),
             Pane::Notes => PaneState::docked(PaneEdge::Bottom, app.ui.notes_height),
-            Pane::Task(_) => PaneState::docked(PaneEdge::End, app.ui.pane_width),
+            Pane::Task(_) => PaneState::docked(PaneEdge::End, capped(app.ui.pane_width)),
         })
     }
 
@@ -187,9 +218,10 @@ pub(crate) fn show_editor(app: &mut SlideApp, ui: &mut Ui) {
         Vec::new()
     };
     let shared = RefCell::new(app);
-    let mut content = Content { app: &shared, words: &words };
+    let side_cap = narrow_side_cap(ui.ctx().content_rect().width(), outer.len());
+    let mut content = Content { app: &shared, words: &words, side_cap };
     let out = PaneArea::new(words.editor.clone(), &outer, &mut content).policy(SidePolicy::OneSlot).show(ui, |ui, _| {
-        let mut notes = Content { app: &shared, words: &words };
+        let mut notes = Content { app: &shared, words: &words, side_cap: None };
         let out = PaneArea::new(words.notes.clone(), &inner, &mut notes).policy(SidePolicy::OneSlot).show(ui, |ui, _| {
             crate::canvas::show(&mut shared.borrow_mut(), ui);
         });
@@ -221,3 +253,20 @@ mod thesaurus_tests;
 // PLAN: plan error: panels-w8 must supply panels/format_shape_tests.rs with the moved tests.
 #[cfg(test)]
 mod format_shape_tests;
+
+#[cfg(test)]
+mod narrow_pane_tests {
+    use super::narrow_side_cap;
+
+    /// A phone-width window caps side panes so the canvas keeps the majority; a wide
+    /// window (or no real window yet) leaves saved widths alone.
+    #[test]
+    fn narrow_windows_cap_side_panes_and_wide_ones_do_not() {
+        let one = narrow_side_cap(390.0, 1).expect("one pane is capped");
+        let two = narrow_side_cap(390.0, 2).expect("two panes are capped");
+        assert!(one < 390.0 / 2.0 && two * 2.0 < 390.0 / 2.0, "canvas keeps the majority: {one}, {two}");
+        assert_eq!(narrow_side_cap(1280.0, 2), None);
+        assert_eq!(narrow_side_cap(0.0, 2), None);
+        assert_eq!(narrow_side_cap(390.0, 0), None);
+    }
+}
