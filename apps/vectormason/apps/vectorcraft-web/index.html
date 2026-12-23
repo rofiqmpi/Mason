@@ -9,16 +9,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#262626">
   <title>VectorMason</title>
-  <!-- Tab and home-screen icons: copied from assets/app-icon (one folder per size, the PNG names are equal). -->
-  <link data-trunk rel="copy-file" href="../../assets/app-icon/hicolor/scalable/apps/mason.app.vector.png" data-target-path="icons" />
-  <link data-trunk rel="copy-file" href="../../assets/app-icon/hicolor/32x32/apps/mason.app.vector.png" data-target-path="icons/32" />
-  <link data-trunk rel="copy-file" href="../../assets/app-icon/hicolor/256x256/apps/mason.app.vector.png" data-target-path="icons/256" />
-  <link rel="icon" type="image/svg+xml" href="icons/mason.app.vector.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/32/mason.app.vector.png">
-  <link rel="apple-touch-icon" href="icons/256/mason.app.vector.png">
-  <link data-trunk rel="rust" data-bin="vectorcraft-web" data-wasm-opt="z" data-weak-refs />
+  <!-- Tab and home-screen icons: copied from assets/app-icon. -->
+  <link data-trunk rel="copy-file" href="../../assets/app-icon/vectorcraft-1024.png" data-target-path="icons"/>
+  <link rel="icon" type="image/png" href="icons/vectorcraft-1024.png">
+  <link rel="apple-touch-icon" href="icons/vectorcraft-1024.png">
+  <link data-trunk rel="rust" data-bin="vectorcraft-web" data-wasm-opt="z" data-weak-refs/>
   <!-- The plug-in worker: checks plug-ins being installed and runs filters off the page (apps/vectorcraft-plugin-worker). -->
-  <link data-trunk rel="rust" href="../vectorcraft-plugin-worker/Cargo.toml" data-bin="vectorcraft-plugin-worker" data-type="worker" data-loader-shim data-wasm-opt="z" />
+  <link data-trunk rel="rust" href="../vectorcraft-plugin-worker/Cargo.toml" data-bin="vectorcraft-plugin-worker" data-type="worker" data-loader-shim data-wasm-opt="z"/>
   <style>
     /* iPad: no page scroll, bounce, pinch zoom, text selection or callout; the app takes the gestures. */
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626;
@@ -30,7 +27,8 @@
       width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
       height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       display: block; touch-action: none; }
-    #vectorcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    #vectorcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center;
       color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
   </style>
 </head>
