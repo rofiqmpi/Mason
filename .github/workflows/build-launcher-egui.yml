@@ -203,19 +203,61 @@ jobs:
           echo "Aligned + signed APK: $apk"
           "$bt/apksigner" verify --verbose --print-certs "$apk"
           "$bt/zipalign" -c -v 4 "$apk"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$apk" | tee /tmp/badging.txt
-          grep -q "icon='res/" /tmp/badging.txt
-          unzip -l "$apk" | grep -q 'mipmap' 
-          aapt2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
-          "$aapt2" dump resources "$apk" | tee /tmp/resources.txt | grep -q 'style/Theme.Mason'
+          aapt2="$bt/aapt2"
+          # Dump to files FIRST, never pipe a dump into `grep -q`:
+          # grep -q exits on first match, the writer gets SIGPIPE and
+          # pipefail fails the step silently (that killed 1.0.9 even
+          # though the theme was packaged). Every check below prints
+          # PASS/FAIL with the evidence lines, so a failure is never
+          # silent again.
+          "$aapt2" dump badging "$apk" > /tmp/badging.txt
+          cat /tmp/badging.txt
+          "$aapt2" dump resources "$apk" > /tmp/resources.txt
+          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml > /tmp/manifest.txt
+          unzip -l "$apk" > /tmp/apkls.txt
+          fail=0
+          check() { # check <label> <grep-args...>
+            label="$1"; shift
+            if grep "$@" >/dev/null; then echo "PASS: $label"; else echo "FAIL: $label"; fail=1; fi
+          }
+          check "badging icon present" -q "icon='res/" /tmp/badging.txt
+          check "badging versionName=$VERSION" -q "versionName='$VERSION'" /tmp/badging.txt
+          check "mipmap resources packaged" -q 'mipmap' /tmp/apkls.txt
+          check "resources.arsc packaged" -q 'resources.arsc' /tmp/apkls.txt
           # Solid status bar is a must-pass user requirement: manifest
           # must apply Theme.Mason and the compiled resources must carry
           # opaque statusBarColor values (light #f3f2ee, night #101a2e).
-          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml | tee /tmp/manifest.txt | grep -q 'Theme.Mason'
-          grep -qi 'fff3f2ee' /tmp/resources.txt
-          grep -qi 'ff101a2e' /tmp/resources.txt
-          ! grep -qi 'windowTranslucentStatus.*true' /tmp/resources.txt
-          unzip -l "$apk" | grep -q 'resources.arsc'
+          echo "--- Theme.Mason in resources dump ---"
+          grep -i 'Theme.Mason' /tmp/resources.txt || true
+          echo "--- status bar colours in resources dump ---"
+          grep -iE 'fff3f2ee|ff101a2e' /tmp/resources.txt || true
+          echo "--- android:theme in manifest xmltree ---"
+          grep -i 'android:theme' /tmp/manifest.txt || true
+          check "style/Theme.Mason in resources" -q 'style/Theme.Mason' /tmp/resources.txt
+          check "opaque light statusBarColor fff3f2ee" -qi 'fff3f2ee' /tmp/resources.txt
+          check "opaque night statusBarColor ff101a2e" -qi 'ff101a2e' /tmp/resources.txt
+          if grep -qi 'windowTranslucentStatus.*=true' /tmp/resources.txt; then
+            echo "FAIL: windowTranslucentStatus=true in resources"; fail=1
+          else
+            echo "PASS: no windowTranslucentStatus=true"
+          fi
+          # xmltree shows the theme as a resource reference (@0x7f..),
+          # never the literal name, so compare IDs: the manifest
+          # android:theme ref must equal style/Theme.Mason's resource id.
+          theme_id="$(grep -m1 'style/Theme.Mason' /tmp/resources.txt | grep -oE '0x[0-9a-fA-F]+' | head -n1 | tr 'A-F' 'a-f')"
+          manifest_theme="$(grep -m1 'android:theme' /tmp/manifest.txt | grep -oE '@0x[0-9a-fA-F]+' | head -n1 | tr 'A-F' 'a-f')"
+          echo "style/Theme.Mason id: ${theme_id:-<none>}"
+          echo "manifest android:theme ref: ${manifest_theme:-<none>}"
+          if [ -n "$theme_id" ] && [ "$manifest_theme" = "@$theme_id" ]; then
+            echo "PASS: manifest applies Theme.Mason"
+          else
+            echo "FAIL: manifest android:theme does not reference Theme.Mason"; fail=1
+          fi
+          if [ "$fail" -ne 0 ]; then
+            echo "APK verification FAILED (see FAIL lines above)"
+            exit 1
+          fi
+          echo "All APK checks passed."
           mkdir -p dist
           cp "$apk" "dist/Mason-Launcher-egui-$VERSION-android.apk"
           ls -lh dist
