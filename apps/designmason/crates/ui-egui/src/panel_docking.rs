@@ -1253,6 +1253,35 @@ fn measure_names(app: &mut DesignApp, ctx: &egui::Context) {
     app.ui.icon_names = (language, widths);
 }
 
+/// Below this window width (egui points, so a phone in portrait) the dock columns start
+/// collapsed to icons: an expanded column beside the tools leaves the canvas a sliver.
+/// Mason's other egui apps use the same threshold and latch.
+const NARROW_DOCK_WIDTH: f32 = 700.0;
+
+/// Whether the window has just entered the narrow range: true on the first narrow frame
+/// (a phone launch) and on a resize down into it, false while it stays narrow, so a column
+/// the user expands by hand on a phone is not collapsed again under them. Widening past
+/// the threshold re-arms it; a width under 200 points is no real window yet (a headless
+/// or sizing pass) and neither fires nor re-arms.
+fn entered_narrow_dock(ctx: &egui::Context) -> bool {
+    let key = egui::Id::unique("mason-narrow-dock");
+    let (entered, narrow) = narrow_transition(ctx.data(|data| data.get_temp::<bool>(key)).unwrap_or(false), ctx.content_rect().width());
+    if let Some(narrow) = narrow {
+        ctx.data_mut(|data| data.insert_temp(key, narrow));
+    }
+    entered
+}
+
+/// The latch behind [`entered_narrow_dock`]: `(fire now, narrow state to keep)`, the
+/// state `None` when the width says nothing.
+fn narrow_transition(was_narrow: bool, width: f32) -> (bool, Option<bool>) {
+    if !width.is_finite() || width < 200.0 {
+        return (false, None);
+    }
+    let narrow = width < NARROW_DOCK_WIDTH;
+    (narrow && !was_narrow, Some(narrow))
+}
+
 pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     if app.ui.docking.as_ref().is_some_and(|layout| !valid(layout)) {
         app.ui.docking = None;
@@ -1272,6 +1301,12 @@ pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     }
     end_switched_gesture(app, ui.ctx());
     measure_names(app, ui.ctx());
+    // A narrow window starts with every dock column collapsed to icons (a tap opens a
+    // panel as a flyout over the canvas), as Window > Collapse to Icons does; the saved
+    // column widths are kept, so expanding again restores them.
+    if entered_narrow_dock(ui.ctx()) && dock_columns(&layout_of(app)).iter().any(|column| !column.iconic) {
+        let _ = set_iconic(app, true);
+    }
     let workspace = match shown_workspace(app) {
         Ok(workspace) => workspace,
         Err(error) => {
