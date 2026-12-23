@@ -22,12 +22,72 @@
     rel="stylesheet" />
   <!-- <link rel="stylesheet" href="./src/styles.css" /> -->
 <script>window.gtag=function(){};</script>
-  <script type="module" crossorigin src="./assets/index-DG-KWF1K.js"></script>
+  <script type="module" crossorigin src="./assets/index-C4T1erXk.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Ck_FRcS7.css">
 </head>
 
 <body className="overflow-hidden bg-ui-background">
   <div id="root"></div>
+<style id="mason-splash-style">
+#mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#111318;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#mason-splash.done{opacity:0;pointer-events:none}
+#mason-splash .card{position:relative;width:min(760px,94vw);aspect-ratio:3/2;max-height:92vh;overflow:hidden;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.65);background:#000}
+#mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#mason-splash .shade{position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+#mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#mason-splash .brand img{width:34px;height:34px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#mason-splash .brand b{font-size:19px;letter-spacing:.2px}
+#mason-splash .brand span{display:block;font-size:11px;opacity:.85;font-weight:400}
+#mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#fff}
+#mason-splash .loading{font-size:13px;opacity:.95}
+#mason-splash .copy{font-size:11px;opacity:.75;text-align:right;white-space:nowrap}
+#mason-splash .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+#mason-splash .fill{height:100%;width:8%;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
+@keyframes ms-shimmer{to{background-position:-200% 0}}
+@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
+@media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
+</style>
+<div id="mason-splash" role="status" aria-label="Loading Mason Studio"><div class="card">
+<img class="art" src="splash-art.webp" alt="">
+<div class="shade"></div>
+<div class="brand"><img src="./mason-studio-icon.png" alt=""><div><b>Mason Studio</b><span>by Mason</span></div></div>
+<div class="bottom"><div class="loading" id="mason-splash-pct">Loading…</div><div class="copy">© 2026 Mason. All rights reserved.</div></div>
+<div class="bar"><div class="fill" id="mason-splash-fill"></div></div>
+</div></div>
+<script>
+(() => {
+  // The app's own loading element stays in the DOM under the splash (the splash
+  // covers it): the app removes it when it starts and writes its startup error
+  // into it when it cannot, so hiding it would turn every failure into a silent
+  // black screen once the splash dismisses.
+  const loadingEl = () => document.querySelector('[id$="_loading"]');
+  const hadLoading = !!loadingEl();
+  const fill = document.getElementById("mason-splash-fill");
+  const pct = document.getElementById("mason-splash-pct");
+  let p = 8;
+  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading… " + Math.round(p) + "%"; }, 180);
+  const ready = () => {
+    // Canvas apps remove their loading element once the renderer starts; that
+    // (not the canvas size, which defaults to 300x150 before any wasm runs) is
+    // the ready signal. A loading element carrying a startup error also ends
+    // the splash, so the error itself becomes visible.
+    const loading = loadingEl();
+    if (hadLoading) {
+      if (!loading) return true;
+      return /failed|crashed|couldn/i.test(loading.textContent || "");
+    }
+    const c = document.querySelector("canvas");
+    if (c && c.width > 300 && c.height > 150) return true;
+    const root = document.getElementById("root");
+    return !!(root && root.children.length && root.textContent.trim().length > 20);
+  };
+  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  const started = Date.now();
+  const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
+  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+})();
+</script>
 </body>
 
 </html>

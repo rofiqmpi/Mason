@@ -1,4 +1,4 @@
-import { r as n } from "./index-DG-KWF1K.js";
+import { r as n } from "./index-C4T1erXk.js";
 const h = 160, a = 88, u = 500, w = "clamp(120px, calc(100vh - 700px), 500px)";
 function g(o, l) {
   const [s, p] = n.useState(false), d = () => Math.max(120, Math.min(window.innerHeight - 700, u)), x = (t) => {
