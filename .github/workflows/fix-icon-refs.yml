@@ -1,0 +1,74 @@
+name: Fix app-id file reference extensions (one-time)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore extensions eaten by rebrand regex
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          apps=json.load(open('.github/apps.json'))['apps']
+          EXT=['.png','.svg','.desktop','.metainfo.xml','.xml','.icns','.ico','.jpg','.jpeg']
+          for app in apps:
+              aid=app['id']; appid=app['appId']; root=Path('apps')/aid
+              existing={p.name for p in root.rglob('*') if p.is_file()}
+              cands=[e for e in EXT if appid+e in existing]
+              print(aid,appid,'candidate files',cands)
+              for dp,dn,fn in os.walk(root):
+                  if 'target' in dp: continue
+                  for f in fn:
+                      p=Path(dp)/f
+                      if p.name.upper().startswith(('LICENSE','NOTICE')): continue
+                      try: t=p.read_text()
+                      except Exception: continue
+                      o=t; lines=t.split('\n'); out=[]
+                      for line in lines:
+                          if appid in line:
+                              # launchable desktop id
+                              line=line.replace(appid+'</launchable>',appid+'.desktop</launchable>')
+                              # quoted path ending with appid (no extension)
+                              def repl(m):
+                                  path=m.group(1); q=m.group(2)
+                                  low=line.lower()
+                                  if 'metainfo' in low and '.metainfo.xml' in cands: return path+'.metainfo.xml'+q
+                                  if 'desktop' in low and '.desktop' in cands and 'icon' not in low: return path+'.desktop'+q
+                                  if ('icon' in low or 'hicolor' in low or 'include_bytes' in low or 'asset:' in low):
+                                      for e in ('.png','.svg','.icns','.ico'):
+                                          if e in cands: return path+e+q
+                                  if '/' in path and cands: return path+cands[0]+q
+                                  return m.group(0)
+                              line=re.sub(r'([A-Za-z0-9_./-]*'+re.escape(appid)+r')(["\'\s\)])',repl,line)
+                          out.append(line)
+                      t='\n'.join(out)
+                      if t!=o: p.write_text(t); print('fixed',p)
+          # verify include_bytes paths
+          bad=[]
+          for app in apps:
+              root=Path('apps')/app['id']
+              for rs in root.rglob('*.rs'):
+                  if 'target' in rs.parts: continue
+                  for m in re.finditer(r'include_(?:bytes|str)!\("([^"]+)"\)',rs.read_text(errors='ignore')):
+                      target=(rs.parent/m.group(1)).resolve()
+                      # resolve relative to repo root check via relative path normalization
+                      import os.path as op
+                      rel=op.normpath(op.join(str(rs.parent),m.group(1)))
+                      if not Path(rel).exists(): bad.append((str(rs),m.group(1)))
+          print('missing include paths:',bad[:50], 'count',len(bad))
+          PY
+          git diff --stat | tail -20
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && { echo nothing; exit 0; }
+          git commit -m 'Restore file extensions in mason.app.* references (icons, desktop, metainfo)'
+          git pull --rebase origin main || true
+          git push
