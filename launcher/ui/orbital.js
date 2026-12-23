@@ -8,10 +8,10 @@
    arm — a repeating cycle; the arm switch happens while hidden, so
    the radius reset is never seen. Lines stay thin — a thicker,
    darker stretch flows along each arm. Icons near the cursor tilt
-   and repel away; hovering one stops it in place, fully visible,
-   showing its name — and the whole icon train stops with it: icons
-   on the same orbit cannot catch up, icons on neighbouring lines
-   also stay stuck, none can pass by. */
+   and repel away; hovering one stops ONLY that one in place,
+   fully visible, showing its name, with a thick light
+   translucent border ring around it — every other icon keeps
+   travelling, none gets stuck because of the hovered one. */
 (function () {
   "use strict";
   var hero = document.getElementById("orbital-hero");
@@ -77,14 +77,23 @@
       armM: null, /* which spiral arm this icon is riding */
       hovered: false, repelX: 0, repelY: 0, tiltX: 0, tiltY: 0, yaw: 0,
     };
-    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered");
+    function playTile() {
       var v = el.querySelector("video");
-      if (v && v.getAttribute("src")) { el.classList.add("is-playing"); v.play().catch(function () {}); } });
-    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered", "is-playing");
+      if (v && v.getAttribute("src")) {
+        var pr = v.play();
+        if (pr && pr.then) pr.then(function () { el.classList.add("is-playing"); }).catch(function () {});
+        else el.classList.add("is-playing");
+      }
+    }
+    function stopTile() {
+      el.classList.remove("is-playing");
       var v = el.querySelector("video");
-      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} } });
-    el.addEventListener("focus", function () { item.hovered = true; el.classList.add("is-hovered"); });
-    el.addEventListener("blur", function () { item.hovered = false; el.classList.remove("is-hovered"); });
+      if (v) { v.pause(); try { v.currentTime = 0; } catch (e) {} }
+    }
+    el.addEventListener("mouseenter", function () { item.hovered = true; el.classList.add("is-hovered"); playTile(); });
+    el.addEventListener("mouseleave", function () { item.hovered = false; el.classList.remove("is-hovered"); stopTile(); });
+    el.addEventListener("focus", function () { item.hovered = true; el.classList.add("is-hovered"); playTile(); });
+    el.addEventListener("blur", function () { item.hovered = false; el.classList.remove("is-hovered"); stopTile(); });
     el.addEventListener("click", function () {
       var tab = document.getElementById("tab-apps");
       if (tab) tab.click();
@@ -93,7 +102,8 @@
   });
 
 
-  /* Studio mode: media tiles (image/video stills) ride the orbit
+  /* Studio mode: real cartoon video tiles ride the orbit (hover plays,
+     leave stops);
      instead of app icons; Home mode keeps the app icons. */
   var orbitalMode = "home";
   window.MASON_ORBITAL_MODE = function (mode) {
@@ -182,12 +192,10 @@
     pointer.active = true;
   }, { passive: true });
   hero.addEventListener("mouseleave", function () { pointer.active = false; });
-  /* Phones: no cursor repel while scrolling — touchmove only
-     invalidates the cached rect, zero layout reads, zero work. */
-  addEventListener("scroll", function () { heroRect = null; scrolling = true;
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function () { scrolling = false; }, 160);
-  }, { passive: true });
+  /* Scroll only invalidates the cached rect — zero layout reads.
+     The orbital keeps turning while scrolling (user direction);
+     the 30fps phone cap in frame() keeps it cheap. */
+  addEventListener("scroll", function () { heroRect = null; }, { passive: true });
   hero.addEventListener("touchend", function () { pointer.active = false; });
 
   function dark() { return document.documentElement.dataset.theme === "dark"; }
@@ -365,14 +373,11 @@
     var gap = lineGap(), k = spiralK();
     var rot = time * 0.000012;
     var R = orbitRadius();
-    var hov = null;
-    icons.forEach(function (i) { if (i.hovered) hov = i; });
     icons.forEach(function (item) {
-      /* Hover blocks only the hovered icon and the ones near it
-         (same orbit / neighbouring lines within ~280px); every
-         other icon keeps travelling. */
-      var blocked = item.hovered || (hov && item.pos && hov.pos &&
-        Math.hypot(item.pos.x - hov.pos.x, item.pos.y - hov.pos.y) < 280);
+      /* Hover stops ONLY the hovered icon itself; every other
+         icon — same orbit, neighbouring lines, near or far —
+         keeps travelling and never gets stuck for it. */
+      var blocked = item.hovered;
       if (!blocked && dt > 0) {
         /* Clockwise along the orbit — the same direction the thick
            stretches travel: angle increases, so at the top icons
@@ -390,13 +395,21 @@
          starts its cycle near R - gap/2 and drifts outward along
          that exact arm as it travels; m is re-picked only while
          hidden (cycle wrap), so the radius reset is never seen. */
+      /* While hovered, freeze the spiral rotation too, so the
+         icon truly stops instead of drifting slowly inward. */
+      if (item.hovered) {
+        if (item.hoverRot === undefined || item.hoverRot === null) item.hoverRot = rot;
+      } else {
+        item.hoverRot = null;
+      }
+      var effRot = item.hovered ? item.hoverRot : rot;
       var targetR = R * BANDS[item.band] - gap * 0.45 + k * p; /* drifts outward along the arm as it travels clockwise */
       var r = item.armM === null ? null
-        : k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+        : k * (item.angle - effRot - ARM_BASE + item.armM * Math.PI / 3);
       if (r === null || Math.abs(r - targetR) > gap * 0.8) {
         item.armM = Math.round(
-          (targetR / k - item.angle + rot + ARM_BASE) / (Math.PI / 3));
-        r = k * (item.angle - rot - ARM_BASE + item.armM * Math.PI / 3);
+          (targetR / k - item.angle + effRot + ARM_BASE) / (Math.PI / 3));
+        r = k * (item.angle - effRot - ARM_BASE + item.armM * Math.PI / 3);
       }
       var pos = { x: cx + Math.cos(item.angle) * r,
                   y: cy + Math.sin(item.angle) * r };
@@ -475,15 +488,15 @@
   }
 
   var running = false, raf = 0, startTime = 0, lastNow = 0, animTime = 0;
-  var scrolling = false, scrollTimer = 0, lastDraw = 0;
+  var lastDraw = 0;
   function frame(now) {
     if (!running) return;
-    /* Phones: cap the (very slow) orbital at 30fps and pause it
-       entirely while the user is scrolling — half the canvas/icon
-       work, scroll stays on the compositor. Same visual spec:
-       motion is slow enough that 30fps is indistinguishable. */
+    /* Phones: cap the (very slow) orbital at 30fps — half the
+       canvas/icon work — but NEVER pause it for scrolling: the
+       rings and icons keep turning while the page scrolls.
+       Motion is slow enough that 30fps is indistinguishable. */
     if (vw <= 640 && !reduced) {
-      if (scrolling || now - lastDraw < 33) {
+      if (now - lastDraw < 33) {
         lastNow = now; /* no time jump when drawing resumes */
         raf = requestAnimationFrame(frame);
         return;
@@ -496,8 +509,8 @@
       var dt = Math.min(Math.max((now || 0) - lastNow, 0), 50);
       lastNow = now || 0;
       pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * 0.08;
-      /* Hover blocks only nearby icons (see updateIcons); the
-         rings and all other icons keep moving. */
+      /* Hover stops only the hovered icon (see updateIcons);
+         the rings and all other icons keep moving. */
       if (!reduced) animTime += dt;
       if (time - keepOutAt > (vw <= 640 ? 5000 : 2000)) { keepOutAt = time; measureKeepOut(); }
       drawRings(vw * 0.5, vh * 0.54, reduced ? 0 : animTime);

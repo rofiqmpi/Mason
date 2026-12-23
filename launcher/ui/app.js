@@ -5,6 +5,7 @@
 const STRINGS = {
   bn: {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
+    heroTagline: "শক্তিশালী Mason টুল, একটাই জায়গায়।", heroSub: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন — Windows, macOS, Linux, Android আর iOS-এর জন্য।", exploreApps: "অ্যাপগুলো দেখুন",
     refresh: "আবার check করুন",
     search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
     tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", tabSupport: "সাপোর্ট", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
@@ -45,13 +46,14 @@ const STRINGS = {
   },
   en: {
     tagline: "Install, update and uninstall every Mason app from one place",
+    heroTagline: "Capable Mason tools, one launcher.", heroSub: "Install, update and uninstall every Mason app from one place — for Windows, macOS, Linux, Android and iOS.", exploreApps: "Explore Mason Apps",
     refresh: "Check again",
     search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "FONTS", tabLauncher: "HOME", tabSupport: "SUPPORT", tabStudio: "STUDIO", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
+    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "FONTS", tabStudio: "STUDIO", tabLauncher: "HOME", tabSupport: "SUPPORT", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "More",
+    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "MORE",
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
@@ -86,6 +88,14 @@ const STRINGS = {
 };
 
 const tauri = window.__TAURI__ || null;
+if (window.MASON_LOGOS) {
+  const bl = document.getElementById("brand-logo");
+  if (bl) bl.src = window.MASON_LOGOS.mason;
+  ["brand-m","orbital-m"].forEach(id=>{const m=document.getElementById(id); if(m) m.src=window.MASON_LOGOS["mason-m"]||window.MASON_LOGOS["mason-transparent"]||"";});
+  const sl=document.getElementById("studio-logo"); if(sl) sl.src=window.MASON_LOGOS.masonstudio||"";
+  const fav = document.querySelector('link[rel="icon"]');
+  if (fav && window.MASON_LOGOS.mason) fav.href = window.MASON_LOGOS.mason;
+}
 const invoke = tauri ? tauri.core.invoke : null;
 
 let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mason-lang") || "en";
@@ -98,11 +108,16 @@ const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
 let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
-  : isMobileDevice ? "mobile" : "apps";
+  : (isMobileDevice ? "mobile" : "apps"); /* launcher opens on Mason Apps */
 let detailApp = null;
 function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{detailApp=app;section="detail";} render(); window.scrollTo(0,0); }
 let filter = "all";       // source: all | mason | community
+let statusFilter = "all"; // all | installed | updates | notInstalled
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
+// "all" shows every platform (detected OS launcher first); a specific
+// platform shows only items that exist on that platform.
+let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
+if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all"; // migrates old "auto"
 const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
 /* Web versions run from GitHub Pages: every Mason app under
    docs/apps/<id>/ of the Mason repo; PenFight stays on its own
@@ -110,8 +125,6 @@ const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
 const webUrlFor = (id) => id === "penfight"
   ? "https://rofiqmpi.github.io/PenFight/"
   : `https://rofiqmpi.github.io/Mason/apps/${id}/`;
-let platformFilter = new URLSearchParams(location.search).get("platformFilter") || localStorage.getItem("mason-platform-filter") || "all";
-if (!PLATFORMS.some(([k]) => k === platformFilter)) platformFilter = "all";
 const ACCENTS = {
   vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
   lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
@@ -141,10 +154,7 @@ function checkedText() {
 const gameItems = () => (state.games && state.games.length ? state.games : DEFAULT_GAMES);
 // Games show only on platforms they exist on (PenFight: Android/Web only,
 // so desktop Windows/macOS/Linux launchers never list it; website lists all).
-const platformGames = () => gameItems().filter((g) => {
-  const plats = g.platforms || (g.id === "penfight" ? ["android", "web"] : null);
-  return !plats || plats.includes(ownPlatform());
-});
+const platformGames = () => gameItems();
 const ownPlatform = () => {
   const param = new URLSearchParams(location.search).get("platform");
   if (param) return param;
@@ -164,10 +174,11 @@ const launcherItems = () => {
   const dl = update || v || "latest";
   const provided = (state && state.launcherDownloads) || {};
   const mk = (id, os, file, url) => ({
-    id, name: "Mason", icon: "assets/mason.png", source: "mason", isLauncher: true,
+    id, name: "Mason", icon: (window.MASON_LOGOS||{}).mason, source: "mason", isLauncher: true,
     descriptionBn: `${os}-এর জন্য Mason Launcher`, descriptionEn: `Mason Launcher for ${os}`,
-    status: "available", latestVersion: update || v, installedVersion: v,
+    status: "available", latestVersion: update || v, installedVersion: null,
     previousVersion: null, updateAvailable: !!update, sizeBytes: null,
+    platforms: [id.replace("launcher-", "")],
     downloadUrl: url || `${RELEASE_BASE}/${file}`,
   });
   // Launcher shows only this device's own platform; the website lists all.
@@ -177,8 +188,10 @@ const launcherItems = () => {
     linux: mk("launcher-linux", "Linux", `Mason-Launcher-${dl}-linux-x86_64.AppImage`, provided.linux),
     android: mk("launcher-android", "Android", `Mason-Launcher-${dl}-android.apk`, provided.android),
     ios: mk("launcher-ios", "iOS", `Mason-Launcher-${dl}-ios.ipa`, provided.ios),
+    web: mk("launcher-web", "Web", "", "https://rofiqmpi.github.io/Mason/"),
+    freebsd: mk("launcher-freebsd", "FreeBSD", `Mason-Launcher-${dl}-freebsd.tar.gz`, provided.freebsd),
   };
-  return [all[ownPlatform()] || all.windows];
+  const order=[ownPlatform(),"windows","macos","linux","android","ios","web","freebsd"]; const sorted=order.filter((k,i)=>all[k]&&order.indexOf(k)===i).map(k=>all[k]); return platformFilter==="all"?sorted:sorted.filter(x=>x.id==="launcher-"+platformFilter);
 };
 
 /* Extensible categories: header keeps Apps/Games/Fonts/Studio;
@@ -196,21 +209,22 @@ const categories = () =>
     ? state.categories : DEFAULT_CATEGORIES;
 const extraCategories = () =>
   categories().filter((c) => c && c.id && c.header !== true &&
-    !["apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(c.id));
+    !["home","apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(String(c.id).toLowerCase()) &&
+    String(c.label || "").trim().toLowerCase() !== "support");
 const isExtraCategory = (id) => extraCategories().some((c) => c.id === id);
 function renderMoreMenu() {
   const menu = $("tab-menu"); if (!menu) return;
   menu.innerHTML = "";
-  const extras = extraCategories();
-  if (!extras.length) {
-    const d = document.createElement("button");
-    d.type = "button"; d.className = "tab tab-menu-item"; d.disabled = true;
-    d.textContent = "\u2014"; menu.append(d); return;
-  }
-  for (const c of extras) {
+  const s = t();
+  const items = [
+    { id: "games", label: s.tabGames || "GAMES" },
+    { id: "fonts", label: s.tabFonts || "FONTS" },
+    ...extraCategories().map((c) => ({ id: c.id, label: c.label || c.id })),
+  ];
+  for (const c of items) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab tab-menu-item"; b.setAttribute("role", "tab");
-    b.textContent = c.label || c.id;
+    b.textContent = c.label;
     b.classList.toggle("active", section === c.id);
     b.addEventListener("click", () => {
       section = c.id; menu.hidden = true;
@@ -232,12 +246,8 @@ const currentItems = () => {
   if (section === "fonts") return state.fonts || [];
   if (isExtraCategory(section)) return (state.categoryItems && state.categoryItems[section]) || [];
   if (section === "launcher") return launcherItems();
-  // Mobile first screen is Apps; until real mobile apps exist it
-  // shows the Mason app catalogue (browse-only on a phone) instead
-  // of an empty screen. Games live in the Games category.
-  if (section === "mobile") {
-    return (state.mobileApps && state.mobileApps.length) ? state.mobileApps : state.apps;
-  }
+  // Mobile first screen is Apps only; games live in the Games category.
+  if (section === "mobile") return state.apps;
   // Desktop (Windows/macOS/Linux): the desktop app list.
   return state.apps;
 };
@@ -251,17 +261,11 @@ function applyTheme() {
   const dark = theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  // Android status/navigation bars: solid colour matching the theme
-  // (light #f3f2ee, dark deep navy), set natively via the bridge that
-  // tools/android_installer.py injects into the CI-generated project.
-  try { window.MasonStatusBar?.setStatusBar(dark); } catch (e) { /* desktop/web */ }
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#101a2e" : "#f3f2ee");
   const btn = $("theme-toggle");
   if (btn) {
     btn.setAttribute("aria-pressed", String(dark));
-    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    btn.title = dark ? "Theme: dark — click for light" : "Theme: light — click for dark";
+    btn.setAttribute("aria-label", "Theme");
+    btn.title = "Theme: " + theme;
   }
 }
 
@@ -291,7 +295,7 @@ function confirmDialog(text) {
   });
 }
 
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.5";
+const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
   const provided = (state && state.launcherDownloads) || {};
@@ -335,10 +339,17 @@ function launcherDownloadItems() {
     ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
   ];
 }
+/* Real platforms per product: 17 apps Windows/macOS/Linux/FreeBSD/Web
+   (no Android/iOS), PenFight Android/Web, Studio Web/Windows/macOS/
+   Linux/Android. */
+function platformsFor(appId) {
+  if (appId === "penfight") return [["android","Android"],["web","Web"]];
+  if (appId === "masonstudio") return [["web","Web"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"]];
+  return [["windows","Windows"],["macos","macOS"],["linux","Linux"],["freebsd","FreeBSD"],["web","Web"]];
+}
 function appDownloadItems(ownUrl, appId) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
-  return [["windows","Windows"],["macos","macOS"],["linux","Linux"],
-    ["android","Android"],["ios","iOS"],["web","Web"]]
+  return platformsFor(appId)
     .map(([k, label]) => [k, label, k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel]);
 }
 function attachDownloadMenu(btn, items) {
@@ -389,11 +400,12 @@ function appMatches(app) {
              app.descriptionEn.toLowerCase().includes(q))) return false;
   if (filter !== "all" && (app.source || "mason") !== filter) return false;
   if (platformFilter !== "all") {
-    let plats = app.platforms || (app.isLauncher ? [app.id.replace("launcher-", "")] : APP_PLATFORMS);
-    if (!Array.isArray(plats)) plats = Object.keys(plats);
-    plats = plats.map((x) => x === "win64" ? "windows" : x);
-    if (!plats.includes(platformFilter)) return false;
+    const plats = app.platforms || (app.isLauncher ? [app.id.replace("launcher-", "")] : null);
+    if (!plats || !plats.includes(platformFilter)) return false;
   }
+  if (statusFilter === "installed") return !!app.installedVersion;
+  if (statusFilter === "updates") return app.updateAvailable;
+  if (statusFilter === "notInstalled") return !app.installedVersion;
   return true;
 }
 
@@ -427,8 +439,7 @@ function renderCard(app) {
   const isBusy = busy.has(app.id);
   const previewOnly = !invoke && !new URLSearchParams(location.search).has("demo");
   // On a phone, Desktop-tab apps are browse-only: no install/update/open.
-  const desktopOnly = isMobileDevice && section !== "games" && !app.isLauncher &&
-    !((state && state.mobileApps) || []).some((m) => m.id === app.id);
+  const desktopOnly = isMobileDevice && (section === "desktop" || section === "apps");
 
   const main = document.createElement("div");
   main.className = "card-main";
@@ -436,8 +447,12 @@ function renderCard(app) {
   img.className = "app-icon";
   img.alt = "";
   img.loading = "lazy"; img.decoding = "async";
-  img.src = app.icon || `assets/icons/${app.id}.png`;
-  img.onerror = () => img.remove();
+  img.src = (window.MASON_LOGOS || {})[app.id] || app.icon ||
+    `https://cdn.jsdelivr.net/gh/rofiqmpi/Mason@main/launcher/ui/assets/icons/${app.id}.png`;
+  img.onerror = () => {
+    const fb = `https://raw.githubusercontent.com/rofiqmpi/Mason/main/launcher/ui/assets/icons/${app.id}.png`;
+    if (img.src !== fb && !img.src.startsWith("data:")) img.src = fb; else img.remove();
+  };
   const tile = document.createElement("span");
   tile.className = "app-tile";
   tile.textContent = app.name.replace(/^Mason/, "M").charAt(0);
@@ -483,6 +498,19 @@ function renderCard(app) {
     if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
     menu.append(b);
   };
+  menuItem(lang === "bn" ? "বিস্তারিত" : "Details", () => openDetail(app));
+  menuItem(s.download, () => {
+    const url = app.downloadUrl || (app.id === "penfight"
+      ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
+      : "https://github.com/rofiqmpi/Mason/releases");
+    if (invoke) runAction(() => invoke("open_url", { url }));
+    else window.open(url, "_blank", "noopener");
+  });
+  menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
+    const url = webUrlFor(app.id);
+    if (invoke) runAction(() => invoke("open_url", { url }));
+    else window.open(url, "_blank", "noopener");
+  });
   if (!desktopOnly && !app.isLauncher && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
       runAction(async () => {
@@ -542,7 +570,7 @@ function renderCard(app) {
     actions.append(button(s.filters.installed, "btn-primary", null, true));
   } else if (app.downloadUrl) {
     actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
-      if (invoke) { if (app.isLauncher) inAppUpdateLauncher(); else inAppInstallApp(app); }
+      if (invoke) runAction(() => invoke("open_url", { url: app.downloadUrl }));
       else window.open(app.downloadUrl, "_blank", "noopener");
     }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl, app.id)));
   } else if (desktopOnly || app.installable === false) {
@@ -550,8 +578,10 @@ function renderCard(app) {
   } else if (app.status !== "available") {
     actions.append(button(s.comingSoon, "btn-primary", null, true));
   } else if (!app.installedVersion) {
-    actions.append(button(s.install, "btn-primary", () =>
-      runAction(() => startInstall(app, "install_app")), isBusy || previewOnly));
+    const url = app.id === "penfight"
+      ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
+      : "https://github.com/rofiqmpi/Mason/releases";
+    actions.append(attachDownloadMenu(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")), appDownloadItems(url, app.id)));
   } else if (app.updateAvailable) {
     actions.append(button(s.update, "btn-primary", () =>
       runAction(() => startInstall(app, "update_app")), isBusy || previewOnly));
@@ -565,41 +595,6 @@ function renderCard(app) {
   }
   card.append(actions);
   return card;
-}
-
-
-/* Fully in-app download/install: no GitHub/browser links inside the
-   launcher. Android APKs go to the system installer through the
-   Kotlin FileProvider bridge (tools/android_installer.py). */
-async function installApkBridge(path) {
-  if (window.MasonAndroidInstaller && window.MasonAndroidInstaller.installApk) {
-    const r = window.MasonAndroidInstaller.installApk(path);
-    toast(r === "permission" ? "Install permission দিন, তারপর আবার Install চাপুন।" : "System installer খুলছে…");
-    return;
-  }
-  toast("Android installer bridge পাওয়া যায়নি — launcher update করুন।", true);
-}
-async function inAppUpdateLauncher() {
-  if (!invoke) return false;
-  toast("Launcher update download হচ্ছে…");
-  try {
-    const path = await invoke("update_launcher");
-    if (ownPlatform() === "android") await installApkBridge(path);
-    else toast("Installer খুলছে — update শেষ হলে launcher আবার খুলুন।");
-  } catch (e) { toast(String(e), true); }
-  return true;
-}
-async function inAppInstallApp(app) {
-  if (!invoke) return false;
-  try {
-    if (ownPlatform() === "android") {
-      const path = await invoke("download_package", { appId: app.id });
-      await installApkBridge(path);
-    } else {
-      await invoke(app.installedVersion ? "update_app" : "install_app", { appId: app.id });
-    }
-  } catch (e) { toast(String(e), true); }
-  return true;
 }
 
 async function startInstall(app, command) {
@@ -770,7 +765,7 @@ function render() {
   syncSiteFooter();
   const s = t();
   document.documentElement.lang = lang;
-  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang; const _su=$("settings-update"); if(_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
+  $("lang-toggle").innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20"/></svg><span aria-hidden="true">▾</span>'; document.documentElement.dir = "ltr"; document.documentElement.lang = lang;
 const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
@@ -783,14 +778,10 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     el.classList.toggle("active", active);
     el.setAttribute("aria-selected", String(active));
   }
-  const bottomMobileActive = section === "mobile" || section === "games" ||
-    ((section === "fonts" || section === "launcher") && isMobileDevice);
-  $("bottom-mobile").classList.toggle("active", bottomMobileActive);
-  $("bottom-mobile").setAttribute("aria-pressed", String(bottomMobileActive));
-  $("bottom-desktop").classList.toggle("active", !bottomMobileActive);
-  $("bottom-desktop").setAttribute("aria-pressed", String(!bottomMobileActive));
-  $("bottom-mobile-label").textContent = s.mobile;
-  $("bottom-desktop-label").textContent = s.desktop;
+  /* Mobile bottom bar: exactly HOME / MASON APPS / MORE. */
+  $("bottom-home").classList.toggle("active", section === "launcher");
+  $("bottom-apps").classList.toggle("active", ["apps","mobile","desktop","detail"].includes(section));
+  $("bottom-more").classList.toggle("active", ["studio","support","games","fonts"].includes(section) || isExtraCategory(section));
 
   const filtersEl = $("filters");
   filtersEl.innerHTML = "";
@@ -804,16 +795,82 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   }
   const moreBtn = $("tab-more");
   renderMoreMenu();
-  if (moreBtn) { const _ec = extraCategories().find((c) => c.id === section); moreBtn.textContent = (_ec ? (_ec.label || _ec.id) : s.more) + " \u25be"; moreBtn.classList.toggle("active", !!_ec); }
-  const platformBtn = $("platform-btn"), platformMenu = $("platform-menu");
-  platformMenu.innerHTML = "";
-  for (const [key, label] of PLATFORMS) {
-    if (platformFilter === key) platformBtn.textContent = label + " ▾";
-    const o = document.createElement("button");
-    o.type = "button"; o.textContent = label;
-    o.classList.toggle("active", platformFilter === key);
-    o.addEventListener("click", () => { platformFilter = key; localStorage.setItem("mason-platform-filter", key); platformMenu.hidden = true; render(); });
-    platformMenu.append(o);
+  if (moreBtn) { const _inMore = ["games","fonts"].includes(section) || isExtraCategory(section); moreBtn.textContent = s.more + " \u25be"; moreBtn.classList.toggle("active", _inMore); }
+  const platformBtn = $("platform-btn");
+  if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
+
+  /* Launcher screen: orbital hero with one centred Download Launcher
+     for the visitor's OS, instead of many launcher cards. */
+  const heroEl = $("orbital-hero");
+  const showHero = (section === "launcher" || section === "studio" || section === "detail") && !$("search").value.trim();
+  if (heroEl) {
+    heroEl.hidden = !showHero;
+    document.querySelector(".toolbar").hidden = showHero;
+    $("cards").hidden = showHero;
+    $("status-line").hidden = showHero;
+    if (showHero) $("empty-line").hidden = true;
+    if (showHero) {
+      const studioMode = section === "studio"; if (section === "detail" && !detailApp && state && state.apps) detailApp = state.apps.find(x => x.id === new URLSearchParams(location.search).get("app")) || state.apps[0]; const detailMode = section === "detail" && detailApp; const compactMode = studioMode || detailMode; $("orbital-hero").classList.toggle("studio-compact", compactMode); if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home");
+      const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
+      if (_sl) { _sl.hidden = !compactMode; if (compactMode && window.MASON_LOGOS) _sl.src = (detailMode ? (window.MASON_LOGOS[detailApp.id] || detailApp.icon || "") : window.MASON_LOGOS.masonstudio) || _sl.src; }
+      if (_om) _om.style.display = compactMode ? "none" : "";
+      if (_tt) { _tt.textContent = detailMode ? detailApp.name : studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", compactMode); }
+      { const _tag = $("hero-tagline");
+        const _txt = detailMode ? (lang==="bn" ? detailApp.descriptionBn : detailApp.descriptionEn) : studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
+        /* Accent only a few headline words in italic serif; other
+           languages / detail descriptions stay plain. */
+        const _accent = detailMode ? [] : studioMode ? ["images", "video"] : ["tools", "launcher"];
+        _tag.textContent = "";
+        _txt.split(/(\s+)/).forEach(part => {
+          const bare = part.replace(/[^A-Za-z]/g, "").toLowerCase();
+          if (_accent.includes(bare)) {
+            const sp = document.createElement("span");
+            sp.className = "headline-accent"; sp.textContent = part;
+            _tag.append(sp);
+          } else _tag.append(document.createTextNode(part));
+        }); }
+      $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
+      $("hero-explore").textContent = compactMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
+      const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
+      const provided = (state && state.launcherDownloads) || {};
+      const files = {
+        windows: ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
+        macos: ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
+        linux: ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
+        android: ["Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
+        ios: ["iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
+      };
+      const own = files[ownPlatform()] || files.windows;
+      const dl = $("hero-download");
+      dl.href = own[1];
+      /* Download icon on the left + real app size, same as the card
+         size-label. Studio sizes are the actual build files
+         (Windows 145641639, macOS 148180511, Linux 676003302,
+         Web 31555799 bytes); detail apps use their manifest size. */
+      const _dlIcon = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+      const _studioSizes = { windows: 145641639, macos: 148180511, linux: 676003302, web: 31555799 };
+      /* Studio screen button: download icon only, no size.
+         Card keeps icon+size; detail button keeps its size. */
+      const _dlSize = studioMode ? null
+        : detailMode ? detailApp.sizeBytes : null;
+      const _dlLabel = (label) => { dl.innerHTML = _dlIcon + "<span></span>" + (_dlSize ? '<span class="dl-size"></span>' : "");
+        dl.querySelector("span").textContent = label;
+        if (_dlSize) dl.querySelector(".dl-size").textContent = formatMB(_dlSize) + " MB"; };
+      _dlLabel(s.downloadLauncher);
+      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download Studio"); }
+      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download"); } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
+
+      const nav = $("hero-platforms");
+      nav.innerHTML = "";
+      const navFiles = compactMode ? Object.fromEntries(platformsFor(studioMode ? "masonstudio" : detailApp.id).map(([k,label]) => [k,[label, k === "web" ? webUrlFor(studioMode ? "masonstudio" : detailApp.id) : "https://github.com/rofiqmpi/Mason/releases"]])) : files;
+      for (const [key, [label, url]] of Object.entries(navFiles)) {
+        if (!compactMode && key === ownPlatform()) continue;
+        const a = document.createElement("a");
+        a.href = url; a.rel = "noopener"; a.textContent = label;
+        nav.append(a);
+      }
+      if (window.MasonOrbital) window.MasonOrbital.start();
+    } else if (window.MasonOrbital) window.MasonOrbital.stop();
   }
 
   const supportPage = $("support-page");
@@ -841,9 +898,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
     updateBanner.innerHTML = "";
     const a = document.createElement("a");
-    a.href = invoke ? "#" : `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
+    a.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
     a.textContent = s.launcherUpdate(v) + " ↓";
-    if (invoke) a.addEventListener("click", (e) => { e.preventDefault(); inAppUpdateLauncher(); });
     updateBanner.append(a);
   }
 
@@ -852,46 +908,46 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   $("notify-dot").hidden = updates === 0 && !state.launcherUpdateVersion;
   $("status-line").textContent = updates ? s.updatesFound(updates) : s.allUpToDate;
 
-  const heroEl = $("orbital-hero");
-  const showHero = (section === "launcher" || section === "studio" || section === "detail") && !$("search").value.trim();
-  if (heroEl) {
-    heroEl.hidden = !showHero; document.querySelector(".toolbar").hidden = showHero; $("cards").hidden = showHero; $("status-line").hidden = showHero;
-    if (showHero) {
-      const studioMode = section === "studio"; $("orbital-hero").classList.toggle("studio-compact", studioMode || section === "detail"); if (window.MASON_ORBITAL_MODE) window.MASON_ORBITAL_MODE(studioMode ? "studio" : "home"); if (section === "detail" && !detailApp && state && state.apps) detailApp = state.apps.find(x => x.id === new URLSearchParams(location.search).get("app")) || state.apps[0]; const detailMode = section === "detail" && detailApp; const compactMode = studioMode || detailMode;
-      const _sl = $("studio-logo-hero"), _om = $("orbital-m"), _tt = $("hero-title-text");
-      if (_sl) { _sl.hidden = !compactMode; if (compactMode && window.MASON_LOGOS) _sl.src = (detailMode ? (window.MASON_LOGOS[detailApp.id] || detailApp.icon || "") : window.MASON_LOGOS.masonstudio) || "assets/icons/masonstudio.png"; }
-      if (_om) _om.style.display = compactMode ? "none" : "";
-      if (_tt) { _tt.textContent = detailMode ? detailApp.name : studioMode ? "Mason Studio" : "ASON"; _tt.parentElement.classList.toggle("studio-title", compactMode); }
-      { const _tag = $("hero-tagline");
-        const _txt = detailMode ? (lang==="bn" ? detailApp.descriptionBn : detailApp.descriptionEn) : studioMode ? "The AI studio for images and video." : (s.heroTagline || "Capable Mason tools, one launcher.");
-        /* Accent only a few headline words in italic serif; other
-           languages / detail descriptions stay plain. */
-        const _accent = detailMode ? [] : studioMode ? ["images", "video"] : ["tools", "launcher"];
-        _tag.textContent = "";
-        _txt.split(/(\s+)/).forEach(part => {
-          const bare = part.replace(/[^A-Za-z]/g, "").toLowerCase();
-          if (_accent.includes(bare)) {
-            const sp = document.createElement("span");
-            sp.className = "headline-accent"; sp.textContent = part;
-            _tag.append(sp);
-          } else _tag.append(document.createTextNode(part));
-        }); }
-      $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
-      const dl = $("hero-download"); const v = state.launcherUpdateVersion || state.launcherVersion || "1.0.5";
-      const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
-      dl.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
-      dl.textContent = (state.launcherUpdateVersion ? "UPDATE LAUNCHER · v" + v : "DOWNLOAD LAUNCHER · v" + v);
-      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download Studio"; } if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; dl.textContent = "Download"; } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems());
-      dl.onclick = invoke ? (e) => { e.preventDefault();
-        if (detailMode) inAppInstallApp(detailApp);
-        else if (studioMode) inAppInstallApp({ id: "masonstudio", installedVersion: null });
-        else inAppUpdateLauncher(); } : null;
-      $("hero-explore").textContent = compactMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
-      const nav = $("hero-platforms"); if (nav) { nav.innerHTML = ""; if (compactMode) for (const label of ["Windows","macOS","Linux","Android","iOS","Web"]) { const l=document.createElement("a"); l.href="https://github.com/rofiqmpi/Mason/releases"; l.rel="noopener"; l.textContent=label; nav.append(l); } }
-      if (window.MasonOrbital) window.MasonOrbital.start();
-    } else if (window.MasonOrbital) window.MasonOrbital.stop();
+  const landing = $("landing");
+  const onHome = section === "launcher" && !$("search").value.trim();
+  if (landing) {
+    landing.hidden = !onHome;
+    const fm = $("foot-m"); if (fm && window.MASON_LOGOS) fm.src = window.MASON_LOGOS["mason-m"] || "";
+    const la = $("landing-apps");
+    if (la && !la.children.length && state.apps) {
+      for (const app of state.apps) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "landing-app";
+        const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = (window.MASON_LOGOS || {})[app.id] || "";
+        const nm = document.createElement("b"); nm.textContent = app.name;
+        b.append(img, nm);
+        b.addEventListener("click", () => openDetail(app));
+        la.append(b);
+      }
+      /* 18th lineup icon: Mason Studio, if not already listed (rows 7/7/4) */
+      if (!state.apps.some(a => a.id === "masonstudio")) {
+      const sb = document.createElement("button"); sb.type = "button"; sb.className = "landing-app";
+      const simg = document.createElement("img"); simg.alt = ""; simg.loading = "lazy"; simg.decoding = "async"; simg.src = (window.MASON_LOGOS || {}).masonstudio || "";
+      const snm = document.createElement("b"); snm.textContent = "Studio";
+      sb.append(simg, snm);
+      sb.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0,0); });
+      la.append(sb); }
+      const items=[...la.children];
+      const cols=()=>Math.max(1,items.filter(x=>x.offsetTop===items[0].offsetTop).length);
+      items.forEach((el,i)=>{
+        el.addEventListener("mouseenter",()=>{
+          const c=cols();
+          items.forEach(x=>x.classList.remove("is-hover","is-near"));
+          el.classList.add("is-hover");
+          [i-1,i+1,i-c,i+c].forEach(j=>{if(items[j]&&Math.abs((j%c)-(i%c))<=1)items[j].classList.add("is-near");});
+        });
+        el.addEventListener("mouseleave",()=>items.forEach(x=>x.classList.remove("is-hover","is-near")));
+      });
+    }
   }
+  document.querySelector(".toolbar").style.display = onHome ? "none" : "";
+  $("status-line").style.display = onHome ? "none" : "";
   const cardsEl = $("cards");
+  cardsEl.style.display = onHome ? "none" : "";
   cardsEl.innerHTML = "";
   const visible = currentItems()
     .filter((a) => section === "desktop" || a.installable !== false)
@@ -908,12 +964,12 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
 
 /* Browser: build card data from the manifest next to ui/. */
 async function previewState() {
-  const response = await fetch("../manifest.json");
+  const response = await fetch("manifest.json", { cache: "no-cache" });
   const manifest = await response.json();
   return {
     launcherVersion: manifest.launcher ? manifest.launcher.version : "0.1.0",
     launcherUpdateVersion: null,
-    manifestSource: "../manifest.json",
+    manifestSource: "manifest.json",
     installRoot: "%LOCALAPPDATA%\\Mason",
     apps: manifest.apps.map((a) => ({
       id: a.id, name: a.name,
@@ -921,14 +977,17 @@ async function previewState() {
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
       platforms: APP_PLATFORMS,
-      sizeBytes: a.platforms && a.platforms.win64 ? a.platforms.win64.sizeBytes : null,
+      /* Studio card size-label: real Windows build size as fallback
+         so the download icon + size always shows like other cards. */
+      sizeBytes: (a.platforms && a.platforms.win64 && a.platforms.win64.sizeBytes)
+        || (a.id === "masonstudio" ? 145641639 : null),
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
       id: a.id, name: a.name,
       descriptionBn: a.descriptionBn, descriptionEn: a.descriptionEn,
       status: a.status, source: a.source || "mason", latestVersion: a.version || null,
       installedVersion: null, previousVersion: null, updateAvailable: false,
-      platforms: ["android", "ios"],
+      platforms: Object.keys(a.platforms || {}),
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.ios)
         ? (a.platforms.android || a.platforms.ios).sizeBytes : null,
     })),
@@ -1008,16 +1067,16 @@ function toggleDropdown(el, anchor) {
 // Moving the mouse away closes it after a short grace period so the
 // pointer can travel from the button into the menu.
 const HOVER_DROPDOWNS = matchMedia("(hover:hover) and (pointer:fine)").matches;
-function closeAllDropdowns(except) {
-  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
+function closeAllDropdowns(except, keepId) {
+  document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
     if (el !== except) el.hidden = true;
   });
   for (const id of ["settings-page", "notifications-page"]) {
-    const p = $(id); if (p && p !== except) p.hidden = true;
+    const p = $(id); if (p && p !== except && p.id !== keepId) p.hidden = true;
   }
 }
-function openDropdown(el, anchor) {
-  closeAllDropdowns(el);
+function openDropdown(el, anchor, keepId) {
+  closeAllDropdowns(el, keepId);
   el.hidden = false;
   placeDropdown(el, anchor);
   anchor.setAttribute("aria-expanded", "true");
@@ -1037,22 +1096,26 @@ function hoverDropdown(btn, open, getMenu) {
   btn.addEventListener("mouseenter", () => {
     cancel(); open();
     const menu = getMenu && getMenu();
-    if (menu && !menu.dataset.hoverBound) {
-      menu.dataset.hoverBound = "1";
-      menu.addEventListener("mouseenter", cancel);
-      menu.addEventListener("mouseleave", closeSoon);
+    if (menu) {
+      menu._hoverCancel = cancel;
+      menu._hoverClose = closeSoon;
+      if (!menu.dataset.hoverBound) {
+        menu.dataset.hoverBound = "1";
+        menu.addEventListener("mouseenter", () => menu._hoverCancel && menu._hoverCancel());
+        menu.addEventListener("mouseleave", () => menu._hoverClose && menu._hoverClose());
+      }
     }
   });
   btn.addEventListener("mouseleave", closeSoon);
 }
 
 addEventListener("resize", () => {
-  document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
+  document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
     if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
   });
 });
 
-function openLangMenu() {
+function openLangMenu(anchor = $("lang-toggle")) {
   let menu = $("lang-menu");
   if (!menu) {
     menu = document.createElement("div"); menu.id = "lang-menu"; menu.className = "lang-menu"; menu.hidden = true;
@@ -1061,10 +1124,12 @@ function openLangMenu() {
       b.addEventListener("click", () => { lang = code; localStorage.setItem("mason-lang", lang); menu.hidden = true; render(); });
       menu.append(b);
     }
-    document.body.append(menu);
   }
+  const inSettings = anchor && anchor.id === "settings-lang";
+  const host = inSettings ? $("settings-page") : document.body;
+  if (menu.parentElement !== host) host.append(menu);
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
-  openDropdown(menu, $("lang-toggle"));
+  openDropdown(menu, anchor, inSettings ? "settings-page" : null);
 }
 $("lang-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1072,18 +1137,23 @@ $("lang-toggle").addEventListener("click", (e) => {
   if (m && !m.hidden) { m.hidden = true; $("lang-toggle").setAttribute("aria-expanded", "false"); }
   else openLangMenu();
 });
-hoverDropdown($("lang-toggle"), openLangMenu, () => $("lang-menu"));
-document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; });
-$("theme-toggle").addEventListener("click", () => {
-  theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("mason-theme", theme);
-  applyTheme();
+hoverDropdown($("lang-toggle"), () => openLangMenu(), () => $("lang-menu"));
+document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hidden = true; const tm = $("tab-menu"); if (tm) tm.hidden = true; const pm = $("platform-menu"); if (pm) pm.hidden = true; const sm = $("status-menu"); if (sm) sm.hidden = true; const thm = $("theme-menu"); if (thm) thm.hidden = true; });
+// Header theme icon: hover (no click needed) opens the Light/Dark/System
+// dropdown, same as every other header dropdown; click toggles it for touch.
+$("theme-toggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("theme-menu");
+  if (m && !m.hidden && m._anchor && m._anchor.id === "theme-toggle") {
+    m.hidden = true; $("theme-toggle").setAttribute("aria-expanded", "false");
+  } else openThemeMenu($("theme-toggle"));
 });
+hoverDropdown($("theme-toggle"), () => openThemeMenu($("theme-toggle")), () => $("theme-menu"));
 function showPage(name, anchor, force) {
   const panel = name ? $(name) : null;
   const wasOpen = panel && !panel.hidden;
   for (const id of ["settings-page", "notifications-page"]) $(id).hidden = true;
-  if (name) document.querySelectorAll(".lang-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => { el.hidden = true; });
+  if (name) document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => { el.hidden = true; });
   if (!name || (wasOpen && !force)) return;
   panel.hidden = false;
   if (anchor) placeDropdown(panel, anchor);
@@ -1092,12 +1162,59 @@ function openSettings(force) {
   showPage("settings-page", $("settings-btn"), force);
 }
 $("settings-btn").addEventListener("click", () => openSettings(false));
-$("settings-theme").addEventListener("click", () => $("theme-toggle").click());
-$("settings-lang").addEventListener("click", () => $("lang-toggle").click());
+const THEME_LABELS = {
+  en: ["Light", "Dark", "System"], bn: ["লাইট", "ডার্ক", "সিস্টেম"],
+  hi: ["लाइट", "डार्क", "सिस्टम"], ur: ["لائٹ", "ڈارک", "سسٹم"],
+  ar: ["فاتح", "داكن", "النظام"], zh: ["浅色", "深色", "系统"],
+  ja: ["ライト", "ダーク", "システム"], ko: ["라이트", "다크", "시스템"],
+  ru: ["Светлая", "Тёмная", "Системная"], de: ["Hell", "Dunkel", "System"],
+  fr: ["Clair", "Sombre", "Système"], es: ["Claro", "Oscuro", "Sistema"],
+  pt: ["Claro", "Escuro", "Sistema"], tr: ["Açık", "Koyu", "Sistem"],
+  id: ["Terang", "Gelap", "Sistem"],
+};
+function openThemeMenu(anchor = $("settings-theme")) {
+  let menu = $("theme-menu");
+  if (!menu) {
+    menu = document.createElement("div"); menu.id = "theme-menu"; menu.className = "lang-menu theme-menu"; menu.hidden = true;
+    for (const value of ["light", "dark", "system"]) {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.themeValue = value;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        theme = value; localStorage.setItem("mason-theme", theme);
+        applyTheme(); menu.hidden = true;
+        $("settings-theme").setAttribute("aria-expanded", "false");
+        $("theme-toggle").setAttribute("aria-expanded", "false");
+      });
+      menu.append(b);
+    }
+  }
+  const labels = THEME_LABELS[lang] || THEME_LABELS.en;
+  menu.querySelectorAll("button").forEach((b, i) => {
+    b.textContent = labels[i];
+    b.classList.toggle("active", b.dataset.themeValue === theme);
+  });
+  const inSettings = anchor && anchor.id === "settings-theme";
+  const host = inSettings ? $("settings-page") : document.body;
+  if (menu.parentElement !== host) host.append(menu);
+  openDropdown(menu, anchor, inSettings ? "settings-page" : null);
+}
+$("settings-theme").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("theme-menu");
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-theme") { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
+  else openThemeMenu($("settings-theme"));
+});
+hoverDropdown($("settings-theme"), () => openThemeMenu($("settings-theme")), () => $("theme-menu"));
+$("settings-lang").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("lang-menu");
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-lang") {
+    m.hidden = true; $("settings-lang").setAttribute("aria-expanded", "false");
+  } else openLangMenu($("settings-lang"));
+});
+hoverDropdown($("settings-lang"), () => openLangMenu($("settings-lang")), () => $("lang-menu"));
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
-$("platform-btn").addEventListener("click", (e) => { e.stopPropagation(); const m = $("platform-menu"); toggleDropdown(m, $("platform-btn")); $("platform-btn").setAttribute("aria-expanded", String(!m.hidden)); });
-hoverDropdown($("platform-btn"), () => openDropdown($("platform-menu"), $("platform-btn")), () => $("platform-menu"));
 $("grid-btn").addEventListener("click", () => {
   const cards = $("cards");
   const list = cards.classList.toggle("list-view");
@@ -1126,38 +1243,45 @@ function openNotifications(force) {
   showPage("notifications-page", $("notify-btn"), force);
 }
 $("notify-btn").addEventListener("click", () => openNotifications(false));
-/* Window controls + titlebar drag (custom titlebar; native decorations off).
-   In a plain browser these are inert, exactly like a screenshot of the app. */
-const appWindow = tauri && tauri.window ? tauri.window.getCurrentWindow() : null;
-if (appWindow) {
-  $("win-minimize").addEventListener("click", () => appWindow.minimize());
-  $("win-maximize").addEventListener("click", () => appWindow.toggleMaximize());
-  $("win-close").addEventListener("click", () => appWindow.close());
-  document.querySelector(".topbar").addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    if (e.target.closest("button, input, select, a, kbd")) return;
-    if (e.detail === 2) appWindow.toggleMaximize();
-    else appWindow.startDragging();
-  });
-}
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); });
-$("tab-games").addEventListener("click", () => { section = "games"; render(); });
-$("tab-fonts").addEventListener("click", () => { section = "fonts"; render(); });
-$("hero-explore") && $("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open(webUrlFor(section === "studio" ? "masonstudio" : (detailApp && detailApp.id)), "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
-$("tab-launcher").addEventListener("click", () => {
-  section = "launcher"; $("tab-menu").hidden = true;
-  $("tab-more").setAttribute("aria-expanded", "false"); render();
-});
-const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
-const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
+const _tabGames = $("tab-games"); if (_tabGames) _tabGames.addEventListener("click", () => { section = "games"; render(); });
+const _tabFonts = $("tab-fonts"); if (_tabFonts) _tabFonts.addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
 $("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 hoverDropdown($("tab-more"), () => openDropdown($("tab-menu"), $("tab-more")), () => $("tab-menu"));
-$("bottom-mobile").addEventListener("click", () => { section = "mobile"; render(); });
-$("bottom-desktop").addEventListener("click", () => { section = "desktop"; render(); });
+function openPlatformMenu() {
+  let menu = $("platform-menu");
+  if (!menu.dataset.built) {
+    menu.dataset.built = "1";
+    for (const [key, label] of PLATFORMS) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.dataset.platform = key;
+      b.addEventListener("click", () => { platformFilter = key; localStorage.setItem("mason-platform-filter", key); menu.hidden = true; render(); });
+      menu.append(b);
+    }
+  }
+  menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.platform === platformFilter));
+  openDropdown(menu, $("platform-btn"));
+}
+$("platform-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const m = $("platform-menu");
+  if (m && !m.hidden && m.dataset.built) { m.hidden = true; $("platform-btn").setAttribute("aria-expanded", "false"); }
+  else openPlatformMenu();
+});
+hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
+document.querySelectorAll("[data-foot-section]").forEach((b) => b.addEventListener("click", () => { section = b.dataset.footSection === "apps" && isMobileDevice ? "mobile" : b.dataset.footSection; render(); window.scrollTo(0, 0); }));
+const _footYear = $("foot-year"); if (_footYear) _footYear.textContent = String(new Date().getFullYear());
+$("tab-launcher").addEventListener("click", () => { section = "launcher"; render(); });
+const _tabSupport = $("tab-support"); if (_tabSupport) _tabSupport.addEventListener("click", () => { section = "support"; render(); window.scrollTo(0, 0); });
+const _tabStudio = $("tab-studio"); if (_tabStudio) _tabStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
+$("hero-explore").addEventListener("click", () => { if (section === "studio" || section === "detail") { window.open(webUrlFor(section === "studio" ? "masonstudio" : (detailApp && detailApp.id)), "_blank", "noopener"); return; } section = isMobileDevice ? "mobile" : "apps"; render(); });
+const _goStudio = $("go-studio"); if (_goStudio) _goStudio.addEventListener("click", () => { section = "studio"; render(); window.scrollTo(0, 0); });
+$("bottom-home").addEventListener("click", () => { section = "launcher"; render(); window.scrollTo(0,0); });
+$("bottom-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0,0); });
+$("bottom-more").addEventListener("click", (e) => { e.stopPropagation(); const m=$("bottom-more-menu"); m.hidden=!m.hidden; $("bottom-more").setAttribute("aria-expanded", String(!m.hidden)); });
+document.querySelectorAll("[data-more-section]").forEach((b)=>b.addEventListener("click",()=>{ section=b.dataset.moreSection; $("bottom-more-menu").hidden=true; render(); window.scrollTo(0,0); }));
+document.addEventListener("click", (e) => { const m=$("bottom-more-menu"); if(m && !m.hidden && !e.target.closest("#bottom-more-menu,#bottom-more")) m.hidden=true; });
 document.addEventListener("click", () => {
   document.querySelectorAll(".menu").forEach((m) => { m.hidden = true; });
-  $("tab-menu").hidden = true;
-  $("tab-more").setAttribute("aria-expanded", "false");
 });
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -1166,14 +1290,21 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+const _appWindow = tauri && tauri.window ? tauri.window.getCurrentWindow() : null;
+if (_appWindow) {
+  $("win-minimize").addEventListener("click", () => _appWindow.minimize());
+  $("win-maximize").addEventListener("click", () => _appWindow.toggleMaximize());
+  $("win-close").addEventListener("click", () => _appWindow.close());
+  document.querySelector(".topbar").addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || e.target.closest("button, input, select, a, kbd")) return;
+    if (e.detail === 2) _appWindow.toggleMaximize(); else _appWindow.startDragging();
+  });
+}
+const _su = $("settings-update");
+if (_su) _su.addEventListener("click", async () => { await loadState(true); toast(state && state.launcherUpdateVersion ? t().launcherUpdate(state.launcherUpdateVersion) : t().allUpToDate); });
 if (tauri) {
   tauri.event.listen("install-progress", (event) => {
     progressByApp.set(event.payload.appId, event.payload);
-    if (event.payload.appId === "mason-launcher") {
-      const b = $("launcher-update-banner");
-      if (b) { b.hidden = false; b.textContent = "Launcher update: " + event.payload.phase +
-        (event.payload.percent != null ? " " + event.payload.percent + "%" : ""); }
-    }
     render();
   });
   tauri.event.listen("install-finished", async (event) => {
@@ -1204,20 +1335,11 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDesktopDownloads();
 });
 applyTheme();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (theme === "system") applyTheme();
+});
 render();
-loadState(true);
-// Android/iOS keep the app process alive in recents: without this, coming
-// back to the app never re-checks the manifest, so a new launcher version
-// published while the app was in the background shows no update notice.
-let lastResumeCheck = Date.now();
-const resumeCheck = () => {
-  if (document.visibilityState !== "visible") return;
-  if (Date.now() - lastResumeCheck < 60000) return;
-  lastResumeCheck = Date.now();
-  loadState(true);
-};
-document.addEventListener("visibilitychange", resumeCheck);
-addEventListener("focus", resumeCheck);
+loadState(false);
 
 // panel-outside-close
 document.addEventListener("click", (e) => {
