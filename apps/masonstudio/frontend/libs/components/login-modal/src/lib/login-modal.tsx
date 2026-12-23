@@ -1,7 +1,7 @@
 import { Button } from "@storyteller/ui-button";
 import { Transition, TransitionChild } from "@headlessui/react";
 import { useState, useEffect, useRef } from "react";
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, XIcon } from "lucide-react";
 import { DiscordIcon } from "@storyteller/icons";
 import type { UserInfo } from "@storyteller/api";
 import { DesktopLoginBridge } from "./DesktopLoginBridge";
@@ -41,7 +41,8 @@ export function LoginModal({
   isSignUp: initialIsSignUp = true,
   videoUrl = DEFAULT_SHOWCASE_VIDEO,
 }: LoginModalProps) {
-  const { isOpen, recheckTrigger, closeModal } = useLoginModalStore();
+  const { isOpen, recheckTrigger, closeModal, continueAsGuest } =
+    useLoginModalStore();
   const [isLoading, setIsLoading] = useState(false);
   const [_isLoggedInArtCraft, setIsLoggedInArtCraft] = useState(false);
   const [isSignUp, setIsSignUp] = useState(initialIsSignUp);
@@ -75,12 +76,22 @@ export function LoginModal({
         setShowSuccess(false);
         setLoggedInUsername(null);
         setIsLoggedInArtCraft(false);
-        useLoginModalStore.getState().openModal();
+        // Guest access: signed out is a normal state, not a gate. Only
+        // open when sign-in was explicitly requested (TopBar/Settings);
+        // otherwise leave the canvas usable with no modal.
+        if (useLoginModalStore.getState().loginRequested) {
+          useLoginModalStore.getState().openModal();
+        }
       }
     }).catch((error) => {
       if (!active || generation !== authGeneration.current) return;
-      setErrorMessage(isDesktopLoginError(error) ? error.message : "");
-      useLoginModalStore.getState().openModal();
+      // On the Web there is no native session bridge, so this probe
+      // fails for every signed-out visitor; that must not block the
+      // canvas either. Surface it only for an explicit sign-in request.
+      if (useLoginModalStore.getState().loginRequested) {
+        setErrorMessage(isDesktopLoginError(error) ? error.message : "");
+        useLoginModalStore.getState().openModal();
+      }
     });
     return () => { active = false; };
   }, [recheckTrigger, closeModal, initialIsSignUp]);
@@ -102,6 +113,29 @@ export function LoginModal({
     closeModal();
     onClose?.();
   };
+
+  // Dismiss without an account. Post-auth onboarding screens just close;
+  // the sign-in form drops to guest mode so the canvas is usable and
+  // the modal does not reopen on the next session probe.
+  const handleGuest = () => {
+    if (showDiscord || showSuccess || loggedInUsername !== null) {
+      handleClose();
+      return;
+    }
+    continueAsGuest();
+    onClose?.();
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") handleGuest();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // handleGuest reads current onboarding state; rebind when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, showDiscord, showSuccess, loggedInUsername]);
 
   const handleDiscordJoin = () => {
     window.open("https://discord.gg/75svZP2Vje", "_blank", "noopener,noreferrer");
@@ -217,7 +251,7 @@ export function LoginModal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 cursor-pointer bg-black/80" />
+          <div className="fixed inset-0 cursor-pointer bg-black/80" onClick={handleGuest} />
         </TransitionChild>
         <div className="fixed inset-0 flex items-center justify-center p-4">
           <TransitionChild
@@ -236,13 +270,23 @@ export function LoginModal({
               <div
                 className={`relative flex w-full overflow-hidden border border-white/20 bg-[#1e1f22] text-white ${loggedInUsername !== null ? "" : "lg:min-h-[560px]"}`}
               >
+                {loggedInUsername === null && (
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={handleGuest}
+                    className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center text-white/60 transition-colors hover:text-white"
+                  >
+                    <XIcon className="h-5 w-5" />
+                  </button>
+                )}
                 {loggedInUsername !== null ? (
                   <LoginSuccess username={loggedInUsername} />
                 ) : inOnboarding ? (
                   renderOnboarding()
                 ) : (
                   <>
-                    {/* ── Form pane ── (no dismiss control — login is required) */}
+                    {/* ── Form pane ── (dismissible: guest access, no account required) */}
                     <div className="relative flex w-full flex-col lg:w-1/2">
                       <div className="flex flex-1 flex-col justify-center px-6 py-10 sm:px-10 sm:py-12">
                         <div className="w-full">
@@ -285,6 +329,21 @@ export function LoginModal({
                             errorMessage={errorMessage}
                             isLoading={isLoading}
                           />}
+                          {!isChallengeActive && (
+                            <div className="mt-6 border-t border-white/10 pt-5 text-center">
+                              <button
+                                type="button"
+                                onClick={handleGuest}
+                                className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+                              >
+                                Continue as guest
+                              </button>
+                              <p className="mt-2 text-xs leading-relaxed text-white/40">
+                                No account needed to use the canvas. For AI
+                                generation, add your own API key in Settings.
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </div>
 
