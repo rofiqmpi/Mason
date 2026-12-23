@@ -595,7 +595,7 @@ fn linux_display_gpus_reads_connected_connectors() -> std::io::Result<()> {
 /// so it has to be the class the window carries: the app id, on Wayland and X11 alike.
 #[test]
 fn the_desktop_entry_names_the_window_class() {
-    let entry = include_str!("../../../packaging/linux/mason.app.pdf.png");
+    let entry = include_str!("../../../packaging/linux/mason.app.pdf.desktop");
     let class = entry.lines().find_map(|line| line.strip_prefix("StartupWMClass="));
     assert_eq!(class, Some(super::APP_ID));
 }

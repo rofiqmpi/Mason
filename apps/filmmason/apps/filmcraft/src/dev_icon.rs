@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn desktop_file_matches_the_packaged_fields() {
-        let packaged = include_str!("../../../packaging/linux/mason.app.film.png");
+        let packaged = include_str!("../../../packaging/linux/mason.app.film.desktop");
         let expected = packaged
             .lines()
             .filter(|l| !l.starts_with("TryExec="))

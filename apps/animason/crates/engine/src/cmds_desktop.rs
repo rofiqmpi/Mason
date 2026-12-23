@@ -45,7 +45,7 @@ pub const APP_ID: &str = "mason.app.ani";
 pub const MARKER_KEY: &str = "X-AniCraft-AppImage";
 
 const DESKTOP_TEMPLATE: &str = include_str!("../../../packaging/linux/mason.app.ani.desktop");
-const MIME_XML: &str = include_str!("../../../packaging/linux/mason.app.ani.png");
+const MIME_XML: &str = include_str!("../../../packaging/linux/mason.app.ani.desktop");
 
 /// The packaged icons: `(hicolor size folder, file extension, contents)`. The 512 px one is left
 /// out (desktops scale the SVG), which keeps the programs small.
@@ -57,7 +57,7 @@ const ICONS: [(&str, &str, &[u8]); 8] = [
     ("64x64", "png", include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/mason.app.ani.png")),
     ("128x128", "png", include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.ani.png")),
     ("256x256", "png", include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.ani.png")),
-    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/mason.app.ani.png")),
+    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/mason.app.ani.svg")),
 ];
 
 /// Longest path accepted (anything longer is not a path a user has).

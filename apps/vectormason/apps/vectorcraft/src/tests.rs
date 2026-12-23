@@ -1321,7 +1321,7 @@ fn the_freebsd_aarch64_desktop_entry_does_not_list_dwg_types() {
 #[test]
 fn the_linux_desktop_entry_opens_every_readable_format() {
     let desktop = include_str!("../../../packaging/linux/mason.app.vector.desktop");
-    let mime = include_str!("../../../packaging/linux/mason.app.vector.png");
+    let mime = include_str!("../../../packaging/linux/mason.app.vector.desktop");
     let listed: Vec<&str> =
         desktop.lines().find_map(|l| l.strip_prefix("MimeType=")).unwrap_or_default().split(';').filter(|t| !t.is_empty()).collect();
     // Each type the MIME package declares, with the extensions of its globs and its `<magic>`
