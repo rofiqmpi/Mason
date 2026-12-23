@@ -174,9 +174,21 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          apk=$(find launcher-egui/target -path '*release/apk/*.apk' | head -n1)
-          test -n "$apk"
-          echo "APK: $apk"
+          echo "All APKs cargo-apk produced:"
+          find launcher-egui/target -path '*release/apk/*.apk' -print
+          # cargo-apk leaves unsigned intermediates (*-unaligned.apk /
+          # *-unsigned.apk) beside the signed final APK. Never pick the
+          # first .apk found: that shipped an unsigned, uninstallable APK
+          # ("package appears to be invalid") in launcher-v1.0.5/v1.0.6.
+          mapfile -t apks < <(find launcher-egui/target -path '*release/apk/*.apk' ! -name '*-unaligned.apk' ! -name '*-unsigned.apk' -print)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          echo "Signed APK: $apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -c -v 4 "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$apk" | tee /tmp/badging.txt
+          grep -q "icon='res/" /tmp/badging.txt
+          unzip -l "$apk" | grep -q 'mipmap' 
           aapt2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
           "$aapt2" dump resources "$apk" | grep -q 'style/Theme.Mason'
           "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml | grep -i 'theme' || true
