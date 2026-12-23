@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Tauri 2 Android debug APK
+    name: Tauri 2 Android release APK (debug-signed)
     runs-on: ubuntu-22.04
     defaults:
       run:
@@ -56,16 +56,32 @@ jobs:
         working-directory: launcher
         run: cargo tauri android init
 
-      - name: Mason Android installer bridge
-        run: python3 tools/android_installer.py
-      - name: Mason mobile icons (cut-out M)
+      - name: Patch Android project (solid status bar, icon, installer bridge)
         run: |
-          python3 -m pip install --quiet pillow
-          python3 tools/mobile_icons.py
+          python3 tools/android_installer.py
+          python3 -m pip install --quiet pillow && python3 tools/mobile_icons.py
 
-      - name: Build debug APK
+      # Release (not --debug): a debug Rust .so is unstripped and made
+      # the APK 147MB. Release + strip profile is ~10-15MB. The release
+      # APK is unsigned, so zipalign + sign with the debug keystore
+      # below (installable; permanent keystore still pending).
+      - name: Build release APK
         working-directory: launcher
-        run: cargo tauri android build --debug --apk --target aarch64
+        run: cargo tauri android build --apk --target aarch64
+
+      - name: Zipalign + sign APK
+        run: |
+          f=$(find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f | head -n1)
+          test -n "$f"; echo "unsigned: $f"; ls -lh "$f"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          mkdir -p ~/.android
+          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$bt/zipalign" -f -p 4 "$f" /tmp/mason-aligned.apk
+          "$bt/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android --out /tmp/mason-signed.apk /tmp/mason-aligned.apk
+          "$bt/apksigner" verify --verbose /tmp/mason-signed.apk
+          "$bt/zipalign" -c 4 /tmp/mason-signed.apk
+          cp /tmp/mason-signed.apk "$f"
+          ls -lh "$f"
 
       - name: List APK
         run: |
@@ -78,6 +94,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          mapfile -t files < <(find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f)
-          test "${#files[@]}" -gt 0
-          v="${RELEASE_TAG#launcher-v}"; v="${v#v}"; mkdir -p dist; cp "${files[0]}" "dist/Mason-Launcher-${v}-android.apk"; gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "Mason Launcher ${v}" --notes "Mason Launcher ${v}"; gh release upload "$RELEASE_TAG" "dist/Mason-Launcher-${v}-android.apk" --clobber # upload "$RELEASE_TAG" "${files[@]}" --clobber
+          f=$(find launcher/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -type f | head -n1)
+          test -n "$f"
+          v=$(python3 -c "import json;print(json.load(open('launcher/src-tauri/tauri.conf.json'))['version'])")
+          mkdir -p dist
+          out="dist/Mason-Launcher-$v-android.apk"; cp "$f" "$out"
+          sha256sum "$out"; ls -l "$out"
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "Mason Launcher $v" --notes "Mason Launcher $v. Android APK is debug-signed; iOS IPA is unsigned (sideload). macOS DMG is ad-hoc signed."
+          gh release upload "$RELEASE_TAG" "$out" --clobber
