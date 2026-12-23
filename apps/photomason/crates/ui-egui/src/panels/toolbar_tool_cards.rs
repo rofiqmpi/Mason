@@ -44,15 +44,17 @@ impl ToolTips<Tool> for ToolCards {
 
     fn show(&self, tool: &Tool, ui: &mut egui::Ui) {
         let Some((name, about)) = card(*tool) else { return };
-        // Dark card background with padding: the tooltip area itself paints none, so bare text
-        // floated over the canvas. Width is capped so the card stays inside the viewport.
-        egui::Frame::new()
-            .fill(egui::Color32::from_rgb(24, 24, 28))
-            .stroke(egui::Stroke::new(1.0, egui::Color32::from_rgb(70, 70, 78)))
-            .corner_radius(6)
-            .inner_margin(egui::Margin::symmetric(10, 8))
+        // Dark card background with padding: the tooltip overlay itself paints no surface for rich
+        // content (only the plain TipText carries one), so bare text floated over the canvas. The
+        // background is painted through a placeholder shape behind the content: an egui::Frame
+        // alone did not show, because the overlay sizes the layer from the previous pass and the
+        // frame rect collapsed to the anchor's width while the text painted past it. A fixed
+        // content width also keeps the card clear of the left edge instead of clipping there.
+        let background = ui.painter().add(egui::Shape::Noop);
+        let card = egui::Frame::new()
+            .inner_margin(egui::Margin::symmetric(12, 8))
             .show(ui, |ui| {
-                ui.set_max_width(280.0);
+                ui.set_width(260.0);
                 ui.visuals_mut().override_text_color = Some(egui::Color32::from_rgb(240, 240, 242));
         Stack::new().gap(Gap::Tight).show(ui, |ui, _| {
             Row::new().gap(Gap::Inline).align(RowAlign::Center).show(ui, |ui, _| {
@@ -63,6 +65,16 @@ impl ToolTips<Tool> for ToolCards {
             Text::new(about.to_owned()).show(ui);
         });
             });
+        ui.painter().set(
+            background,
+            egui::Shape::rect_filled(card.response.rect, 6.0, egui::Color32::from_rgb(24, 24, 28)),
+        );
+        ui.painter().rect_stroke(
+            card.response.rect,
+            6.0,
+            egui::Stroke::new(1.0, egui::Color32::from_rgb(70, 70, 78)),
+            egui::StrokeKind::Inside,
+        );
     }
 
     fn independent_of_plain_tooltips(&self) -> bool {

@@ -429,7 +429,9 @@ fn workspace_group(key: &str) -> Group<String> {
 /// so every closed panel keeps the place it comes back to.
 fn full_layout() -> Layout<String> {
     let toolbar = Column::new(vec![Group::new(vec![TOOLBAR.to_owned()], 0)]).with_steps(1);
-    let expanded = Column::new(EXPANDED_GROUPS.iter().map(|key| workspace_group(key)).collect());
+    // Wide enough for the Color group's four tabs (Color, Swatches, Gradients, Patterns) plus the
+    // tab strip's own buttons: at the theme's 350 they truncated to "Swat / Gradi / Patte".
+    let expanded = Column::new(EXPANDED_GROUPS.iter().map(|key| workspace_group(key)).collect()).with_width(420.0);
     let icons =
         Column::new(LEGACY_GROUPS.iter().map(|(key, _)| *key).filter(|key| !EXPANDED_GROUPS.contains(key)).map(workspace_group).collect()).with_iconic(true);
     let canvas =
