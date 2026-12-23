@@ -1055,3 +1055,15 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
   .topbar-actions{align-items:stretch}
   .topbar-actions .icon-btn{height:52px}
 }
+
+/* single-active-v90: touch hover must not stick on the previously
+   tapped nav button — only the current screen is highlighted. */
+@media(hover:none),(pointer:coarse){
+  .tab:hover:not(.active){background:transparent!important;color:#6b6b66!important;border-color:transparent!important}
+  .bottom-nav-btn:hover:not(.active),.bottom-nav-btn:focus:not(.active){background:transparent!important;color:var(--muted)!important;border-color:transparent!important;box-shadow:none!important}
+  .tab.active:hover,.bottom-nav-btn.active:hover{background:#111!important;color:#fff!important}
+}
+
+/* single-active-v90: nav highlight switches instantly, never two
+   buttons half-highlighted during a background transition. */
+.tab,.bottom-nav-btn{transition:none!important}
