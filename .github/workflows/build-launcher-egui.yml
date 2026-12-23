@@ -180,12 +180,29 @@ jobs:
           # *-unsigned.apk) beside the signed final APK. Never pick the
           # first .apk found: that shipped an unsigned, uninstallable APK
           # ("package appears to be invalid") in launcher-v1.0.5/v1.0.6.
-          mapfile -t apks < <(find launcher-egui/target -path '*release/apk/*.apk' ! -name '*-unaligned.apk' ! -name '*-unsigned.apk' -print)
-          test "${#apks[@]}" -eq 1
-          apk="${apks[0]}"
-          echo "Signed APK: $apk"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$apk"
-          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -c -v 4 "$apk"
+          # cargo-apk's signed APK is NOT zipaligned (zipalign -c failed
+          # in 1.0.8 after apksigner passed). Correct order: zipalign
+          # first, THEN sign — aligning after signing would break the
+          # v2/v3 signature. Start from the unsigned intermediate when
+          # present, otherwise re-sign the cargo-apk output with the
+          # same keystore. Checks below are unchanged and must pass.
+          bt="$ANDROID_HOME/build-tools/34.0.0"
+          raw="$(find launcher-egui/target -path '*release/apk/*-unaligned.apk' -print | head -n1)"
+          if [ -z "$raw" ]; then
+            mapfile -t apks < <(find launcher-egui/target -path '*release/apk/*.apk' ! -name '*-unsigned.apk' -print)
+            test "${#apks[@]}" -eq 1
+            raw="${apks[0]}"
+          fi
+          echo "Aligning: $raw"
+          "$bt/zipalign" -f -p 4 "$raw" /tmp/mason-aligned.apk
+          "$bt/apksigner" sign --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --out /tmp/mason-signed.apk /tmp/mason-aligned.apk
+          apk=/tmp/mason-signed.apk
+          echo "Aligned + signed APK: $apk"
+          "$bt/apksigner" verify --verbose --print-certs "$apk"
+          "$bt/zipalign" -c -v 4 "$apk"
           "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$apk" | tee /tmp/badging.txt
           grep -q "icon='res/" /tmp/badging.txt
           unzip -l "$apk" | grep -q 'mipmap' 
