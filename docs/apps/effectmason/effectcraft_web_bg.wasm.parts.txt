@@ -1,0 +1,2 @@
+effectcraft_web_bg.wasm.part-00
+effectcraft_web_bg.wasm.part-01
