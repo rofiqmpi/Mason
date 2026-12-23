@@ -1,3 +1,3 @@
 photocraft-parts 1
-photocraft-web-180a99532793e149.part-aa
-photocraft-web-180a99532793e149.part-ab
+photocraft-web-3b96ac574e7b35c9.part-aa
+photocraft-web-3b96ac574e7b35c9.part-ab
