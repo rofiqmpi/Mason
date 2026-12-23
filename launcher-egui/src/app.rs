@@ -666,8 +666,22 @@ impl MasonApp {
         let id = format!("studio-tile-{idx}");
         if !self.textures.contains_key(&id) {
             let bytes = studio_tiles::decode_b64(studio_tiles::TILE_SPRITES_B64[idx])?;
-            let img = image::load_from_memory(&bytes).ok()?.to_rgba8();
+            let mut img = image::load_from_memory(&bytes).ok()?.to_rgba8();
             let (w, h) = img.dimensions();
+            // Rounded corners: clear alpha outside a rounded rect in
+            // every sprite frame cell (~14px radius at 144px tile).
+            let (cw, ch) = (w / studio_tiles::TILE_COLS as u32, h / studio_tiles::TILE_ROWS as u32);
+            let rad = cw as f32 * 0.10;
+            for y in 0..h {
+                for x in 0..w {
+                    let (lx, ly) = ((x % cw) as f32, (y % ch) as f32);
+                    let dx = (rad - lx).max(lx - (cw as f32 - 1.0 - rad)).max(0.0);
+                    let dy = (rad - ly).max(ly - (ch as f32 - 1.0 - rad)).max(0.0);
+                    if dx * dx + dy * dy > rad * rad {
+                        img.get_pixel_mut(x, y)[3] = 0;
+                    }
+                }
+            }
             let color =
                 egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], img.as_raw());
             let handle = ctx.load_texture(&id, color, egui::TextureOptions::LINEAR);
@@ -2002,16 +2016,25 @@ impl MasonApp {
         } else if studio { Vec2::new(400.0, 205.0) } else { Vec2::new(540.0, 230.0) };
         let n = if studio { 18 } else if mobile { 18 } else { 14 };
         for i in 0..n {
-            let band = (i % 4) as f32;
-            let radius = (if studio { 255.0 + band * 118.0 } else { 300.0 + band * 130.0 }) * scale.max(0.52);
-            let speed = 0.055 - band * 0.008;
+            // Each icon/tile is bound to ONE spiral arm and its centre
+            // is exactly arm_point(arm, s) — the same curve the orbit
+            // line is drawn with. It can never cross to another orbit
+            // or drift on a separate ellipse path.
+            let arm = (i % 6) as f32;
+            let slot = (i / 6) as f32;
+            let speed = 1.0 / 110.0; // full arm journey, in s per second
             let offset = if studio {
                 self.studio_offset.get(&i).copied().unwrap_or(0.0)
             } else {
                 self.orbit_offset.get(&i).copied().unwrap_or(0.0)
             };
-            let ang = t * speed + i as f32 * std::f32::consts::TAU / n as f32 + offset;
-            let pos = centre + Vec2::new(ang.cos() * radius * 1.25, ang.sin() * radius * 0.72);
+            let phase0 = slot / 3.0 + arm * 0.045;
+            let frac = (phase0 + t * speed + offset).rem_euclid(1.0);
+            // Visible stretch of the arm: radius grows along the spiral.
+            let (r_min, r_max) = if mobile { (150.0, 430.0) } else { (270.0, 720.0) };
+            let r = r_min + frac * (r_max - r_min);
+            let s_pos = ((r - 30.0) / max_r).clamp(0.0, 1.0);
+            let pos = arm_point(arm, s_pos);
             let is_frozen = if studio {
                 self.studio_frozen.contains_key(&i)
             } else {
