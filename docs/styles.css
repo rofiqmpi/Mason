@@ -1092,3 +1092,16 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 }
 .dl-menu.open{opacity:1;visibility:visible;transform:none}
 .card:has(.dl-menu.open){content-visibility:visible;position:relative;z-index:60}
+
+/* fixed-header + no-scrollbar + all-apps-v94: header stays fixed
+   (sticky) at the top on mobile+desktop, website+launcher; content
+   scrolls below it, bottom bar stays fixed. Scrollbar/indicator is
+   never visible anywhere (scrolling still works). Download menu
+   platforms that are not this device are clearly disabled. */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.topbar{position:sticky!important;top:0;z-index:1000}
+.dl-menu-item.is-disabled{opacity:.42;cursor:not-allowed}
+.dl-menu-item.is-disabled:hover{background:transparent!important;color:var(--text)!important}
+.dl-menu-item.is-disabled:hover small{color:var(--muted)!important}
+.platform-wrap[hidden],.lock-box[hidden]{display:none!important}
