@@ -1281,3 +1281,7 @@ body:has(#tab-more[aria-expanded="true"]) .tab.active:not(#tab-more){background:
 .dl-wrap{z-index:auto}
 .dl-menu{z-index:2500!important}
 .card .menu{z-index:2500!important}
+
+/* v111: cards must never blank on desktop — no content-visibility skipping (19 cards only) */
+.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+img{content-visibility:visible!important}

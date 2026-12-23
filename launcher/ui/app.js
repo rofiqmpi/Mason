@@ -238,7 +238,7 @@ const launcherItems = () => {
   // (The website still shows Download for every platform.)
   const v = (state && state.launcherVersion) || null;
   const update = (state && state.launcherUpdateVersion) || null;
-  const dl = update || v || "latest";
+  const dl = update || v || LATEST_LAUNCHER_VERSION;
   const provided = (state && state.launcherDownloads) || {};
   const mk = (id, os, file, url) => ({
     id, name: "Mason", icon: (window.MASON_LOGOS||{}).mason, source: "mason", isLauncher: true,
@@ -246,7 +246,7 @@ const launcherItems = () => {
     status: "available", latestVersion: update || v, installedVersion: null,
     previousVersion: null, updateAvailable: !!update, sizeBytes: null,
     platforms: [id.replace("launcher-", "")],
-    downloadUrl: url || `${RELEASE_BASE}/${file}`,
+    downloadUrl: url || `${releaseBase(v)}/${file}`,
   });
   // Launcher shows only this device's own platform; the website lists all.
   const all = {
@@ -370,14 +370,15 @@ function confirmDialog(text) {
    always open in the device default browser; own-platform install
    stays in-app via install_app/update_app. */
 function openExternal(url){ if(invoke) runAction(()=>invoke("open_url",{url})); else window.open(url,"_blank","noopener"); }
-const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
+const LATEST_LAUNCHER_VERSION = "1.1.8";
+const releaseBase = (v) => `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v || LATEST_LAUNCHER_VERSION}`;
 function desktopDownloads(app) {
-  const v = (state && state.launcherVersion) || "latest";
+  const v = (state && state.launcherVersion) || LATEST_LAUNCHER_VERSION;
   const provided = (state && state.launcherDownloads) || {};
   return [
-    ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-    ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
-    ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
+    ["Windows", provided.windows || `${releaseBase(v)}/Mason-Setup-${v}.exe`],
+    ["macOS", provided.macos || `${releaseBase(v)}/Mason-Launcher-${v}-macos.dmg`],
+    ["Linux", provided.linux || `${releaseBase(v)}/Mason-Launcher-${v}-linux.AppImage`],
   ];
 }
 function openDesktopDownloads(app) {
@@ -402,14 +403,14 @@ function openDesktopDownloads(app) {
 /* Download buttons: hover shows a platform dropdown, click still
    downloads directly for the visitor's own OS. */
 function launcherDownloadItems() {
-  const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
+  const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || LATEST_LAUNCHER_VERSION;
   const provided = (state && state.launcherDownloads) || {};
   return [
-    ["windows", "Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-    ["macos", "macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
-    ["linux", "Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
-    ["android", "Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
-    ["ios", "iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
+    ["windows", "Windows", provided.windows || `${releaseBase(v)}/Mason-Setup-${v}.exe`],
+    ["macos", "macOS", provided.macos || `${releaseBase(v)}/Mason-Launcher-${v}-macos.dmg`],
+    ["linux", "Linux", provided.linux || `${releaseBase(v)}/Mason-Launcher-${v}-linux.AppImage`],
+    ["android", "Android", provided.android || `${releaseBase(v)}/Mason-Launcher-${v}-android.apk`],
+    ["ios", "iOS", provided.ios || `${releaseBase(v)}/Mason-Launcher-${v}-ios.ipa`],
     ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
   ].map(([k, label, url]) => [k, label, url, k === "web" || k === ownPlatform()]);
 }
@@ -1004,14 +1005,14 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
         }); }
       $("hero-sub").textContent = detailMode ? ("By Mason" + (detailApp.latestVersion ? " · v" + detailApp.latestVersion : "")) : studioMode ? "Stage in 2D and 3D, then generate with the latest image and video models — bring your own API key." : (s.heroSub || "");
       $("hero-explore").textContent = compactMode ? "Use on Web" : (s.exploreApps || "Explore Mason Apps");
-      const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || "1.0.0";
+      const v = (state && (state.launcherUpdateVersion || state.launcherVersion)) || LATEST_LAUNCHER_VERSION;
       const provided = (state && state.launcherDownloads) || {};
       const files = {
-        windows: ["Windows", provided.windows || `${RELEASE_BASE}/Mason-Setup-${v}.exe`],
-        macos: ["macOS", provided.macos || `${RELEASE_BASE}/Mason-Launcher-${v}-macos.dmg`],
-        linux: ["Linux", provided.linux || `${RELEASE_BASE}/Mason-Launcher-${v}-linux.AppImage`],
-        android: ["Android", provided.android || `${RELEASE_BASE}/Mason-Launcher-${v}-android.apk`],
-        ios: ["iOS", provided.ios || `${RELEASE_BASE}/Mason-Launcher-${v}-ios.ipa`],
+        windows: ["Windows", provided.windows || `${releaseBase(v)}/Mason-Setup-${v}.exe`],
+        macos: ["macOS", provided.macos || `${releaseBase(v)}/Mason-Launcher-${v}-macos.dmg`],
+        linux: ["Linux", provided.linux || `${releaseBase(v)}/Mason-Launcher-${v}-linux.AppImage`],
+        android: ["Android", provided.android || `${releaseBase(v)}/Mason-Launcher-${v}-android.apk`],
+        ios: ["iOS", provided.ios || `${releaseBase(v)}/Mason-Launcher-${v}-ios.ipa`],
       };
       const own = files[ownPlatform()] || files.windows;
       const dl = $("hero-download");
@@ -1151,10 +1152,11 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
 }
 
 /* Browser: build card data from the manifest next to ui/. */
-async function previewState() {
-  const manifest = await fetchManifestAny();
+async function previewState(given) {
+  const manifest = given || await fetchManifestAny();
   return {
-    launcherVersion: manifest.launcher ? manifest.launcher.version : "0.1.0",
+    launcherVersion: (manifest.launcher && manifest.launcher.version) || LATEST_LAUNCHER_VERSION,
+    launcherDownloads: (manifest.launcher && manifest.launcher.downloads) || null,
     launcherUpdateVersion: null,
     manifestSource: "manifest.json",
     installRoot: "%LOCALAPPDATA%\\Mason",
@@ -1214,6 +1216,7 @@ async function previewState() {
 }
 
 async function loadState(refresh) {
+  if (!state) { try { state = await previewState(BUNDLED_MANIFEST); render(); } catch (_) {} }
   try {
     state = invoke
       ? await invoke(refresh ? "refresh_manifest" : "get_state")
@@ -1317,7 +1320,7 @@ function hoverDropdown(btn, open, getMenu) {
     }, 250);
   };
   btn.addEventListener("mouseenter", () => {
-    cancel(); open();
+    cancel(); btn._hoverOpenedAt = Date.now(); open();
     const menu = getMenu && getMenu();
     if (menu) {
       menu._hoverCancel = cancel;
@@ -1362,10 +1365,11 @@ function openLangMenu(anchor = $("lang-toggle")) {
   menu.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   openDropdown(menu, anchor, inSettings ? "settings-page" : null);
 }
+const hoverJustOpened=(btn)=>HOVER_DROPDOWNS && btn._hoverOpenedAt && Date.now()-btn._hoverOpenedAt<1500;
 $("lang-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("lang-menu");
-  if (m && !m.hidden) { m.hidden = true; $("lang-toggle").setAttribute("aria-expanded", "false"); }
+  if (m && !m.hidden && !hoverJustOpened($("lang-toggle"))) { m.hidden = true; $("lang-toggle").setAttribute("aria-expanded", "false"); }
   else openLangMenu();
 });
 hoverDropdown($("lang-toggle"), () => openLangMenu(), () => $("lang-menu"));
@@ -1375,7 +1379,7 @@ document.addEventListener("click", () => { const m = $("lang-menu"); if (m) m.hi
 $("theme-toggle").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("theme-menu");
-  if (m && !m.hidden && m._anchor && m._anchor.id === "theme-toggle") {
+  if (m && !m.hidden && m._anchor && m._anchor.id === "theme-toggle" && !hoverJustOpened($("theme-toggle"))) {
     m.hidden = true; $("theme-toggle").setAttribute("aria-expanded", "false");
   } else openThemeMenu($("theme-toggle"));
 });
@@ -1432,14 +1436,14 @@ function openThemeMenu(anchor = $("settings-theme")) {
 $("settings-theme").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("theme-menu");
-  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-theme") { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-theme" && !hoverJustOpened($("settings-theme"))) { m.hidden = true; $("settings-theme").setAttribute("aria-expanded", "false"); }
   else openThemeMenu($("settings-theme"));
 });
 hoverDropdown($("settings-theme"), () => openThemeMenu($("settings-theme")), () => $("theme-menu"));
 $("settings-lang").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("lang-menu");
-  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-lang") {
+  if (m && !m.hidden && m._anchor && m._anchor.id === "settings-lang" && !hoverJustOpened($("settings-lang"))) {
     m.hidden = true; $("settings-lang").setAttribute("aria-expanded", "false");
   } else openLangMenu($("settings-lang"));
 });
@@ -1484,7 +1488,7 @@ $("notify-btn").addEventListener("click", () => openNotifications(false));
 $("tab-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; render(); window.scrollTo(0, 0); });
 const _tabGames = $("tab-games"); if (_tabGames) _tabGames.addEventListener("click", () => { section = "games"; render(); });
 const _tabFonts = $("tab-fonts"); if (_tabFonts) _tabFonts.addEventListener("click", () => { section = "fonts"; $("tab-menu").hidden = true; $("tab-more").setAttribute("aria-expanded","false"); render(); });
-$("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
+$("tab-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("tab-menu"); if (!(HOVER_DROPDOWNS && !m.hidden)) toggleDropdown(m, $("tab-more")); $("tab-more").setAttribute("aria-expanded", String(!m.hidden)); });
 hoverDropdown($("tab-more"), () => openDropdown($("tab-menu"), $("tab-more")), () => $("tab-menu"));
 function openPlatformMenu() {
   let menu = $("platform-menu");
@@ -1502,7 +1506,7 @@ function openPlatformMenu() {
 $("platform-btn").addEventListener("click", (e) => {
   e.stopPropagation();
   const m = $("platform-menu");
-  if (m && !m.hidden && m.dataset.built) { m.hidden = true; $("platform-btn").setAttribute("aria-expanded", "false"); }
+  if (m && !m.hidden && m.dataset.built && !hoverJustOpened($("platform-btn"))) { m.hidden = true; $("platform-btn").setAttribute("aria-expanded", "false"); }
   else openPlatformMenu();
 });
 hoverDropdown($("platform-btn"), openPlatformMenu, () => $("platform-menu"));
@@ -1608,16 +1612,27 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
 
 
 /* smart-toolbar + app-list-fallback v96 */
-const BUNDLED_MANIFEST = {"launcher": {"version": "1.1.4"}, "apps": [{"id": "vectormason", "name": "VectorMason", "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ", "descriptionEn": "Vector illustration editor", "status": "available", "version": "0.1.0", "sizeBytes": 44040192}, {"id": "photomason", "name": "PhotoMason", "descriptionBn": "ছবি সম্পাদনার অ্যাপ", "descriptionEn": "Photo editor", "status": "available", "version": "0.1.0", "sizeBytes": 50331648}, {"id": "filmmason", "name": "FilmMason", "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ", "descriptionEn": "Video editor", "status": "available", "version": "0.1.0", "sizeBytes": 68157440}, {"id": "lightmason", "name": "LightMason", "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা", "descriptionEn": "Photo library & RAW developer", "status": "available", "version": "0.1.0", "sizeBytes": 46137344}, {"id": "pdfmason", "name": "PdfMason", "descriptionBn": "PDF পড়া ও সম্পাদনা", "descriptionEn": "PDF reader & editor", "status": "available", "version": "0.1.0", "sizeBytes": 31457280}, {"id": "effectmason", "name": "EffectMason", "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট", "descriptionEn": "Motion graphics & VFX", "status": "available", "version": "0.1.0", "sizeBytes": 60817408}, {"id": "animason", "name": "AniMason", "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ", "descriptionEn": "2D animation studio", "status": "available", "version": "0.1.0", "sizeBytes": 41943040}, {"id": "designmason", "name": "DesignMason", "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন", "descriptionEn": "Page layout & publishing design", "status": "available", "version": "0.1.0", "sizeBytes": 48234496}, {"id": "uimason", "name": "UiMason", "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন", "descriptionEn": "UI/UX interface design", "status": "available", "version": "0.1.0", "sizeBytes": 39845888}, {"id": "texturemason", "name": "TextureMason", "descriptionBn": "3D মডেলের টেক্সচার আঁকা", "descriptionEn": "3D texture painting", "status": "available", "version": "0.1.0", "sizeBytes": 54525952}, {"id": "materialmason", "name": "MaterialMason", "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি", "descriptionEn": "Procedural material creation", "status": "available", "version": "0.1.0", "sizeBytes": 37748736}, {"id": "soundmason", "name": "SoundMason", "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা", "descriptionEn": "Audio recording & editing", "status": "available", "version": "0.1.0", "sizeBytes": 35651584}, {"id": "wordmason", "name": "WordMason", "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি", "descriptionEn": "Word processor", "status": "available", "version": "0.1.0", "sizeBytes": 33554432}, {"id": "deckmason", "name": "DeckMason", "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ", "descriptionEn": "Presentation maker", "status": "available", "version": "0.1.0", "sizeBytes": 34603008}, {"id": "cadmason", "name": "CadMason", "descriptionBn": "CAD ড্রাফটিং ও নকশা", "descriptionEn": "CAD drafting", "status": "available", "version": "0.1.0", "sizeBytes": 52428800}, {"id": "gridmason", "name": "GridMason", "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা", "descriptionEn": "Spreadsheet", "status": "available", "version": "0.1.0", "sizeBytes": 32505856}, {"id": "masonanything", "name": "MasonAnything", "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা", "descriptionEn": "Software creation & exploration", "status": "available", "version": "0.1.0", "sizeBytes": 57671680}, {"id": "masonstudio", "name": "Mason Studio", "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও", "descriptionEn": "AI image and video studio", "status": "available", "version": "0.1.0", "sizeBytes": 145641639}], "games": [{"id": "penfight", "name": "PenFight", "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন", "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk", "status": "available", "version": "1.0.105", "sizeBytes": 6983516}]};
+const BUNDLED_MANIFEST = {"launcher": {"version": "1.1.8"}, "apps": [{"id": "vectormason", "name": "VectorMason", "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ", "descriptionEn": "Vector illustration editor", "status": "available", "version": "0.1.0", "sizeBytes": 44040192}, {"id": "photomason", "name": "PhotoMason", "descriptionBn": "ছবি সম্পাদনার অ্যাপ", "descriptionEn": "Photo editor", "status": "available", "version": "0.1.0", "sizeBytes": 50331648}, {"id": "filmmason", "name": "FilmMason", "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ", "descriptionEn": "Video editor", "status": "available", "version": "0.1.0", "sizeBytes": 68157440}, {"id": "lightmason", "name": "LightMason", "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা", "descriptionEn": "Photo library & RAW developer", "status": "available", "version": "0.1.0", "sizeBytes": 46137344}, {"id": "pdfmason", "name": "PdfMason", "descriptionBn": "PDF পড়া ও সম্পাদনা", "descriptionEn": "PDF reader & editor", "status": "available", "version": "0.1.0", "sizeBytes": 31457280}, {"id": "effectmason", "name": "EffectMason", "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট", "descriptionEn": "Motion graphics & VFX", "status": "available", "version": "0.1.0", "sizeBytes": 60817408}, {"id": "animason", "name": "AniMason", "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ", "descriptionEn": "2D animation studio", "status": "available", "version": "0.1.0", "sizeBytes": 41943040}, {"id": "designmason", "name": "DesignMason", "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন", "descriptionEn": "Page layout & publishing design", "status": "available", "version": "0.1.0", "sizeBytes": 48234496}, {"id": "uimason", "name": "UiMason", "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন", "descriptionEn": "UI/UX interface design", "status": "available", "version": "0.1.0", "sizeBytes": 39845888}, {"id": "texturemason", "name": "TextureMason", "descriptionBn": "3D মডেলের টেক্সচার আঁকা", "descriptionEn": "3D texture painting", "status": "available", "version": "0.1.0", "sizeBytes": 54525952}, {"id": "materialmason", "name": "MaterialMason", "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি", "descriptionEn": "Procedural material creation", "status": "available", "version": "0.1.0", "sizeBytes": 37748736}, {"id": "soundmason", "name": "SoundMason", "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা", "descriptionEn": "Audio recording & editing", "status": "available", "version": "0.1.0", "sizeBytes": 35651584}, {"id": "wordmason", "name": "WordMason", "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি", "descriptionEn": "Word processor", "status": "available", "version": "0.1.0", "sizeBytes": 33554432}, {"id": "deckmason", "name": "DeckMason", "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ", "descriptionEn": "Presentation maker", "status": "available", "version": "0.1.0", "sizeBytes": 34603008}, {"id": "cadmason", "name": "CadMason", "descriptionBn": "CAD ড্রাফটিং ও নকশা", "descriptionEn": "CAD drafting", "status": "available", "version": "0.1.0", "sizeBytes": 52428800}, {"id": "gridmason", "name": "GridMason", "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা", "descriptionEn": "Spreadsheet", "status": "available", "version": "0.1.0", "sizeBytes": 32505856}, {"id": "masonanything", "name": "MasonAnything", "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা", "descriptionEn": "Software creation & exploration", "status": "available", "version": "0.1.0", "sizeBytes": 57671680}, {"id": "masonstudio", "name": "Mason Studio", "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও", "descriptionEn": "AI image and video studio", "status": "available", "version": "0.1.0", "sizeBytes": 145641639}], "games": [{"id": "penfight", "name": "PenFight", "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন", "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk", "status": "available", "version": "1.0.105", "sizeBytes": 6983516}]};
+function mergeBundledApps(j){
+  if(!j||!Array.isArray(j.apps)) return BUNDLED_MANIFEST;
+  const apps=j.apps.filter(a=>a&&a.id&&a.name);
+  for(const b of BUNDLED_MANIFEST.apps) if(!apps.some(a=>a.id===b.id)) apps.push(b);
+  const games=Array.isArray(j.games)&&j.games.length?j.games:BUNDLED_MANIFEST.games;
+  const _vc=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;};
+  const launcher=(j.launcher&&j.launcher.version&&_vc(j.launcher.version,LATEST_LAUNCHER_VERSION)>=0)?j.launcher:BUNDLED_MANIFEST.launcher;
+  return {...j,apps,games,launcher};
+}
 async function fetchManifestAny(){
-  const urls=["https://rofiqmpi.github.io/Mason/manifest.json","https://github.com/rofiqmpi/Mason/releases/download/manifest/manifest.json","manifest.json","../manifest.json"]; /* live manifest = single source of truth for website + Android/iOS + Win/Mac/Linux launcher; bundled only offline */
-  for(let attempt=0;attempt<2;attempt++){
-    for(const u of urls){
-      try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.apps)&&j.apps.length){try{localStorage.setItem("mason-manifest-cache",JSON.stringify(j));}catch(_){}return j;}}}catch(_){}
-    }
+  const urls=["manifest.json","https://rofiqmpi.github.io/Mason/manifest.json","../manifest.json"];
+  for(const u of urls){
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),4000);
+      const r=await fetch(u,{cache:"no-cache",signal:ctl.signal}); clearTimeout(to);
+      if(r.ok){const j=await r.json(); if(j&&Array.isArray(j.apps)&&j.apps.length){const m=mergeBundledApps(j); try{localStorage.setItem("mason-manifest-cache",JSON.stringify(m));}catch(_){} return m;}}
+    }catch(_){}
   }
-  try{const c=JSON.parse(localStorage.getItem("mason-manifest-cache")||"null");if(c&&c.apps&&c.apps.length)return c;}catch(_){}
-  return BUNDLED_MANIFEST; /* ~4KB names/descriptions only; icons already in logos.js */
+  try{const c=JSON.parse(localStorage.getItem("mason-manifest-cache")||"null"); if(c&&c.apps&&c.apps.length)return mergeBundledApps(c);}catch(_){}
+  return BUNDLED_MANIFEST;
 }
 (function smartToolbar(){
   const bar=document.querySelector(".toolbar");const head=document.querySelector(".topbar");const strip=document.querySelector(".footer.status-bar");
