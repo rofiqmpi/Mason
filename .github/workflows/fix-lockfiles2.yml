@@ -1,0 +1,48 @@
+name: Repair Cargo.lock external entries (one-time)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore duplicate locks from before lock-fix, workspace-only versions
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          from pathlib import Path
+          from collections import Counter
+          base=subprocess.check_output(['git','log','--all','--grep=Update Cargo.lock workspace versions','--format=%H']).decode().strip().splitlines()[-1]
+          print('base',base)
+          bad=[]
+          for lock in Path('.').rglob('Cargo.lock'):
+              if '.git' in lock.parts or 'target' in lock.parts: continue
+              pairs=re.findall(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"',lock.read_text(errors='ignore'))
+              dups=[k for k,v in Counter(pairs).items() if v>1]
+              if dups: bad.append(lock); print('duplicate',lock,dups)
+          for lock in bad:
+              subprocess.run(['git','checkout',base+'^','--',str(lock)],check=False)
+              newver='1.2.1' if str(lock).startswith('launcher') else '1.0.0'
+              if 'vendor' in lock.parts: continue
+              blocks=lock.read_text().split('\n\n'); out=[]
+              for b in blocks:
+                  if b.startswith('[[package]]') and '\nsource = ' not in b:
+                      b=re.sub(r'(\nversion = ")[^"]+(")',r'\g<1>'+newver+r'\g<2>',b,count=1)
+                  out.append(b)
+              lock.write_text('\n\n'.join(out)); print('repaired',lock)
+          PY
+          git diff --stat | tail -30
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A -- ':(glob)**/Cargo.lock'
+          git diff --cached --quiet && { echo nothing; exit 0; }
+          git commit -m 'Repair Cargo.lock duplicates: workspace versions only'
+          git pull --rebase origin main
+          git push
