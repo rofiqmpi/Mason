@@ -1,0 +1,34 @@
+name: Rename staging assets to Mason branding
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename craft staging assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          apps=json.load(open('.github/apps.json'))['apps']
+          rel=json.loads(subprocess.check_output(['gh','api','repos/rofiqmpi/Mason/releases/tags/suite-v1.0.0-staging']))
+          existing={a['name'] for a in rel['assets']}
+          for a in apps:
+              name=a['name']; short=a['appId'].split('.')[-1]
+              olds=[short+'craft','figcraft' if short=='ui' else short+'craft', 'mason.app.'+short, a['id']]
+              for asset in rel['assets']:
+                  n=asset['name']; new=None
+                  for old in set(olds):
+                      if n.startswith(old+'-cli-'):
+                          new=name+'-'+n[len(old+'-cli-'):]
+                      elif n.startswith(old+'-'):
+                          new=name+'-'+n[len(old)+1:]
+                  if new and new!=n and new not in existing:
+                      print(n,'->',new)
+                      subprocess.run(['gh','api','-X','PATCH',f"repos/rofiqmpi/Mason/releases/assets/{asset['id']}",'-f',f'name={new}'],check=True,capture_output=True)
+                      existing.add(new)
+          PY
