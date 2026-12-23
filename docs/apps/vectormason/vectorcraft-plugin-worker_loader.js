@@ -1,0 +1,1 @@
+importScripts("./vectorcraft-plugin-worker.js");wasm_bindgen({ module_or_path: "./vectorcraft-plugin-worker_bg.wasm" });
