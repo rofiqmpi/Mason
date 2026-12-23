@@ -390,9 +390,57 @@ pub fn remember(app: &mut App) {
 
 // ----- the workspace ------------------------------------------------------------------------------
 
+/// Below this window width (egui points, so a phone in portrait) the side docks start
+/// collapsed to their icon strips: two expanded docks at [`MIN_SIDE`] each, plus the tools
+/// bar, leave no stage at all. Mason's other egui apps use the same threshold and latch.
+const NARROW_DOCK_WIDTH: f32 = 700.0;
+
+/// Whether the window has just entered the narrow range: true on the first narrow frame
+/// (a phone launch) and on a resize down into it, false while it stays narrow, so a dock
+/// the user expands by hand on a phone is not collapsed again under them. Widening past
+/// the threshold re-arms it; a width under 200 points is no real window yet (a headless
+/// or sizing pass) and neither fires nor re-arms.
+fn entered_narrow_dock(ctx: &egui::Context) -> bool {
+    let (entered, narrow) = narrow_transition(ctx.data(|data| data.get_temp::<bool>(narrow_dock_key())).unwrap_or(false), ctx.content_rect().width());
+    if let Some(narrow) = narrow {
+        ctx.data_mut(|data| data.insert_temp(narrow_dock_key(), narrow));
+    }
+    entered
+}
+
+fn narrow_dock_key() -> Id {
+    Id::unique("mason-narrow-dock")
+}
+
+/// The latch behind [`entered_narrow_dock`]: `(fire now, narrow state to keep)`, the
+/// state `None` when the width says nothing.
+fn narrow_transition(was_narrow: bool, width: f32) -> (bool, Option<bool>) {
+    if !width.is_finite() || width < 200.0 {
+        return (false, None);
+    }
+    let narrow = width < NARROW_DOCK_WIDTH;
+    (narrow && !was_narrow, Some(narrow))
+}
+
 /// The tools, the docks and the stage, and a dragged tab's drop target over them.
 pub fn workspace(app: &mut App, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
+    // A narrow window starts with the side docks as icon strips (a tap opens a panel over
+    // the stage as a flyout); the arrangement itself is kept, so widening and expanding
+    // brings the docks back at their saved sizes.
+    if entered_narrow_dock(&ctx) {
+        let mut changed = false;
+        for side in [Side::Left, Side::Right] {
+            let zone = app.dock.zone_mut(side);
+            if !zone.groups.is_empty() && !zone.collapsed {
+                zone.collapsed = true;
+                changed = true;
+            }
+        }
+        if changed {
+            app.dock_changed();
+        }
+    }
     // Docks start at their usual size, but never take most of a small window or a large
     // interface scale (200 % on a laptop leaves under 1000 × 600 points), and the stage always
     // keeps room when the scale goes up later.
@@ -1445,6 +1493,17 @@ mod tests {
 
     pub(crate) fn frame(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>) {
         ctx.run_ui(input(events), |ui| app.frame(ui)).textures_delta.clear();
+    }
+
+    /// The narrow-window latch fires once on entering the phone range, not again while
+    /// narrow (a hand-expanded dock stays), and re-arms only after a wide frame.
+    #[test]
+    fn narrow_dock_collapse_fires_once_per_entry() {
+        assert_eq!(narrow_transition(false, 390.0), (true, Some(true)));
+        assert_eq!(narrow_transition(true, 390.0), (false, Some(true)));
+        assert_eq!(narrow_transition(true, 1280.0), (false, Some(false)));
+        assert_eq!(narrow_transition(false, 1280.0), (false, Some(false)));
+        assert_eq!(narrow_transition(false, 0.0), (false, None));
     }
 
     /// #456: every panel opens and closes from the keyboard, and F4 hides them all and brings
