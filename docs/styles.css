@@ -1067,3 +1067,15 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 /* single-active-v90: nav highlight switches instantly, never two
    buttons half-highlighted during a background transition. */
 .tab,.bottom-nav-btn{transition:none!important}
+
+/* websites-v91: WEBSITES category in MORE, Visit button */
+.tab-menu-item{display:flex;align-items:center;gap:10px}
+.card-actions .btn{display:inline-flex;align-items:center;gap:8px}
+
+/* mobile-nav-v92: website mobile bottom bar HOME/MASON APPS/MORE
+   like launcher; MORE sheet flush directly above the bottom bar,
+   outside tap closes it (app.js). Desktop/tablet unchanged. */
+.bottom-more-menu{position:fixed;left:0;right:0;bottom:calc(58px + var(--sab,0px));z-index:1200;background:var(--surface,#fff);border-top:1px solid var(--border,#ddd);display:flex;flex-direction:column;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+.bottom-more-menu[hidden]{display:none}
+.bottom-more-menu button{padding:16px 20px;text-align:left;background:none;border:0;border-bottom:1px solid var(--border,#eee);font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;color:inherit;cursor:pointer}
+@media(min-width:761px){.bottom-more-menu{display:none!important}}
