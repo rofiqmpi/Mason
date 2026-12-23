@@ -52,6 +52,10 @@ struct AppCard {
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct LauncherState {
+    /// Native OS of this launcher build (compile-time target_os):
+    /// the UI must trust this over the webview user-agent, which can
+    /// report "Linux" inside the Android webview.
+    device_platform: String,
     launcher_version: String,
     launcher_update_version: Option<String>,
     manifest_source: String,
@@ -127,6 +131,7 @@ fn build_state(inner: &Inner) -> Result<LauncherState, String> {
         }
     }
     Ok(LauncherState {
+        device_platform: native_platform().to_string(),
         categories: manifest.categories.clone(),
         fonts,
         category_items,
@@ -139,6 +144,28 @@ fn build_state(inner: &Inner) -> Result<LauncherState, String> {
         games,
         mobile_apps,
     })
+}
+
+/// Native OS name for the UI's "Your device" detection.
+fn native_platform() -> &'static str {
+    if cfg!(target_os = "android") {
+        "android"
+    } else if cfg!(target_os = "ios") {
+        "ios"
+    } else if cfg!(target_os = "windows") {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(target_os = "freebsd") {
+        "freebsd"
+    } else {
+        "linux"
+    }
+}
+
+#[tauri::command]
+fn device_platform() -> &'static str {
+    native_platform()
 }
 
 #[tauri::command]
@@ -389,6 +416,7 @@ pub fn run() {
             }),
         })
         .invoke_handler(tauri::generate_handler![
+            device_platform,
             get_state,
             refresh_manifest,
             install_app,
