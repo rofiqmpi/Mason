@@ -4,42 +4,42 @@ version = 4
 
 [[package]]
 name = "aod-twin"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "counter"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "dial-power"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "dial-slices"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "export-names"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "figcraft-plugin-sdk"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde_json",
 ]
@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "selection-name"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "swatch-grid"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
@@ -143,21 +143,21 @@ dependencies = [
 
 [[package]]
 name = "theme-names"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "tick-ring"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
 
 [[package]]
 name = "tidy-names"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
@@ -170,7 +170,7 @@ checksum = "d245f478577f809a851594d02313b640fb437e0bb33866753cff937863096954"
 
 [[package]]
 name = "watchface-check"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "figcraft-plugin-sdk",
 ]
