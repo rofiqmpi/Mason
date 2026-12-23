@@ -364,19 +364,14 @@ async fn update_launcher(app: AppHandle, state: State<'_, AppState>) -> Result<S
     .map_err(|e| e.to_string())?
 }
 
-/// Open an https link in the system browser (never inside the launcher).
+/// Open an https link in the system default browser (never inside
+/// the launcher) on every platform, Android/iOS included.
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err("only https links can be opened".into());
     }
-    #[cfg(target_os = "windows")]
-    let mut cmd = { let mut c = std::process::Command::new("cmd"); c.args(["/C", "start", "", &url]); c };
-    #[cfg(target_os = "macos")]
-    let mut cmd = { let mut c = std::process::Command::new("open"); c.arg(&url); c };
-    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let mut cmd = { let mut c = std::process::Command::new("xdg-open"); c.arg(&url); c };
-    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+    tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -384,6 +379,7 @@ pub fn run() {
     let paths = MasonPaths::discover();
     let _ = paths.ensure_base_dirs();
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState {
             inner: Arc::new(Inner {
                 paths,
