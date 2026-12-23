@@ -1145,3 +1145,67 @@ html.is-mobile .window-controls,html.is-mobile .tabs{display:none!important}
 .footer.status-bar{transition:transform .28s ease;will-change:transform}
 .footer.status-bar.status-bar-hidden{transform:translateY(110%)}
 @media(max-width:780px){.footer.status-bar.status-bar-hidden{transform:translateY(calc(100% + 62px))}}
+
+/* header-dropdowns + more-active + uniform-download-v100:
+   header menus render ABOVE the search toolbar/subheader;
+   MORE highlighted while its sheet/menu is open (middle tab not);
+   every card main button is the same Download button. */
+.topbar{z-index:2000!important}
+.toolbar{z-index:900!important}
+.lang-menu,.theme-menu,.tab-menu,.platform-menu,.status-menu,.full-page{z-index:3000!important}
+.dl-menu{z-index:2500!important}
+.card:has(.menu:not([hidden])),.card:has(.dl-menu.open),.card:has(.dl-wrap:hover),.card:has(.dl-wrap:focus-within){position:relative;z-index:1500}
+.bottom-more-menu{z-index:2100!important}
+#bottom-more[aria-expanded="true"],#tab-more[aria-expanded="true"]{background:#111!important;color:#fff!important;box-shadow:none!important}
+body:has(#bottom-more[aria-expanded="true"]) #bottom-home.active,
+body:has(#bottom-more[aria-expanded="true"]) #bottom-apps.active,
+body:has(#tab-more[aria-expanded="true"]) .tab.active:not(#tab-more){background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+.card-actions .dl-wrap{flex:1;display:flex}
+.card-actions .btn.dl-main{flex:1;width:100%;justify-content:center;min-height:44px}
+.btn.dl-main .dl-size{opacity:.75;font-weight:600;white-space:nowrap}
+.dl-menu-item{gap:10px}.dl-menu-item .dl-row-label{flex:1}.dl-menu-item .dl-row-size{font-size:11px;font-weight:600;color:var(--muted)}.dl-menu-item:hover .dl-row-size{color:rgba(255,255,255,.75)}
+
+/* compact-header-toolbar-v102: no Settings right border; icon group
+   nudged right with balanced edge padding; All/Mason/Community
+   minimized so search gets the freed width. */
+.topbar-actions #settings-btn{border-right:0!important}
+@media(max-width:760px){
+  .topbar{padding-right:calc(2px + var(--sar))}
+  .topbar-actions{margin-right:-2px}
+  .toolbar{gap:4px;padding-left:6px;padding-right:6px}
+  .toolbar .filter-btn{padding:0 3px;font-size:10px;letter-spacing:0}
+  .toolbar .toolbar-tools .search-box{padding:0 7px;gap:5px}
+  .toolbar #search{font-size:12.5px}
+}
+@media(max-width:360px){
+  .toolbar .filter-btn{padding:0 2px;font-size:9.5px}
+  .toolbar .toolbar-tools .icon-btn.boxed{width:32px}
+}
+
+/* list-view-v102: compact horizontal rows — icon left,
+   name+description middle, GET right, full width. */
+.cards.list-view{grid-template-columns:1fr!important;gap:10px}
+.cards.list-view .card{flex-direction:row;align-items:center;gap:14px;padding:12px 14px;content-visibility:visible;contain-intrinsic-size:auto 76px}
+.cards.list-view .card-main{flex:1;min-width:0;align-items:center;gap:14px}
+.cards.list-view .app-icon,.cards.list-view .app-tile{width:52px;height:52px;border-radius:11px;font-size:28px}
+.cards.list-view .card-text{padding-right:0;justify-content:center}
+.cards.list-view .card h2{font-size:17px;margin:0;overflow:hidden;text-overflow:ellipsis}
+.cards.list-view .desc{font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards.list-view .by-row{display:none}
+.cards.list-view .menu-btn{position:static;flex:none;width:36px;height:36px;font-size:16px}
+.cards.list-view .card-actions{flex:none;margin:0;width:168px}
+.cards.list-view .card-actions .btn.dl-main{min-height:40px;padding:9px 12px;font-size:14px}
+.cards.list-view .progress-wrap{flex:none;width:168px}
+@media(max-width:760px){
+  .cards.list-view{gap:8px;padding-left:8px;padding-right:8px}
+  .cards.list-view .card{gap:10px;padding:10px}
+  .cards.list-view .card-main{gap:10px}
+  .cards.list-view .app-icon,.cards.list-view .app-tile{width:46px;height:46px;border-radius:10px}
+  .cards.list-view .card h2{font-size:15px}
+  .cards.list-view .desc{font-size:12px}
+  .cards.list-view .menu-btn{display:none}
+  .cards.list-view .card-actions{width:104px}
+  .cards.list-view .card-actions .btn.dl-main{min-height:38px;padding:8px 6px;font-size:13px}
+  .cards.list-view .btn.dl-main .dl-size{display:none}
+  .cards.list-view .progress-wrap{width:104px}
+}
