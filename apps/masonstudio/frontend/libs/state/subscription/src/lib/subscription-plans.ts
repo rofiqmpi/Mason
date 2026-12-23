@@ -8,7 +8,7 @@ export const FREE_PLAN: SubscriptionPlanDetails = {
   yearlyPrice: 0,
   features: [
     { text: "Free daily generations", included: true },
-    { text: "Limited access to ArtCraft tools", included: true },
+    { text: "Limited access to Mason Studio tools", included: true },
     { text: "~10 GPT-Image-1 images", included: true },
     { text: "~1 minute Kling video", included: true },
   ],

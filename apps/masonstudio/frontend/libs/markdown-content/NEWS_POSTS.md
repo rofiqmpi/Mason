@@ -41,7 +41,7 @@ thumbnail: https://example.com/blog-header.png
 Welcome to the official **ArtCraft Blog**. This is where we'll be posting about:
 
 - **New Features**: Be the first to know about the latest tools.
-- **Tutorials**: Learn how to get the most out of ArtCraft.
+- **Tutorials**: Learn how to get the most out of Mason Studio.
 - **Community Showcases**: Highlighting amazing work created by our users.
 
 ## Stay Tuned

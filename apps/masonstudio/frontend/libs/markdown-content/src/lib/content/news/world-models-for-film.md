@@ -25,7 +25,7 @@ Stories need locations. They're a first class citizen in storytelling.
 
 # Location and Blocking
 
-We're all filmmakers at ArtCraft. The old school, photons-on-glass kind.
+We're all filmmakers at Mason Studio. The old school, photons-on-glass kind.
 
 One of the biggest problems we've had over the past few years with AI video is giving our characters room to occupy. 
 Setting them up on set, precisely controlling what's on screen, and maintaining consistency with their location. 
@@ -228,9 +228,9 @@ such as Midjourney, Google, Sora, Grok, WorldLabs, and more - or you can bring y
 Over the coming weeks, we'll be adding FAL, Replicate, and Google Gemini. Local GPU support and RunPod support 
 is also coming soon (subscribe to stay updated, or better yet, [join our Discord](https://discord.gg/artcraft)).
 
-If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about ArtCraft.
+If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about Mason Studio.
 
-If you're a creative, please enjoy ArtCraft. We built it for ourselves and for you. Please join the community and let us know if there's any way we can help. 
+If you're a creative, please enjoy Mason Studio. We built it for ourselves and for you. Please join the community and let us know if there's any way we can help. 
 
 &mdash; Brandon Thomas
 

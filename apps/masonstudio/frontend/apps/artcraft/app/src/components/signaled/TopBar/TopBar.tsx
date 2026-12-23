@@ -385,7 +385,7 @@ export const TopBar = ({ pageName }: Props) => {
       case "APPS":
         return ["Home"];
       default:
-        return ["ArtCraft"];
+        return ["Mason Studio"];
     }
   };
 
@@ -396,7 +396,7 @@ export const TopBar = ({ pageName }: Props) => {
 
   // Pick logo based on current theme (light uses black logo; others use white)
   const [_logoSrc, setLogoSrc] = useState<string>(
-    "/resources/logo/artcraft-logo-color-white.svg",
+    "./mason-studio-icon.png",
   );
   useEffect(() => {
     const computeLogo = () => {
@@ -404,8 +404,8 @@ export const TopBar = ({ pageName }: Props) => {
       const isLight = root.classList.contains("theme-light");
       setLogoSrc(
         isLight
-          ? "/resources/logo/artcraft-logo-color-black.svg"
-          : "/resources/logo/artcraft-logo-color-white.svg",
+          ? "./mason-studio-icon.png"
+          : "./mason-studio-icon.png",
       );
     };
     computeLogo();
@@ -446,7 +446,7 @@ export const TopBar = ({ pageName }: Props) => {
               <img
                 className="h-[24px] w-auto"
                 src={logoSrc}
-                alt="ArtCraft Logo"
+                alt="Mason Studio Logo"
                 data-tauri-drag-region
               />
             </div> */}

@@ -249,7 +249,7 @@ export function LoginModal({
                           <div className="mb-8 text-left">
                             <img
                               src="/resources/logo/artcraft-icon.png"
-                              alt="ArtCraft"
+                              alt="Mason Studio"
                               className="pointer-events-none mb-8 h-8 w-auto select-none"
                               draggable={false}
                             />
@@ -289,7 +289,7 @@ export function LoginModal({
                       </div>
 
                       <div className="px-6 pb-6 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-white/25 sm:px-10">
-                        &copy; {new Date().getFullYear()} ArtCraft. All rights
+                        &copy; {new Date().getFullYear()} Mason Studio. All rights
                         reserved.
                       </div>
                     </div>

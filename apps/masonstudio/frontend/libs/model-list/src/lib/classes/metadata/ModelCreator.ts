@@ -18,7 +18,7 @@ export enum ModelCreator {
   Higgsfield = "Higgsfield",
   Alibaba = "Alibaba", // qwen and wanvideo
   Vidu = "Vidu",
-  ArtCraft = "ArtCraft",
+  ArtCraft = "Mason Studio",
   Grok = "Grok",
   WorldLabs = "WorldLabs",
   Beeble = "Beeble",

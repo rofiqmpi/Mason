@@ -8,7 +8,7 @@ date: 2026-01-16
 
 Welcome to the official **ArtCraft Blog**. This is where we'll be posting about:
 
-- **New Features**: Be the first to know about the latest tools and capabilities added to ArtCraft.
+- **New Features**: Be the first to know about the latest tools and capabilities added to Mason Studio.
 - **Tutorials**: Learn how to get the most out of our AI generation and editing suite.
 - **Community Showcases**: Highlighting amazing work created by our users.
 - **Development Updates**: Insights into what we are building next.

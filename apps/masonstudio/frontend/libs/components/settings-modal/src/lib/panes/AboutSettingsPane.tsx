@@ -49,7 +49,7 @@ export const AboutSettingsPane = (args: AboutSettingsPaneProps) => {
       <div className="space-y-4 pt-3 text-base-fg">
         <div className="space-y-1">
           <Label>
-            Artcraft Version
+            Mason Studio Version
           </Label>
           <div
             role="presentation"
@@ -62,7 +62,7 @@ export const AboutSettingsPane = (args: AboutSettingsPaneProps) => {
         </div>
 
         <div className="space-y-1">
-          <Label>Artcraft Host</Label>
+          <Label>Mason Studio Host</Label>
           <div className="break-all text-sm font-medium">{appInfo?.storyteller_host}</div>
         </div>
 
@@ -92,7 +92,7 @@ export const AboutSettingsPane = (args: AboutSettingsPaneProps) => {
 
         <div className="space-y-1">
           <Label>
-            Artcraft Data Directory
+            Mason Studio Data Directory
           </Label>
           <div className="break-all text-sm font-medium">{appInfo?.artcraft_root_directory}</div>
         </div>

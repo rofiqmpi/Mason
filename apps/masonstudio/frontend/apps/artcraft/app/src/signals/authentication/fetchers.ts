@@ -79,7 +79,7 @@ export const signUp = async ({
   });
   if (!response.success || !response.data) {
     setLogoutStates();
-    return response.errorMessage ?? "Unknown error";
+    return response.errorMessage ?? "Signed out. Add your own provider API key in Settings to generate.";
   }
 
   // technically user is login with the system now, HOWEVER,

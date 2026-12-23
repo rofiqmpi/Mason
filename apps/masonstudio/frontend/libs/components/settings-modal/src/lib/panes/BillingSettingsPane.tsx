@@ -49,9 +49,9 @@ export const BillingSettingsPane = (args: BillingSettingsPaneProps) => {
   return (
     <>
       <div className="flex flex-col gap-0.5 pt-3 text-base-fg">
-        <Label>Support ArtCraft</Label>
+        <Label>Support Mason Studio</Label>
         <p className="text-xs opacity-70">
-          You do not have to purchase anything from us to use ArtCraft, but you
+          You do not have to purchase anything from us to use Mason Studio, but you
           can support ArtCraft development by subscribing or buying credits.
         </p>
       </div>
@@ -60,7 +60,7 @@ export const BillingSettingsPane = (args: BillingSettingsPaneProps) => {
 
       <div className="space-y-4 text-base-fg">
         <div className="space-y-2">
-          <Label>Current ArtCraft Plan</Label>
+          <Label>Current Mason Studio Plan</Label>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-display text-2xl font-medium tracking-[-0.02em]">
               <StarIcon className="text-lg text-base-fg/70" />

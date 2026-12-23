@@ -1,7 +1,7 @@
 ---
 title: What image and video models does ArtCraft support?
 seoTitle: ArtCraft models — Image and Video generation models
-abstract: A quick overview of image and video models available in ArtCraft.
+abstract: A quick overview of image and video models available in Mason Studio.
 isPublished: true
 publishedOn: 2025-10-06
 slug: models-supported

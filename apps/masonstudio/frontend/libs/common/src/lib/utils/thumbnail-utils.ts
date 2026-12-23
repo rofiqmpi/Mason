@@ -166,8 +166,8 @@ export function getContextImageThumbnail(
 }
 
 export const PLACEHOLDER_IMAGES = {
-  DEFAULT: "/resources/gifs/artcraft-logo-load.gif",
-  VIDEO: "/resources/gifs/artcraft-logo-load.gif",
+  DEFAULT: "./mason-studio-icon.png",
+  VIDEO: "./mason-studio-icon.png",
 } as const;
 
 export function getPlaceholderForMediaClass(mediaClass?: string): string {
