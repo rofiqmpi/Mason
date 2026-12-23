@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/soundcraft-<version>-macos-<arch>.dmg          SoundMason.app on a drag-to-Applications DMG
-#   $DIST/soundcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/SoundMason-<version>-macos-<arch>.dmg          SoundMason.app on a drag-to-Applications DMG
+#   $DIST/SoundMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build] [--allow-skip-smoke]
 #   --allow-skip-smoke    allow skipping the CLI --version smoke check when the host cannot execute --arch
@@ -43,8 +43,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/SoundMason.app"
-DMG="$DIST/soundcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/soundcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/SoundMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/SoundMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

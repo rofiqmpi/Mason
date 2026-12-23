@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/cadcraft-<version>-macos-<arch>.dmg          CadMason.app on a drag-to-Applications DMG, with
+#   $DIST/CadMason-<version>-macos-<arch>.dmg          CadMason.app on a drag-to-Applications DMG, with
 #                                                      cadcraft-cli in Contents/MacOS for the Mason Launcher
-#   $DIST/cadcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/CadMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -41,8 +41,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/CadMason.app"
-DMG="$DIST/cadcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/cadcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/CadMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/CadMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

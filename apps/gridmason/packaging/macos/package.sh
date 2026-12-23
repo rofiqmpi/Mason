@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/gridcraft-<version>-macos-<arch>.dmg          GridMason.app on a drag-to-Applications DMG
-#   $DIST/gridcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/GridMason-<version>-macos-<arch>.dmg          GridMason.app on a drag-to-Applications DMG
+#   $DIST/GridMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,8 +40,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/GridMason.app"
-DMG="$DIST/gridcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/gridcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/GridMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/GridMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

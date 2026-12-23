@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/filmcraft-<version>-macos-<arch>.dmg          FilmMason.app on a drag-to-Applications DMG
-#   $DIST/filmcraft-cli-<version>-macos-<arch>.zip      the headless CLI, for use without the app
+#   $DIST/FilmMason-<version>-macos-<arch>.dmg          FilmMason.app on a drag-to-Applications DMG
+#   $DIST/FilmMason-cli-<version>-macos-<arch>.zip      the headless CLI, for use without the app
 #
 # FilmMason.app also carries the CLI matching it, at Contents/MacOS/filmcraft-cli (see below).
 #
@@ -42,8 +42,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/FilmMason.app"
-DMG="$DIST/filmcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/filmcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/FilmMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/FilmMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

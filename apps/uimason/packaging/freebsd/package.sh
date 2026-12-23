@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package UiMason for FreeBSD:
 #
-#   $DIST/figcraft-<version>-freebsd-<arch>.tar.gz   (arch: x86_64 or aarch64) a /usr/local-style tree:
+#   $DIST/UiMason-<version>-freebsd-<arch>.tar.gz   (arch: x86_64 or aarch64) a /usr/local-style tree:
 #       figcraft-<version>-freebsd-<arch>/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/figcraft}
 #   bin/ holds figcraft, plus figcraft-cli once apps/figcraft-cli exists.
@@ -61,7 +61,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   echo "error: build on FreeBSD (or pass --dry-run to check the tree layout)" >&2
   exit 2
 fi
-BASENAME="figcraft-$VERSION-freebsd-$ARCH"
+BASENAME="UiMason-$VERSION-freebsd-$ARCH"
 
 echo "==> UiMason $VERSION for FreeBSD $ARCH"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package GridMason for FreeBSD (<arch> is x86_64 or aarch64):
 #
-#   $DIST/gridcraft-<version>-freebsd-<arch>.tar.gz   bin/ + share/ (desktop entry, icons,
+#   $DIST/GridMason-<version>-freebsd-<arch>.tar.gz   bin/ + share/ (desktop entry, icons,
 #                                                      AppStream, MIME), extract under /usr/local
 #
 # Usage: packaging/freebsd/package.sh [--skip-build]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package DesignMason for FreeBSD:
 #
-#   $DIST/designcraft-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
+#   $DIST/DesignMason-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       designcraft-<version>-freebsd-x86_64/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/designcraft}
 #

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and package TextureMason for Linux (x86_64, aarch64 or cross-compiled riscv64):
 #
-#   $DIST/texturecraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/texturecraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/texturecraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/texturecraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/texturecraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/TextureMason-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/TextureMason-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/TextureMason-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/TextureMason-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/TextureMason-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 #

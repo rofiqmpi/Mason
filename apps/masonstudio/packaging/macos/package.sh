@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifact for Mason Native:
 #
-#   $DIST/artcraft-native-<version>-macos-<arch>.dmg    Mason.app on a drag-to-Applications DMG
+#   $DIST/Mason Studio-native-<version>-macos-<arch>.dmg    Mason.app on a drag-to-Applications DMG
 #
 # Usage: packaging/macos/package.sh [--arch aarch64|x86_64|universal] [--skip-build | --build-only]
 #
@@ -79,7 +79,7 @@ WORK="$(mktemp -d "$CARGO_TARGET_DIR/macos-package-$ARCH.XXXXXX")"
 trap 'if [[ "${KEEP_WORK:-0}" = 1 ]]; then echo "keeping work dir: $WORK" >&2; else rm -rf "$WORK"; fi' EXIT
 APP="$WORK/Mason.app"
 # Use the artcraft-native slug deliberately while the Tauri app (artcraft) and native app coexist.
-DMG="$DIST/artcraft-native-$VERSION-macos-$ARCH.dmg"
+DMG="$DIST/Mason Studio-native-$VERSION-macos-$ARCH.dmg"
 
 NOTARIZE=0
 SIGNING=adhoc

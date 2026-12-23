@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package PhotoMason for FreeBSD:
 #
-#   $DIST/photocraft-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree (arch x86_64 or aarch64):
+#   $DIST/PhotoMason-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree (arch x86_64 or aarch64):
 #       photocraft-<version>-freebsd-<arch>/{bin, man/man1, share/applications, share/icons,
 #       share/mime, share/metainfo, share/doc/photocraft, share/{bash-completion,zsh,fish}}
 #

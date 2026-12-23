@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and package DesignMason for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
-#   $DIST/designcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/designcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/designcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/designcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/designcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/DesignMason-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/DesignMason-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/DesignMason-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/DesignMason-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/DesignMason-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # The Arch package (.pkg.tar.zst) is not built here. The release workflow builds it with
 # craft-common-actions/actions/arch-package from this script's tarball, which names it after the

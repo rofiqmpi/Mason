@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/designcraft-<version>-macos-<arch>.dmg          DesignMason.app on a drag-to-Applications DMG
-#   $DIST/designcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/DesignMason-<version>-macos-<arch>.dmg          DesignMason.app on a drag-to-Applications DMG
+#   $DIST/DesignMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,8 +40,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/DesignMason.app"
-DMG="$DIST/designcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/designcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/DesignMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/DesignMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

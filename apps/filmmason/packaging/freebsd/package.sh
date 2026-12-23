@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package FilmMason for FreeBSD:
 #
-#   $DIST/filmcraft-<version>-freebsd-<arch>.tar.gz   (arch: x86_64 or aarch64) a /usr/local-style tree:
+#   $DIST/FilmMason-<version>-freebsd-<arch>.tar.gz   (arch: x86_64 or aarch64) a /usr/local-style tree:
 #       filmcraft-<version>-freebsd-<arch>/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/filmcraft}
 #

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package VectorMason for FreeBSD:
 #
-#   $DIST/vectorcraft-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree:
+#   $DIST/VectorMason-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree:
 #       vectorcraft-<version>-freebsd-<arch>/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/vectorcraft, share/vectorcraft/fonts}
 #

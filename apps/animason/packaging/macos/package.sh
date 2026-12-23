@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/anicraft-<version>-macos-<arch>.dmg          AniMason.app on a drag-to-Applications DMG
-#   $DIST/anicraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/AniMason-<version>-macos-<arch>.dmg          AniMason.app on a drag-to-Applications DMG
+#   $DIST/AniMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,8 +40,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/AniMason.app"
-DMG="$DIST/anicraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/anicraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/AniMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/AniMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

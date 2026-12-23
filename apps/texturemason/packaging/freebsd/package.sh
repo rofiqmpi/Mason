@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package TextureMason for FreeBSD. The archive's <arch> is x86_64 or aarch64.
 #
-#   $DIST/texturecraft-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree:
+#   $DIST/TextureMason-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree:
 #       texturecraft-<version>-freebsd-<arch>/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/texturecraft}
 #

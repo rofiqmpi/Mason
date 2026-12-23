@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build PdfMason for FreeBSD and package it:
-#   $DIST/pdfcraft-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree (bin/, share/)
+#   $DIST/PdfMason-<version>-freebsd-<arch>.tar.gz   a /usr/local-style tree (bin/, share/)
 #
 # Extract it into /usr/local (or anywhere, and run bin/pdfcraft from there). The desktop entry,
 # MIME type, AppStream metadata and icons are the freedesktop ones Linux uses.

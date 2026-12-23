@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/vectorcraft-<version>-macos-<arch>.dmg          VectorMason.app on a drag-to-Applications DMG
-#   $DIST/vectorcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/VectorMason-<version>-macos-<arch>.dmg          VectorMason.app on a drag-to-Applications DMG
+#   $DIST/VectorMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 # --skip-build uses prebuilt app and CLI binaries and builds the Finder extensions from this checkout.
@@ -41,8 +41,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/VectorMason.app"
-DMG="$DIST/vectorcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/vectorcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/VectorMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/VectorMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

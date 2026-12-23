@@ -59,7 +59,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   echo "error: build on FreeBSD (or pass --dry-run to check the tree layout)" >&2
   exit 2
 fi
-BASENAME="mason.app.anything-$VERSION-freebsd-$ARCH"
+BASENAME="MasonAnything-$VERSION-freebsd-$ARCH"
 
 echo "==> MasonAnything $VERSION for FreeBSD $ARCH"
 

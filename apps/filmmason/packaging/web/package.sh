@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the browser version and zip it:  $DIST/filmcraft-web-<version>.zip
+# Build the browser version and zip it:  $DIST/FilmMason-web-<version>.zip
 #
 # Usage: packaging/web/package.sh [--skip-build]
 #

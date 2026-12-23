@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/materialcraft-<version>-macos-<arch>.dmg          MaterialMason.app on a drag-to-Applications DMG
+#   $DIST/MaterialMason-<version>-macos-<arch>.dmg          MaterialMason.app on a drag-to-Applications DMG
 #                                                           (the CLI inside too: Contents/MacOS/materialcraft-cli)
-#   $DIST/materialcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/MaterialMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -41,8 +41,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/MaterialMason.app"
-DMG="$DIST/materialcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/materialcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/MaterialMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/MaterialMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and package MaterialMason for Linux (x86_64, aarch64 or cross-compiled riscv64):
 #
-#   $DIST/materialcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/materialcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/materialcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/materialcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/materialcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/MaterialMason-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/MaterialMason-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/MaterialMason-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/MaterialMason-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/MaterialMason-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 #

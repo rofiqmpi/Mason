@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Build and package AniMason for Linux (<arch> is x86_64, aarch64 or riscv64):
 #
-#   $DIST/anicraft-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
-#   $DIST/anicraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/anicraft-<version>-linux-<arch>.deb             Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/anicraft-<version>-linux-<arch>.rpm             Fedora, openSUSE, RHEL, ...
-#   $DIST/anicraft-<version>-linux-<arch>.tar.gz          plain FHS-style tree (bin/, share/), portable
+#   $DIST/AniMason-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
+#   $DIST/AniMason-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/AniMason-<version>-linux-<arch>.deb             Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/AniMason-<version>-linux-<arch>.rpm             Fedora, openSUSE, RHEL, ...
+#   $DIST/AniMason-<version>-linux-<arch>.tar.gz          plain FHS-style tree (bin/, share/), portable
 #
 # Every format installs the desktop entry, the AppStream metainfo, the hicolor icons and the
 # MIME types (.anicraft is AniMason's; .fla and .xfl open as an untitled import).

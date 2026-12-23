@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/lightcraft-<version>-macos-<arch>.dmg          LightMason.app on a drag-to-Applications DMG
+#   $DIST/LightMason-<version>-macos-<arch>.dmg          LightMason.app on a drag-to-Applications DMG
 #                                                       (with lightcraft-cli inside, beside the app)
-#   $DIST/lightcraft-cli-<version>-macos-<arch>.zip      the headless CLI on its own
+#   $DIST/LightMason-cli-<version>-macos-<arch>.zip      the headless CLI on its own
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 # Fonts: use CRAFT_FONTS_DIR or ../craft-fonts; download the pinned checkout if absent.
@@ -42,8 +42,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/LightMason.app"
-DMG="$DIST/lightcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/lightcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/LightMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/LightMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

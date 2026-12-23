@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/texturecraft-<version>-macos-<arch>.dmg          TextureMason.app on a drag-to-Applications DMG
+#   $DIST/TextureMason-<version>-macos-<arch>.dmg          TextureMason.app on a drag-to-Applications DMG
 #                                                          (the CLI inside too: Contents/MacOS/texturecraft-cli)
-#   $DIST/texturecraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/TextureMason-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -41,8 +41,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/TextureMason.app"
-DMG="$DIST/texturecraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/texturecraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/TextureMason-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/TextureMason-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then

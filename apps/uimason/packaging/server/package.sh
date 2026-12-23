@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package the collaboration server for this machine (see docs/server.md):
 #
-#   $DIST/figcraft-server-<version>-<os>-<arch>.tar.gz
+#   $DIST/UiMason-server-<version>-<os>-<arch>.tar.gz
 #
 # One directory with the figcraft-server binary, the licences, docs/server.md and the deployment
 # files (install.sh, systemd units, Caddyfile, nginx). A headless binary: no desktop files, no fonts.

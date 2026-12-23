@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package MaterialMason for FreeBSD:
 #
-#   $DIST/materialcraft-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
+#   $DIST/MaterialMason-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       materialcraft-<version>-freebsd-x86_64/{bin, share/applications, share/icons, share/mime,
 #       share/metainfo, share/doc/materialcraft}
 #
