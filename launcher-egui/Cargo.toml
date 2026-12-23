@@ -1,6 +1,6 @@
 [package]
 name = "mason-launcher-egui"
-version = "1.0.5"
+version = "1.0.7"
 edition = "2021"
 license = "MIT"
 description = "Mason Launcher in pure Rust (egui) — same design as the HTML launcher, no WebView."
@@ -32,6 +32,7 @@ strip = true
 [package.metadata.android]
 package = "io.github.rofiqmpi.mason"
 label = "Mason"
+resources = "android/res"
 
 [package.metadata.android.sdk]
 min_sdk_version = 26
@@ -40,3 +41,10 @@ target_sdk_version = 34
 [package.metadata.android.application]
 label = "Mason"
 theme = "@style/Theme.Mason"
+icon = "@mipmap/ic_launcher"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.REQUEST_INSTALL_PACKAGES"
