@@ -63,8 +63,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = vec![PathBuf::from("/Applications/DeckMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.deck"));
-            roots.push(library.join("Saved Application State/mason.app.deck"));
+            roots.push(library.join("Preferences/mason.app.deck.png"));
+            roots.push(library.join("Saved Application State/mason.app.deck.png"));
             roots.push(home.join("Applications/DeckMason.app"));
         }
         roots
@@ -74,7 +74,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = vec![PathBuf::from("/usr/bin/deckcraft"), PathBuf::from("/usr/local/bin/deckcraft"), PathBuf::from("/opt/deckcraft")];
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.deck"));
+            roots.push(home.join(".var/app/mason.app.deck.png"));
         }
         roots
     }
@@ -159,15 +159,15 @@ mod tests {
         {
             assert!(roots.contains(&PathBuf::from("/Applications/DeckMason.app")));
             assert!(roots.contains(&PathBuf::from("/home/me/Applications/DeckMason.app")));
-            assert!(roots.contains(&PathBuf::from("/home/me/Library/Preferences/mason.app.deck")));
-            assert!(roots.contains(&PathBuf::from("/home/me/Library/Saved Application State/mason.app.deck")));
+            assert!(roots.contains(&PathBuf::from("/home/me/Library/Preferences/mason.app.deck.png")));
+            assert!(roots.contains(&PathBuf::from("/home/me/Library/Saved Application State/mason.app.deck.png")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(roots.contains(&PathBuf::from("/usr/bin/deckcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/deckcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/deckcraft")));
-            assert!(roots.contains(&PathBuf::from("/home/me/.var/app/mason.app.deck")));
+            assert!(roots.contains(&PathBuf::from("/home/me/.var/app/mason.app.deck.png")));
         }
     }
 

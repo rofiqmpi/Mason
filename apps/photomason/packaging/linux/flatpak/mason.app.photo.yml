@@ -110,14 +110,14 @@ modules:
       - install -Dm644 docs/control-protocol.md /app/share/doc/photocraft/control-protocol.md
       - install -Dm644 NOTICE /app/share/doc/photocraft/NOTICE
       - install -Dm644 ATTRIBUTION.md /app/share/doc/photocraft/ATTRIBUTION.md
-      - install -Dm644 packaging/linux/mason.app.photo /app/share/applications/mason.app.photo
-      - install -Dm644 packaging/linux/mason.app.photo /app/share/mime/packages/mason.app.photo
+      - install -Dm644 packaging/linux/mason.app.photo.png /app/share/applications/mason.app.photo
+      - install -Dm644 packaging/linux/mason.app.photo.png /app/share/mime/packages/mason.app.photo
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.photo > /app/share/metainfo/mason.app.photo
+        packaging/linux/mason.app.photo.png > /app/share/metainfo/mason.app.photo
     sources:
       - type: dir
         path: ../../..

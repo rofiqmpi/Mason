@@ -95,7 +95,7 @@ fi
 # ---- stage a /usr/local-style tree --------------------------------------------------------------
 # FreeBSD's install(1) has no -D: create the directories first.
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" \
-  "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/mason.app.anything"
+  "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/mason.app.anything.png"
 for b in "${BINS[@]}"; do
   install -m 755 "$BIN/$b" "$STAGE/bin/"
   strip "$STAGE/bin/$b" 2>/dev/null || true
@@ -126,7 +126,7 @@ install -m 644 "$LINUX/$APP_ID.desktop" "$STAGE/share/applications/$APP_ID.deskt
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$CRAFT_ANYTHING_BUILD_DATE/g" \
   "$LINUX/$APP_ID.metainfo.xml.in" >"$STAGE/share/metainfo/$APP_ID.metainfo.xml"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/share/icons/"
-copy_docs "$STAGE/share/doc/mason.app.anything"
+copy_docs "$STAGE/share/doc/mason.app.anything.png"
 if [[ -f "$ROOT/ATTRIBUTION.md" ]]; then install -m 644 "$ROOT/ATTRIBUTION.md" "$STAGE/share/doc/mason.app.anything/"; fi
 
 for f in "${BINS[@]/#/bin/}" "share/applications/$APP_ID.desktop" \

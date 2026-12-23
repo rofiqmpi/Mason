@@ -32,7 +32,7 @@ finish-args:
   # A host whose default theme is a symlink out of /usr/share/icons (Ubuntu's /etc/alternatives)
   # still needs a theme named: flatpak override --user --env=XCURSOR_THEME=Adwaita mason.app.light
   # ~/.icons stays first, as in the default search path: a theme there is found once that folder is
-  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.light). The
+  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.light.png). The
   # sandbox's own folders (the app's, the runtime's, an Icontheme extension's) stay searched last.
   - --env=XCURSOR_PATH=~/.icons:/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons:/usr/share/runtime/share/icons:~/.cursors
   # X11 shared memory (MIT-SHM). Without it the X11 fallback is slow or fails.
@@ -58,11 +58,11 @@ modules:
     build-commands:
       - install -Dm755 bin/lightcraft /app/bin/lightcraft
       - install -Dm755 bin/lightcraft-cli /app/bin/lightcraft-cli
-      - install -Dm644 share/applications/mason.app.light /app/share/applications/mason.app.light
+      - install -Dm644 share/applications/mason.app.light.png /app/share/applications/mason.app.light
       # The same MIME definitions the deb/rpm install.
-      - install -Dm644 share/mime/packages/mason.app.light /app/share/mime/packages/mason.app.light
+      - install -Dm644 share/mime/packages/mason.app.light.png /app/share/mime/packages/mason.app.light
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.light /app/share/metainfo/mason.app.light
+      - install -Dm644 share/metainfo/mason.app.light.png /app/share/metainfo/mason.app.light
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/lightcraft /app/share/doc/
     sources:
       - type: dir

@@ -32,7 +32,7 @@ finish-args:
   # A host whose default theme is a symlink out of /usr/share/icons (Ubuntu's /etc/alternatives)
   # still needs a theme named: flatpak override --user --env=XCURSOR_THEME=Adwaita mason.app.design
   # ~/.icons stays first, as in the default search path: a theme there is found once that folder is
-  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.design). The
+  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.design.png). The
   # sandbox's own folders (the app's, the runtime's, an Icontheme extension's) stay searched last.
   - --env=XCURSOR_PATH=~/.icons:/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons:/usr/share/runtime/share/icons:~/.cursors
   # X11 shared memory (MIT-SHM). Without it the X11 fallback is slow or fails.
@@ -112,10 +112,10 @@ modules:
     build-commands:
       - install -Dm755 bin/designcraft /app/bin/designcraft
       - install -Dm755 bin/designcraft-cli /app/bin/designcraft-cli
-      - install -Dm644 share/applications/mason.app.design /app/share/applications/mason.app.design
-      - install -Dm644 share/mime/packages/mason.app.design /app/share/mime/packages/mason.app.design
+      - install -Dm644 share/applications/mason.app.design.png /app/share/applications/mason.app.design
+      - install -Dm644 share/mime/packages/mason.app.design.png /app/share/mime/packages/mason.app.design
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.design /app/share/metainfo/mason.app.design
+      - install -Dm644 share/metainfo/mason.app.design.png /app/share/metainfo/mason.app.design
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/designcraft /app/share/doc/
     sources:
       - type: dir

@@ -43,13 +43,13 @@ modules:
   - name: mason.app.anything
     buildsystem: simple
     build-commands:
-      - install -Dm755 bin/mason.app.anything /app/bin/mason.app.anything
+      - install -Dm755 bin/mason.app.anything.png /app/bin/mason.app.anything
       # The headless CLI, in tarballs built with apps/mason.app.anything-cli.
       - if [ -x bin/mason.app.anything-cli ]; then install -Dm755 bin/mason.app.anything-cli /app/bin/mason.app.anything-cli; fi
-      - install -Dm644 share/applications/mason.app.anything /app/share/applications/mason.app.anything
+      - install -Dm644 share/applications/mason.app.anything.png /app/share/applications/mason.app.anything
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.anything /app/share/metainfo/mason.app.anything
-      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/mason.app.anything /app/share/doc/
+      - install -Dm644 share/metainfo/mason.app.anything.png /app/share/metainfo/mason.app.anything
+      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/mason.app.anything.png /app/share/doc/
     sources:
       - type: dir
         path: stage

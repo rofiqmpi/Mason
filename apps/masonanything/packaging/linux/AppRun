@@ -2,7 +2,7 @@
 # MasonAnything AppImage entry point (packaging/linux/AppRun; installed by package.sh).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's
-# app_id (mason.app.anything) and looking up an installed .desktop file.
+# app_id (mason.app.anything.desktop) and looking up an installed .desktop file.
 # An AppImage installs nothing, so every AppImage run would otherwise show the
 # generic "Wayland" icon. Best-effort desktop integration: on first run
 # (and whenever the AppImage's path changes) install the .desktop entry and the
@@ -93,4 +93,4 @@ if [ "${1:-}" = "--cli" ]; then
 fi
 
 integrate
-exec "$APPDIR/usr/bin/mason.app.anything" "$@"
+exec "$APPDIR/usr/bin/mason.app.anything.png" "$@"

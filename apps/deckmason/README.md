@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.deck" width="128" height="128" alt="DeckMason icon: a presentation screen with a bar chart on an orange tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.deck.png" width="128" height="128" alt="DeckMason icon: a presentation screen with a bar chart on an orange tile">
 </p>
 
 <h1 align="center">DeckMason</h1>

@@ -23,7 +23,7 @@ chmod 755 "$stage/bin/lightcraft"
 cp "$stage/bin/lightcraft" "$stage/bin/lightcraft-cli"
 # A minimal FHS share tree, so the Nightly desktop/metainfo/icon rewrite is exercised.
 mkdir -p "$stage/share/applications" "$stage/share/metainfo" "$stage/share/icons/hicolor/256x256/apps"
-cat >"$stage/share/applications/mason.app.light" <<'DESKTOP'
+cat >"$stage/share/applications/mason.app.light.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=LightMason
@@ -32,17 +32,17 @@ Icon=mason.app.light
 StartupWMClass=mason.app.light
 MimeType=image/jpeg;
 DESKTOP
-cat >"$stage/share/metainfo/mason.app.light" <<'XML'
+cat >"$stage/share/metainfo/mason.app.light.png" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>mason.app.light</id>
   <name>LightMason</name>
-  <launchable type="desktop-id">mason.app.light</launchable>
+  <launchable type="desktop-id">mason.app.light.desktop</launchable>
   <icon type="stock">mason.app.light</icon>
   <provides><binary>lightcraft</binary></provides>
 </component>
 XML
-: >"$stage/share/icons/hicolor/256x256/apps/mason.app.light"
+: >"$stage/share/icons/hicolor/256x256/apps/mason.app.light.png"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"

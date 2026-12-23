@@ -52,14 +52,14 @@ modules:
       - cargo --offline build --release --locked -p materialcraft -p materialcraft-cli
       - install -Dm755 target/release/materialcraft /app/bin/materialcraft
       - install -Dm755 target/release/materialcraft-cli /app/bin/materialcraft-cli
-      - install -Dm644 packaging/linux/mason.app.material /app/share/applications/mason.app.material
-      - install -Dm644 packaging/linux/mason.app.material /app/share/mime/packages/mason.app.material
+      - install -Dm644 packaging/linux/mason.app.material.png /app/share/applications/mason.app.material
+      - install -Dm644 packaging/linux/mason.app.material.png /app/share/mime/packages/mason.app.material
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.material > /app/share/metainfo/mason.app.material
+        packaging/linux/mason.app.material.png > /app/share/metainfo/mason.app.material
     sources:
       - type: dir
         path: ../../..

@@ -15,7 +15,7 @@
       LightMason is a photo library and raw developer. Organise photos and develop raw files, non-destructively
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.light</launchable>
+  <launchable type="desktop-id">mason.app.light.desktop</launchable>
   <icon type="stock">mason.app.light</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

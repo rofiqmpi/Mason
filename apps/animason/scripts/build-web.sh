@@ -44,7 +44,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 wasm-bindgen --target web --no-typescript --out-dir "$OUT" --out-name anicraft "$WASM"
 cp packaging/web/index.html "$OUT/index.html"
-cp assets/app-icon/hicolor/128x128/apps/mason.app.ani "$OUT/anicraft.png"
+cp assets/app-icon/hicolor/128x128/apps/mason.app.ani.png "$OUT/anicraft.png"
 # The user guide beside the editor: Help › User Guide opens guide/index.html (ADR 0069).
 cargo run -q -p anicraft-cli -- guide --out "$OUT/guide"
 

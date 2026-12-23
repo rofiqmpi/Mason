@@ -105,7 +105,7 @@ class Launcher(unittest.TestCase):
                       launcher.read_text(encoding="utf-8"))
         self.assertIn('target="$dir/cadcraft-bin"', launcher.read_text(encoding="utf-8"))
         self.assertIn('  --launch-profile) exec "$target" "$@" ;;', launcher.read_text(encoding="utf-8"))
-        self.assertIn('}/mason.app.cad"', launcher.read_text(encoding="utf-8"))
+        self.assertIn('}/mason.app.cad.png"', launcher.read_text(encoding="utf-8"))
 
     def test_the_plain_tar_launcher_starts_the_profile(self):
         command = self.template()

@@ -45,10 +45,10 @@ modules:
     build-commands:
       - install -Dm755 bin/anicraft /app/bin/anicraft
       - install -Dm755 bin/anicraft-cli /app/bin/anicraft-cli
-      - install -Dm644 share/applications/mason.app.ani /app/share/applications/mason.app.ani
-      - install -Dm644 share/mime/packages/mason.app.ani /app/share/mime/packages/mason.app.ani
+      - install -Dm644 share/applications/mason.app.ani.png /app/share/applications/mason.app.ani
+      - install -Dm644 share/mime/packages/mason.app.ani.png /app/share/mime/packages/mason.app.ani
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.ani /app/share/metainfo/mason.app.ani
+      - install -Dm644 share/metainfo/mason.app.ani.png /app/share/metainfo/mason.app.ani
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/anicraft /app/share/doc/
     sources:
       - type: dir

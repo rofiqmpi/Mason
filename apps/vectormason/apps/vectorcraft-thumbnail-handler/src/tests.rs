@@ -2,7 +2,7 @@ use std::path::Path;
 
 use super::*;
 
-const MIME: &str = include_str!("../../../packaging/linux/mason.app.vector");
+const MIME: &str = include_str!("../../../packaging/linux/mason.app.vector.png");
 
 /// A PNG of `width`×`height` pixels with `data` as its samples.
 fn png_of(width: u32, height: u32, color: png::ColorType, data: &[u8]) -> Vec<u8> {

@@ -74,7 +74,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
         // The stable Flatpak keeps its data in its own per-app folder
         if let Some(home) = non_empty_abs(env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.material"));
+            roots.push(home.join(".var/app/mason.app.material.png"));
         }
     }
 
@@ -82,8 +82,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.material"));
-            roots.push(library.join("Saved Application State/mason.app.material"));
+            roots.push(library.join("Preferences/mason.app.material.png"));
+            roots.push(library.join("Saved Application State/mason.app.material.png"));
             roots.push(home.join("Applications/MaterialMason.app"));
         }
         roots.push(PathBuf::from("/Applications/MaterialMason.app"));

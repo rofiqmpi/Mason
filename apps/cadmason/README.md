@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.cad" width="128" height="128" alt="CadMason icon: a drafting set square and compass arc on a blue grid tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.cad.png" width="128" height="128" alt="CadMason icon: a drafting set square and compass arc on a blue grid tile">
 </p>
 
 <h1 align="center">CadMason</h1>

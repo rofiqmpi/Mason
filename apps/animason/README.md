@@ -1,7 +1,7 @@
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.ani" width="128" height="128" alt="AniMason icon: an engraved rabbit on a yellow tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.ani.png" width="128" height="128" alt="AniMason icon: an engraved rabbit on a yellow tile">
 </p>
 
 <h1 align="center">AniMason</h1>

@@ -56,7 +56,7 @@ use deckcraft_ui_egui::{Platform, SlideApp};
 
 const NAMES: LogNames = LogNames::new("deckcraft");
 const PREFIX: Prefix = Prefix::new("DECKCRAFT");
-const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.deck");
+const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.deck.png");
 
 struct App {
     app: SlideApp,
@@ -221,7 +221,7 @@ fn app_icon() -> Option<egui::IconData> {
     #[cfg(deckcraft_nightly_v1)]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/deckcraft-nightly.png");
     #[cfg(not(deckcraft_nightly_v1))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.deck");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.deck.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -615,7 +615,7 @@ mod tests {
     fn every_desktop_offers_the_same_file_types() {
         let plist = include_str!("../../../packaging/macos/Info.plist.in");
         let wxs = include_str!("../../../packaging/windows/deckcraft.wxs");
-        let desktop = include_str!("../../../packaging/linux/mason.app.deck");
+        let desktop = include_str!("../../../packaging/linux/mason.app.deck.desktop");
 
         let mut mac = plist_strings(plist, "CFBundleTypeExtensions");
         // The native type is declared by its UTI; its extension is in the exported type.

@@ -25,7 +25,7 @@
       управлять ИИ-агенты по протоколу MCP.
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.cad</launchable>
+  <launchable type="desktop-id">mason.app.cad.desktop</launchable>
   <icon type="stock">mason.app.cad</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

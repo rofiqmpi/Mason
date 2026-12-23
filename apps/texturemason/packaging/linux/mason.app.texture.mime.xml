@@ -7,7 +7,7 @@
     <comment>TextureMason project</comment>
     <comment xml:lang="ru">Проект TextureMason</comment>
     <sub-class-of type="application/zip"/>
-    <icon name="mason.app.texture"/>
+    <icon name="mason.app.texture.png"/>
     <glob pattern="*.tcraft" weight="60"/>
   </mime-type>
   <mime-type type="model/gltf-binary">

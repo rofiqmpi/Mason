@@ -6,7 +6,7 @@
   <mime-type type="application/x-soundcraft-session">
     <comment>SoundMason session</comment>
     <sub-class-of type="application/json"/>
-    <icon name="mason.app.sound"/>
+    <icon name="mason.app.sound.png"/>
     <glob pattern="*.scraft"/>
   </mime-type>
 </mime-info>

@@ -251,14 +251,14 @@ mod tests {
     #[test]
     fn icon_sources_exist_in_the_checkout() {
         for size in ICON_SIZES {
-            let p = std::path::Path::new(ICON_DIR).join(format!("hicolor/{size}x{size}/apps/mason.app.film"));
+            let p = std::path::Path::new(ICON_DIR).join(format!("hicolor/{size}x{size}/apps/mason.app.film.png"));
             assert!(p.is_file(), "{}", p.display());
         }
     }
 
     #[test]
     fn desktop_file_matches_the_packaged_fields() {
-        let packaged = include_str!("../../../packaging/linux/mason.app.film");
+        let packaged = include_str!("../../../packaging/linux/mason.app.film.png");
         let expected = packaged
             .lines()
             .filter(|l| !l.starts_with("TryExec="))
@@ -267,7 +267,7 @@ mod tests {
             .join("\n")
             + "\n";
         let quoted = craft::update::desktop_entry::exec_quote(std::path::Path::new("/target/debug/filmcraft")).unwrap();
-        let body = desktop_file_content("mason.app.film", "FilmMason", &quoted);
+        let body = desktop_file_content("mason.app.film.desktop", "FilmMason", &quoted);
         assert_eq!(body, expected);
     }
 
@@ -276,7 +276,7 @@ mod tests {
     fn exec_round_trips_through_both_layers() {
         for exe in ["/home/dev/Projects/filmcraft/target/debug/filmcraft", "/opt/film craft/filmcraft", "/a$b\"c`d\\e%"] {
             let quoted = craft::update::desktop_entry::exec_quote(std::path::Path::new(exe)).unwrap();
-            let body = desktop_file_content("mason.app.film", "FilmMason", &quoted);
+            let body = desktop_file_content("mason.app.film.desktop", "FilmMason", &quoted);
             assert_eq!(exec_line(&body).as_deref(), Some(exe));
             assert!(desktop_file_exec_is_ours(&body, exe));
         }
@@ -287,7 +287,7 @@ mod tests {
     #[test]
     fn desktop_file_exec_is_ours_matches_only_our_binary() {
         let quoted = craft::update::desktop_entry::exec_quote(std::path::Path::new("/a/filmcraft")).unwrap();
-        let body = desktop_file_content("mason.app.film", "FilmMason", &quoted);
+        let body = desktop_file_content("mason.app.film.desktop", "FilmMason", &quoted);
         assert!(!desktop_file_exec_is_ours(&body, "/a/filmcraft-old"));
         assert!(!desktop_file_exec_is_ours(&body, "/b/filmcraft"));
         assert!(!desktop_file_exec_is_ours("Exec=filmcraft %F\n", "/a/filmcraft"));

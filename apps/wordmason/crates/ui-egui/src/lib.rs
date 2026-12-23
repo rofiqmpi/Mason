@@ -9,7 +9,7 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.word")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.word.png")),
     accent: Some([0x3f, 0x5f, 0xe0]),
     ..craft::update::suite::WORDCRAFT
 };

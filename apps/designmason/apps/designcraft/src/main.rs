@@ -382,7 +382,7 @@ fn app_icon() -> Option<egui::IconData> {
     let png: &[u8] = if designcraft_ui_egui::channel::is_nightly() {
         include_bytes!("../../../assets/app-icon/designcraft-nightly.png")
     } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.design")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.design.png")
     };
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }

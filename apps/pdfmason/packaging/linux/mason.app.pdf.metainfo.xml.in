@@ -16,7 +16,7 @@
       organize, combine and split pages; edit, redact, protect and export documents.
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.pdf</launchable>
+  <launchable type="desktop-id">mason.app.pdf.desktop</launchable>
   <icon type="stock">mason.app.pdf</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

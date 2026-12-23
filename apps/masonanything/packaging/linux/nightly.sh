@@ -22,8 +22,8 @@ mkdir -p "$STAGE"
 # the GUI it starts with this channel's own profile, so an unpacked copy never writes stable's settings.
 cp "$NIGHTLY_GUI" "$STAGE/mason.app.anything-bin"
 chmod 755 "$STAGE/mason.app.anything-bin"
-cp "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/mason.app.anything"
-chmod 755 "$STAGE/mason.app.anything"
+cp "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/mason.app.anything.png"
+chmod 755 "$STAGE/mason.app.anything.png"
 cp "$ROOT/assets/app-icon/mason.app.anything-nightly.png" "$STAGE/mason.app.anything-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.

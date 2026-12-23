@@ -65,7 +65,7 @@ fn extra_forbidden_roots_with(env: &impl Fn(&str) -> Option<OsString>) -> Vec<Pa
         roots.extend(["/usr/bin/lightcraft", "/usr/local/bin/lightcraft", "/opt/lightcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs(env, "HOME") {
             // The stable Flatpak keeps its data in its own per-app folder.
-            roots.push(home.join(".var/app/mason.app.light"));
+            roots.push(home.join(".var/app/mason.app.light.png"));
             // Stable's default library (`lightcraft_engine::library::default_dir`).
             roots.push(home.join("Pictures").join("LightMason Library"));
         }
@@ -75,8 +75,8 @@ fn extra_forbidden_roots_with(env: &impl Fn(&str) -> Option<OsString>) -> Vec<Pa
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.light"));
-            roots.push(library.join("Saved Application State/mason.app.light"));
+            roots.push(library.join("Preferences/mason.app.light.png"));
+            roots.push(library.join("Saved Application State/mason.app.light.png"));
             roots.push(home.join("Applications/LightMason.app"));
             roots.push(home.join("Pictures").join("LightMason Library"));
         }
@@ -150,14 +150,14 @@ mod tests {
 
         #[cfg(all(unix, not(target_os = "macos")))]
         {
-            assert!(spec.extra_forbidden_roots.contains(&fake_home.join(".var/app/mason.app.light")));
+            assert!(spec.extra_forbidden_roots.contains(&fake_home.join(".var/app/mason.app.light.png")));
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/lightcraft")));
         }
 
         #[cfg(target_os = "macos")]
         {
-            assert!(spec.extra_forbidden_roots.contains(&fake_home.join("Library/Preferences/mason.app.light")));
-            assert!(spec.extra_forbidden_roots.contains(&fake_home.join("Library/Saved Application State/mason.app.light")));
+            assert!(spec.extra_forbidden_roots.contains(&fake_home.join("Library/Preferences/mason.app.light.png")));
+            assert!(spec.extra_forbidden_roots.contains(&fake_home.join("Library/Saved Application State/mason.app.light.png")));
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/LightMason.app")));
         }
 

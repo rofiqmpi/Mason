@@ -175,12 +175,12 @@ for index, arg in enumerate(args[:-1]):
     nfpm.chmod(0o755)
     run(["bash", "packaging/linux/package.sh", "--skip-build", "--formats", "deb"], fixture, nightly_env)
     native = target / "linux-package/nfpm-root/usr"
-    desktop = native / "share/applications/mason.app.photo"
+    desktop = native / "share/applications/mason.app.photo.desktop"
     entry = desktop.read_text().splitlines()
     assert "Exec=photocraft-nightly %F" in entry, entry
     assert "TryExec=photocraft-nightly" in entry, entry
     assert "StartupWMClass=mason.app.photo" in entry, entry
-    assert not (native / "share/applications/mason.app.photo").exists()
+    assert not (native / "share/applications/mason.app.photo.png").exists()
     assert (native / "bin/photocraft-nightly").is_file()
     print("PASS: Nightly native package desktop launches the isolated nightly executable")
 PY

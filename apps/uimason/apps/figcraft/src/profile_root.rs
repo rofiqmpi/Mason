@@ -84,8 +84,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let mut roots = vec![PathBuf::from("/Applications/UiMason.app")];
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.ui"));
-            roots.push(library.join("Saved Application State/mason.app.ui"));
+            roots.push(library.join("Preferences/mason.app.ui.png"));
+            roots.push(library.join("Saved Application State/mason.app.ui.png"));
             roots.push(home.join("Applications/UiMason.app"));
         }
         roots
@@ -196,7 +196,7 @@ mod tests {
             "/stable/config/figcraft",
             "/stable/data/UiMason",
             "/stable/data/figcraft",
-            "/home/tester/.var/app/mason.app.ui",
+            "/home/tester/.var/app/mason.app.ui.png",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
@@ -212,8 +212,8 @@ mod tests {
         for expected in [
             "/Applications/UiMason.app",
             "/Users/tester/Applications/UiMason.app",
-            "/Users/tester/Library/Preferences/mason.app.ui",
-            "/Users/tester/Library/Saved Application State/mason.app.ui",
+            "/Users/tester/Library/Preferences/mason.app.ui.png",
+            "/Users/tester/Library/Saved Application State/mason.app.ui.png",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }

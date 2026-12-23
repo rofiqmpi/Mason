@@ -28,17 +28,17 @@ render "$MAC" 1024 "$DIR/photocraft-1024.png"
 # Linux hicolor theme.
 for s in 16 24 32 48 64 128 256 512; do
   mkdir -p "$DIR/hicolor/${s}x${s}/apps"
-  render "$SVG" "$s" "$DIR/hicolor/${s}x${s}/apps/mason.app.photo"
+  render "$SVG" "$s" "$DIR/hicolor/${s}x${s}/apps/mason.app.photo.png"
 done
 mkdir -p "$DIR/hicolor/scalable/apps"
 # QtSvg drops a path whose data is over roughly 250 KB. The traced -small.svg is one 319 KB ink
 # path and renders as a flat silhouette in Qt-based launchers, so the scalable icon wraps the
 # 512 px render instead. photocraft-small.svg stays as the source for the macOS DMG background.
-png="$DIR/hicolor/512x512/apps/mason.app.photo"
+png="$DIR/hicolor/512x512/apps/mason.app.photo.png"
 b64="$(base64 <"$png" | tr -d '\n')"
 # Qt 5.15's QtSvg reads xlink:href on <image>; newer renderers read href. Keep both.
 printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,%s" xlink:href="data:image/png;base64,%s"/></svg>\n' "$b64" "$b64" \
-  >"$DIR/hicolor/scalable/apps/mason.app.photo"
+  >"$DIR/hicolor/scalable/apps/mason.app.photo.png"
 
 # Windows .ico.
 ICO_PNGS=()

@@ -15,7 +15,7 @@
       FilmMason is a video editor. Edit video, color and sound
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.film</launchable>
+  <launchable type="desktop-id">mason.app.film.desktop</launchable>
   <icon type="stock">mason.app.film</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

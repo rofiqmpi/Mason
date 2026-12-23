@@ -21,7 +21,7 @@
       <li>Local task persistence with an embedded SQLite queue</li>
     </ul>
   </description>
-  <launchable type="desktop-id">mason.app.studio</launchable>
+  <launchable type="desktop-id">mason.app.studio.desktop</launchable>
   <categories>
     <category>Graphics</category>
     <category>AudioVideo</category>

@@ -29,7 +29,7 @@ use super::{OsFeatures, TimestampQuerySupport};
 ///
 /// This compiles a tiny kernel with each version up to the OS's, newest first, and keeps the
 /// first one the compiler accepts. If it accepts none, the OS's version is kept, as upstream.
-/// Same approach as storytold/mason.app.cad's `vendor/wgpu-hal`.
+/// Same approach as storytold/mason.app.cad.png's `vendor/wgpu-hal`.
 fn accepted_msl_version(
     device: &ProtocolObject<dyn MTLDevice>,
     os_version: MTLLanguageVersion,

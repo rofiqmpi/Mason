@@ -5,7 +5,7 @@
   "source_commit": null,
   "inputs": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.film",
+      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.film.png",
       "sha256": "f07f1390c0467ab7e357f7bc102658caed40ec931e3614b255031c6adf555a2b",
       "purpose": "Windows/Linux native256 master"
     },

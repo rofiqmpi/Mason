@@ -160,15 +160,15 @@ mod tests {
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
-            assert!(roots.contains(&home.join(".var/app/mason.app.vector")));
+            assert!(roots.contains(&home.join(".var/app/mason.app.vector.png")));
             assert!(roots.contains(&PathBuf::from("/usr/bin/vectorcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/vectorcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/vectorcraft")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&home.join("Library/Preferences/mason.app.vector")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.vector")));
+            assert!(roots.contains(&home.join("Library/Preferences/mason.app.vector.png")));
+            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.vector.png")));
             assert!(roots.contains(&home.join("Applications/VectorMason.app")));
             assert!(roots.contains(&PathBuf::from("/Applications/VectorMason.app")));
         }

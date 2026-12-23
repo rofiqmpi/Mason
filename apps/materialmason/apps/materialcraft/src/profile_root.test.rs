@@ -76,12 +76,12 @@ fn extra_forbidden_roots_include_documents_and_platform_boundaries() {
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/materialcraft")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/materialcraft")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/materialcraft")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/mason.app.material")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/mason.app.material.png")));
     }
     #[cfg(target_os = "macos")]
     {
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/mason.app.material")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/mason.app.material")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/mason.app.material.png")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/mason.app.material.png")));
         assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MaterialMason.app")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/MaterialMason.app")));
     }

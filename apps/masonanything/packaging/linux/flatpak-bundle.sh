@@ -58,10 +58,10 @@ WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
 mkdir -p "$WORK/stage"
 tar -xzf "$TARBALL" -C "$WORK/stage" --strip-components=1
-[[ -x "$WORK/stage/bin/mason.app.anything" ]] || { echo "error: $TARBALL has no bin/mason.app.anything" >&2; exit 1; }
+[[ -x "$WORK/stage/bin/mason.app.anything.png" ]] || { echo "error: $TARBALL has no bin/mason.app.anything.png" >&2; exit 1; }
 if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
-  mv "$WORK/stage/bin/mason.app.anything" "$WORK/stage/bin/mason.app.anything-bin"
-  cat >"$WORK/stage/bin/mason.app.anything" <<'WRAPPER'
+  mv "$WORK/stage/bin/mason.app.anything.png" "$WORK/stage/bin/mason.app.anything-bin"
+  cat >"$WORK/stage/bin/mason.app.anything.png" <<'WRAPPER'
 #!/bin/sh
 # The bundled nightly starts the GUI with this channel's own launch profile. The sandbox's own
 # data folder belongs to the nightly app id, so the profile stays inside it.
@@ -69,13 +69,13 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec /app/libexec/mason.app.anything "$@" ;;
+  --launch-profile | --version | -V) exec /app/libexec/mason.app.anything.png "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/mason.app.anything/data}"
-exec /app/libexec/mason.app.anything \
+exec /app/libexec/mason.app.anything.png \
   --launch-profile nightly-v1 --profile-root "$profile_base/mason.app.anything-nightly" -- "$@"
 WRAPPER
-  chmod 755 "$WORK/stage/bin/mason.app.anything"
+  chmod 755 "$WORK/stage/bin/mason.app.anything.png"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=MasonAnything$|Name=MasonAnything Nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.anything|' \
@@ -94,7 +94,7 @@ WRAPPER
   install -Dm644 "$NIGHTLY_ICON" \
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   sed -e "s|ai\.storyteller\.mason.app.anything|$FLATPAK_ID|g" \
-      -e 's|- install -Dm755 bin/mason.app.anything /app/bin/mason.app.anything|- install -Dm755 bin/mason.app.anything-bin /app/libexec/mason.app.anything\n      - install -Dm755 bin/mason.app.anything /app/bin/mason.app.anything|' \
+      -e 's|- install -Dm755 bin/mason.app.anything.png /app/bin/mason.app.anything|- install -Dm755 bin/mason.app.anything-bin /app/libexec/mason.app.anything\n      - install -Dm755 bin/mason.app.anything.png /app/bin/mason.app.anything|' \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
   cp "$HERE/flatpak/$APP_ID.bundle.yml" "$WORK/$FLATPAK_ID.yml"

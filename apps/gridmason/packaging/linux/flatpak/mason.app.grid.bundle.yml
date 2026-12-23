@@ -101,10 +101,10 @@ modules:
       - install -Dm755 bin/gridcraft /app/bin/gridcraft
       # Headless CLI and MCP server: `flatpak run --command=gridcraft-cli mason.app.grid`.
       - install -Dm755 bin/gridcraft-cli /app/bin/gridcraft-cli
-      - install -Dm644 share/applications/mason.app.grid /app/share/applications/mason.app.grid
-      - install -Dm644 share/mime/packages/mason.app.grid /app/share/mime/packages/mason.app.grid
+      - install -Dm644 share/applications/mason.app.grid.png /app/share/applications/mason.app.grid
+      - install -Dm644 share/mime/packages/mason.app.grid.png /app/share/mime/packages/mason.app.grid
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.grid /app/share/metainfo/mason.app.grid
+      - install -Dm644 share/metainfo/mason.app.grid.png /app/share/metainfo/mason.app.grid
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/gridcraft /app/share/doc/
     sources:
       - type: dir

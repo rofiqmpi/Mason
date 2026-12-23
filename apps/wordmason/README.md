@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.word" width="128" height="128" alt="WordMason icon: a document page and pen on a blue tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.word.png" width="128" height="128" alt="WordMason icon: a document page and pen on a blue tile">
 </p>
 
 <h1 align="center">WordMason</h1>

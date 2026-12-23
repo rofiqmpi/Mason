@@ -55,11 +55,11 @@ modules:
       - install -Dm755 bin/figcraft /app/bin/figcraft
       # The headless CLI, in tarballs built with apps/figcraft-cli.
       - if [ -x bin/figcraft-cli ]; then install -Dm755 bin/figcraft-cli /app/bin/figcraft-cli; fi
-      - install -Dm644 share/applications/mason.app.ui /app/share/applications/mason.app.ui
+      - install -Dm644 share/applications/mason.app.ui.png /app/share/applications/mason.app.ui
       # .figcraft; the runtime's shared-mime-info already knows SVG, PNG and JPEG.
-      - install -Dm644 share/mime/packages/mason.app.ui /app/share/mime/packages/mason.app.ui
+      - install -Dm644 share/mime/packages/mason.app.ui.png /app/share/mime/packages/mason.app.ui
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.ui /app/share/metainfo/mason.app.ui
+      - install -Dm644 share/metainfo/mason.app.ui.png /app/share/metainfo/mason.app.ui
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/figcraft /app/share/doc/
     sources:
       - type: dir

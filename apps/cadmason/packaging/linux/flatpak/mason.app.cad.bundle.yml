@@ -44,11 +44,11 @@ modules:
     build-commands:
       - install -Dm755 bin/cadcraft /app/bin/cadcraft
       - install -Dm755 bin/cadcraft-cli /app/bin/cadcraft-cli
-      - install -Dm644 share/applications/mason.app.cad /app/share/applications/mason.app.cad
+      - install -Dm644 share/applications/mason.app.cad.png /app/share/applications/mason.app.cad
       # .dxf and .dwg.
-      - install -Dm644 share/mime/packages/mason.app.cad /app/share/mime/packages/mason.app.cad
+      - install -Dm644 share/mime/packages/mason.app.cad.png /app/share/mime/packages/mason.app.cad
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.cad /app/share/metainfo/mason.app.cad
+      - install -Dm644 share/metainfo/mason.app.cad.png /app/share/metainfo/mason.app.cad
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/cadcraft /app/share/doc/
     sources:
       - type: dir

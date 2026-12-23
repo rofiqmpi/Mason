@@ -44,11 +44,11 @@ modules:
     build-commands:
       - install -Dm755 bin/texturecraft /app/bin/texturecraft
       - install -Dm755 bin/texturecraft-cli /app/bin/texturecraft-cli
-      - install -Dm644 share/applications/mason.app.texture /app/share/applications/mason.app.texture
+      - install -Dm644 share/applications/mason.app.texture.png /app/share/applications/mason.app.texture
       # .tcraft, plus mesh types older shared-mime-info databases lack.
-      - install -Dm644 share/mime/packages/mason.app.texture /app/share/mime/packages/mason.app.texture
+      - install -Dm644 share/mime/packages/mason.app.texture.png /app/share/mime/packages/mason.app.texture
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.texture /app/share/metainfo/mason.app.texture
+      - install -Dm644 share/metainfo/mason.app.texture.png /app/share/metainfo/mason.app.texture
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/texturecraft /app/share/doc/
     sources:
       - type: dir

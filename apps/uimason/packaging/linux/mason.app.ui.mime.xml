@@ -6,7 +6,7 @@
   <mime-type type="application/x-figcraft">
     <comment>UiMason document</comment>
     <comment xml:lang="ru">Документ UiMason</comment>
-    <icon name="mason.app.ui"/>
+    <icon name="mason.app.ui.png"/>
     <glob pattern="*.figcraft"/>
   </mime-type>
   <!-- Sketch 48 and newer save a zip of JSON. -->

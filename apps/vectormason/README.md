@@ -1,7 +1,7 @@
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.vector" width="128" height="128" alt="VectorMason icon: an engraved dragon on a red tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.vector.png" width="128" height="128" alt="VectorMason icon: an engraved dragon on a red tile">
 </p>
 
 <h1 align="center">VectorMason</h1>

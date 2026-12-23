@@ -6,7 +6,7 @@
   <mime-type type="application/x-filmcraft">
     <comment>FilmMason project</comment>
     <sub-class-of type="application/json"/>
-    <icon name="mason.app.film"/>
+    <icon name="mason.app.film.png"/>
     <glob pattern="*.fcproj"/>
   </mime-type>
 </mime-info>

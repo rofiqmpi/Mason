@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 & wasm-bindgen --target web --no-typescript --out-dir $Out --out-name anicraft $Wasm
 if ($LASTEXITCODE -ne 0) { throw 'wasm-bindgen failed' }
 Copy-Item -LiteralPath (Join-Path $Root 'packaging\web\index.html') -Destination (Join-Path $Out 'index.html')
-Copy-Item -LiteralPath (Join-Path $Root 'assets\app-icon\hicolor\128x128\apps\mason.app.ani') -Destination (Join-Path $Out 'anicraft.png')
+Copy-Item -LiteralPath (Join-Path $Root 'assets\app-icon\hicolor\128x128\apps\mason.app.ani.png') -Destination (Join-Path $Out 'anicraft.png')
 # The user guide beside the editor: Help › User Guide opens guide/index.html (ADR 0069).
 cargo run -q -p anicraft-cli -- guide --out (Join-Path $Out 'guide')
 if ($LASTEXITCODE -ne 0) { throw 'writing the user guide failed' }

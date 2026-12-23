@@ -50,7 +50,7 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/pdfcraft", "/usr/local/bin/pdfcraft", "/opt/pdfcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs_env("HOME") {
-            roots.push(home.join(".var/app/mason.app.pdf"));
+            roots.push(home.join(".var/app/mason.app.pdf.png"));
         }
     }
 
@@ -59,8 +59,8 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
         roots.push(PathBuf::from("/Applications/PdfMason.app"));
         if let Some(home) = non_empty_abs_env("HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.pdf"));
-            roots.push(library.join("Saved Application State/mason.app.pdf"));
+            roots.push(library.join("Preferences/mason.app.pdf.png"));
+            roots.push(library.join("Saved Application State/mason.app.pdf.png"));
             roots.push(home.join("Applications/PdfMason.app"));
         }
     }

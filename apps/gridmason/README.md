@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.grid" width="128" height="128" alt="GridMason icon: a spreadsheet page on a green tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.grid.png" width="128" height="128" alt="GridMason icon: a spreadsheet page on a green tile">
 </p>
 
 <h1 align="center">GridMason</h1>

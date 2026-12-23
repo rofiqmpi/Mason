@@ -60,7 +60,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.extend(["/usr/bin/soundcraft", "/usr/local/bin/soundcraft", "/opt/soundcraft"].map(PathBuf::from));
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs_env(&env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.sound"));
+            roots.push(home.join(".var/app/mason.app.sound.png"));
         }
     }
 
@@ -69,8 +69,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.push(PathBuf::from("/Applications/SoundMason.app"));
         if let Some(home) = non_empty_abs_env(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.sound"));
-            roots.push(library.join("Saved Application State/mason.app.sound"));
+            roots.push(library.join("Preferences/mason.app.sound.png"));
+            roots.push(library.join("Saved Application State/mason.app.sound.png"));
             roots.push(home.join("Applications/SoundMason.app"));
         }
     }
@@ -277,12 +277,12 @@ mod tests {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/soundcraft")));
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join(".var/app/mason.app.sound")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join(".var/app/mason.app.sound.png")));
         }
         #[cfg(target_os = "macos")]
         {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/SoundMason.app")));
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join("Library/Preferences/mason.app.sound")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join("Library/Preferences/mason.app.sound.png")));
         }
         let _ = (home, local, program_files, &spec);
     }

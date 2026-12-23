@@ -124,7 +124,7 @@ fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/lightcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.light");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.light.png");
     eframe::icon_data::from_png_bytes(png).unwrap_or_default()
 }
 
@@ -687,7 +687,7 @@ fn main() -> eframe::Result {
             .with_titlebar_shown(false)
             .with_title_shown(false)
             .with_icon(app_icon())
-            // Wayland matches the window to packaging/linux/mason.app.light by this id
+            // Wayland matches the window to packaging/linux/mason.app.light.png by this id
             .with_app_id(app_id()),
         wgpu_options,
         ..Default::default()

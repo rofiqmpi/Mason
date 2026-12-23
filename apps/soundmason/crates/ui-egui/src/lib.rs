@@ -8,7 +8,7 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.sound")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.sound.png")),
     accent: Some([0x1f, 0xa5, 0xc9]),
     ..craft_update::suite::SOUNDCRAFT
 };

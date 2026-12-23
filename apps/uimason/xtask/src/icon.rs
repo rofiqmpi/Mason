@@ -77,7 +77,7 @@ pub fn generate(root: &Path) -> bool {
     let sd = dir.join("hicolor/scalable/apps");
     let _ = std::fs::create_dir_all(&sd);
     let target = sd.join("mason.app.ui");
-    let png = dir.join("hicolor/512x512/apps/mason.app.ui");
+    let png = dir.join("hicolor/512x512/apps/mason.app.ui.png");
     match std::fs::read(&png) {
         Ok(bytes) => {
             use base64::Engine as _;

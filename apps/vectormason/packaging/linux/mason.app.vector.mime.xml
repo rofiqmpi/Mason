@@ -6,7 +6,7 @@
   <mime-type type="application/x-vectorcraft">
     <comment>VectorMason document</comment>
     <comment xml:lang="ru">Документ VectorMason</comment>
-    <icon name="mason.app.vector"/>
+    <icon name="mason.app.vector.png"/>
     <glob pattern="*.vectorcraft"/>
     <glob pattern="*.drawcraft"/>
   </mime-type>

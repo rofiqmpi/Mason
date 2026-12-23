@@ -631,7 +631,7 @@ mod tests {
         };
         let ok = run(&bin, &home);
         assert!(ok.success, "{}", ok.stderr_text());
-        let target = home.join(".cache/mason.app.anything").join(&name);
+        let target = home.join(".cache/mason.app.anything.png").join(&name);
         assert_eq!(std::fs::read(&target).unwrap(), content.as_bytes());
         assert_eq!(std::fs::metadata(&target).unwrap().permissions().mode() & 0o777, 0o600);
 

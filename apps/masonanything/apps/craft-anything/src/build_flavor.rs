@@ -40,11 +40,11 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
 
     #[cfg(target_os = "linux")]
     {
-        let mut roots: Vec<PathBuf> = ["/usr/bin/mason.app.anything", "/usr/local/bin/mason.app.anything", "/opt/mason.app.anything"].map(PathBuf::from).into();
+        let mut roots: Vec<PathBuf> = ["/usr/bin/mason.app.anything.png", "/usr/local/bin/mason.app.anything.png", "/opt/mason.app.anything.png"].map(PathBuf::from).into();
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
             let path = PathBuf::from(home);
             if path.is_absolute() {
-                roots.push(path.join(".var/app/mason.app.anything"));
+                roots.push(path.join(".var/app/mason.app.anything.png"));
             }
         }
         roots
@@ -57,8 +57,8 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
             let path = PathBuf::from(home);
             if path.is_absolute() {
                 let library = path.join("Library");
-                roots.push(library.join("Preferences/mason.app.anything"));
-                roots.push(library.join("Saved Application State/mason.app.anything"));
+                roots.push(library.join("Preferences/mason.app.anything.png"));
+                roots.push(library.join("Saved Application State/mason.app.anything.png"));
                 roots.push(path.join("Applications/MasonAnything.app"));
             }
         }
@@ -93,7 +93,7 @@ mod tests {
     }
 
     fn absolute() -> &'static str {
-        if cfg!(windows) { r"C:\NightlyData\profiles\mason.app.anything" } else { "/nightly-data/profiles/mason.app.anything" }
+        if cfg!(windows) { r"C:\NightlyData\profiles\mason.app.anything" } else { "/nightly-data/profiles/mason.app.anything.png" }
     }
 
     #[test]

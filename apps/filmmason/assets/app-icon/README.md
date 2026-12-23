@@ -46,7 +46,7 @@ The web app's `apps/filmcraft-web/web/favicon.png` (128 px) comes from the same 
   icon when the app runs unbundled. A future `.app` bundle points `CFBundleIconFile` at `filmcraft.icns`.
 - **Windows:** `build.rs` embeds `filmcraft.ico` as the exe's resource icon (Explorer, Start menu,
   pinned taskbar), and the runtime icon covers the window, taskbar and Alt-Tab.
-- **Linux:** the runtime icon plus `with_app_id("mason.app.film")`, which Wayland matches to
+- **Linux:** the runtime icon plus `with_app_id("mason.app.film.png")`, which Wayland matches to
   the `.desktop` file. Install the `hicolor/` tree under `/usr/share/icons/hicolor/` and the desktop
   file under `/usr/share/applications/`.
 

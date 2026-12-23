@@ -104,14 +104,14 @@ modules:
       # The fonts the program reads from ../share/vectorcraft/fonts beside /app/bin.
       - cargo --offline run --locked -p xtask -- font-folder --packaged /app/share/vectorcraft/fonts /app/bin/vectorcraft
       - install -Dm644 NOTICE /app/share/doc/vectorcraft/NOTICE
-      - install -Dm644 packaging/linux/mason.app.vector /app/share/applications/mason.app.vector
-      - install -Dm644 packaging/linux/mason.app.vector /app/share/mime/packages/mason.app.vector
+      - install -Dm644 packaging/linux/mason.app.vector.png /app/share/applications/mason.app.vector
+      - install -Dm644 packaging/linux/mason.app.vector.png /app/share/mime/packages/mason.app.vector
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.vector > /app/share/metainfo/mason.app.vector
+        packaging/linux/mason.app.vector.png > /app/share/metainfo/mason.app.vector
     sources:
       - type: dir
         path: ../../..

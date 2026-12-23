@@ -46,7 +46,7 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/photocraft", "/usr/local/bin/photocraft", "/opt/photocraft"].map(PathBuf::from));
         if let Some(home) = absolute("HOME") {
-            roots.push(home.join(".var/app/mason.app.photo"));
+            roots.push(home.join(".var/app/mason.app.photo.png"));
         }
     }
     #[cfg(target_os = "macos")]
@@ -54,8 +54,8 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
         roots.push(PathBuf::from("/Applications/PhotoMason.app"));
         if let Some(home) = absolute("HOME") {
             roots.push(home.join("Applications/PhotoMason.app"));
-            roots.push(home.join("Library/Preferences/mason.app.photo"));
-            roots.push(home.join("Library/Saved Application State/mason.app.photo"));
+            roots.push(home.join("Library/Preferences/mason.app.photo.png"));
+            roots.push(home.join("Library/Saved Application State/mason.app.photo.png"));
         }
     }
     roots
@@ -112,13 +112,13 @@ mod tests {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(roots.contains(&PathBuf::from("/opt/photocraft")));
-            assert!(roots.contains(&base.join(".var/app/mason.app.photo")));
+            assert!(roots.contains(&base.join(".var/app/mason.app.photo.png")));
         }
         #[cfg(target_os = "macos")]
         {
             assert!(roots.contains(&PathBuf::from("/Applications/PhotoMason.app")));
-            assert!(roots.contains(&base.join("Library/Preferences/mason.app.photo")));
-            assert!(roots.contains(&base.join("Library/Saved Application State/mason.app.photo")));
+            assert!(roots.contains(&base.join("Library/Preferences/mason.app.photo.png")));
+            assert!(roots.contains(&base.join("Library/Saved Application State/mason.app.photo.png")));
         }
     }
 

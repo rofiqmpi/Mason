@@ -17,7 +17,7 @@
       lights, over 300 effects and a render queue, with GPU compositing.
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.effect</launchable>
+  <launchable type="desktop-id">mason.app.effect.desktop</launchable>
   <icon type="stock">mason.app.effect</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

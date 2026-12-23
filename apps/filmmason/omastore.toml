@@ -1,6 +1,6 @@
 kind = "app"
 categories = ["AudioVideo", "Video", "AudioVideoEditing"]
-icon = "assets/app-icon/hicolor/256x256/apps/mason.app.film"
+icon = "assets/app-icon/hicolor/256x256/apps/mason.app.film.png"
 
 [linux.x86_64]
 asset = "filmcraft-{version}-linux-x86_64.tar.gz"

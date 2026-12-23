@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.photo" width="128" height="128" alt="PhotoMason icon: an engraved nine-tailed fox on a blue tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.photo.png" width="128" height="128" alt="PhotoMason icon: an engraved nine-tailed fox on a blue tile">
 </p>
 
 <h1 align="center">PhotoMason</h1>

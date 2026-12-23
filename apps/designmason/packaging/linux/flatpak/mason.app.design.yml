@@ -33,7 +33,7 @@ finish-args:
   # A host whose default theme is a symlink out of /usr/share/icons (Ubuntu's /etc/alternatives)
   # still needs a theme named: flatpak override --user --env=XCURSOR_THEME=Adwaita mason.app.design
   # ~/.icons stays first, as in the default search path: a theme there is found once that folder is
-  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.design). The
+  # granted (flatpak override --user --filesystem=~/.icons:ro mason.app.design.png). The
   # sandbox's own folders (the app's, the runtime's, an Icontheme extension's) stay searched last.
   - --env=XCURSOR_PATH=~/.icons:/run/host/user-share/icons:/run/host/share/icons:/app/share/icons:/usr/share/icons:/usr/share/runtime/share/icons:~/.cursors
   # X11 shared memory (MIT-SHM). Without it the X11 fallback is slow or fails.
@@ -115,14 +115,14 @@ modules:
       - cargo --offline build --release --locked -p designcraft
       - install -Dm755 target/release/designcraft /app/bin/designcraft
       - install -Dm644 NOTICE /app/share/doc/designcraft/NOTICE
-      - install -Dm644 packaging/linux/mason.app.design /app/share/applications/mason.app.design
-      - install -Dm644 packaging/linux/mason.app.design /app/share/mime/packages/mason.app.design
+      - install -Dm644 packaging/linux/mason.app.design.png /app/share/applications/mason.app.design
+      - install -Dm644 packaging/linux/mason.app.design.png /app/share/mime/packages/mason.app.design
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.design > /app/share/metainfo/mason.app.design
+        packaging/linux/mason.app.design.png > /app/share/metainfo/mason.app.design
     sources:
       - type: dir
         path: ../../..

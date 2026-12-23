@@ -5,7 +5,7 @@
   <mime-type type="application/x-materialcraft">
     <comment>MaterialMason package</comment>
     <sub-class-of type="application/zip"/>
-    <icon name="mason.app.material"/>
+    <icon name="mason.app.material.png"/>
     <glob pattern="*.mcraft" weight="60"/>
   </mime-type>
 </mime-info>

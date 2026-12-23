@@ -20,12 +20,12 @@ install -Dm755 "$HERE/AppRun" "$APPDIR/AppRun"
 install -Dm644 "$HERE/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
 mkdir -p "$APPDIR/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$APPDIR/usr/share/icons/"
-printf '#!/bin/sh\necho "stub: $*"\n' >"$APPDIR/usr/bin/mason.app.anything"
-chmod +x "$APPDIR/usr/bin/mason.app.anything"
+printf '#!/bin/sh\necho "stub: $*"\n' >"$APPDIR/usr/bin/mason.app.anything.png"
+chmod +x "$APPDIR/usr/bin/mason.app.anything.png"
 printf '#!/bin/sh\necho "cli: $*"\n' >"$APPDIR/usr/bin/mason.app.anything-cli"
 chmod +x "$APPDIR/usr/bin/mason.app.anything-cli"
 
-APPIMAGE="$TMP/mason.app.anything test.AppImage" # spaces on purpose: Exec must stay quoted
+APPIMAGE="$TMP/mason.app.anything.png test.AppImage" # spaces on purpose: Exec must stay quoted
 : >"$APPIMAGE"
 export APPIMAGE
 export HOME="$TMP/home"

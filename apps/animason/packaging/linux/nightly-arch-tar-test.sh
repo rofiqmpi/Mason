@@ -20,11 +20,11 @@ RECORDER
 chmod 755 "$stage/bin/anicraft"
 cp "$stage/bin/anicraft" "$stage/bin/anicraft-cli"
 # The stage package.sh builds, as far as the handoff reads it.
-cp "$HERE/mason.app.ani" "$stage/share/applications/mason.app.ani"
+cp "$HERE/mason.app.ani.png" "$stage/share/applications/mason.app.ani.png"
 sed -e 's/@VERSION@/0.0.1/' -e 's/@DATE@/2026-11-24/' \
-  "$HERE/mason.app.ani" >"$stage/share/metainfo/mason.app.ani"
+  "$HERE/mason.app.ani.png" >"$stage/share/metainfo/mason.app.ani.png"
 mkdir -p "$stage/share/mime/packages"
-cp "$HERE/mason.app.ani" "$stage/share/mime/packages/mason.app.ani"
+cp "$HERE/mason.app.ani.png" "$stage/share/mime/packages/mason.app.ani.png"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"
@@ -43,10 +43,10 @@ cmp "$stage/bin/anicraft-cli" "$bin/anicraft-nightly-cli"
 
 # share/ keeps the canonical mason.app.ani IDs so craft-common-actions' arch-package.sh
 # derives pkgname=mason.app.ani and performs all nightly renames itself.
-[[ -f "$pack/share/applications/mason.app.ani" ]]
-[[ ! -e "$pack/share/applications/mason.app.ani" ]]
-[[ -f "$pack/share/metainfo/mason.app.ani" ]]
-[[ -f "$pack/share/mime/packages/mason.app.ani" ]]
+[[ -f "$pack/share/applications/mason.app.ani.png" ]]
+[[ ! -e "$pack/share/applications/mason.app.ani.png" ]]
+[[ -f "$pack/share/metainfo/mason.app.ani.png" ]]
+[[ -f "$pack/share/mime/packages/mason.app.ani.png" ]]
 
 export HOME="$work/home with space"
 unset XDG_DATA_HOME

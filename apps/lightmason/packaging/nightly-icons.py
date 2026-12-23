@@ -280,7 +280,7 @@ def derive():
         nightly_frames[size] = write_png(width, height, recolour(pixels))
     outputs["lightcraft-nightly.ico"] = write_ico(nightly_frames)
 
-    two_fifty_six = read_png((ICONS / "hicolor/256x256/apps/mason.app.light").read_bytes())
+    two_fifty_six = read_png((ICONS / "hicolor/256x256/apps/mason.app.light.png").read_bytes())
     outputs["lightcraft-nightly.png"] = write_png(two_fifty_six[0], two_fifty_six[1], recolour(two_fifty_six[2]))
 
     master = read_png((ICONS / "lightcraft-macos-512.png").read_bytes())

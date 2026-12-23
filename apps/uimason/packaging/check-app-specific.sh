@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 NS = {"m": "http://www.freedesktop.org/standards/shared-mime-info"}
-TYPES = ET.parse("packaging/linux/mason.app.ui").getroot().findall("m:mime-type", NS)
+TYPES = ET.parse("packaging/linux/mason.app.ui.png").getroot().findall("m:mime-type", NS)
 ZIP_SIGNATURE = b"PK\x03\x04"
 
 def value_of(match):

@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const THUMBNAILER: &str = include_str!("../../../../packaging/linux/mason.app.vector");
-const MIME: &str = include_str!("../../../../packaging/linux/mason.app.vector");
+const THUMBNAILER: &str = include_str!("../../../../packaging/linux/mason.app.vector.png");
+const MIME: &str = include_str!("../../../../packaging/linux/mason.app.vector.png");
 const PACKAGE: &str = include_str!("../../../../packaging/linux/package.sh");
 
 /// Returns a new empty folder in the temp folder, removed with everything in it when the guard drops.

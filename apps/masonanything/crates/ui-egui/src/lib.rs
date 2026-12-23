@@ -2877,7 +2877,7 @@ pub fn bounded_zoom(zoom: f32) -> f32 {
 }
 
 /// The 256 px app icon.
-pub static APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.anything");
+pub static APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.anything.png");
 /// The app icon's master SVG, drawn at the exact pixel size wherever the app shows its icon.
 pub static APP_ICON_SVG: &[u8] = include_bytes!("../../../assets/app-icon/mason.app.anything.svg");
 

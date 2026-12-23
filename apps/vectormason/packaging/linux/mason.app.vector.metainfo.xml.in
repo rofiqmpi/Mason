@@ -23,7 +23,7 @@
       эффектами, размещайте монтажные области и текст, открывайте и сохраняйте SVG и PDF.
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.vector</launchable>
+  <launchable type="desktop-id">mason.app.vector.desktop</launchable>
   <icon type="stock">mason.app.vector</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

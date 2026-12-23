@@ -128,7 +128,7 @@ ICNS="$WORK/mason.app.anything.icns"
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable keeps the machine name (CFBundleExecutable); the bundle carries the display name.
-cp "$WORK/bin/mason.app.anything" "$APP/Contents/MacOS/mason.app.anything"
+cp "$WORK/bin/mason.app.anything.png" "$APP/Contents/MacOS/mason.app.anything.png"
 # The CLI goes beside it: the app starts it as the MCP server its coding agents use, and finds it
 # next to its own executable (`self_cli_path`). Without it every Claude Code build fails (#91).
 if [[ "$HAS_CLI" = 1 ]]; then cp "$WORK/bin/mason.app.anything-cli" "$APP/Contents/MacOS/mason.app.anything-cli"; fi
@@ -148,7 +148,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 if [[ "$HAS_CLI" = 1 ]]; then
   sign --options runtime --identifier mason.app.anything "$APP/Contents/MacOS/mason.app.anything-cli"
 fi
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/mason.app.anything"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/mason.app.anything.png"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
@@ -256,6 +256,6 @@ else
   rm -f "$CLI_ZIP"
 fi
 
-smoke_version "$WORK/bin/mason.app.anything"
+smoke_version "$WORK/bin/mason.app.anything.png"
 echo "==> done (check the artifacts as shipped with packaging/macos/verify.sh --arch $ARCH)"
 ls -lh "$DIST"/mason.app.anything*-"$VERSION"-macos-"$ARCH".*

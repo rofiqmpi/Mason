@@ -44,20 +44,20 @@ pub const APP_ID: &str = "mason.app.ani";
 /// AppImage it starts.
 pub const MARKER_KEY: &str = "X-AniCraft-AppImage";
 
-const DESKTOP_TEMPLATE: &str = include_str!("../../../packaging/linux/mason.app.ani");
-const MIME_XML: &str = include_str!("../../../packaging/linux/mason.app.ani");
+const DESKTOP_TEMPLATE: &str = include_str!("../../../packaging/linux/mason.app.ani.desktop");
+const MIME_XML: &str = include_str!("../../../packaging/linux/mason.app.ani.png");
 
 /// The packaged icons: `(hicolor size folder, file extension, contents)`. The 512 px one is left
 /// out (desktops scale the SVG), which keeps the programs small.
 const ICONS: [(&str, &str, &[u8]); 8] = [
-    ("16x16", "png", include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/mason.app.ani")),
-    ("24x24", "png", include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/mason.app.ani")),
-    ("32x32", "png", include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/mason.app.ani")),
-    ("48x48", "png", include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/mason.app.ani")),
-    ("64x64", "png", include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/mason.app.ani")),
-    ("128x128", "png", include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.ani")),
-    ("256x256", "png", include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.ani")),
-    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/mason.app.ani")),
+    ("16x16", "png", include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/mason.app.ani.png")),
+    ("24x24", "png", include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/mason.app.ani.png")),
+    ("32x32", "png", include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/mason.app.ani.png")),
+    ("48x48", "png", include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/mason.app.ani.png")),
+    ("64x64", "png", include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/mason.app.ani.png")),
+    ("128x128", "png", include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.ani.png")),
+    ("256x256", "png", include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.ani.png")),
+    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/mason.app.ani.png")),
 ];
 
 /// Longest path accepted (anything longer is not a path a user has).

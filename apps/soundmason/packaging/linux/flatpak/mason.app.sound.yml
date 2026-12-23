@@ -80,14 +80,14 @@ modules:
       - install -Dm755 target/release/soundcraft /app/bin/soundcraft
       - install -Dm644 NOTICE /app/share/doc/soundcraft/NOTICE
       - install -Dm755 target/release/soundcraft-cli /app/bin/soundcraft-cli
-      - install -Dm644 packaging/linux/mason.app.sound /app/share/applications/mason.app.sound
-      - install -Dm644 packaging/linux/mason.app.sound /app/share/mime/packages/mason.app.sound
+      - install -Dm644 packaging/linux/mason.app.sound.png /app/share/applications/mason.app.sound
+      - install -Dm644 packaging/linux/mason.app.sound.png /app/share/mime/packages/mason.app.sound
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.sound > /app/share/metainfo/mason.app.sound
+        packaging/linux/mason.app.sound.png > /app/share/metainfo/mason.app.sound
       # Mount point for the plugin extensions (add-extensions).
       - install -d /app/extensions/Plugins
     sources:

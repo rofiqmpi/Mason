@@ -73,7 +73,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
     {
         let mut roots = vec![PathBuf::from("/usr/bin/anicraft"), PathBuf::from("/usr/local/bin/anicraft"), PathBuf::from("/opt/anicraft")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.ani"));
+            roots.push(home.join(".var/app/mason.app.ani.png"));
         }
         roots
     }

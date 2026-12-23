@@ -74,7 +74,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             roots.push(data.join("icons").join("hicolor"));
         }
         if let Some(home) = home {
-            roots.push(home.join(".var/app/mason.app.film"));
+            roots.push(home.join(".var/app/mason.app.film.png"));
         }
         roots
     }
@@ -84,8 +84,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let mut roots = vec![PathBuf::from("/Applications/FilmMason.app")];
         if let Some(home) = non_empty_abs_env(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.film"));
-            roots.push(library.join("Saved Application State/mason.app.film"));
+            roots.push(library.join("Preferences/mason.app.film.png"));
+            roots.push(library.join("Saved Application State/mason.app.film.png"));
             roots.push(home.join("Applications/FilmMason.app"));
         }
         roots
@@ -184,17 +184,17 @@ mod tests {
             assert!(roots.contains(&PathBuf::from("/usr/bin/filmcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/filmcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/filmcraft")));
-            assert!(roots.contains(&fixture.root.join("xdg-data/applications/mason.app.film")));
+            assert!(roots.contains(&fixture.root.join("xdg-data/applications/mason.app.film.png")));
             assert!(roots.contains(&fixture.root.join("xdg-data/icons/hicolor")));
-            assert!(roots.contains(&home.join(".var/app/mason.app.film")));
+            assert!(roots.contains(&home.join(".var/app/mason.app.film.png")));
         }
 
         #[cfg(target_os = "macos")]
         {
             assert!(roots.contains(&PathBuf::from("/Applications/FilmMason.app")));
             assert!(roots.contains(&home.join("Applications/FilmMason.app")));
-            assert!(roots.contains(&home.join("Library/Preferences/mason.app.film")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.film")));
+            assert!(roots.contains(&home.join("Library/Preferences/mason.app.film.png")));
+            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.film.png")));
         }
 
         #[cfg(target_os = "windows")]

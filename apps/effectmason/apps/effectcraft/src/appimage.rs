@@ -107,8 +107,8 @@ mod tests {
         let root = std::env::temp_dir().join(format!("ec-appimage-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let (home, system) = (root.join("home"), root.join("system"));
-        let entry_path = home.join("applications/mason.app.effect");
-        let icon_path = home.join("icons/hicolor/256x256/apps/mason.app.effect");
+        let entry_path = home.join("applications/mason.app.effect.png");
+        let icon_path = home.join("icons/hicolor/256x256/apps/mason.app.effect.png");
         // First start: entry and icon written; again: nothing to do.
         assert!(integrate("/a/EffectMason.AppImage", &home, std::slice::from_ref(&system), b"png").unwrap());
         assert_eq!(std::fs::read(&icon_path).unwrap(), b"png");
@@ -124,7 +124,7 @@ mod tests {
         // An installed package provides the entry: nothing is written.
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(system.join("applications")).unwrap();
-        std::fs::write(system.join("applications/mason.app.effect"), "x").unwrap();
+        std::fs::write(system.join("applications/mason.app.effect.png"), "x").unwrap();
         assert!(!integrate("/a/EffectMason.AppImage", &home, std::slice::from_ref(&system), b"png").unwrap());
         assert!(!entry_path.exists());
         let _ = std::fs::remove_dir_all(&root);

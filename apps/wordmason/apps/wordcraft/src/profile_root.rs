@@ -73,7 +73,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         // Native packages' locations and the stable Flatpak's per-app data folder.
         roots.extend(["/usr/bin/wordcraft", "/usr/local/bin/wordcraft", "/opt/wordcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.word"));
+            roots.push(home.join(".var/app/mason.app.word.png"));
         }
     }
     #[cfg(target_os = "macos")]
@@ -81,8 +81,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.push(PathBuf::from("/Applications/WordMason.app"));
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.word"));
-            roots.push(library.join("Saved Application State/mason.app.word"));
+            roots.push(library.join("Preferences/mason.app.word.png"));
+            roots.push(library.join("Saved Application State/mason.app.word.png"));
             roots.push(home.join("Applications/WordMason.app"));
         }
     }
@@ -152,7 +152,7 @@ mod tests {
         assert!(roots.contains(&PathBuf::from("/usr/bin/wordcraft")));
         assert!(roots.contains(&PathBuf::from("/usr/local/bin/wordcraft")));
         assert!(roots.contains(&PathBuf::from("/opt/wordcraft")));
-        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/mason.app.word")));
+        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/mason.app.word.png")));
     }
 
     #[cfg(target_os = "macos")]
@@ -162,8 +162,8 @@ mod tests {
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
         assert!(roots.contains(&PathBuf::from("/Applications/WordMason.app")));
         assert!(roots.contains(&PathBuf::from("/Users/tester/Applications/WordMason.app")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/mason.app.word")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/mason.app.word")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/mason.app.word.png")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/mason.app.word.png")));
     }
 
     #[cfg(target_os = "windows")]

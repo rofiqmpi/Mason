@@ -196,7 +196,7 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Poi:
 
 ```sh
-cargo run --release -p mason.app.anything                # la desktop app
+cargo run --release -p mason.app.anything.desktop                # la desktop app
 cargo install --path apps/mason.app.anything-cli         # la CLI, come `mason.app.anything-cli`
 mason.app.anything-cli doctor                            # controlla installazione, coding agent ed engine
 ```

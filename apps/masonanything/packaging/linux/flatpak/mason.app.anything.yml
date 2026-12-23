@@ -51,16 +51,16 @@ modules:
         CARGO_NET_OFFLINE: 'true'
     build-commands:
       - cargo --offline build --release --locked -p mason.app.anything -p mason.app.anything-cli
-      - install -Dm755 target/release/mason.app.anything /app/bin/mason.app.anything
+      - install -Dm755 target/release/mason.app.anything.png /app/bin/mason.app.anything
       - install -Dm755 target/release/mason.app.anything-cli /app/bin/mason.app.anything-cli
-      - install -Dm644 packaging/linux/mason.app.anything /app/share/applications/mason.app.anything
+      - install -Dm644 packaging/linux/mason.app.anything.png /app/share/applications/mason.app.anything
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/
-      - install -Dm644 -t /app/share/doc/mason.app.anything LICENSE-MIT LICENSE-APACHE
+      - install -Dm644 -t /app/share/doc/mason.app.anything.png LICENSE-MIT LICENSE-APACHE
       - >-
         version=$(awk '/^\[/{p=($0=="[workspace.package]");next} p&&$1=="version"{gsub(/[" ]/,"",$3);print $3;exit}' Cargo.toml);
         install -d /app/share/metainfo;
         sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/"
-        packaging/linux/mason.app.anything > /app/share/metainfo/mason.app.anything
+        packaging/linux/mason.app.anything.png > /app/share/metainfo/mason.app.anything
     sources:
       - type: dir
         path: ../../..

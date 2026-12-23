@@ -65,7 +65,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots: Vec<PathBuf> = ["/usr/bin/gridcraft", "/usr/local/bin/gridcraft", "/opt/gridcraft"].into_iter().map(PathBuf::from).collect();
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.grid"));
+            roots.push(home.join(".var/app/mason.app.grid.png"));
         }
         roots
     }
@@ -75,8 +75,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = vec![PathBuf::from("/Applications/GridMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.grid"));
-            roots.push(library.join("Saved Application State/mason.app.grid"));
+            roots.push(library.join("Preferences/mason.app.grid.png"));
+            roots.push(library.join("Saved Application State/mason.app.grid.png"));
             roots.push(home.join("Applications/GridMason.app"));
         }
         roots
@@ -235,12 +235,12 @@ mod tests {
             assert!(roots.contains(&PathBuf::from("/usr/bin/gridcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/gridcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/gridcraft")));
-            assert!(roots.contains(&home.join(".var/app/mason.app.grid")));
+            assert!(roots.contains(&home.join(".var/app/mason.app.grid.png")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&home.join("Library/Preferences/mason.app.grid")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.grid")));
+            assert!(roots.contains(&home.join("Library/Preferences/mason.app.grid.png")));
+            assert!(roots.contains(&home.join("Library/Saved Application State/mason.app.grid.png")));
             assert!(roots.contains(&home.join("Applications/GridMason.app")));
             assert!(roots.contains(&PathBuf::from("/Applications/GridMason.app")));
         }

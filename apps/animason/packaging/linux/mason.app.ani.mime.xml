@@ -7,7 +7,7 @@
     <comment>AniMason document</comment>
     <!-- A JSON file (crates/engine/src/format.rs), so text tools can still open it. -->
     <sub-class-of type="application/json"/>
-    <icon name="mason.app.ani"/>
+    <icon name="mason.app.ani.png"/>
     <glob pattern="*.anicraft" weight="60"/>
   </mime-type>
   <mime-type type="application/x-fla">

@@ -106,9 +106,9 @@ WRAPPER
       -e 's|- install -Dm755 bin/materialcraft /app/bin/materialcraft|- install -Dm755 bin/materialcraft-bin /app/libexec/materialcraft\n      - install -Dm755 bin/materialcraft /app/bin/materialcraft|' \
       -e '\|# .mcraft, plus mesh types|d' \
       -e '\|share/mime/packages|d' \
-      "$HERE/flatpak/mason.app.material" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/mason.app.material.png" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/mason.app.material" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/mason.app.material.png" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

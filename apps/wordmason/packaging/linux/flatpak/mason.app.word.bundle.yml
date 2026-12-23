@@ -100,10 +100,10 @@ modules:
     build-commands:
       - install -Dm755 bin/wordcraft /app/bin/wordcraft
       - install -Dm755 bin/wordcraft-cli /app/bin/wordcraft-cli
-      - install -Dm644 share/applications/mason.app.word /app/share/applications/mason.app.word
-      - install -Dm644 share/mime/packages/mason.app.word /app/share/mime/packages/mason.app.word
+      - install -Dm644 share/applications/mason.app.word.png /app/share/applications/mason.app.word
+      - install -Dm644 share/mime/packages/mason.app.word.png /app/share/mime/packages/mason.app.word
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.word /app/share/metainfo/mason.app.word
+      - install -Dm644 share/metainfo/mason.app.word.png /app/share/metainfo/mason.app.word
       # Docs include the licences of the embedded craft-fonts (OFL-*.txt).
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/wordcraft /app/share/doc/
     sources:

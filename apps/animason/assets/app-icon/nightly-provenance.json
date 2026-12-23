@@ -3,28 +3,28 @@
   "author": "@skylartaylor",
   "license": "MIT OR Apache-2.0",
   "inputs": {
-    "assets/app-icon/hicolor/16x16/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/16x16/apps/mason.app.ani.png": {
       "sha256": "bfe66259f05e7f0036630d1c42843035e388cfa38c9d98f58fbe6d9679bac7d1"
     },
-    "assets/app-icon/hicolor/24x24/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/24x24/apps/mason.app.ani.png": {
       "sha256": "c77ef8abd7af110a2c559c054fc3b993fb2f42db6607a66451f6dc0d3211fe4b"
     },
-    "assets/app-icon/hicolor/32x32/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/32x32/apps/mason.app.ani.png": {
       "sha256": "9376dee658a6bcd5a7954528fe969797123a2b8176259170292ba66ec3a4d032"
     },
-    "assets/app-icon/hicolor/48x48/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/48x48/apps/mason.app.ani.png": {
       "sha256": "41ed3edaed4a88946bc6fa7796a021eee34bc88bc8813092d767971995d5cd40"
     },
-    "assets/app-icon/hicolor/64x64/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/64x64/apps/mason.app.ani.png": {
       "sha256": "2c416a39d7a1944d9733c77839b3354741049dbce52791c22bf5faffa7881074"
     },
-    "assets/app-icon/hicolor/128x128/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/128x128/apps/mason.app.ani.png": {
       "sha256": "e6754980d8a2a4acd429f6e3e3ba5569c4a761a45102a81d7edc0ef35210ce47"
     },
-    "assets/app-icon/hicolor/256x256/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/256x256/apps/mason.app.ani.png": {
       "sha256": "fccf659e67a5c271a1089b566d95f339af97aa1309b209399c01d1f913e46159"
     },
-    "assets/app-icon/hicolor/512x512/apps/mason.app.ani": {
+    "assets/app-icon/hicolor/512x512/apps/mason.app.ani.png": {
       "sha256": "4db02045d783e5b6ca5c7747a526ac9f6fc3a525a21fdbae09d81eae8116ddda"
     },
     "assets/app-icon/anicraft-padded-1024.png": {

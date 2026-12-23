@@ -846,7 +846,7 @@ pub fn stable_services_allowed() -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn viewport(b: egui::ViewportBuilder) -> egui::ViewportBuilder {
     // The Wayland app_id / X11 class: docks match it to the installed desktop entry
-    // (packaging/linux/mason.app.ani) for the icon and the launcher. Nightly
+    // (packaging/linux/mason.app.ani.png) for the icon and the launcher. Nightly
     // has its own id, so window rules and docks never group the two.
     chrome(OS, b.with_app_id(app_id()).with_icon(app_icon()))
 }
@@ -883,7 +883,7 @@ fn icon_png(identity: LaunchIdentity, macos: bool) -> &'static [u8] {
         (LaunchIdentity::NightlyV1, true) => include_bytes!("../assets/app-icon/anicraft-nightly-1024.png"),
         (LaunchIdentity::NightlyV1, false) => include_bytes!("../assets/app-icon/anicraft-nightly.png"),
         (LaunchIdentity::Stable, true) => include_bytes!("../assets/app-icon/anicraft-macos-512.png"),
-        (LaunchIdentity::Stable, false) => include_bytes!("../assets/app-icon/hicolor/256x256/apps/mason.app.ani"),
+        (LaunchIdentity::Stable, false) => include_bytes!("../assets/app-icon/hicolor/256x256/apps/mason.app.ani.png"),
     }
 }
 

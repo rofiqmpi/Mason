@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.sound" width="128" height="128" alt="SoundMason icon: a singing bird on a blue tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.sound.png" width="128" height="128" alt="SoundMason icon: a singing bird on a blue tile">
 </p>
 
 <h1 align="center">SoundMason</h1>

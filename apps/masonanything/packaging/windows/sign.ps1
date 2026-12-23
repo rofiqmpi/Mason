@@ -76,7 +76,7 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'MasonAnything', '/du', 'https://github.com/storytold/mason.app.anything')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'MasonAnything', '/du', 'https://github.com/storytold/mason.app.anything.png')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "mason.app.anything-sign-$PID"
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 

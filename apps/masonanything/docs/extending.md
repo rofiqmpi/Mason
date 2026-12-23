@@ -125,7 +125,7 @@ crates/
   setup      L5  Connect to coding-agent apps; doctor; uninstall
   ui-egui    L6  The egui interface (Beginner + Experienced). The only crate that may use egui/eframe/winit/rfd.
   testkit        Test helpers and synthetic sample builders
-apps/  mason.app.anything (desktop) · mason.app.anything-cli (CLI + `mcp`) · mason.app.anything-web (browser viewer)
+apps/  mason.app.anything.desktop (desktop) · mason.app.anything-cli (CLI + `mcp`) · mason.app.anything-web (browser viewer)
 xtask/ cargo xtask layers | fmt [--check] | tools [--check] | wasm | secrets [--history] | ci | version [set X.Y.Z]
 ```
 

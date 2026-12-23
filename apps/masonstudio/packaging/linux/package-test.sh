@@ -42,7 +42,7 @@ for format in deb rpm AppImage AppImage.zsync tar.gz; do [[ -s "dist/release/art
 mkdir unpacked
 tar -xzf dist/release/artcraft-0.42.0-linux-x86_64.tar.gz -C unpacked
 [[ -x unpacked/artcraft-0.42.0-linux-x86_64/bin/artcraft ]]
-[[ -f unpacked/artcraft-0.42.0-linux-x86_64/share/applications/mason.app.studio ]]
+[[ -f unpacked/artcraft-0.42.0-linux-x86_64/share/applications/mason.app.studio.metainfo.xml ]]
 rm target/x86_64-unknown-linux-gnu/release/bundle/rpm/*.rpm
 if "$script" x86_64 x86_64-unknown-linux-gnu; then
   echo 'Packaging accepted a missing RPM' >&2

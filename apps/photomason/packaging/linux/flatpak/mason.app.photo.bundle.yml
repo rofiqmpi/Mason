@@ -107,11 +107,11 @@ modules:
     build-commands:
       - install -Dm755 bin/photocraft /app/bin/photocraft
       - install -Dm755 bin/photocraft-cli /app/bin/photocraft-cli
-      - install -Dm644 share/applications/mason.app.photo /app/share/applications/mason.app.photo
+      - install -Dm644 share/applications/mason.app.photo.png /app/share/applications/mason.app.photo
       # .pcraft, .psb and .qoi; the runtime's shared-mime-info already knows PSD and the rest.
-      - install -Dm644 share/mime/packages/mason.app.photo /app/share/mime/packages/mason.app.photo
+      - install -Dm644 share/mime/packages/mason.app.photo.png /app/share/mime/packages/mason.app.photo
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.photo /app/share/metainfo/mason.app.photo
+      - install -Dm644 share/metainfo/mason.app.photo.png /app/share/metainfo/mason.app.photo
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/photocraft /app/share/doc/
     sources:
       - type: dir

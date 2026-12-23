@@ -23,7 +23,7 @@
       <li>Every action is a command, scriptable from a CLI, a JSON control channel and an MCP server</li>
     </ul>
   </description>
-  <launchable type="desktop-id">mason.app.photo</launchable>
+  <launchable type="desktop-id">mason.app.photo.desktop</launchable>
   <icon type="stock">mason.app.photo</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

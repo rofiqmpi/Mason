@@ -20,7 +20,7 @@
       Every action is also a command that the command line and AI agents (through MCP) can drive.
     </p>
   </description>
-  <launchable type="desktop-id">mason.app.deck</launchable>
+  <launchable type="desktop-id">mason.app.deck.desktop</launchable>
   <icon type="stock">mason.app.deck</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

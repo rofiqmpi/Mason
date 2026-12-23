@@ -14,8 +14,8 @@ fn finish_args(manifest: &str) -> Vec<&str> {
 #[test]
 fn flatpak_update_permissions() {
     let manifests = [
-        include_str!("../../../packaging/linux/flatpak/mason.app.design"),
-        include_str!("../../../packaging/linux/flatpak/mason.app.design"),
+        include_str!("../../../packaging/linux/flatpak/mason.app.design.png"),
+        include_str!("../../../packaging/linux/flatpak/mason.app.design.png"),
     ];
     let args = manifests.map(finish_args);
     assert_eq!(args[0], args[1], "source and release permissions must agree");
@@ -31,8 +31,8 @@ fn flatpak_update_permissions() {
 #[test]
 fn flatpak_searches_host_cursor_themes() {
     let manifests = [
-        include_str!("../../../packaging/linux/flatpak/mason.app.design"),
-        include_str!("../../../packaging/linux/flatpak/mason.app.design"),
+        include_str!("../../../packaging/linux/flatpak/mason.app.design.png"),
+        include_str!("../../../packaging/linux/flatpak/mason.app.design.png"),
     ];
     for permissions in manifests.map(finish_args) {
         let path = permissions.iter().find_map(|arg| arg.strip_prefix("--env=XCURSOR_PATH=")).unwrap_or_default();

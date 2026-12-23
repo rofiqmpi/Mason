@@ -40,7 +40,7 @@ try {
         Set-Content -LiteralPath (Join-Path $checkout 'web/stale.txt') -Value 'stale'
         Set-Content -LiteralPath (Join-Path $checkout 'Cargo.lock') -Value "name = `"wasm-bindgen`"`nversion = `"0.2.100`""
         Set-Content -LiteralPath (Join-Path $checkout 'packaging/web/index.html') -Value 'editor'
-        Set-Content -LiteralPath (Join-Path $checkout 'assets/app-icon/hicolor/128x128/apps/mason.app.ani') -Value 'icon'
+        Set-Content -LiteralPath (Join-Path $checkout 'assets/app-icon/hicolor/128x128/apps/mason.app.ani.png') -Value 'icon'
         $scriptPath = Join-Path $checkout 'scripts/build-web.ps1'
         [IO.File]::WriteAllText($scriptPath, $source)
         $env:CARGO_TARGET_DIR = if ($dev) { Join-Path $scratch 'target[2]' } else { $null }

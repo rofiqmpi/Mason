@@ -137,7 +137,7 @@ supplies its own profile; the packaged formats pass an already-supplied profile 
 The flat nightly tar uses the kit's standard layout: `<app>` is the launcher people run and
 `<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `gridcraft`
 as the entrypoint. That launcher is the shared template: it resolves its own directory once and execs
-`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/mason.app.grid --`
+`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/mason.app.grid.png --`
 and the user's arguments, asking a bare `--version`/`-V` in the Launcher's own form.
 
 **macOS and Windows.** `GridCraft Nightly.app` (`CFBundleIdentifier

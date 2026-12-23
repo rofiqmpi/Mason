@@ -4,6 +4,6 @@
     <comment>DeckMason presentation</comment>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.deckcraft"/>
-    <icon name="mason.app.deck"/>
+    <icon name="mason.app.deck.png"/>
   </mime-type>
 </mime-info>

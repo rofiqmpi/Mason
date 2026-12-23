@@ -115,10 +115,10 @@ modules:
     build-commands:
       - install -Dm755 bin/pdfcraft /app/bin/pdfcraft
       - install -Dm755 bin/pdfcraft-cli /app/bin/pdfcraft-cli
-      - install -Dm644 share/applications/mason.app.pdf /app/share/applications/mason.app.pdf
-      - install -Dm644 share/mime/packages/mason.app.pdf /app/share/mime/packages/mason.app.pdf
+      - install -Dm644 share/applications/mason.app.pdf.png /app/share/applications/mason.app.pdf
+      - install -Dm644 share/mime/packages/mason.app.pdf.png /app/share/mime/packages/mason.app.pdf
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.pdf /app/share/metainfo/mason.app.pdf
+      - install -Dm644 share/metainfo/mason.app.pdf.png /app/share/metainfo/mason.app.pdf
       # OCR models (with their licences), found at /app/bin/../share/pdfcraft/models.
       - mkdir -p /app/share/pdfcraft && cp -R share/pdfcraft/models /app/share/pdfcraft/
       # Licences, including the embedded craft-fonts' OFL texts.

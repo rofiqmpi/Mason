@@ -35,7 +35,7 @@
       <li xml:lang="ru">Каждое действие — это команда, которую можно вызывать из CLI и через управляющий канал JSON</li>
     </ul>
   </description>
-  <launchable type="desktop-id">mason.app.texture</launchable>
+  <launchable type="desktop-id">mason.app.texture.desktop</launchable>
   <icon type="stock">mason.app.texture</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi

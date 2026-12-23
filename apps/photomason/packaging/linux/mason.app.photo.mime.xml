@@ -4,7 +4,7 @@
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-photocraft">
     <comment>PhotoMason document</comment>
-    <icon name="mason.app.photo"/>
+    <icon name="mason.app.photo.png"/>
     <glob pattern="*.pcraft"/>
   </mime-type>
   <mime-type type="image/x-psb">

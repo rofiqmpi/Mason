@@ -52,12 +52,12 @@ modules:
     build-commands:
       - install -Dm755 bin/filmcraft /app/bin/filmcraft
       - install -Dm755 bin/filmcraft-cli /app/bin/filmcraft-cli
-      - install -Dm644 share/applications/mason.app.film /app/share/applications/mason.app.film
+      - install -Dm644 share/applications/mason.app.film.png /app/share/applications/mason.app.film
       # The same MIME file the deb/rpm install: it defines the .fcproj project type (the
       # runtime's shared-mime-info already knows the video and audio formats).
-      - install -Dm644 share/mime/packages/mason.app.film /app/share/mime/packages/mason.app.film
+      - install -Dm644 share/mime/packages/mason.app.film.png /app/share/mime/packages/mason.app.film
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.film /app/share/metainfo/mason.app.film
+      - install -Dm644 share/metainfo/mason.app.film.png /app/share/metainfo/mason.app.film
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/filmcraft /app/share/doc/
     sources:
       - type: dir

@@ -71,7 +71,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         roots.extend(["/usr/bin/effectcraft", "/usr/local/bin/effectcraft", "/opt/effectcraft"].map(PathBuf::from));
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(env, "HOME") {
-            roots.push(home.join(".var/app/mason.app.effect"));
+            roots.push(home.join(".var/app/mason.app.effect.png"));
         }
     }
 
@@ -79,8 +79,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/mason.app.effect"));
-            roots.push(library.join("Saved Application State/mason.app.effect"));
+            roots.push(library.join("Preferences/mason.app.effect.png"));
+            roots.push(library.join("Saved Application State/mason.app.effect.png"));
             roots.push(home.join("Applications/EffectMason.app"));
         }
         roots.push(PathBuf::from("/Applications/EffectMason.app"));
@@ -119,14 +119,14 @@ mod tests {
             assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/usr/bin/effectcraft")));
             assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/usr/local/bin/effectcraft")));
             assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/opt/effectcraft")));
-            assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/mason.app.effect")));
+            assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/mason.app.effect.png")));
         }
 
         #[cfg(target_os = "macos")]
         {
             let library = home.join("Library");
-            assert!(spec.extra_forbidden_roots.contains(&library.join("Preferences/mason.app.effect")));
-            assert!(spec.extra_forbidden_roots.contains(&library.join("Saved Application State/mason.app.effect")));
+            assert!(spec.extra_forbidden_roots.contains(&library.join("Preferences/mason.app.effect.png")));
+            assert!(spec.extra_forbidden_roots.contains(&library.join("Saved Application State/mason.app.effect.png")));
             assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/EffectMason.app")));
             assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/Applications/EffectMason.app")));
         }

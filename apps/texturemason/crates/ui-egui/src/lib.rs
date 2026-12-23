@@ -257,7 +257,7 @@ pub use texturecraft_render::gpu_memory;
 /// The app as the updater knows it: its releases, and the icon and color of its update prompt.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::App = craft::update::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.texture")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.texture.png")),
     accent: Some([0xc2, 0x67, 0x2b]),
     ..craft::update::App::new("texturecraft", "TextureMason", "3D texture painting", "storytold/texturecraft")
 };

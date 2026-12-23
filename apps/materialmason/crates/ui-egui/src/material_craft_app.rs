@@ -316,7 +316,7 @@ impl MaterialCraftApp {
     /// translation catalog in the current language.
     fn host_builder() -> craft_host::HostBuilder {
         craft_host::Host::builder(craft_host::AppInfo { id: "materialcraft", name: "MaterialMason", version: materialcraft_engine::VERSION })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.material"))
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.material.png"))
             .i18n(i18n::host_i18n())
             .lang(i18n::lang())
     }
@@ -1140,7 +1140,7 @@ impl MaterialCraftApp {
 }
 
 /// The app icon the title bar's mark shows (the window and update dialogs use the same file).
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.material");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.material.png");
 
 /// The icon's pixels; one transparent pixel if it can't be decoded, which a test rules out.
 fn icon_image() -> egui::ColorImage {

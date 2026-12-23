@@ -44,11 +44,11 @@ modules:
     build-commands:
       - install -Dm755 bin/materialcraft /app/bin/materialcraft
       - install -Dm755 bin/materialcraft-cli /app/bin/materialcraft-cli
-      - install -Dm644 share/applications/mason.app.material /app/share/applications/mason.app.material
+      - install -Dm644 share/applications/mason.app.material.png /app/share/applications/mason.app.material
       # .mcraft, plus mesh types older shared-mime-info databases lack.
-      - install -Dm644 share/mime/packages/mason.app.material /app/share/mime/packages/mason.app.material
+      - install -Dm644 share/mime/packages/mason.app.material.png /app/share/mime/packages/mason.app.material
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/mason.app.material /app/share/metainfo/mason.app.material
+      - install -Dm644 share/metainfo/mason.app.material.png /app/share/metainfo/mason.app.material
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/materialcraft /app/share/doc/
     sources:
       - type: dir

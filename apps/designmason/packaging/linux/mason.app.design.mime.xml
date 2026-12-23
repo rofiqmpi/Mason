@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Installed as share/mime/packages/mason.app.design (package.sh, the Flatpak
+<!-- Installed as share/mime/packages/mason.app.design.png (package.sh, the Flatpak
      manifests). Both formats are zip files, so they are matched by extension: zip magic would
      claim every archive. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-designcraft">
     <comment>DesignMason document</comment>
     <sub-class-of type="application/zip"/>
-    <generic-icon name="mason.app.design"/>
+    <generic-icon name="mason.app.design.png"/>
     <glob pattern="*.designcraft"/>
   </mime-type>
   <mime-type type="application/vnd.adobe.indesign-idml-package">

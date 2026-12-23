@@ -115,9 +115,9 @@ WRAPPER
       -e '/bin\/texturecraft-cli/d' \
       -e '/--talk-name=org\.freedesktop\.Flatpak/d' \
       -e 's|- install -Dm755 bin/texturecraft /app/bin/texturecraft|- install -Dm755 bin/texturecraft-bin /app/libexec/texturecraft\n      - install -Dm755 bin/texturecraft /app/bin/texturecraft|' \
-      "$HERE/flatpak/mason.app.texture" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/mason.app.texture.png" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/mason.app.texture" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/mason.app.texture.png" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

@@ -68,7 +68,7 @@ pub fn install_headless(ctx: &egui::Context) {
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
         Host::builder(AppInfo { id: "gridcraft", name: "GridMason", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.grid"))
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.grid.png"))
             .build(),
     )
 }

@@ -2452,7 +2452,7 @@ mod tests {
             "git log --oneline -5",
             "git status",
             "npm run publish-docs",
-            "gh repo clone storytold/mason.app.anything",
+            "gh repo clone storytold/mason.app.anything.png",
             "gh pr checkout 12",
             "gh run watch 42",
             "gh api repos/o/r/pulls -XGET",

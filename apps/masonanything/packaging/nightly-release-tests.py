@@ -237,10 +237,10 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertEqual(indicator, ">-")
         self.assertEqual(" ".join(guard.split()), NightlyEnabledCallers.GUARDS["nightly-dispatch.yml"])
         for required in (
-            "require(os.environ.get('GITHUB_REPOSITORY') == 'storytold/mason.app.anything'",
+            "require(os.environ.get('GITHUB_REPOSITORY') == 'storytold/mason.app.anything.png'",
             "require(os.environ.get('GITHUB_EVENT_NAME') == 'workflow_run'",
             "require(event.get('action') == 'completed'",
-            "require(producer.get('head_repository', {}).get('full_name') == 'storytold/mason.app.anything'",
+            "require(producer.get('head_repository', {}).get('full_name') == 'storytold/mason.app.anything.png'",
             "require(producer.get('path') == '.github/workflows/nightly.yml'",
             "require(producer.get('head_branch') == 'main'",
             "require(producer.get('status') == 'completed' and producer.get('conclusion') == 'success'",
@@ -364,11 +364,11 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer and signer run only in their exact context, for the reviewed manual actor."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/mason.app.anything' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'storytold/mason.app.anything.png' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-dispatch.yml": "github.repository == 'storytold/mason.app.anything' && github.event_name == 'workflow_run'",
-        "nightly-sign.yml": "github.repository == 'storytold/mason.app.anything' && github.event_name == 'workflow_dispatch' && "
+        "nightly-dispatch.yml": "github.repository == 'storytold/mason.app.anything.png' && github.event_name == 'workflow_run'",
+        "nightly-sign.yml": "github.repository == 'storytold/mason.app.anything.png' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/" + SIGNER_BRANCH + "' && github.ref_type == 'branch'",
     }
 
@@ -443,7 +443,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
                     "max_artifact_bytes", "platforms"}
         self.assertEqual(set(self.policy), expected)
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/mason.app.anything")
+        self.assertEqual(self.policy["repository"], "storytold/mason.app.anything.png")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
         # Both read from the GitHub API (the repository and nightly.yml's registration on main).
         for key in ("repository_id", "producer_workflow_id"):
@@ -479,7 +479,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/mason.app.anything", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/mason.app.anything.png", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)
