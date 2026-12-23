@@ -58,7 +58,7 @@ fn test_child_spawn_lock() -> std::sync::MutexGuard<'static, ()> {
 /// `packaging/icons.sh`). macOS gets the padded variant so it sits on Apple's icon grid in the Dock.
 /// The 256 px app icon (Windows, Linux; the AppImage's desktop integration installs it too).
 #[cfg(not(target_os = "macos"))]
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.effect");
 
 fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
@@ -492,7 +492,7 @@ fn run_desktop(reporter: &crash_report::Shutdown, arguments: &[std::ffi::OsStrin
             .with_active(control_port.is_none())
             .with_icon(app_icon()),
         // `builder()` carries the channel's app id: Wayland matches the stable window to
-        // `ai.storyteller.effectcraft.desktop`; a Nightly window has its own id and channel.
+        // `mason.app.effect`; a Nightly window has its own id and channel.
         event_loop_builder: agent_event_loop(control_port.is_some()),
         wgpu_options: wgpu_options(launch.backends),
         ..Default::default()

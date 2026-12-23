@@ -1,5 +1,5 @@
 [package]
-name = "craft-anything-evidence"
+name = "mason.app.anything-evidence"
 description = "Evidence records, canonical ids, confidence, unknowns and the error contract for MasonAnything"
 version.workspace = true
 edition.workspace = true

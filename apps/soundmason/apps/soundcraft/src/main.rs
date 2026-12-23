@@ -241,9 +241,9 @@ fn app_icon() -> Option<egui::IconData> {
     };
     #[cfg(not(target_os = "macos"))]
     let png: &[u8] = if nightly {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft-nightly.png")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.sound")
     } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft.png")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.sound")
     };
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }

@@ -96,7 +96,7 @@ fn junk_tokens_never_panic() {
         json!({"a": {"$value": "{a}"}}),
         json!({"a": {"$value": "{}"}, "b": {"$value": "{b.c}"}}),
         json!({"a": {"$type": 7, "$value": [1, 2]}, "$extensions": 3}),
-        json!({"a": {"$extensions": {"ai.storyteller.figcraft": {"modes": [1, "", "x", "x"]}}, "t": {"$value": 1}}}),
+        json!({"a": {"$extensions": {"mason.app.ui": {"modes": [1, "", "x", "x"]}}, "t": {"$value": 1}}}),
         json!({"g": {"$root": {"$value": 1}, "$root2": {"$value": 2}}}),
         deep,
     ] {
@@ -114,7 +114,7 @@ fn a_group_of_skipped_tokens_adds_no_collection() {
     let file = json!({
         "elevation": {"low": shadow.clone(), "high": shadow},
         "color": {"ink": {"$type": "color", "$value": "#111111"}},
-        "Empty": {"$extensions": {"ai.storyteller.figcraft": {"modes": ["Light", "Dark"]}}}
+        "Empty": {"$extensions": {"mason.app.ui": {"modes": ["Light", "Dark"]}}}
     });
     let (vars, warnings) = read(&file);
     let names: Vec<&str> = vars.collections.iter().map(|c| c.name.as_str()).collect();

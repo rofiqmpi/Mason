@@ -20,11 +20,11 @@ RECORDER
 chmod 755 "$stage/bin/anicraft"
 cp "$stage/bin/anicraft" "$stage/bin/anicraft-cli"
 # The stage package.sh builds, as far as the handoff reads it.
-cp "$HERE/ai.storyteller.anicraft.desktop" "$stage/share/applications/ai.storyteller.anicraft.desktop"
+cp "$HERE/mason.app.ani" "$stage/share/applications/mason.app.ani"
 sed -e 's/@VERSION@/0.0.1/' -e 's/@DATE@/2026-11-24/' \
-  "$HERE/ai.storyteller.anicraft.metainfo.xml.in" >"$stage/share/metainfo/ai.storyteller.anicraft.metainfo.xml"
+  "$HERE/mason.app.ani" >"$stage/share/metainfo/mason.app.ani"
 mkdir -p "$stage/share/mime/packages"
-cp "$HERE/ai.storyteller.anicraft.mime.xml" "$stage/share/mime/packages/ai.storyteller.anicraft.xml"
+cp "$HERE/mason.app.ani" "$stage/share/mime/packages/mason.app.ani"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"
@@ -41,12 +41,12 @@ mv "$bin/anicraft-cli" "$bin/anicraft-nightly-cli"
 cmp "$stage/bin/anicraft" "$bin/.anicraft-nightly/anicraft"
 cmp "$stage/bin/anicraft-cli" "$bin/anicraft-nightly-cli"
 
-# share/ keeps the canonical ai.storyteller.anicraft IDs so craft-common-actions' arch-package.sh
-# derives pkgname=ai.storyteller.anicraft.nightly and performs all nightly renames itself.
-[[ -f "$pack/share/applications/ai.storyteller.anicraft.desktop" ]]
-[[ ! -e "$pack/share/applications/ai.storyteller.anicraft.nightly-v1.desktop" ]]
-[[ -f "$pack/share/metainfo/ai.storyteller.anicraft.metainfo.xml" ]]
-[[ -f "$pack/share/mime/packages/ai.storyteller.anicraft.xml" ]]
+# share/ keeps the canonical mason.app.ani IDs so craft-common-actions' arch-package.sh
+# derives pkgname=mason.app.ani and performs all nightly renames itself.
+[[ -f "$pack/share/applications/mason.app.ani" ]]
+[[ ! -e "$pack/share/applications/mason.app.ani" ]]
+[[ -f "$pack/share/metainfo/mason.app.ani" ]]
+[[ -f "$pack/share/mime/packages/mason.app.ani" ]]
 
 export HOME="$work/home with space"
 unset XDG_DATA_HOME

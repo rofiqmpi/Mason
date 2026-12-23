@@ -15,11 +15,11 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
   if ($Arch -ne 'x64') { throw 'nightly-v1 supports only Windows x86_64' }
   if (-not $Version -or $Version -cnotmatch '^\d+\.\d+\.\d+-nightly\.\d{8}\.\d+\.\d+\.g[0-9a-f]{12}\z') { throw 'invalid nightly artifact version' }
   return @{
-    Archive = "craft-anything-$Version-windows-x86_64-nightly.zip"
-    UnsignedArchive = "craft-anything-$Version-windows-x86_64-nightly.unsigned.zip"
-    Executables = @('craft-anything.exe')
+    Archive = "mason.app.anything-$Version-windows-x86_64-nightly.zip"
+    UnsignedArchive = "mason.app.anything-$Version-windows-x86_64-nightly.unsigned.zip"
+    Executables = @('mason.app.anything.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.craft-anything.nightly-v1'
+    AppId = 'mason.app.anything'
   }
 }
 
@@ -82,7 +82,7 @@ try {
   $env:CRAFT_ANYTHING_BUILD_CHANNEL = 'nightly-v1'
   $env:CRAFT_ANYTHING_REQUIRE_WINRES = '1'
   $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = '-C target-feature=+crt-static'
-  cargo build --release --locked -p craft-anything --target $Target --target-dir $TargetDir
+  cargo build --release --locked -p mason.app.anything --target $Target --target-dir $TargetDir
   if ($LASTEXITCODE -ne 0) { throw "nightly cargo build failed: $LASTEXITCODE" }
 } finally {
   $env:CRAFT_ANYTHING_BUILD_CHANNEL = $oldChannel
@@ -90,7 +90,7 @@ try {
 $Source = Get-NightlySourceState $Root
 try { Assert-NightlySource $Version $env:CRAFT_ANYTHING_BUILD_SHA $env:CRAFT_ANYTHING_BUILD_DATE $Source.Head $Source.Status }
 catch { throw "source changed during the build: $_" }
-$Exe = Join-Path $TargetDir "$Target\release\craft-anything.exe"
+$Exe = Join-Path $TargetDir "$Target\release\mason.app.anything.exe"
 $pe = [System.IO.File]::ReadAllBytes($Exe)
 if ($pe.Length -lt 64) { throw 'truncated nightly PE executable' }
 $offset = [BitConverter]::ToInt32($pe, 0x3C)
@@ -108,7 +108,7 @@ Assert-NightlyFlavor $ProductName $VersionOutput $Version
 $Stage = Join-Path $TargetDir 'windows-package\nightly-v1-x86_64'
 if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'craft-anything.exe')
+Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'mason.app.anything.exe')
 Copy-NightlyNotices $Root $env:CRAFT_FONTS_DIR $Stage
 if ((Get-ChildItem -LiteralPath $Stage -Filter '*.exe').Count -ne 1 -or (Test-Path (Join-Path $Stage 'portable.txt'))) {
   throw 'nightly stage contains an unexpected executable or portable fallback marker'
@@ -120,7 +120,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('craft-anything.exe' -notin $Names -or 'craft-anything-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('mason.app.anything.exe' -notin $Names -or 'mason.app.anything-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }

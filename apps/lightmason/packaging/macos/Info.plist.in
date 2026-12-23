@@ -36,7 +36,7 @@
   <key>CFBundleExecutable</key>
   <string>LightMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.lightcraft</string>
+  <string>mason.app.light</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>

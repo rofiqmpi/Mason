@@ -13,7 +13,7 @@
   <key>CFBundleExecutable</key>
   <string>AniMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.anicraft</string>
+  <string>mason.app.ani</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -50,7 +50,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.anicraft.document</string>
+      <string>mason.app.ani</string>
       <key>UTTypeDescription</key>
       <string>AniMason Document</string>
       <key>UTTypeConformsTo</key>
@@ -75,7 +75,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.anicraft.fla</string>
+      <string>mason.app.ani</string>
       <key>UTTypeDescription</key>
       <string>FLA Document</string>
       <key>UTTypeConformsTo</key>
@@ -88,7 +88,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.anicraft.xfl</string>
+      <string>mason.app.ani</string>
       <key>UTTypeDescription</key>
       <string>XFL Document</string>
       <key>UTTypeConformsTo</key>
@@ -102,7 +102,7 @@
     <dict>
       <!-- dotLottie (ADR 0146): a zip archive holding Lottie animations. -->
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.anicraft.lottie</string>
+      <string>mason.app.ani</string>
       <key>UTTypeDescription</key>
       <string>dotLottie Animation</string>
       <key>UTTypeConformsTo</key>
@@ -127,7 +127,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>AniMason</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.anicraft.document</string></array>
+      <array><string>mason.app.ani</string></array>
     </dict>
     <dict>
       <!-- Viewer: AniMason reads these and never writes them back. -->
@@ -139,9 +139,9 @@
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
       <array>
-        <string>ai.storyteller.anicraft.fla</string>
-        <string>ai.storyteller.anicraft.xfl</string>
-        <string>ai.storyteller.anicraft.lottie</string>
+        <string>mason.app.ani</string>
+        <string>mason.app.ani</string>
+        <string>mason.app.ani</string>
       </array>
     </dict>
   </array>

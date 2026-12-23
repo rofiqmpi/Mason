@@ -36,9 +36,9 @@ Store) reject metadata errors at submission time, which is late.
    with settings that silently never save.
 4. **Desktop integration is engine commands.** `desktop.integrate {appimage, data_home}`,
    `desktop.remove {data_home}` and `desktop.status` (`crates/engine/src/cmds_desktop.rs`) so the
-   CLI and MCP can do it too. They write exactly: `applications/ai.storyteller.anicraft.desktop`
+   CLI and MCP can do it too. They write exactly: `applications/mason.app.ani`
    (the packaged entry with `Exec`/`TryExec` pointing at the AppImage and an `X-AniCraft-AppImage`
-   key marking it as ours), `mime/packages/ai.storyteller.anicraft.xml` (the packaged MIME types)
+   key marking it as ours), `mime/packages/mason.app.ani` (the packaged MIME types)
    and the hicolor icons (16–256 px and the SVG), then run `update-mime-database` and
    `update-desktop-database` when installed (bounded to 5 s each, output ignored). The packaged
    desktop and MIME files and the icons are compiled in from `packaging/linux` and

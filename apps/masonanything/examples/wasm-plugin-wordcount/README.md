@@ -1,7 +1,7 @@
 # Example WASM plugin: word count
 
 A Craft Anything plugin with one tool, `count_words`, written in Rust. It implements
-`craft-anything:plugin/tools` from [`crates/engines/wit/plugin.wit`](../../crates/engines/wit/plugin.wit)
+`mason.app.anything:plugin/tools` from [`crates/engines/wit/plugin.wit`](../../crates/engines/wit/plugin.wit)
 and imports nothing, so it runs sandboxed: no files, network or environment.
 
 ## Build
@@ -27,11 +27,11 @@ path = "/full/path/to/wordcount.wasm"
 ```
 
 Its tool is then `wordcount_count_words`, everywhere: the app, the CLI
-(`craft-anything-cli wordcount-count-words --text "one two"`), MCP and the agent.
+(`mason.app.anything-cli wordcount-count-words --text "one two"`), MCP and the agent.
 
 ## Check it
 
 ```sh
 CRAFT_ANYTHING_TEST_WASM_PLUGIN=/full/path/to/wordcount.wasm \
-  cargo test -p craft-anything-engines --features wasm-plugins the_example_plugin
+  cargo test -p mason.app.anything-engines --features wasm-plugins the_example_plugin
 ```

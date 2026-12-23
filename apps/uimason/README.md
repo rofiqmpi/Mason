@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.figcraft.png" width="128" height="128" alt="UiMason icon: an engraved chameleon on a mint-green tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.ui" width="128" height="128" alt="UiMason icon: an engraved chameleon on a mint-green tile">
 </p>
 
 <h1 align="center">UiMason</h1>

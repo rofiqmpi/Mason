@@ -27,8 +27,8 @@ flatpak build --runtime "$work/build" sh -c '
   case "$dependencies" in *"not found"*) exit 1 ;; esac
 '
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-  "${keys[@]}" "$work/repo" "dist/release/$base.flatpak" ai.artcraft.app stable
-flatpak build-bundle --oci "$work/repo" "dist/release/$base-oci" ai.artcraft.app stable
+  "${keys[@]}" "$work/repo" "dist/release/$base.flatpak" mason.app.studio stable
+flatpak build-bundle --oci "$work/repo" "dist/release/$base-oci" mason.app.studio stable
 skopeo inspect "oci:dist/release/$base-oci" >/dev/null
 if [[ -n "${SIGNING_FPR:-}" ]]; then
   registry="ghcr.io/${GITHUB_REPOSITORY,,}"

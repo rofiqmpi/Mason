@@ -1,7 +1,7 @@
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png" width="128" height="128" alt="PdfMason icon: an engraved lion on a red tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.pdf" width="128" height="128" alt="PdfMason icon: an engraved lion on a red tile">
 </p>
 
 <h1 align="center">PdfMason</h1>

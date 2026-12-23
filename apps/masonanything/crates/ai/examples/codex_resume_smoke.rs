@@ -1,5 +1,5 @@
 //! Opt-in live check: uses the installed, signed-in Codex and its model allowance.
-//! Build craft-anything-cli first and put target/debug on PATH. Never run in CI.
+//! Build mason.app.anything-cli first and put target/debug on PATH. Never run in CI.
 
 use craft_anything_ai::cli_agents::{Builder, CliConversation, CliSpec};
 use craft_anything_ai::{AgentEvent, BackendConfig, BackendKind, BackendOptions, Conversation};

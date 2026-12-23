@@ -161,13 +161,13 @@ Mỗi công cụ cũng là một lệnh con của CLI và một MCP tool, để 
 toàn bộ quá trình tái dựng mà không cần ứng dụng:
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
 Kết quả là các bản ghi bằng chứng kèm độ tin cậy, độ bao phủ và giới hạn của chúng; kết quả lớn trả về
-bản tóm tắt trước rồi phân trang bằng `core_evidence_browse`. `craft-anything-cli setup`
+bản tóm tắt trước rồi phân trang bằng `core_evidence_browse`. `mason.app.anything-cli setup`
 kết nối MasonAnything với các ứng dụng coding-agent.
 
 ## <a id="ben-trong"></a>Bên trong
@@ -191,19 +191,19 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Sau đó:
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 Việc dựng cần một coding agent đã đăng nhập trên máy tính của bạn (xem [AI](#ai)); `doctor` sẽ cho biết
 còn thiếu gì. Tái dựng từ dòng lệnh (câu hỏi được hỏi trong terminal):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 Dự án mới nằm trong `Documents/MasonAnything` (đổi trong Cài đặt → Chung). Mỗi thư mục dự án
@@ -255,9 +255,9 @@ chạy `npm install --ignore-scripts`.
 
 | Bản dựng | Trình cài đặt | Bản portable |
 |---|---|---|
-| x64 (64-bit Intel/AMD) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon và các máy tính ARM khác) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32-bit) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (64-bit Intel/AMD) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon và các máy tính ARM khác) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32-bit) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 Trình cài đặt và tệp thực thi đều được ký mã. Bản zip portable giữ cài đặt ngay cạnh ứng dụng.
 
@@ -265,28 +265,28 @@ Trình cài đặt và tệp thực thi đều được ký mã. Bản zip porta
 
 | Bản dựng | Tệp | Ghi chú |
 |---|---|---|
-| Ứng dụng, universal (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | Đã ký và notarized |
-| Công cụ dòng lệnh, universal | `craft-anything-cli-<ver>-macos-universal.zip` | Đã ký và notarized; xem bên dưới nếu macOS chặn nó |
+| Ứng dụng, universal (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | Đã ký và notarized |
+| Công cụ dòng lệnh, universal | `mason.app.anything-cli-<ver>-macos-universal.zip` | Đã ký và notarized; xem bên dưới nếu macOS chặn nó |
 
 Các phiên bản sau 0.2.0 đã gồm công cụ dòng lệnh trong ứng dụng, nên bản dựng không cần tệp
 zip riêng. Bạn chỉ cần nó khi muốn dùng dòng lệnh mà không cần ứng dụng.
 
-Tải zip từ trình duyệt có thể dừng lại với lỗi "Apple could not verify craft-anything-cli" (một chương trình đơn lẻ
+Tải zip từ trình duyệt có thể dừng lại với lỗi "Apple could not verify mason.app.anything-cli" (một chương trình đơn lẻ
 không mang theo được phiếu notarization, nên macOS phải tra cứu trực tuyến). Tải từ terminal không bị kiểm tra kiểu này,
 vì vậy hãy dùng cách sau:
 
 ```sh
 ver=0.2.0   # change this to the version you want
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-Để chạy nó chỉ bằng `craft-anything-cli`, hãy thêm `~/.local/bin` vào `PATH` của bạn.
+Để chạy nó chỉ bằng `mason.app.anything-cli`, hãy thêm `~/.local/bin` vào `PATH` của bạn.
 
 Nếu bạn đã có bản sao bị chặn, hãy nhấn Done (không phải Move to Bin), rồi chạy
-`xattr -d com.apple.quarantine <path to craft-anything-cli>`, hoặc cho phép nó trong Cài đặt hệ thống →
+`xattr -d com.apple.quarantine <path to mason.app.anything-cli>`, hoặc cho phép nó trong Cài đặt hệ thống →
 Quyền riêng tư & Bảo mật → Mở bằng mọi cách.
 
 #### Kiểm tra bản tải về trên Mac đã được ký và notarized
@@ -296,17 +296,17 @@ chạy các lệnh sau trong Terminal (thay `<ver>` bằng phiên bản và đư
 
 ```sh
 # The disk image: "accepted" and "source=Notarized Developer ID" mean it passed
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # The notarization ticket is attached: prints "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # The app, after you open the disk image: the signature must verify
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # The command-line tool: a bare program can't carry a ticket, so macOS checks it online
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 Các dòng `Authority` nên nêu tên chứng chỉ "Developer ID Application". Nếu kiểm tra thất bại, đừng
@@ -316,29 +316,29 @@ chạy tệp đó; hãy báo cáo kèm đầu ra và thẻ phát hành.
 
 | Định dạng | x86_64 | aarch64 (ARM64) | Ghi chú |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | Chạy ở mọi nơi; tự cập nhật bằng [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (tệp `.zsync`) |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | Chạy trong sandbox, nên không thể mở trình duyệt trên máy tính của bạn, mà việc nghiên cứu website lại cần (dùng gói khác cho việc đó); `flatpak install --user <tệp>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | Giải nén ở bất cứ đâu |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | Chạy ở mọi nơi; tự cập nhật bằng [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (tệp `.zsync`) |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | Chạy trong sandbox, nên không thể mở trình duyệt trên máy tính của bạn, mà việc nghiên cứu website lại cần (dùng gói khác cho việc đó); `flatpak install --user <tệp>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | Giải nén ở bất cứ đâu |
 
-RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, chỉ có tarball.
+RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`, chỉ có tarball.
 
 AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
 `<AppImage> --cli mcp` cho MCP client), hoặc tạo một liên kết tới AppImage với tên
-`craft-anything-cli` rồi chạy liên kết đó.
+`mason.app.anything-cli` rồi chạy liên kết đó.
 
 ### FreeBSD
 
 | Bản dựng | Tệp |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | Bản dựng | Tệp | Ghi chú |
 |---|---|---|
-| Trình xem trên trình duyệt | `craft-anything-web-<ver>.zip` | Cho biết một tệp là gì, ngay trong trình duyệt (tệp không bao giờ rời khỏi trình duyệt); lưu trữ thư mục trên bất kỳ máy chủ web tĩnh nào ([packaging/web/README.md](packaging/web/README.md)) |
+| Trình xem trên trình duyệt | `mason.app.anything-web-<ver>.zip` | Cho biết một tệp là gì, ngay trong trình duyệt (tệp không bao giờ rời khỏi trình duyệt); lưu trữ thư mục trên bất kỳ máy chủ web tĩnh nào ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

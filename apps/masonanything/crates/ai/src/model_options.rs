@@ -149,7 +149,7 @@ mod tests {
         let stop = crate::model::Stop::for_tool(cancel);
         let config =
             BackendConfig { name: "Test Copilot".into(), kind: BackendKind::AgentCli, model: "copilot".into(), base_url: None, ssh_host: None, enabled: true };
-        let options = crate::BackendOptions { command: Some("craft-anything-no-such-test-agent".into()), ..Default::default() };
+        let options = crate::BackendOptions { command: Some("mason.app.anything-no-such-test-agent".into()), ..Default::default() };
         assert_eq!(crate::cli_agents::acp_model_tuning(&config, &options, &stop).unwrap_err().code, craft_anything_evidence::ErrorCode::Cancelled);
     }
 

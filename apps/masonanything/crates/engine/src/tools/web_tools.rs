@@ -165,7 +165,7 @@ fn web_scripts_save(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, Tool
             Err(r) => skipped.push(json!({"url": s.url, "reason": r})),
         }
     }
-    let manifest = json!({"format": "craft-anything-web-script-export", "version": 1, "source": source_name, "scripts": written, "skipped": skipped});
+    let manifest = json!({"format": "mason.app.anything-web-script-export", "version": 1, "source": source_name, "scripts": written, "skipped": skipped});
     let manifest_bytes = serde_json::to_vec_pretty(&manifest).map_err(|e| ToolError::internal(e.to_string()))?;
     write_new_file(&out, &["manifest.json".to_string()], &manifest_bytes).map_err(|e| ToolError::new(ErrorCode::FileError, e))?;
     let files_dir = out.join("files");
@@ -683,7 +683,7 @@ fn js_sources_restore(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, To
     if originals_truncated {
         notes.push("source-map originals were left out: the recovery manifest's path or entry budget was reached".into());
     }
-    let manifest = json!({"format": "craft-anything-recovery", "version": 1, "originals_truncated": originals_truncated, "rewrite_level": format!("{level:?}").to_lowercase(), "inputs": provenance, "outputs": outputs, "notes": notes});
+    let manifest = json!({"format": "mason.app.anything-recovery", "version": 1, "originals_truncated": originals_truncated, "rewrite_level": format!("{level:?}").to_lowercase(), "inputs": provenance, "outputs": outputs, "notes": notes});
     let mb = serde_json::to_vec_pretty(&manifest).map_err(|e| ToolError::internal(e.to_string()))?;
     write_new_file(&out, &["manifest.json".to_string()], &mb).map_err(|e| ToolError::new(ErrorCode::FileError, e))?;
     let limit = p.limit.clamp(1, 10_000);

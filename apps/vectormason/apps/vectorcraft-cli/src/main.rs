@@ -178,7 +178,7 @@ USAGE:
       VectorCraft document or template saved with the Preview option and a preview at least N
       pixels on its longer side gets that preview scaled down, without opening the document. Linux
       file managers run it for .vectorcraft, .drawcraft and .vctemplate files through
-      share/thumbnailers/ai.storyteller.vectorcraft.thumbnailer, and the Windows thumbnail
+      share/thumbnailers/mason.app.vector, and the Windows thumbnail
       handler (vectorcraft_thumbnail_handler.dll) runs it for Explorer. It exits with an error
       and writes nothing when IN is larger than 256 MiB, can't be opened, shows nothing, or takes
       longer than 20 seconds.

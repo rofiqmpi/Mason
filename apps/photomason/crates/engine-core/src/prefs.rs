@@ -84,7 +84,7 @@ choice!(
     /// (winit 0.30 has none on Wayland, issue #386); fractional scaling may then look softer.
     /// It needs an X server (`DISPLAY`); without one PhotoCraft starts as `auto` and says so. The
     /// Flatpak has none on a Wayland session: there `flatpak override --user --nosocket=wayland
-    /// --socket=x11 ai.storyteller.photocraft` does it instead. Other platforms ignore it.
+    /// --socket=x11 mason.app.photo` does it instead. Other platforms ignore it.
     LinuxDisplayServer { Auto = "auto", X11 = "x11" } default Auto
 );
 choice!(UiFontSize { Tiny = "tiny", Small = "small", Medium = "medium", Large = "large" } default Small);

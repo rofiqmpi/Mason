@@ -23,26 +23,26 @@ chmod 755 "$stage/bin/lightcraft"
 cp "$stage/bin/lightcraft" "$stage/bin/lightcraft-cli"
 # A minimal FHS share tree, so the Nightly desktop/metainfo/icon rewrite is exercised.
 mkdir -p "$stage/share/applications" "$stage/share/metainfo" "$stage/share/icons/hicolor/256x256/apps"
-cat >"$stage/share/applications/ai.storyteller.lightcraft.desktop" <<'DESKTOP'
+cat >"$stage/share/applications/mason.app.light" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
 Name=LightMason
 Exec=lightcraft %F
-Icon=ai.storyteller.lightcraft
-StartupWMClass=ai.storyteller.lightcraft
+Icon=mason.app.light
+StartupWMClass=mason.app.light
 MimeType=image/jpeg;
 DESKTOP
-cat >"$stage/share/metainfo/ai.storyteller.lightcraft.metainfo.xml" <<'XML'
+cat >"$stage/share/metainfo/mason.app.light" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>ai.storyteller.lightcraft</id>
+  <id>mason.app.light</id>
   <name>LightMason</name>
-  <launchable type="desktop-id">ai.storyteller.lightcraft.desktop</launchable>
-  <icon type="stock">ai.storyteller.lightcraft</icon>
+  <launchable type="desktop-id">mason.app.light</launchable>
+  <icon type="stock">mason.app.light</icon>
   <provides><binary>lightcraft</binary></provides>
 </component>
 XML
-: >"$stage/share/icons/hicolor/256x256/apps/ai.storyteller.lightcraft.png"
+: >"$stage/share/icons/hicolor/256x256/apps/mason.app.light"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"
@@ -54,9 +54,9 @@ bin="$work/installed/bin"
 mv "$bin/lightcraft" "$bin/lightcraft-nightly"
 mv "$bin/lightcraft-cli" "$bin/lightcraft-nightly-cli"
 
-# Canonical ai.storyteller.lightcraft IDs stay intact so arch-package.sh performs the single
+# Canonical mason.app.light IDs stay intact so arch-package.sh performs the single
 # nightly rename cleanly, while the hicolor icon payload is swapped to the Nightly badge icon.
-app_id=ai.storyteller.lightcraft
+app_id=mason.app.light
 share="$work/extract/$base/share"
 test -f "$share/applications/$app_id.desktop"
 test ! -e "$share/applications/$app_id.nightly-v1.desktop"

@@ -301,7 +301,7 @@ fn rebuild_question_ask(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, 
     let p: QuestionParams = parse_params(params)?;
     let engine = engine(ctx).ok_or_else(|| {
         ToolError::new(ErrorCode::FeatureMissing, "Questions about a build aren't available in this engine.")
-            .with_remediation("Use the app or `craft-anything-cli`.")
+            .with_remediation("Use the app or `mason.app.anything-cli`.")
     })?;
     let ws = open(&p.project)?;
     let after = craft_anything_engine::feed::load(&ws).len();
@@ -398,7 +398,7 @@ fn rebuild_questions_list(_ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutpu
 fn rebuild_start(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, ToolError> {
     let p: StartParams = parse_params(params)?;
     let engine = engine(ctx).ok_or_else(|| {
-        ToolError::new(ErrorCode::FeatureMissing, "Building isn't available in this engine.").with_remediation("Use the app or `craft-anything-cli rebuild`.")
+        ToolError::new(ErrorCode::FeatureMissing, "Building isn't available in this engine.").with_remediation("Use the app or `mason.app.anything-cli rebuild`.")
     })?;
     let runs = runs(ctx);
     let cfg = crate::AiConfig::from_settings(&ctx.session.settings);
@@ -693,7 +693,7 @@ mod tests {
         // The tool runs while the call holds the session; reading it again would wait forever.
         let mut s = craft_anything_engine::testing::session();
         s.settings.ai =
-            toml::from_str("[[backends]]\nname = \"Agent\"\nkind = \"agent_cli\"\nmodel = \"claude-code\"\ncommand = \"craft-anything-no-such-agent\"\n")
+            toml::from_str("[[backends]]\nname = \"Agent\"\nkind = \"agent_cli\"\nmodel = \"claude-code\"\ncommand = \"mason.app.anything-no-such-agent\"\n")
                 .unwrap();
         let e = std::sync::Arc::new(Engine::shared(s, specs()));
         let d = tempfile::tempdir().unwrap();

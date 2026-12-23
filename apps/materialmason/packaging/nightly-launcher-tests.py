@@ -20,10 +20,10 @@ HERE = Path(__file__).resolve().parent
 LINUX = HERE / "linux"
 PROFILE = "materialcraft-nightly"
 # The plain tar's launcher is craft-common-actions' template rendered for this app; these are its bytes.
-TAR_PROFILE = "ai.storyteller.materialcraft.nightly"
+TAR_PROFILE = "mason.app.material"
 TAR_SHA256 = "ab578db5556368f1cbfdf2f098c46c3edbbd1a23f072b938a46c021e31bbcad2"
-STABLE_DESK_ID = "ai.storyteller.materialcraft"
-NIGHTLY_DESK_ID = "ai.storyteller.materialcraft.nightly-v1"
+STABLE_DESK_ID = "mason.app.material"
+NIGHTLY_DESK_ID = "mason.app.material"
 RECORDER = '#!/bin/sh\nfor arg in "$@"; do printf "<%s>\\n" "$arg"; done\n'
 
 
@@ -159,9 +159,9 @@ class Launcher(unittest.TestCase):
     def test_the_flatpak_wrapper_starts_the_profile(self):
         generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/materialcraft", self.real)
         # Inside the bundle XDG_DATA_HOME is the nightly app's own sandbox folder.
-        sandbox = self.home / ".var/app/ai.storyteller.materialcraft.nightly/data"
+        sandbox = self.home / ".var/app/mason.app.material/data"
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(sandbox)})
-        self.assert_starts_the_profile(generated, fallback=(".var", "app", "ai.storyteller.materialcraft.nightly", "data"))
+        self.assert_starts_the_profile(generated, fallback=(".var", "app", "mason.app.material", "data"))
 
 
 if __name__ == "__main__":

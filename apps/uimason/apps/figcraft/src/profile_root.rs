@@ -8,8 +8,8 @@ use craft_nightly::AppProfileSpec;
 pub const APP_ID: &str = "figcraft";
 pub const DISPLAY_NAME: &str = "UiMason";
 pub const STABLE_DIR_NAMES: &[&str] = &["UiMason", "figcraft"];
-pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.figcraft";
-pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.figcraft.nightly";
+pub const STABLE_PACKAGE_ID: &str = "mason.app.ui";
+pub const NIGHTLY_PACKAGE_ID: &str = "mason.app.ui";
 pub const FORBIDDEN_ENV_VARS: &[&str] = &["FIGCRAFT_CONFIG_DIR"];
 /// The portable marker FigCraft already uses (`craft_settings::Portable::DEFAULT`): a `portable`
 /// file beside the executable keeps settings in `config/` beside it.
@@ -84,8 +84,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let mut roots = vec![PathBuf::from("/Applications/UiMason.app")];
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.figcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.figcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.ui"));
+            roots.push(library.join("Saved Application State/mason.app.ui"));
             roots.push(home.join("Applications/UiMason.app"));
         }
         roots
@@ -196,7 +196,7 @@ mod tests {
             "/stable/config/figcraft",
             "/stable/data/UiMason",
             "/stable/data/figcraft",
-            "/home/tester/.var/app/ai.storyteller.figcraft",
+            "/home/tester/.var/app/mason.app.ui",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
@@ -212,8 +212,8 @@ mod tests {
         for expected in [
             "/Applications/UiMason.app",
             "/Users/tester/Applications/UiMason.app",
-            "/Users/tester/Library/Preferences/ai.storyteller.figcraft.plist",
-            "/Users/tester/Library/Saved Application State/ai.storyteller.figcraft.savedState",
+            "/Users/tester/Library/Preferences/mason.app.ui",
+            "/Users/tester/Library/Saved Application State/mason.app.ui",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }

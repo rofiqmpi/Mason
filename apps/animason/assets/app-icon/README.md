@@ -31,8 +31,8 @@ canonical artwork. Licence: see `LICENSE.txt`.
 | `anicraft-padded-1024.png` | tile with Apple's margin, 1024 px | landing pages, store listings |
 | `anicraft-macos-512.png` | tile with Apple's margin, 512 px | runtime Dock icon on macOS (`src/main.rs`) |
 | `anicraft.ico` | Windows icon, 16 to 256 px | `build.rs` (embedded in `anicraft.exe`) |
-| `hicolor/<size>/apps/ai.storyteller.anicraft.png` | Linux theme icons, 16 to 512 px; the 256 one is also the runtime icon on Windows and Linux, the 128 one the mark in Help › About (`src/app.rs`) | Linux packaging, the Crafting Apps tables |
-| `hicolor/scalable/apps/ai.storyteller.anicraft.svg` | Linux scalable icon | as above |
+| `hicolor/<size>/apps/mason.app.ani` | Linux theme icons, 16 to 512 px; the 256 one is also the runtime icon on Windows and Linux, the 128 one the mark in Help › About (`src/app.rs`) | Linux packaging, the Crafting Apps tables |
+| `hicolor/scalable/apps/mason.app.ani` | Linux scalable icon | as above |
 | `trace.py` | traces the 2000 px source drawing into the master SVG | regenerating the vectors |
 | `anicraft-nightly.png` | the Nightly tile, 256 px, deeper field | Windows and Linux runtime and taskbar icon (`src/platform.rs`) |
 | `anicraft-nightly-1024.png` | the Nightly tile on Apple's margin, 1024 px | macOS Dock icon of AniCraft Nightly |

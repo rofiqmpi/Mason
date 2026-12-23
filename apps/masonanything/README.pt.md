@@ -165,14 +165,14 @@ Cada ferramenta também está disponível como subcomando da CLI e ferramenta MC
 pode analisar um alvo ou executar uma recriação completa sem abrir o aplicativo:
 
 ```sh
-craft-anything-cli commands                                   # lista as ferramentas por conjunto
-craft-anything-cli mcp                                        # disponibiliza as ferramentas para clientes MCP
-craft-anything-cli rebuild https://example.com "Recrie este site"
+mason.app.anything-cli commands                                   # lista as ferramentas por conjunto
+mason.app.anything-cli mcp                                        # disponibiliza as ferramentas para clientes MCP
+mason.app.anything-cli rebuild https://example.com "Recrie este site"
 ```
 
 Os resultados são registros de evidências que informam o grau de certeza, a cobertura e as limitações.
 Resultados grandes são apresentados primeiro como resumo; os detalhes podem ser consultados em páginas
-com `core_evidence_browse`. O comando `craft-anything-cli setup` conecta o MasonAnything aos aplicativos
+com `core_evidence_browse`. O comando `mason.app.anything-cli setup` conecta o MasonAnything aos aplicativos
 dos agentes de programação.
 
 <a id="under-the-hood"></a>
@@ -202,9 +202,9 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Depois:
 
 ```sh
-cargo run --release -p craft-anything                # inicia o aplicativo desktop
-cargo install --path apps/craft-anything-cli         # instala a CLI como craft-anything-cli
-craft-anything-cli doctor                            # verifica a instalação, os agentes e as engines
+cargo run --release -p mason.app.anything                # inicia o aplicativo desktop
+cargo install --path apps/mason.app.anything-cli         # instala a CLI como mason.app.anything-cli
+mason.app.anything-cli doctor                            # verifica a instalação, os agentes e as engines
 ```
 
 Para criar projetos, o agente de programação precisa estar autenticado no computador (consulte
@@ -212,10 +212,10 @@ Para criar projetos, o agente de programação precisa estar autenticado no comp
 com as perguntas respondidas no terminal:
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recrie este site"
-craft-anything-cli rebuild - "Um jogo da cobrinha em Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Deixe o cabeçalho azul" --continue-in "<pasta do projeto>"
-craft-anything-cli rebuild - "Adicione um formulário de contato" --project-folder "<sua pasta>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recrie este site"
+mason.app.anything-cli rebuild - "Um jogo da cobrinha em Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Deixe o cabeçalho azul" --continue-in "<pasta do projeto>"
+mason.app.anything-cli rebuild - "Adicione um formulário de contato" --project-folder "<sua pasta>" --existing edit
 ```
 
 Por padrão, os novos projetos ficam em `Documents/MasonAnything`. Você pode mudar esse local em
@@ -281,9 +281,9 @@ O arquivo `SHA256SUMS.txt` lista o hash SHA-256 de cada arquivo.
 
 | Arquitetura | Instalador | Versão portátil |
 |---|---|---|
-| x64 (Intel/AMD de 64 bits) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon e outros PCs ARM) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32 bits) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (Intel/AMD de 64 bits) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon e outros PCs ARM) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32 bits) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 Os instaladores e executáveis são assinados digitalmente. O ZIP portátil mantém as configurações
 na mesma pasta do aplicativo.
@@ -292,29 +292,29 @@ na mesma pasta do aplicativo.
 
 | Versão | Arquivo | Observações |
 |---|---|---|
-| Aplicativo universal (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | Assinado digitalmente e notarizado pela Apple |
-| Ferramenta de linha de comando universal | `craft-anything-cli-<ver>-macos-universal.zip` | Assinada digitalmente e notarizada; veja abaixo o que fazer se o macOS a bloquear |
+| Aplicativo universal (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | Assinado digitalmente e notarizado pela Apple |
+| Ferramenta de linha de comando universal | `mason.app.anything-cli-<ver>-macos-universal.zip` | Assinada digitalmente e notarizada; veja abaixo o que fazer se o macOS a bloquear |
 
 As versões posteriores à 0.2.0 já incluem a CLI no aplicativo. Para criar projetos, não é necessário
 baixar o ZIP separado. Ele só é necessário para usar a linha de comando sem instalar o aplicativo.
 
-Ao baixar o ZIP pelo navegador, o macOS pode exibir a mensagem "Apple could not verify craft-anything-cli".
+Ao baixar o ZIP pelo navegador, o macOS pode exibir a mensagem "Apple could not verify mason.app.anything-cli".
 Um executável avulso não permite anexar o ticket de notarização; o macOS precisa
 consultá-lo pela internet. Um download feito pelo terminal não passa por essa mesma verificação.
 Nesse caso, use:
 
 ```sh
 ver=0.2.0   # substitua pela versão desejada
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-Para executar apenas `craft-anything-cli`, adicione `~/.local/bin` ao seu `PATH`.
+Para executar apenas `mason.app.anything-cli`, adicione `~/.local/bin` ao seu `PATH`.
 
 Se você já baixou uma cópia bloqueada, clique em **Done** (Concluído), e não em **Move to Bin**
-(Mover para a Lixeira). Depois, execute `xattr -d com.apple.quarantine <caminho do craft-anything-cli>`
+(Mover para a Lixeira). Depois, execute `xattr -d com.apple.quarantine <caminho do mason.app.anything-cli>`
 ou autorize a abertura em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
 
 #### Conferir a assinatura e a notarização de um download no Mac
@@ -325,17 +325,17 @@ versão e ajustando os caminhos:
 
 ```sh
 # Imagem de disco: "accepted" e "source=Notarized Developer ID" indicam aprovação
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # O ticket de notarização está anexado: a saída esperada é "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # Aplicativo, depois de abrir a imagem de disco: a assinatura deve ser válida
 codesign --verify --deep --strict --verbose=2 "/Volumes/<nome da imagem de disco>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<nome da imagem de disco>/MasonAnything.app"
 
 # CLI: o executável avulso não inclui o ticket; o macOS o consulta pela internet
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 As linhas `Authority` devem indicar um certificado "Developer ID Application". Se alguma
@@ -345,29 +345,29 @@ verificação falhar, não execute o arquivo: relate o problema com a saída do 
 
 | Formato | x86_64 | aarch64 (ARM64) | Observações |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | Execução portátil; atualização automática com [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) e arquivos `.zsync` |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | Em sandbox; `flatpak install --user <arquivo>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | Extraia na pasta de sua escolha |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | Execução portátil; atualização automática com [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) e arquivos `.zsync` |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | Em sandbox; `flatpak install --user <arquivo>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | Extraia na pasta de sua escolha |
 
-Para RISC-V (`riscv64`), há apenas o tarball `craft-anything-<ver>-linux-riscv64.tar.gz`.
+Para RISC-V (`riscv64`), há apenas o tarball `mason.app.anything-<ver>-linux-riscv64.tar.gz`.
 
 A AppImage também inclui a CLI. Execute `<AppImage> --cli <comando>` — por exemplo,
 `<AppImage> --cli mcp` para um cliente MCP — ou crie um link para a AppImage chamado
-`craft-anything-cli` e execute esse link.
+`mason.app.anything-cli` e execute esse link.
 
 ### FreeBSD
 
 | Arquitetura | Arquivo |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | Versão | Arquivo | Observações |
 |---|---|---|
-| Visualizador no navegador | `craft-anything-web-<ver>.zip` | Identifica o tipo de arquivo no navegador, sem enviá-lo para um servidor; hospede a pasta em qualquer servidor de arquivos estáticos ([packaging/web/README.md](packaging/web/README.md)) |
+| Visualizador no navegador | `mason.app.anything-web-<ver>.zip` | Identifica o tipo de arquivo no navegador, sem enviá-lo para um servidor; hospede a pasta em qualquer servidor de arquivos estáticos ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

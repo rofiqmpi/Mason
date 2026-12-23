@@ -8,7 +8,7 @@ installers for macOS, Windows, Linux (including Flatpak bundles and a RISC-V tar
 publishes it.
 
 User-facing names say **VectorCraft**. Files, binaries and ids stay lowercase
-(`vectorcraft-<version>-<platform>-<arch>.<ext>`, `ai.storyteller.vectorcraft`).
+(`vectorcraft-<version>-<platform>-<arch>.<ext>`, `mason.app.vector`).
 
 ## Cutting a release
 
@@ -85,7 +85,7 @@ The build option is in
 `packaging/macos/package.sh` builds `aarch64-apple-darwin` and `x86_64-apple-darwin` with
 `MACOSX_DEPLOYMENT_TARGET=11.0`, joins them with `lipo` and assembles `VectorCraft.app`:
 
-- `Info.plist` is generated from `Info.plist.in` (bundle id `ai.storyteller.vectorcraft`,
+- `Info.plist` is generated from `Info.plist.in` (bundle id `mason.app.vector`,
   `LSMinimumSystemVersion` 11.0, the version and the build commit). The icon is
   `assets/app-icon/vectorcraft.icns`. `cargo xtask bundle` fills in the same template for its
   development app.
@@ -189,7 +189,7 @@ AppStream metainfo, the MIME type for VectorCraft documents, the icons and the l
 PSB, `.ps` PostScript, Targa, PCX, Pixar, JPEG 2000, HEIC/HEIF, JPEG XL, CDR, CMX, PICT and
 `.pcraft`, so file managers list VectorCraft under Open With for them. DWG drawings and HP-GL plot
 files are listed too.
-`ai.storyteller.vectorcraft.mime.xml` declares the types that shared-mime-info lacks: VectorCraft
+`mason.app.vector` declares the types that shared-mime-info lacks: VectorCraft
 documents and templates, `.ait` templates, Affinity files (`application/x-affinity`), `.dws` and
 `.dwt` DWG files (subtypes of `image/vnd.dwg`), and `.plt`, `.hgl` and `.hpg` HP-GL plot files
 (`application/x-hpgl-plot`, a subtype of `application/vnd.hp-hpgl`). An `.af` file gets the
@@ -245,10 +245,10 @@ packaging-lint workflow. After a native AppImage build, `package.sh` runs
 
 **Flatpak.** The `flatpak` jobs (x86_64 on `ubuntu-24.04`, aarch64 on `ubuntu-24.04-arm`) take the
 Linux job's tarball and repackage it with `packaging/linux/flatpak-bundle.sh` and
-`packaging/linux/flatpak/ai.storyteller.vectorcraft.bundle.yml` into a single-file bundle
+`packaging/linux/flatpak/mason.app.vector` into a single-file bundle
 (`flatpak install --user vectorcraft-<v>-linux-<arch>.flatpak`), then install it and run
 `vectorcraft-cli --version` in the sandbox. No Rust build happens there, so the bundle carries the
-same binaries as the AppImage. `packaging/linux/flatpak/ai.storyteller.vectorcraft.yml` is the
+same binaries as the AppImage. `packaging/linux/flatpak/mason.app.vector` is the
 from-source manifest for a Flathub submission (its header says how to build it); packaging-lint
 keeps the runtime and sandbox permissions of the two manifests identical.
 

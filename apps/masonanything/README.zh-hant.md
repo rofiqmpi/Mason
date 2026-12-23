@@ -158,13 +158,13 @@ OpenAI 相容伺服器可用於提問與分析（設定 → AI）。
 就能研究目標或執行完整的重建流程：
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
 結果是附有信心度、涵蓋範圍與限制的證據紀錄；較大的結果會先回傳摘要，
-再用 `core_evidence_browse` 分頁瀏覽。`craft-anything-cli setup`
+再用 `core_evidence_browse` 分頁瀏覽。`mason.app.anything-cli setup`
 會把 MasonAnything 連接到程式設計代理的應用程式。
 
 ## <a id="under-the-hood"></a>底層技術
@@ -188,19 +188,19 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 接著：
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 建置需要你的電腦上有已登入的程式設計代理（見 [AI](#ai)）；`doctor` 會告訴你還缺什麼。
 從命令列重建的方式如下（問題會在終端機中詢問）：
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 新專案會放在 `Documents/MasonAnything`（可在「設定 → 一般」中更改）。每個專案資料夾裡有
@@ -252,9 +252,9 @@ npm 預設會執行每個套件的安裝腳本，Rust 的建置腳本與 Python 
 
 | 建置 | 安裝程式 | 免安裝版 |
 |---|---|---|
-| x64（64 位元 Intel/AMD） | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64（Snapdragon 與其他 ARM 電腦） | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86（32 位元） | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64（64 位元 Intel/AMD） | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64（Snapdragon 與其他 ARM 電腦） | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86（32 位元） | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 安裝程式與執行檔都有程式碼簽章。免安裝版 zip 會把設定存放在應用程式旁邊。
 
@@ -262,28 +262,28 @@ npm 預設會執行每個套件的安裝腳本，Rust 的建置腳本與 Python 
 
 | 建置 | 檔案 | 說明 |
 |---|---|---|
-| 應用程式，通用版（Apple 晶片 + Intel） | `craft-anything-<ver>-macos-universal.dmg` | 已簽章並經過公證 |
-| 命令列工具，通用版 | `craft-anything-cli-<ver>-macos-universal.zip` | 已簽章並經過公證；若 macOS 擋下它，請見下方 |
+| 應用程式，通用版（Apple 晶片 + Intel） | `mason.app.anything-<ver>-macos-universal.dmg` | 已簽章並經過公證 |
+| 命令列工具，通用版 | `mason.app.anything-cli-<ver>-macos-universal.zip` | 已簽章並經過公證；若 macOS 擋下它，請見下方 |
 
 0.2.0 之後的版本已在應用程式中附上命令列工具，所以這些版本不需要另外下載 zip。
 只有在不透過應用程式、單獨使用命令列時才需要它。
 
-用瀏覽器下載 zip 時，可能會被 macOS 擋下，顯示 Apple 無法驗證 craft-anything-cli 的訊息
-（英文為 "Apple could not verify craft-anything-cli"；單一程式無法隨身攜帶公證資料，所以 macOS 必須上網查詢）。
+用瀏覽器下載 zip 時，可能會被 macOS 擋下，顯示 Apple 無法驗證 mason.app.anything-cli 的訊息
+（英文為 "Apple could not verify mason.app.anything-cli"；單一程式無法隨身攜帶公證資料，所以 macOS 必須上網查詢）。
 從終端機下載不會經過這種檢查，所以請改用以下方式：
 
 ```sh
 ver=0.2.0   # change this to the version you want
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-若要直接以 `craft-anything-cli` 執行，請把 `~/.local/bin` 加進你的 `PATH`。
+若要直接以 `mason.app.anything-cli` 執行，請把 `~/.local/bin` 加進你的 `PATH`。
 
 如果你已經有被擋下的那一份，請按「完成」（Done，不要按「丟到垃圾桶」Move to Bin），然後執行
-`xattr -d com.apple.quarantine <path to craft-anything-cli>`，或到「系統設定 →
+`xattr -d com.apple.quarantine <path to mason.app.anything-cli>`，或到「系統設定 →
 隱私權與安全性」按下「強制打開」（Open Anyway）允許它。
 
 #### <a id="checking-that-a-mac-download-is-signed-and-notarized"></a>檢查 Mac 下載檔是否已簽章並經過公證
@@ -293,17 +293,17 @@ mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
 
 ```sh
 # The disk image: "accepted" and "source=Notarized Developer ID" mean it passed
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # The notarization ticket is attached: prints "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # The app, after you open the disk image: the signature must verify
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # The command-line tool: a bare program can't carry a ticket, so macOS checks it online
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 `Authority` 那幾行應該是「Developer ID Application」憑證。如果有任何一項檢查失敗，
@@ -313,29 +313,29 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | 格式 | x86_64 | aarch64（ARM64） | 說明 |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | 可在任何地方執行；可透過 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 自行更新（`.zsync` 檔） |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | 在沙盒中執行； `flatpak install --user <file>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | 解壓縮到任何位置即可 |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | 可在任何地方執行；可透過 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 自行更新（`.zsync` 檔） |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | 在沙盒中執行； `flatpak install --user <file>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | 解壓縮到任何位置即可 |
 
-RISC-V（riscv64）：`craft-anything-<ver>-linux-riscv64.tar.gz`，只提供 tarball。
+RISC-V（riscv64）：`mason.app.anything-<ver>-linux-riscv64.tar.gz`，只提供 tarball。
 
 AppImage 也內含 CLI：執行 `<AppImage> --cli <command>`（例如 MCP 用戶端可用
-`<AppImage> --cli mcp`），或建立一個名為 `craft-anything-cli` 的連結指向 AppImage，
+`<AppImage> --cli mcp`），或建立一個名為 `mason.app.anything-cli` 的連結指向 AppImage，
 然後執行它。
 
 ### <a id="freebsd"></a>FreeBSD
 
 | 建置 | 檔案 |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### <a id="web-webassembly"></a>Web（WebAssembly）
 
 | 建置 | 檔案 | 說明 |
 |---|---|---|
-| 瀏覽器檢視器 | `craft-anything-web-<ver>.zip` | 在瀏覽器裡告訴你一個檔案是什麼（檔案不會離開瀏覽器）；可把資料夾放到任何靜態網頁伺服器上（[packaging/web/README.md](packaging/web/README.md)） |
+| 瀏覽器檢視器 | `mason.app.anything-web-<ver>.zip` | 在瀏覽器裡告訴你一個檔案是什麼（檔案不會離開瀏覽器）；可把資料夾放到任何靜態網頁伺服器上（[packaging/web/README.md](packaging/web/README.md)） |
 
 <br>
 

@@ -1108,7 +1108,7 @@ mod tests {
     /// on Wayland, and gives a Flatpak the `flatpak override` command.
     #[test]
     fn the_x11_unavailable_notice_names_the_flatpak_override() {
-        let command = "flatpak override --user --nosocket=wayland --socket=x11 ai.storyteller.photocraft";
+        let command = "flatpak override --user --nosocket=wayland --socket=x11 mason.app.photo";
         let (title, lines) = super::x11_unavailable_notice(Some(command));
         assert_eq!(title, "X11 isn't available");
         assert_eq!(lines.len(), 2);
@@ -1501,7 +1501,7 @@ mod tests {
     /// so it has to be the class the window carries: the app id, on Wayland and X11 alike.
     #[test]
     fn the_desktop_entry_names_the_window_class() {
-        let entry = include_str!("../../../packaging/linux/ai.storyteller.photocraft.desktop");
+        let entry = include_str!("../../../packaging/linux/mason.app.photo");
         let class = entry.lines().find_map(|line| line.strip_prefix("StartupWMClass="));
         assert_eq!(class, Some(super::os_window::APP_ID));
     }
@@ -1516,7 +1516,7 @@ mod tests {
         let rev = std::fs::read_to_string(root.join("craft-i18n.rev")).unwrap();
         let rev = rev.trim();
         assert!(rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()), "craft-i18n.rev holds one full SHA: {rev:?}");
-        for manifest in ["ai.storyteller.photocraft.yml", "ai.storyteller.photocraft.bundle.yml"] {
+        for manifest in ["mason.app.photo", "mason.app.photo"] {
             let text = std::fs::read_to_string(root.join("packaging/linux/flatpak").join(manifest)).unwrap();
             let source = text.split("url: https://github.com/storytold/craft-i18n").nth(1).unwrap_or_else(|| panic!("{manifest}: a craft-i18n git source"));
             let source = source.split("- type:").next().unwrap_or(source);

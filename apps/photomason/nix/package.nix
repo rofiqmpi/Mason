@@ -29,7 +29,7 @@ let
   root = ../.;
   version = (builtins.fromTOML (builtins.readFile (root + "/Cargo.toml"))).workspace.package.version;
   isLinux = stdenv.hostPlatform.isLinux;
-  appId = "ai.storyteller.photocraft";
+  appId = "mason.app.photo";
   # winit, wgpu and rfd load libraries dynamically; ELF NEEDED entries alone are insufficient.
   runtimeLibs = lib.optionals isLinux [
     wayland

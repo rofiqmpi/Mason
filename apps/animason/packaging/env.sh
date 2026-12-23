@@ -43,7 +43,7 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
 # The app id, used for the desktop entry, AppStream, MIME package, icons, the macOS bundle id and
 # the window's Wayland app_id / X11 class (src/platform.rs). One value everywhere.
-export APP_ID=ai.storyteller.anicraft
+export APP_ID=mason.app.ani
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).
 warn() {

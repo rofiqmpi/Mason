@@ -36,11 +36,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The Java post-script we ship and run inside Ghidra (our own code).
-pub const BRIDGE_SCRIPT_NAME: &str = "CraftAnythingBridge.java";
-const BRIDGE_SCRIPT: &str = include_str!("CraftAnythingBridge.java");
+pub const BRIDGE_SCRIPT_NAME: &str = "MasonAnythingBridge.java";
+const BRIDGE_SCRIPT: &str = include_str!("MasonAnythingBridge.java");
 /// Our pre-script for the one-time analysis: skips Ghidra's slowest whole-program passes.
-const FAST_SCRIPT_NAME: &str = "CraftAnythingFastAnalysis.java";
-const FAST_SCRIPT: &str = include_str!("CraftAnythingFastAnalysis.java");
+const FAST_SCRIPT_NAME: &str = "MasonAnythingFastAnalysis.java";
+const FAST_SCRIPT: &str = include_str!("MasonAnythingFastAnalysis.java");
 
 /// A function as the deep engine sees it.
 #[derive(Debug, Clone, Serialize)]
@@ -158,7 +158,7 @@ const SESSION_LIFETIME: Duration = Duration::from_secs(7 * 24 * 3600);
 const REQUEST_TIME: Duration = Duration::from_secs(15 * 60);
 
 /// The project every analysed target lives in (one per cache directory).
-const PROJECT_NAME: &str = "craft-anything-project";
+const PROJECT_NAME: &str = "mason.app.anything-project";
 /// Written into the cache directory once Ghidra finished analysing and saved the program.
 const ANALYSED_MARKER: &str = "analysed.ok";
 
@@ -367,7 +367,7 @@ fn dot_free_link(store: &Path) -> Result<Option<PathBuf>, GhidraError> {
     if !base.is_absolute() || has_dot_part(&base) {
         return Ok(None);
     }
-    let dir = base.join(format!("craft-anything-{owner}"));
+    let dir = base.join(format!("mason.app.anything-{owner}"));
     make_private_dir(&dir)?;
     // In a shared temp folder, a folder someone else made (or a link to one) isn't ours to use.
     let meta = std::fs::symlink_metadata(&dir).map_err(|e| launch("checking the link folder", e))?;

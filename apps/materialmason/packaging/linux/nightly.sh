@@ -24,7 +24,7 @@ cp "$NIGHTLY_GUI" "$STAGE/materialcraft-bin"
 chmod 755 "$STAGE/materialcraft-bin"
 install -m 755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/materialcraft"
 NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
-[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png"
+[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/mason.app.material"
 cp "$NIGHTLY_ICON" "$STAGE/materialcraft-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.

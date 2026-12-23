@@ -1,4 +1,4 @@
-//! `craft-anything-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
+//! `mason.app.anything-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
 //!
 //! This file only wires the process: the command line, the two streams and Ctrl-C go to
 //! `craft_anything_cli::run`, and the exit code it returns is the process's. Exit codes: 0 success,

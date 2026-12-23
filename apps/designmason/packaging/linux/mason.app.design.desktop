@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=DesignMason
+GenericName=Page Layout
+Comment=Lay out magazines, books and print documents
+Exec=designcraft %F
+TryExec=designcraft
+Icon=mason.app.design
+Terminal=false
+StartupNotify=true
+StartupWMClass=mason.app.design
+Categories=Graphics;Publishing;
+MimeType=application/x-designcraft;application/vnd.adobe.indesign-idml-package;
+Keywords=layout;page;desktop publishing;dtp;magazine;book;indesign;idml;typesetting;

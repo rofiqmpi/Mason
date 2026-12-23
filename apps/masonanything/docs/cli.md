@@ -1,16 +1,16 @@
 # The command line
 
-`craft-anything-cli` runs every tool as a subcommand, the MCP server (`mcp`), setup, doctor and a
+`mason.app.anything-cli` runs every tool as a subcommand, the MCP server (`mcp`), setup, doctor and a
 headless chat. **Follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md)**
 (command-line conventions), except for the rules listed at the end.
 
 `--help` is the reference for every option; this page only says what `--help` can't.
 
 ```sh
-craft-anything-cli --help
-craft-anything-cli commands                  # every tool
-craft-anything-cli core-journal-read --help  # one tool's options, from its schema
-craft-anything-cli triage ./app.apk
+mason.app.anything-cli --help
+mason.app.anything-cli commands                  # every tool
+mason.app.anything-cli core-journal-read --help  # one tool's options, from its schema
+mason.app.anything-cli triage ./app.apk
 ```
 
 ## Exit codes and streams
@@ -46,7 +46,7 @@ allows, so `--json '{"offset":"200"}'` passes `200`. A value it can't convert, s
 integer field, reaches the tool unchanged and the tool rejects it: the command runs and exits 1 with
 the tool's error, not 2.
 
-A tool's own options come from its schema (`craft-anything-cli <tool> --help`); the built-in
+A tool's own options come from its schema (`mason.app.anything-cli <tool> --help`); the built-in
 commands' come from `--help`.
 
 ### `--json`
@@ -74,14 +74,14 @@ holds a secret that is printed. An API key is read from the variable a flag name
 ## Shell completions and man pages
 
 The Linux packages (deb, rpm, tarball, AppImage) and the FreeBSD tarball install the bash, zsh and
-fish completions and a man page for the command and each built-in subcommand (`man craft-anything-cli`,
-`man craft-anything-cli-setup`). Nightly's deb and rpm packages are the exception: they leave them out,
-because their CLI is `craft-anything-nightly-cli` and stable's packages own the same paths. They are
+fish completions and a man page for the command and each built-in subcommand (`man mason.app.anything-cli`,
+`man mason.app.anything-cli-setup`). Nightly's deb and rpm packages are the exception: they leave them out,
+because their CLI is `mason.app.anything-nightly-cli` and stable's packages own the same paths. They are
 generated from the clap definition by the
-`man-and-completions` example (`cargo run -p craft-anything-cli --example man-and-completions -- <dir>`,
+`man-and-completions` example (`cargo run -p mason.app.anything-cli --example man-and-completions -- <dir>`,
 which also writes elvish and PowerShell files that no package installs). macOS and Windows install
 none, as RFC-0018 allows. Tools are not clap subcommands, so they have no pages or completions of
-their own; `craft-anything-cli <tool> --help` documents each.
+their own; `mason.app.anything-cli <tool> --help` documents each.
 
 ## Rules not met yet
 

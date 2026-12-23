@@ -772,18 +772,18 @@ pub fn plugins_dir() -> Option<PathBuf> {
 
 /// The app id, one value everywhere (ADR 0026): the window's Wayland app_id and X11 class, the
 /// Linux desktop entry, AppStream and MIME package names, the Flatpak id and the macOS bundle id.
-pub const APP_ID: &str = "ai.storyteller.anicraft";
+pub const APP_ID: &str = "mason.app.ani";
 
 /// The Nightly window identity: the Wayland app_id / X11 class and the Windows AUMID
 /// (`src/process_identity.rs`), so docks, taskbars and window rules keep Nightly apart from
 /// Stable. The package and bundle use `APP_ID_NIGHTLY` instead; they are two different strings.
-pub const APP_ID_NIGHTLY: &str = "ai.storyteller.anicraft.nightly-v1";
+pub const APP_ID_NIGHTLY: &str = "mason.app.ani";
 
 /// The package, macOS bundle and Launcher identity of the Nightly flavor. The artifacts carry it
 /// (`packaging/nightly-common.sh`, `packaging/macos/nightly-lib.sh`, `nightly_plist.py`, the
 /// policy), not this binary, so it is kept here only beside the window id: two strings, never one.
 #[allow(dead_code)]
-pub const APP_ID_NIGHTLY_PACKAGE: &str = "ai.storyteller.anicraft.nightly";
+pub const APP_ID_NIGHTLY_PACKAGE: &str = "mason.app.ani";
 
 /// Which channel this process is: `Stable`, or the Nightly column selected before the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -846,7 +846,7 @@ pub fn stable_services_allowed() -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn viewport(b: egui::ViewportBuilder) -> egui::ViewportBuilder {
     // The Wayland app_id / X11 class: docks match it to the installed desktop entry
-    // (packaging/linux/ai.storyteller.anicraft.desktop) for the icon and the launcher. Nightly
+    // (packaging/linux/mason.app.ani) for the icon and the launcher. Nightly
     // has its own id, so window rules and docks never group the two.
     chrome(OS, b.with_app_id(app_id()).with_icon(app_icon()))
 }
@@ -883,7 +883,7 @@ fn icon_png(identity: LaunchIdentity, macos: bool) -> &'static [u8] {
         (LaunchIdentity::NightlyV1, true) => include_bytes!("../assets/app-icon/anicraft-nightly-1024.png"),
         (LaunchIdentity::NightlyV1, false) => include_bytes!("../assets/app-icon/anicraft-nightly.png"),
         (LaunchIdentity::Stable, true) => include_bytes!("../assets/app-icon/anicraft-macos-512.png"),
-        (LaunchIdentity::Stable, false) => include_bytes!("../assets/app-icon/hicolor/256x256/apps/ai.storyteller.anicraft.png"),
+        (LaunchIdentity::Stable, false) => include_bytes!("../assets/app-icon/hicolor/256x256/apps/mason.app.ani"),
     }
 }
 
@@ -1454,8 +1454,8 @@ mod profile_tests {
     /// matches bundles and assets by the first, and docks, taskbars and window rules by the second.
     #[test]
     fn the_nightly_package_and_window_identities_are_distinct_and_leave_stable_alone() {
-        assert_eq!(APP_ID, "ai.storyteller.anicraft");
-        assert_eq!(APP_ID_NIGHTLY_PACKAGE, "ai.storyteller.anicraft.nightly");
+        assert_eq!(APP_ID, "mason.app.ani");
+        assert_eq!(APP_ID_NIGHTLY_PACKAGE, "mason.app.ani");
         assert_eq!(app_id_for(LaunchIdentity::Stable), APP_ID);
         assert_eq!(app_id_for(LaunchIdentity::NightlyV1), APP_ID_NIGHTLY);
         assert_ne!(APP_ID_NIGHTLY, APP_ID);

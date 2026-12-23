@@ -37,7 +37,7 @@ pub(crate) use canvas_paste::full_canvas_event;
 pub use craft_ui::shell::embed::before_ui;
 
 /// The id every OS window of the app carries, as the main window's builder sets it.
-const APP_ID: &str = "ai.storyteller.figcraft";
+const APP_ID: &str = "mason.app.ui";
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
@@ -83,7 +83,7 @@ pub(crate) fn host() -> Arc<Host> {
     let builder = Host::builder(AppInfo { id: "figcraft", name: "UiMason", version: env!("CARGO_PKG_VERSION") });
     #[cfg(not(target_arch = "wasm32"))]
     let builder =
-        builder.app_icon(craft_host::AppIconSource::new(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.figcraft.png")));
+        builder.app_icon(craft_host::AppIconSource::new(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.ui")));
     Arc::new(builder.build())
 }
 

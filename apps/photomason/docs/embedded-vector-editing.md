@@ -64,7 +64,7 @@ On macOS, VectorCraft discovery also checks `/Applications/VectorCraft.app` and
 `~/Applications/VectorCraft.app` and runs the bundle's executable directly. Other application
 accepts an application bundle (`.app`): its Info.plist `CFBundleExecutable` must name an
 executable inside the bundle's `Contents/MacOS`. Bundles with the application identifier
-`ai.storyteller.vectorcraft` run directly with the working file as an argument, matching
+`mason.app.photo` run directly with the working file as an argument, matching
 automatic discovery; other bundles use `/usr/bin/open -a` for open-document events. Adobe Illustrator is
 offered when an `Adobe Illustrator*.app` is found in `/Applications` (at most one folder deep).
 AI/PDF/EPS previews look for `vectorcraft-cli` in the same bundle's `Contents/MacOS`, then in

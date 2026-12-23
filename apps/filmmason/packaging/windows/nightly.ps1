@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "filmcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('filmcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.filmcraft.nightly-v1'
+    AppId = 'mason.app.film'
   }
 }
 

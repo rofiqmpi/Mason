@@ -50,8 +50,8 @@ fn materialcraft_profile_spec_preserves_fencing_configuration() {
     assert_eq!(spec.app_id, "materialcraft");
     assert_eq!(spec.display_name, "MaterialMason");
     assert_eq!(spec.stable_dir_names, &["materialcraft", "MaterialMason"]);
-    assert_eq!(spec.stable_package_id, "ai.storyteller.materialcraft");
-    assert_eq!(spec.nightly_package_id, "ai.storyteller.materialcraft.nightly");
+    assert_eq!(spec.stable_package_id, "mason.app.material");
+    assert_eq!(spec.nightly_package_id, "mason.app.material");
     assert_eq!(spec.profile_root_env, None);
     assert_eq!(spec.forbidden_env_vars, &["MATERIALCRAFT_DATA_DIR", "MATERIALCRAFT_CACHE_DIR", "MATERIALCRAFT_NO_PREFS"]);
     assert_eq!(spec.portable_markers, &["portable.txt"]);
@@ -76,12 +76,12 @@ fn extra_forbidden_roots_include_documents_and_platform_boundaries() {
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/materialcraft")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/materialcraft")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/materialcraft")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/ai.storyteller.materialcraft")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/mason.app.material")));
     }
     #[cfg(target_os = "macos")]
     {
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/ai.storyteller.materialcraft.plist")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/ai.storyteller.materialcraft.savedState")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/mason.app.material")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/mason.app.material")));
         assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MaterialMason.app")));
         assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/MaterialMason.app")));
     }

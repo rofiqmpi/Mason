@@ -43,7 +43,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.figcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.ui")
         self.assertEqual(rendered["CFBundleExecutable"], "UiMason")
         self.assertEqual(rendered["CFBundleIconFile"], "figcraft-nightly")
         self.assertEqual(rendered["UiMasonVersion"], VERSION)

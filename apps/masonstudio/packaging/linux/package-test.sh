@@ -15,7 +15,7 @@ cat > stage/DEBIAN/control <<'CONTROL'
 Package: artcraft
 Version: 0.42.0
 Architecture: amd64
-Maintainer: Fixture <fixture@example.invalid>
+Maintainer: Mason <rofiqmpi@users.noreply.github.com>
 Description: Packaging fixture
 CONTROL
 dpkg-deb --build stage target/x86_64-unknown-linux-gnu/release/bundle/deb/Mason.deb
@@ -42,7 +42,7 @@ for format in deb rpm AppImage AppImage.zsync tar.gz; do [[ -s "dist/release/art
 mkdir unpacked
 tar -xzf dist/release/artcraft-0.42.0-linux-x86_64.tar.gz -C unpacked
 [[ -x unpacked/artcraft-0.42.0-linux-x86_64/bin/artcraft ]]
-[[ -f unpacked/artcraft-0.42.0-linux-x86_64/share/applications/ai.artcraft.app.desktop ]]
+[[ -f unpacked/artcraft-0.42.0-linux-x86_64/share/applications/mason.app.studio ]]
 rm target/x86_64-unknown-linux-gnu/release/bundle/rpm/*.rpm
 if "$script" x86_64 x86_64-unknown-linux-gnu; then
   echo 'Packaging accepted a missing RPM' >&2

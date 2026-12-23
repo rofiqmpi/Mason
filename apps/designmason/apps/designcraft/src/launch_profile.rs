@@ -52,7 +52,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
     {
         let mut roots = vec![PathBuf::from("/usr/bin/designcraft"), PathBuf::from("/usr/local/bin/designcraft"), PathBuf::from("/opt/designcraft")];
         if let Some(home) = abs_env(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.designcraft"));
+            roots.push(home.join(".var/app/mason.app.design"));
         }
         roots
     }
@@ -63,8 +63,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         if let Some(home) = abs_env(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/DesignMason.plist"));
-            roots.push(library.join("Preferences/ai.storyteller.designcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.designcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.design"));
+            roots.push(library.join("Saved Application State/mason.app.design"));
             roots.push(home.join("Applications/DesignMason.app"));
         }
         roots

@@ -2,7 +2,7 @@
 # MaterialMason AppImage entry point (packaging/linux/AppRun; installed by package.sh).
 #
 # On Wayland the compositor resolves a window's dock icon by taking the window's
-# app_id (ai.storyteller.materialcraft) and looking up an installed .desktop file.
+# app_id (mason.app.material) and looking up an installed .desktop file.
 # An AppImage installs nothing, so every AppImage run would otherwise show the
 # generic "Wayland" icon. Best-effort desktop integration: on first run
 # (and whenever the AppImage's path changes) install the .desktop entry and the
@@ -18,7 +18,7 @@
 set -u
 
 APPDIR="$(dirname "$(readlink -f "$0")")"
-DESK_ID=ai.storyteller.materialcraft
+DESK_ID=mason.app.material
 # The Nightly channel is the one carrying its own window identity; everything else follows from the
 # id the packager writes here.
 case "$DESK_ID" in

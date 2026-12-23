@@ -20,7 +20,7 @@ RECORDER
 chmod 755 "$work/tree/filmcraft-bin"
 cp "$HERE/nightly-launch.sh" "$work/tree/filmcraft"
 
-identity=ai.storyteller.filmcraft.nightly
+identity=mason.app.film
 profile="${XDG_DATA_HOME:-${HOME:-}/.local/share}/$identity"
 expect() {
   expected="$1"

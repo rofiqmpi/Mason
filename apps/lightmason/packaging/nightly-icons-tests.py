@@ -57,7 +57,7 @@ class Recolour(unittest.TestCase):
 
     @unittest.skipUnless((ASSETS / "lightcraft-nightly.png").exists(), "the Nightly icons are not derived yet")
     def test_the_committed_png_changes_only_the_field_and_keeps_alpha(self):
-        width, height, stable = pixels(ASSETS / "hicolor/256x256/apps/ai.storyteller.lightcraft.png")
+        width, height, stable = pixels(ASSETS / "hicolor/256x256/apps/mason.app.light")
         derived_width, derived_height, nightly = pixels(ASSETS / "lightcraft-nightly.png")
         self.assertEqual((width, height), (derived_width, derived_height))
         for i in range(0, len(stable), 4):

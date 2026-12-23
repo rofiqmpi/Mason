@@ -1,34 +1,34 @@
 param([Parameter(Mandatory=$true)][string] $FixtureRoot)
 . (Join-Path $PSScriptRoot 'nightly.ps1') -FunctionsOnly
 function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Message } }
-$spec = Get-NightlyArchiveSpec '0.23.1-nightly.20261120.17.1.gabcdef012345' 'x64'
-Assert ($spec.Archive -eq 'pdfcraft-0.23.1-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
+$spec = Get-NightlyArchiveSpec '1.0.0-nightly.20261120.17.1.gabcdef012345' 'x64'
+Assert ($spec.Archive -eq 'pdfcraft-1.0.0-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
 Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'pdfcraft.exe') 'nightly must not ship the unqualified CLI'
-Assert ($spec.AppId -eq 'ai.storyteller.pdfcraft.nightly-v1') 'nightly identity is not distinct'
+Assert ($spec.AppId -eq 'mason.app.pdf') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
-  try { Get-NightlyArchiveSpec '0.23.1' $arch | Out-Null } catch { $refused = $true }
+  try { Get-NightlyArchiveSpec '1.0.0' $arch | Out-Null } catch { $refused = $true }
   Assert $refused 'unsupported target was accepted'
 }
-foreach ($bad in @('', '0.23.1', '../other', '0.23.1/elsewhere')) {
+foreach ($bad in @('', '1.0.0', '../other', '1.0.0/elsewhere')) {
   $refused = $false
   try { Get-NightlyArchiveSpec $bad 'x64' | Out-Null } catch { $refused = $true }
   Assert $refused 'unsafe artifact version was accepted'
 }
-Assert-NightlyFlavor 'PdfMason Nightly' 'PdfMason 0.23.1-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '0.23.1-nightly.20261120.17.1.gabcdef012345'
-foreach ($pair in @(@('PdfMason', 'PdfMason 0.23.1 (nightly-v1)'), @('PdfMason Nightly', 'PdfMason 0.23.1'))) {
+Assert-NightlyFlavor 'PdfMason Nightly' 'PdfMason 1.0.0-nightly.20261120.17.1.gabcdef012345 (nightly-v1)' '1.0.0-nightly.20261120.17.1.gabcdef012345'
+foreach ($pair in @(@('PdfMason', 'PdfMason 1.0.0 (nightly-v1)'), @('PdfMason Nightly', 'PdfMason 1.0.0'))) {
   $refused = $false
-  try { Assert-NightlyFlavor $pair[0] $pair[1] '0.23.1-nightly.20261120.17.1.gabcdef012345' } catch { $refused = $true }
+  try { Assert-NightlyFlavor $pair[0] $pair[1] '1.0.0-nightly.20261120.17.1.gabcdef012345' } catch { $refused = $true }
   Assert $refused 'stable or mismatched build flavor was accepted'
 }
 $sha = 'abcdef0123456789abcdef0123456789abcdef01'
-$good = '0.23.1-nightly.20261120.17.1.gabcdef012345'
+$good = '1.0.0-nightly.20261120.17.1.gabcdef012345'
 Assert-NightlySource $good $sha '2026-11-20' $sha ''
 $cases = @(
   @('missing commit', $good, '', '2026-11-20', $sha, ''),
   @('short commit', $good, 'abcdef012345', '2026-11-20', $sha, ''),
   @('uppercase commit', $good, $sha.ToUpper(), '2026-11-20', $sha.ToUpper(), ''),
-  @('version names another commit', '0.23.1-nightly.20261120.17.1.g000000000000', $sha, '2026-11-20', $sha, ''),
+  @('version names another commit', '1.0.0-nightly.20261120.17.1.g000000000000', $sha, '2026-11-20', $sha, ''),
   @('missing date', $good, $sha, '', $sha, ''),
   @('date differs from version', $good, $sha, '2026-11-21', $sha, ''),
   @('other commit checked out', $good, $sha, '2026-11-20', ('0' * 40), ''),
@@ -82,7 +82,7 @@ try {
   $head = (git -C $gitRoot rev-parse HEAD).Trim()
   $state = Get-NightlySourceState $gitRoot
   Assert ($state.Head -ceq $head -and -not $state.Status) 'clean checkout not reported as clean at HEAD'
-  $version = '0.23.1-nightly.20261120.17.1.g' + $head.Substring(0, 12)
+  $version = '1.0.0-nightly.20261120.17.1.g' + $head.Substring(0, 12)
   Assert-NightlySource $version $head '2026-11-20' $state.Head $state.Status
   Set-Content -LiteralPath (Join-Path $gitRoot 'untracked.txt') -Value 'dirty'
   $state = Get-NightlySourceState $gitRoot

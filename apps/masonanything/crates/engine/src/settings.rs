@@ -610,7 +610,7 @@ pub fn set_config_dir_override(dir: PathBuf) -> Result<(), PathBuf> {
 /// `CRAFT_ANYTHING_CONFIG_DIR`, then a portable `portable.txt` marker next to the executable,
 /// then the platform config dir.
 pub fn config_dir() -> PathBuf {
-    chosen_config_dir().unwrap_or_else(|| dirs::config_dir().map(|d| d.join("craft-anything")).unwrap_or_else(|| PathBuf::from(".craft-anything")))
+    chosen_config_dir().unwrap_or_else(|| dirs::config_dir().map(|d| d.join("mason.app.anything")).unwrap_or_else(|| PathBuf::from(".mason.app.anything")))
 }
 
 /// [`config_dir`] when something other than the platform default chose it (a Nightly profile,
@@ -627,7 +627,7 @@ pub fn chosen_config_dir() -> Option<PathBuf> {
         .ok()
         .and_then(|p| p.parent().map(Path::to_path_buf))
         .filter(|exe_dir| exe_dir.join("portable.txt").exists())
-        .map(|exe_dir| exe_dir.join("CraftAnythingData"))
+        .map(|exe_dir| exe_dir.join("MasonAnythingData"))
 }
 
 impl Settings {
@@ -864,7 +864,7 @@ impl Settings {
     fn save_to_waiting(&mut self, path: &Path, set_private_dir: impl FnOnce(&Path) -> Result<(), ToolError>, wait: Duration) -> Result<(), ToolError> {
         self.check_savable(path)?;
         // `config.toml` can hold plugin headers and environment (API keys), so it is owner-only,
-        // as is the folder that holds it (audit: craft-anything #2).
+        // as is the folder that holds it (audit: mason.app.anything #2).
         if let Some(dir) = path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
             std::fs::create_dir_all(dir).map_err(|e| ToolError::io(dir.display(), e))?;
             set_private_dir(dir)?;

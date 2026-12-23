@@ -18,11 +18,11 @@ cp "$here/nightly-arch-launch.sh" "$stage/bin/lightcraft"
 cp "$here/nightly-arch-launch.sh" "$stage/bin/lightcraft-cli"
 chmod 755 "$stage/bin/lightcraft" "$stage/bin/lightcraft-cli"
 
-# Leave share/ at the canonical ai.storyteller.lightcraft IDs so arch-package.sh derives
-# ai.storyteller.lightcraft.nightly and performs the nightly renames cleanly without double-suffixing.
+# Leave share/ at the canonical mason.app.light IDs so arch-package.sh derives
+# mason.app.light and performs the nightly renames cleanly without double-suffixing.
 # Swap the hicolor icon content to the Nightly badge under the canonical name so arch-package.sh
-# renames it to ai.storyteller.lightcraft.nightly.png.
-app_id=ai.storyteller.lightcraft
+# renames it to mason.app.light
+app_id=mason.app.light
 if [ -d "$stage/share/icons/hicolor" ]; then
   nightly_icon="$here/../../assets/app-icon/lightcraft-nightly.png"
   if [ -f "$nightly_icon" ]; then

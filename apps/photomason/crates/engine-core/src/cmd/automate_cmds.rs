@@ -696,7 +696,7 @@ fn write_desktop_launcher(droplet: &str, cli: &UnixCli) -> Result<String> {
         exec.push("%F".into());
     }
     let body = format!(
-        "{SHIM_MARKER}\n[Desktop Entry]\nType=Application\nName={}\nIcon=ai.storyteller.photocraft\nExec={}\nTerminal=false\n",
+        "{SHIM_MARKER}\n[Desktop Entry]\nType=Application\nName={}\nIcon=mason.app.photo\nExec={}\nTerminal=false\n",
         desktop_value(&name),
         exec.join(" ")
     );

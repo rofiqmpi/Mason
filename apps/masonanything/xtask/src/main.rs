@@ -17,22 +17,22 @@ mod status;
 /// Workspace crates and their layer. A crate may depend only on strictly lower layers
 /// (L0 format crates depend on nothing in the workspace).
 const LAYERS: &[(&str, u8)] = &[
-    ("craft-anything-evidence", 0),
-    ("craft-anything-formats", 0),
-    ("craft-anything-disasm", 1),
-    ("craft-anything-js", 1),
-    ("craft-anything-analysis", 2),
-    ("craft-anything-platform", 2),
-    ("craft-anything-engines", 3),
-    ("craft-anything-engine", 4),
-    ("craft-anything-ai", 5),
-    ("craft-anything-mcp", 5),
-    ("craft-anything-setup", 5),
-    ("craft-anything-ui-egui", 6),
+    ("mason.app.anything-evidence", 0),
+    ("mason.app.anything-formats", 0),
+    ("mason.app.anything-disasm", 1),
+    ("mason.app.anything-js", 1),
+    ("mason.app.anything-analysis", 2),
+    ("mason.app.anything-platform", 2),
+    ("mason.app.anything-engines", 3),
+    ("mason.app.anything-engine", 4),
+    ("mason.app.anything-ai", 5),
+    ("mason.app.anything-mcp", 5),
+    ("mason.app.anything-setup", 5),
+    ("mason.app.anything-ui-egui", 6),
 ];
 
 /// Crates that must build for wasm32-unknown-unknown (static analysis in the browser).
-const WASM_CRATES: &[&str] = &["craft-anything-evidence", "craft-anything-formats", "craft-anything-disasm", "craft-anything-js", "craft-anything-analysis"];
+const WASM_CRATES: &[&str] = &["mason.app.anything-evidence", "mason.app.anything-formats", "mason.app.anything-disasm", "mason.app.anything-js", "mason.app.anything-analysis"];
 
 /// UI toolkits only the UI layer may use.
 const UI_ONLY: &[&str] = &["egui", "eframe", "winit", "rfd", "egui_extras", "egui_kittest"];
@@ -69,8 +69,8 @@ fn main() -> ExitCode {
                 && run("cargo", &["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"])
                 && run("cargo", &["test", "--workspace"])
                 // The off-by-default WASM plugin host, built and tested on its own.
-                && run("cargo", &["clippy", "-p", "craft-anything-engine", "--features", "wasm-plugins", "--all-targets", "--", "-D", "warnings"])
-                && run("cargo", &["test", "-p", "craft-anything-engine", "--features", "wasm-plugins"])
+                && run("cargo", &["clippy", "-p", "mason.app.anything-engine", "--features", "wasm-plugins", "--all-targets", "--", "-D", "warnings"])
+                && run("cargo", &["test", "-p", "mason.app.anything-engine", "--features", "wasm-plugins"])
                 && tools(&root, true)
                 && schemas(&root, true)
                 && wasm()
@@ -182,8 +182,8 @@ const APP_LAYER: u8 = 7;
 /// Apps that are user interfaces of their own. The browser viewer can't build on the UI crate
 /// (it pulls in native-only crates), so it draws with egui directly and may use only the
 /// wasm-safe crates.
-const UI_APPS: &[&str] = &["craft-anything", "craft-anything-web"];
-const WASM_APPS: &[&str] = &["craft-anything-web"];
+const UI_APPS: &[&str] = &["mason.app.anything", "mason.app.anything-web"];
+const WASM_APPS: &[&str] = &["mason.app.anything-web"];
 
 fn layers(root: &Path) -> bool {
     let layer: BTreeMap<&str, u8> = LAYERS.iter().copied().collect();
@@ -198,7 +198,7 @@ fn layers(root: &Path) -> bool {
     }
     for (is_app, manifest) in manifests {
         let (name, deps) = manifest_deps(&manifest);
-        if name == "craft-anything-testkit" {
+        if name == "mason.app.anything-testkit" {
             continue;
         }
         let mine = if is_app {
@@ -210,7 +210,7 @@ fn layers(root: &Path) -> bool {
             ok = false;
             continue;
         };
-        let ui_allowed = mine == 6 || (is_app && (UI_APPS.contains(&name.as_str()) || deps.iter().any(|d| d == "craft-anything-ui-egui")));
+        let ui_allowed = mine == 6 || (is_app && (UI_APPS.contains(&name.as_str()) || deps.iter().any(|d| d == "mason.app.anything-ui-egui")));
         for d in &deps {
             if let Some(&theirs) = layer.get(d.as_str())
                 && theirs >= mine
@@ -226,8 +226,8 @@ fn layers(root: &Path) -> bool {
                 eprintln!("layers: browser app {name} depends on {d}, which doesn't build for wasm");
                 ok = false;
             }
-            if is_app && d == "craft-anything-testkit" {
-                eprintln!("layers: app {name} depends on craft-anything-testkit; use it as a dev-dependency only");
+            if is_app && d == "mason.app.anything-testkit" {
+                eprintln!("layers: app {name} depends on mason.app.anything-testkit; use it as a dev-dependency only");
                 ok = false;
             }
         }

@@ -218,7 +218,7 @@ APP="$MOUNT/$APP_NAME"
 echo "==> $APP_NAME (in the DMG)"
 [[ -d "$APP" && ! -L "$APP" ]] || die "$APP_NAME in the DMG is not a bundle directory"
 plist() { plutil -extract "$1" raw -o - "$APP/Contents/Info.plist" 2>/dev/null || true; }
-[[ "$(plist CFBundleIdentifier)" == ai.storyteller.effectcraft ]] || die "$APP_NAME has bundle ID '$(plist CFBundleIdentifier)'"
+[[ "$(plist CFBundleIdentifier)" == mason.app.effect ]] || die "$APP_NAME has bundle ID '$(plist CFBundleIdentifier)'"
 [[ "$(plist CFBundleExecutable)" == EffectMason ]] || die "$APP_NAME has executable '$(plist CFBundleExecutable)'"
 [[ "$(plist EffectMasonVersion)" == "$VERSION" ]] || die "$APP_NAME is version '$(plist EffectMasonVersion)', not $VERSION"
 [[ "$(plist CFBundleShortVersionString)" == "${VERSION%%-*}" ]] \
@@ -230,8 +230,8 @@ for bin in EffectMason effectcraft-cli; do
 done
 # Integrity of the app as users install it; like the signature, this holds even ad hoc.
 codesign --verify --strict --deep --verbose=2 "$APP"
-check_release_signature "$APP_NAME" "$APP" ai.storyteller.effectcraft
-check_release_signature "$APP_NAME's effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli" ai.storyteller.effectcraft-cli
+check_release_signature "$APP_NAME" "$APP" mason.app.effect
+check_release_signature "$APP_NAME's effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli" mason.app.effect
 check_banner_version "$APP_NAME's EffectMason" "$APP/Contents/MacOS/EffectMason" effectcraft
 check_banner_version "$APP_NAME's effectcraft-cli" "$APP/Contents/MacOS/effectcraft-cli" effectcraft-cli
 if [[ "$NOTARIZED" = 1 ]]; then

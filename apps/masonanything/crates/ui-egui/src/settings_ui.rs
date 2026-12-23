@@ -3031,7 +3031,7 @@ mod model_options_tests {
                     config: app.backends[0].clone(),
                     options: craft_anything_ai::BackendOptions {
                         cli_model: Some("old-model".into()),
-                        command: Some("craft-anything-no-such-test-agent".into()),
+                        command: Some("mason.app.anything-no-such-test-agent".into()),
                         ..Default::default()
                     },
                 },

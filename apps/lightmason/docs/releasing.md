@@ -37,8 +37,8 @@ and the WASM web app. The platform scripts in [`packaging/`](../packaging/) writ
   of `packaging/linux/package.sh`).
 - Flatpak: a single-file `.flatpak` bundle for each architecture, repackaged from that
   architecture's Linux tarball (`packaging/linux/flatpak-bundle.sh` with
-  `packaging/linux/flatpak/ai.storyteller.lightcraft.bundle.yml`; no Rust build). The from-source
-  manifest `ai.storyteller.lightcraft.yml` is for Flathub; packaging-lint keeps their runtime and
+  `packaging/linux/flatpak/mason.app.light`; no Rust build). The from-source
+  manifest `mason.app.light` is for Flathub; packaging-lint keeps their runtime and
   `finish-args` identical.
 - FreeBSD: `lightcraft-<version>-freebsd-<arch>.tar.gz` (x86_64 or aarch64), a `/usr/local`-style tree
   built for the shared FreeBSD 15.1-STABLE release target (`packaging/freebsd/package.sh`). Install

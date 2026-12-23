@@ -21,7 +21,7 @@ LINUX = HERE / "linux"
 LAUNCHER = LINUX / "nightly-launch.sh"
 PACKAGE_LAUNCHER = LINUX / "nightly-package-launch.sh"
 # The tar launcher is the canonical template, so its profile folder is the nightly package identity.
-IDENTITY = "ai.storyteller.anicraft.nightly"
+IDENTITY = "mason.app.ani"
 RECORDER = '#!/bin/sh\nfor arg in "$@"; do printf \'%s\\n\' "$arg"; done\n'
 
 
@@ -330,13 +330,13 @@ class InstallContract(unittest.TestCase):
         match = re.search(r'pub const APP_ID_NIGHTLY: &str = "([^"]+)";', platform)
         self.assertIsNotNone(match)
         nightly_id = match[1]
-        self.assertEqual(nightly_id, "ai.storyteller.anicraft.nightly-v1")
+        self.assertEqual(nightly_id, "mason.app.ani")
         for name in ("package.sh", "flatpak-bundle.sh"):
             with self.subTest(file=name):
                 self.assertIn(nightly_id, self.read(name))
         # the Arch handoff builds the same id from the stable one it rewrites.
         arch = self.read("nightly-arch-tar.sh")
-        self.assertIn("app_id=ai.storyteller.anicraft", arch)
+        self.assertIn("app_id=mason.app.ani", arch)
         self.assertIn("nightly_id=$app_id.nightly-v1", arch)
         self.assertIn("StartupWMClass=$nightly_id", arch)
 
@@ -347,7 +347,7 @@ class Template(unittest.TestCase):
     """The plain nightly tar's launcher: the canonical shared template, byte for byte.
 
     It is rendered from craft-common-actions scripts/nightly-launcher.sh.in for this app's registry
-    row (entrypoint `anicraft`, binary `anicraft-bin`, identity ai.storyteller.anicraft.nightly);
+    row (entrypoint `anicraft`, binary `anicraft-bin`, identity mason.app.ani);
     the shared nightly producer compares the archive's entry point with that render.
     """
 

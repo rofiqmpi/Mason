@@ -64,7 +64,7 @@ A file opened from the server is never published again as a copy. If the server 
 
 ## Sizes
 
-On a local 0.21.0 build, the 28.5 MiB module compressed to 14 MiB. Cloudflare Pages and
+On a local 1.0.0 build, the 28.5 MiB module compressed to 14 MiB. Cloudflare Pages and
 Workers static assets cap each file at **25 MiB** (26,214,400 bytes). The packaging script
 checks every file in the staged site against this limit. Deploy the contents of the ZIP.
 The intermediate `dist/web` directory holds Trunk's uncompressed development site.

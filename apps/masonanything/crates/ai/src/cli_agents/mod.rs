@@ -38,7 +38,7 @@ use std::sync::{Arc, OnceLock, PoisonError};
 use std::time::Duration;
 
 /// Name our MCP server is registered under.
-pub const MCP_NAME: &str = "craft-anything";
+pub const MCP_NAME: &str = "mason.app.anything";
 
 /// Known agent CLIs: (agent id, program, display name).
 pub const KNOWN: &[(&str, &str, &str)] = &[
@@ -445,13 +445,13 @@ pub struct McpCommand {
 }
 
 impl McpCommand {
-    /// Our installed CLI (`craft-anything-cli mcp [--project <dir>] [--inbox <dir>]`). Remote runs
+    /// Our installed CLI (`mason.app.anything-cli mcp [--project <dir>] [--inbox <dir>]`). Remote runs
     /// use the name on the remote PATH and have no local project or inbox.
     pub fn local_or_remote(remote: bool, project: Option<PathBuf>, inbox: Option<PathBuf>) -> McpCommand {
         let command = if remote {
-            "craft-anything-cli".to_string()
+            "mason.app.anything-cli".to_string()
         } else {
-            craft_anything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "craft-anything-cli".to_string())
+            craft_anything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "mason.app.anything-cli".to_string())
         };
         let mut args = vec!["mcp".to_string()];
         if let Some(p) = project.filter(|_| !remote) {
@@ -467,14 +467,14 @@ impl McpCommand {
     }
 }
 
-/// Whether the `craft-anything-cli` a builder's tool server runs from (None: there isn't one) can
+/// Whether the `mason.app.anything-cli` a builder's tool server runs from (None: there isn't one) can
 /// start. Without it Claude Code stops at its first approval with a stack trace (#91). A check
 /// that ran out of time says nothing about the program, so the build goes ahead. Stopping the
 /// build ends the check, as `ErrorCode::Cancelled`.
 pub fn cli_can_start(cli: Option<&Path>, stop: &CancelToken) -> Result<(), ToolError> {
-    const REINSTALL: &str = "Install the latest Craft Anything again: it keeps this helper next to the app. If you built the app yourself, run `cargo build -p craft-anything-cli` too.";
+    const REINSTALL: &str = "Install the latest Craft Anything again: it keeps this helper next to the app. If you built the app yourself, run `cargo build -p mason.app.anything-cli` too.";
     let Some(cli) = cli else {
-        return Err(ToolError::new(ErrorCode::EngineMissing, "Craft Anything's helper program (craft-anything-cli) is missing, so the builder can't start.")
+        return Err(ToolError::new(ErrorCode::EngineMissing, "Craft Anything's helper program (mason.app.anything-cli) is missing, so the builder can't start.")
             .with_remediation(REINSTALL));
     };
     let failed = |why: String| {
@@ -591,7 +591,7 @@ impl MessageFile {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-        let path = dir.join(format!("craft-anything-message-{}-{nanos}-{n}.txt", std::process::id()));
+        let path = dir.join(format!("mason.app.anything-message-{}-{nanos}-{n}.txt", std::process::id()));
         match craft_anything_platform::fs::write_atomic_private(&path, text.as_bytes()) {
             Ok(()) => Some(Self(path)),
             Err(e) => {
@@ -620,7 +620,7 @@ impl RunDir {
     fn make() -> Option<Self> {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("craft-anything-run-{}-{n}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mason.app.anything-run-{}-{n}", std::process::id()));
         // `create_dir` refuses a path that is already there, so a folder prepared beforehand is
         // never written through.
         match private_dir().create(&dir) {
@@ -729,12 +729,12 @@ pub(crate) fn sign_in_hint_in(message: &str, flatpak: bool, folder: Option<&Path
 }
 
 /// Signing in for the Claude Code that a Flatpak build starts: the same folder it will use.
-const FLATPAK_SIGN_IN: &str = "flatpak run --command=sh ai.storyteller.craft-anything -c 'CLAUDE_CONFIG_DIR=\"$XDG_DATA_HOME/craft-anything/claude\" \"$HOME/.local/bin/claude\" auth login'";
+const FLATPAK_SIGN_IN: &str = "flatpak run --command=sh mason.app.anything -c 'CLAUDE_CONFIG_DIR=\"$XDG_DATA_HOME/mason.app.anything/claude\" \"$HOME/.local/bin/claude\" auth login'";
 
 /// [`FLATPAK_SIGN_IN`] for a chosen folder, already quoted for the sandbox's shell.
 fn flatpak_sign_in(quoted: &str) -> String {
     let inner = format!("CLAUDE_CONFIG_DIR={quoted} \"$HOME/.local/bin/claude\" auth login");
-    format!("flatpak run --command=sh ai.storyteller.craft-anything -c {}", crate::ssh::shell_quote(&inner))
+    format!("flatpak run --command=sh mason.app.anything -c {}", crate::ssh::shell_quote(&inner))
 }
 
 /// Words in an API's answer when the installed Claude Code is older than the model it was asked
@@ -2278,7 +2278,7 @@ mod tests {
     #[test]
     fn failed_craft_tool_server_is_reported_from_its_init_status() {
         let mut p = StreamParser::new(adapter_for("claude-code"));
-        let events = p.line(r#"{"type":"system","subtype":"init","session_id":"cannot-build","mcp_servers":[{"name":"craft-anything","status":"failed"}]}"#);
+        let events = p.line(r#"{"type":"system","subtype":"init","session_id":"cannot-build","mcp_servers":[{"name":"mason.app.anything","status":"failed"}]}"#);
         assert!(
             events.iter().any(|e| matches!(e, AgentEvent::Error { message, .. } if message.contains("tools") && message.contains("start"))),
             "a failed required tool server must end the turn with an actionable error: {events:?}"
@@ -2290,12 +2290,12 @@ mod tests {
     fn optional_or_pending_mcp_servers_do_not_block_the_builder() {
         for status in ["connected", "pending"] {
             let mut p = StreamParser::new(adapter_for("claude-code"));
-            let init = json!({"type":"system","subtype":"init","mcp_servers":[{"name":"craft-anything","status":status},{"name":"optional-service","status":"failed"}]});
+            let init = json!({"type":"system","subtype":"init","mcp_servers":[{"name":"mason.app.anything","status":status},{"name":"optional-service","status":"failed"}]});
             assert!(p.line(&init.to_string()).is_empty());
             assert!(p.failure.is_none());
         }
         let mut p = StreamParser::new(adapter_for("claude-code"));
-        assert!(!p.line(r#"{"type":"system","subtype":"init","mcp_servers":[{"name":"craft-anything","status":"needs-auth"}]}"#).is_empty());
+        assert!(!p.line(r#"{"type":"system","subtype":"init","mcp_servers":[{"name":"mason.app.anything","status":"needs-auth"}]}"#).is_empty());
         assert_eq!(p.failure, Some(TurnFailure::new(FailureKind::ToolsUnavailable)));
     }
 
@@ -2416,9 +2416,9 @@ mod tests {
     /// normal install are left as they are, and the sign-in hint says how to sign in there.
     #[test]
     fn under_a_flatpak_claude_code_keeps_its_conversations_in_a_folder_it_can_write() {
-        let data = || Some(std::path::PathBuf::from("/home/u/.var/app/ai.storyteller.craft-anything/data"));
+        let data = || Some(std::path::PathBuf::from("/home/u/.var/app/mason.app.anything/data"));
         let dir = adapters::flatpak_claude_dir_in(true, false, data()).unwrap();
-        assert!(dir.ends_with("craft-anything/claude") && dir.starts_with("/home/u/.var/app/ai.storyteller.craft-anything/data"), "{dir:?}");
+        assert!(dir.ends_with("mason.app.anything/claude") && dir.starts_with("/home/u/.var/app/mason.app.anything/data"), "{dir:?}");
         assert_eq!(adapters::flatpak_claude_dir_in(true, true, data()), None, "their own choice stays");
         assert_eq!(adapters::flatpak_claude_dir_in(false, false, data()), None, "a normal install keeps ~/.claude");
         assert_eq!(adapters::flatpak_claude_dir_in(true, false, None), None);
@@ -2541,7 +2541,7 @@ mod tests {
                 assert!(adapter.check_native_options(&options, None).is_ok());
             }
         }
-        let mcp = McpCommand { command: "craft-anything-cli".into(), args: vec![], notes: None };
+        let mcp = McpCommand { command: "mason.app.anything-cli".into(), args: vec![], notes: None };
         assert!(adapter.mcp_env(&mcp, Access::Build).unwrap().is_some());
     }
 
@@ -2789,7 +2789,7 @@ mod tests {
     }
 
     fn mcp() -> McpCommand {
-        McpCommand { command: "/opt/ca/craft-anything-cli".into(), args: vec!["mcp".into(), "--project".into(), "/p/x.cany".into()], notes: None }
+        McpCommand { command: "/opt/ca/mason.app.anything-cli".into(), args: vec!["mcp".into(), "--project".into(), "/p/x.cany".into()], notes: None }
     }
 
     #[test]
@@ -2817,7 +2817,7 @@ mod tests {
             assert_eq!(prompt.starts_with("PRE") && prompt.contains("notification"), access == Access::Build, "{access:?}: {prompt}");
         }
         assert_eq!(a[pos("--resume") + 1], "sess-1");
-        assert_eq!(a[pos("--allowedTools") + 1], "mcp__craft-anything__*");
+        assert_eq!(a[pos("--allowedTools") + 1], "mcp__mason.app.anything__*");
         assert!(!a.iter().any(|x| x == "--model"), "no --model by default: respect the user's Claude Code config");
         let o = BackendOptions { cli_model: Some("opus".into()), ..Default::default() };
         let b = build_args(adapter_for("claude-code").as_ref(), &o, "q", "PRE", &mcp(), None, Access::Analyse);
@@ -2832,7 +2832,7 @@ mod tests {
         let q2 = build_args(adapter_for("claude-code").as_ref(), &custom, "q", "PRE", &mcp(), Some("s1"), Access::Question);
         assert_eq!(q2[q2.iter().position(|x| x == "--model").unwrap() + 1], "my-custom-model");
         let cfg: Value = serde_json::from_str(&a[pos("--mcp-config") + 1]).unwrap();
-        assert_eq!(cfg["mcpServers"]["craft-anything"]["args"][0], "mcp");
+        assert_eq!(cfg["mcpServers"]["mason.app.anything"]["args"][0], "mcp");
         // variadic flags come last: nothing after them is read as one of their values
         assert!(pos("--mcp-config") > pos("--resume"));
     }
@@ -2858,7 +2858,7 @@ mod tests {
     #[test]
     fn a_codex_tool_refused_for_approval_explains_the_way_out() {
         let mut p = StreamParser::new(adapter_for("codex"));
-        let line = r#"{"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","server":"craft-anything","tool":"rebuild_start","status":"failed","result":null,"error":{"message":"tool rebuild_start requires approval, but approval policy is never"}}}"#;
+        let line = r#"{"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","server":"mason.app.anything","tool":"rebuild_start","status":"failed","result":null,"error":{"message":"tool rebuild_start requires approval, but approval policy is never"}}}"#;
         let v: Value = serde_json::from_str(line).unwrap();
         let events = adapter_for("codex").parse(&mut p, &v);
         let text = format!("{events:?}");
@@ -2871,11 +2871,11 @@ mod tests {
         assert!(text.contains("inside `tools`") && !text.contains("setup --client codex"), "{text}");
         let hint = adapters::codex_tool_text(&serde_json::from_str::<Value>(&other).unwrap()["item"], "build_command_run", true);
         assert!(hint.contains("build_command_run = { approval_mode = \"approve\" }"), "{hint}");
-        assert!(!hint.contains("[mcp_servers.craft-anything.tools.build_command_run]"), "{hint}");
+        assert!(!hint.contains("[mcp_servers.mason.app.anything.tools.build_command_run]"), "{hint}");
         assert!(hint.len() <= 200, "the feed keeps 200 characters: {} in {hint}", hint.len());
         // Another server's refusal keeps Codex's words: our setup can't fix it.
         let mut p = StreamParser::new(adapter_for("codex"));
-        let theirs = line.replace("craft-anything", "other-server");
+        let theirs = line.replace("mason.app.anything", "other-server");
         let text = format!("{:?}", adapter_for("codex").parse(&mut p, &serde_json::from_str::<Value>(&theirs).unwrap()));
         assert!(text.contains("approval policy is never") && !text.contains("setup --client codex"), "{text}");
         let mut p = StreamParser::new(adapter_for("codex"));
@@ -2897,19 +2897,19 @@ mod tests {
     #[test]
     fn the_codex_approval_hint_extends_the_inline_tools_table() {
         let generated =
-            "[mcp_servers.craft-anything]\ncommand = \"craft-anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
-        let dotted = format!("{generated}\n[mcp_servers.craft-anything.tools.build_command_run]\napproval_mode = \"approve\"\n");
+            "[mcp_servers.mason.app.anything]\ncommand = \"mason.app.anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" } }\n";
+        let dotted = format!("{generated}\n[mcp_servers.mason.app.anything.tools.build_command_run]\napproval_mode = \"approve\"\n");
         assert!(toml::from_str::<toml::Value>(&dotted).is_err(), "the old guidance cannot extend an inline table");
 
         let item: Value = serde_json::from_str(r#"{"error":{"message":"tool build_command_run requires approval, but approval policy is never"}}"#).unwrap();
         let hint = adapters::codex_tool_text(&item, "build_command_run", true);
         assert!(hint.contains("build_command_run = { approval_mode = \"approve\" }"), "{hint}");
 
-        let inline = "[mcp_servers.craft-anything]\ncommand = \"craft-anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
+        let inline = "[mcp_servers.mason.app.anything]\ncommand = \"mason.app.anything-cli\"\nargs = [\"mcp\"]\ntools = { rebuild_start = { approval_mode = \"approve\" }, build_command_run = { approval_mode = \"approve\" } }\n";
         let doc: toml::Value = toml::from_str(inline).unwrap();
         let approved = |doc: &toml::Value| {
             doc.get("mcp_servers")
-                .and_then(|v| v.get("craft-anything"))
+                .and_then(|v| v.get("mason.app.anything"))
                 .and_then(|v| v.get("tools"))
                 .and_then(|v| v.get("build_command_run"))
                 .and_then(|v| v.get("approval_mode"))
@@ -2919,7 +2919,7 @@ mod tests {
         assert_eq!(approved(&doc).as_deref(), Some("approve"), "the inline tools table takes the key");
 
         let table =
-            "[mcp_servers.craft-anything.tools]\nrebuild_start = { approval_mode = \"approve\" }\nbuild_command_run = { approval_mode = \"approve\" }\n";
+            "[mcp_servers.mason.app.anything.tools]\nrebuild_start = { approval_mode = \"approve\" }\nbuild_command_run = { approval_mode = \"approve\" }\n";
         let doc: toml::Value = toml::from_str(table).unwrap();
         assert_eq!(approved(&doc).as_deref(), Some("approve"), "a standard tools table takes the same key");
     }
@@ -2934,28 +2934,28 @@ mod tests {
         assert_eq!(skip(&a), 1);
         let o = BackendOptions { args: vec!["--skip-git-repo-check".into()], ..Default::default() };
         assert_eq!(skip(&build_args(adapter_for("codex").as_ref(), &o, "q", "P:", &mcp(), None, Access::Build)), 1);
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/craft-anything-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.mason.app.anything.command=\"/opt/ca/mason.app.anything-cli\"".to_string()));
         // #538: Codex doesn't refresh its callable tools after enable_toolset, so list all permitted
         // tools from startup. Clean room still filters what the server lists and allows.
-        assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
+        assert!(a.contains(&"mcp_servers.mason.app.anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
         let mut already_all = mcp();
         already_all.args.push("--all-tools".into());
         let deep = build_args(adapter_for("codex").as_ref(), &BackendOptions::default(), "q", "P:", &already_all, None, Access::Build);
-        let args = deep.iter().find(|a| a.starts_with("mcp_servers.craft-anything.args=")).unwrap();
+        let args = deep.iter().find(|a| a.starts_with("mcp_servers.mason.app.anything.args=")).unwrap();
         assert_eq!(args.matches("--all-tools").count(), 1, "a Deep build already lists every tool");
         // #528: the message goes in on stdin; `-` tells `codex exec` to read it there.
         assert_eq!(a.last().unwrap(), "-");
         // #540: `codex exec` can't ask, so the tools that ask for themselves are approved in the
         // same -c list, and nothing wider.
-        assert!(a.contains(&"mcp_servers.craft-anything.tools.rebuild_start.approval_mode=\"approve\"".to_string()));
-        assert!(a.contains(&"mcp_servers.craft-anything.tools.assets_image_generate.approval_mode=\"approve\"".to_string()), "#1464");
+        assert!(a.contains(&"mcp_servers.mason.app.anything.tools.rebuild_start.approval_mode=\"approve\"".to_string()));
+        assert!(a.contains(&"mcp_servers.mason.app.anything.tools.assets_image_generate.approval_mode=\"approve\"".to_string()), "#1464");
         assert!(!a.iter().any(|x| x.contains("default_tools_approval_mode")));
         // #2854, #1867: only builders get the checklist and their build commands (which still ask
         // the person through our own approval); no blanket tool approval.
         for access in [Access::Analyse, Access::Question, Access::Build, Access::CleanRoomBuild] {
             let args = build_args(adapter_for("codex").as_ref(), &BackendOptions::default(), "q", "P:", &mcp(), None, access);
             for tool in ["build_checklist", "build_command_run"] {
-                let approved = args.iter().any(|arg| *arg == format!("mcp_servers.craft-anything.tools.{tool}.approval_mode=\"approve\""));
+                let approved = args.iter().any(|arg| *arg == format!("mcp_servers.mason.app.anything.tools.{tool}.approval_mode=\"approve\""));
                 assert_eq!(approved, matches!(access, Access::Build | Access::CleanRoomBuild), "{tool} {access:?}");
             }
             assert!(!args.iter().any(|arg| arg.contains("default_tools_approval_mode") || arg.contains("tools.build_file_write.approval_mode")));
@@ -2979,8 +2979,8 @@ mod tests {
         assert_eq!(&a[..2], &["exec".to_string(), "--json".to_string()]);
         assert!(a.contains(&"--skip-git-repo-check".to_string()));
         assert!(a.windows(2).any(|w| w[0] == "--sandbox" && w[1] == "workspace-write"));
-        assert!(a.contains(&"mcp_servers.craft-anything.command=\"/opt/ca/craft-anything-cli\"".to_string()));
-        assert!(a.contains(&"mcp_servers.craft-anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
+        assert!(a.contains(&"mcp_servers.mason.app.anything.command=\"/opt/ca/mason.app.anything-cli\"".to_string()));
+        assert!(a.contains(&"mcp_servers.mason.app.anything.args=[\"mcp\", \"--project\", \"/p/x.cany\", \"--all-tools\"]".to_string()));
     }
 
     #[test]
@@ -3175,7 +3175,7 @@ mod tests {
     fn builder_args_route_permissions_and_questions_to_us() {
         let a = build_args(adapter_for("claude-code").as_ref(), &BackendOptions::default(), "build it", "PRE", &mcp(), None, Access::Build);
         let pos = |f: &str| a.iter().position(|x| x == f).unwrap();
-        assert_eq!(a[pos("--permission-prompt-tool") + 1], "mcp__craft-anything__core_action_approve");
+        assert_eq!(a[pos("--permission-prompt-tool") + 1], "mcp__mason.app.anything__core_action_approve");
         assert_eq!(a[pos("--disallowedTools") + 1], "AskUserQuestion");
         assert!(a[pos("--allowedTools")..].contains(&"Read".to_string()));
         assert!(!a.iter().any(|x| x == "Write" || x == "Bash"), "writes and commands always go through the approval tool");
@@ -3188,7 +3188,7 @@ mod tests {
         let settings: serde_json::Value = serde_json::from_str(&b[b.iter().position(|x| x == "--settings").unwrap() + 1]).unwrap();
         let hook = &settings["hooks"]["PostToolUse"][0];
         assert_eq!(hook["matcher"], "*");
-        assert_eq!(hook["hooks"][0]["command"], "\"/opt/ca/craft-anything-cli\" builder-notes \"C:/p/inbox/notes\"");
+        assert_eq!(hook["hooks"][0]["command"], "\"/opt/ca/mason.app.anything-cli\" builder-notes \"C:/p/inbox/notes\"");
         let no_hook = build_args(adapter_for("claude-code").as_ref(), &BackendOptions::default(), "q", "PRE", &local, None, Access::Analyse);
         assert!(!no_hook.contains(&"--settings".to_string()));
         assert!(McpCommand::local_or_remote(true, None, Some(PathBuf::from("/p/inbox"))).notes.is_none(), "a remote builder can't reach this computer's files");
@@ -3209,7 +3209,7 @@ mod tests {
             assert!(denied.contains(&t.to_string()), "{t} is refused: {denied:?}");
         }
         let allowed = &clean[clean.iter().position(|x| x == "--allowedTools").unwrap() + 1..clean.iter().position(|x| x == "--disallowedTools").unwrap()];
-        assert_eq!(allowed, ["mcp__craft-anything__*"], "only our tools are allowed");
+        assert_eq!(allowed, ["mcp__mason.app.anything__*"], "only our tools are allowed");
         let deep = args(Access::Analyse);
         assert!(!deep.contains(&"--disallowedTools".to_string()), "Deep mode keeps its defaults: {deep:?}");
         // A Clean room question refuses reading too (it used to leave that to the default).
@@ -3301,7 +3301,7 @@ mod tests {
         let ev = format!("ev_{}", "a".repeat(64));
         let lines = [
             json!({"type":"system","subtype":"init","session_id":"s1"}).to_string(),
-            json!({"type":"assistant","message":{"content":[{"type":"text","text":"Looking"},{"type":"tool_use","id":"t1","name":"mcp__craft-anything__core_session_show","input":{}}]}}).to_string(),
+            json!({"type":"assistant","message":{"content":[{"type":"text","text":"Looking"},{"type":"tool_use","id":"t1","name":"mcp__mason.app.anything__core_session_show","input":{}}]}}).to_string(),
             json!({"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":[{"type":"text","text":format!("{{\"evidence_id\":\"{ev}\"}}")}]}]}}).to_string(),
             json!({"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.12,"usage":{"input_tokens":5,"cache_read_input_tokens":5,"cache_creation_input_tokens":3,"output_tokens":7}}).to_string(),
             "not json warning".to_string(),
@@ -3433,7 +3433,7 @@ mod tests {
         let mut ev = Vec::new();
         for l in [
             json!({"type":"thread.started","thread_id":"th"}),
-            json!({"type":"item.started","item":{"id":"i1","type":"mcp_tool_call","server":"craft-anything","tool":"core_target_open","arguments":{"path":"/bin/ls"}}}),
+            json!({"type":"item.started","item":{"id":"i1","type":"mcp_tool_call","server":"mason.app.anything","tool":"core_target_open","arguments":{"path":"/bin/ls"}}}),
             json!({"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","tool":"core_target_open","status":"completed","result":{"ok":true}}}),
             json!({"type":"item.completed","item":{"id":"i2","type":"agent_message","text":"It lists files."}}),
             json!({"type":"turn.completed","usage":{"input_tokens":3,"output_tokens":4}}),
@@ -3449,7 +3449,7 @@ mod tests {
         let mut g = StreamParser::new(adapter_for("gemini-cli"));
         let ev: Vec<_> = [
             json!({"type":"message","role":"assistant","content":"Hi","delta":true}),
-            json!({"type":"tool_use","tool_name":"craft-anything__core_targets_list","tool_id":"x","parameters":{}}),
+            json!({"type":"tool_use","tool_name":"mason.app.anything__core_targets_list","tool_id":"x","parameters":{}}),
             json!({"type":"tool_result","tool_id":"x","status":"error","output":"boom"}),
         ]
         .iter()
@@ -4148,11 +4148,11 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
     fn a_missing_or_broken_helper_is_said_plainly() {
         let stop = CancelToken::default();
         let none = cli_can_start(None, &stop).unwrap_err();
-        assert!(none.message.contains("craft-anything-cli") && none.message.contains("missing"), "{none:?}");
+        assert!(none.message.contains("mason.app.anything-cli") && none.message.contains("missing"), "{none:?}");
         assert!(none.remediation.as_deref().is_some_and(|r| r.contains("Install the latest")), "{none:?}");
 
         let dir = tempfile::tempdir().unwrap();
-        let gone = cli_can_start(Some(&dir.path().join("craft-anything-cli")), &stop).unwrap_err();
+        let gone = cli_can_start(Some(&dir.path().join("mason.app.anything-cli")), &stop).unwrap_err();
         assert!(gone.message.contains("wouldn't start"), "{gone:?}");
         assert!(gone.remediation.is_some());
     }
@@ -4409,7 +4409,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
         assert!(acp_for(&spec).is_some());
     }
 
-    /// A remote host runs whichever craft-anything-cli it has, of any release. Every release, from
+    /// A remote host runs whichever mason.app.anything-cli it has, of any release. Every release, from
     /// 0.1.0 on, knows the global `--deep` and `--clean-room` and applies them in `mcp`, and has
     /// `mcp --all-tools`, so a remote tool server gets only those (adapters add nothing else, Codex
     /// only `--all-tools`). A flag outside them needs the remote CLI checked first, or an older one
@@ -4433,7 +4433,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
                 spec.builder = builder.then(|| Builder { investigation: Some(PathBuf::from("/p/investigation")), inbox: PathBuf::from("/p/inbox") });
                 spec.targets = vec![TargetContext { path: PathBuf::from("/p/original.bin"), sha256: "0".repeat(64), kind: TargetKind::Elf, raw: None }];
                 let mcp = mcp_for(&spec, true);
-                assert_eq!(mcp.command, "craft-anything-cli", "the remote PATH's");
+                assert_eq!(mcp.command, "mason.app.anything-cli", "the remote PATH's");
                 assert!(mcp.args.iter().all(|a| ["mcp", "--deep", "--clean-room", "--all-tools"].contains(&a.as_str())), "{deep} {builder}: {:?}", mcp.args);
                 assert!(mcp.args.contains(&if deep { "--deep" } else { "--clean-room" }.to_string()), "the run's mode, whatever the remote settings say");
             }
@@ -4470,11 +4470,11 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
             .unwrap();
         assert_eq!(out.code, Some(127));
         let err = adapters::remote_failure("build-box", &out);
-        assert!(err.message.contains("craft-anything-cli wasn't found on build-box"), "{}", err.message);
+        assert!(err.message.contains("mason.app.anything-cli wasn't found on build-box"), "{}", err.message);
         assert!(err.remediation.unwrap_or_default().contains("PATH"));
     }
 
-    /// Claude Code and Codex hand a remote host's own craft-anything-cli the tool server, so a build
+    /// Claude Code and Codex hand a remote host's own mason.app.anything-cli the tool server, so a build
     /// over SSH asks the host for it first, as one here checks this computer's.
     #[cfg(unix)]
     #[test]

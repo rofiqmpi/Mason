@@ -901,3 +901,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Packaging APP_ID scheme: mason.app.<short> (studio=mason.app.studio, anything=mason.app.anything, launcher=mason.app.launcher); see apply-packaging-rebrand.yml

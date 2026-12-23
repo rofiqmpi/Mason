@@ -22,7 +22,7 @@ APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUT
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
 IDENTITY = "A" * 40
 TEAM = "DJ6XS33FX8"
-APP_CONFIG_ID = "ai.storyteller.texturecraft.nightly"
+APP_CONFIG_ID = "mason.app.texture"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 VERSION = "0.24.0-nightly.20261124.7.2.g" + COMMIT[:12]
 ASSET = f"texturecraft-{VERSION}-macos-aarch64-nightly.zip"
@@ -135,7 +135,7 @@ class Signature(unittest.TestCase):
             self.assertFalse(self.check(self.DETAILS.replace(missing, "")), missing)
         self.assertFalse(self.check(self.DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)")))
         self.assertFalse(self.check(self.DETAILS, team="ZZZZZZZZZZ"))
-        self.assertFalse(self.check(self.DETAILS.replace(APP_CONFIG_ID, "ai.storyteller.texturecraft")))
+        self.assertFalse(self.check(self.DETAILS.replace(APP_CONFIG_ID, "mason.app.texture")))
 
 
 class Assessment(unittest.TestCase):

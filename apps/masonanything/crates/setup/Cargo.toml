@@ -1,5 +1,5 @@
 [package]
-name = "craft-anything-setup"
+name = "mason.app.anything-setup"
 description = "Connect MasonAnything to coding-agent apps: detect, plan, merge, back up, roll back, doctor"
 version.workspace = true
 edition.workspace = true
@@ -10,11 +10,11 @@ publish = false
 workspace = true
 
 [dependencies]
-craft-anything-evidence = { workspace = true }
-craft-anything-engine = { workspace = true }
-craft-anything-engines = { workspace = true }
-craft-anything-formats = { workspace = true }
-craft-anything-platform = { workspace = true }
+mason.app.anything-evidence = { workspace = true }
+mason.app.anything-engine = { workspace = true }
+mason.app.anything-engines = { workspace = true }
+mason.app.anything-formats = { workspace = true }
+mason.app.anything-platform = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

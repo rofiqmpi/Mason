@@ -30,7 +30,7 @@ strip = true
 # Android packaging (cargo-apk / xbuild). Status/navigation bar solid
 # colours live in android/res/values*/themes.xml — see android/README.md.
 [package.metadata.android]
-package = "io.github.rofiqmpi.mason"
+package = "mason.app.launcher"
 label = "Mason"
 resources = "android/res"
 

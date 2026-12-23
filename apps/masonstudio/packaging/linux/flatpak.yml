@@ -1,4 +1,4 @@
-app-id: ai.artcraft.app
+app-id: mason.app.studio
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
@@ -20,15 +20,15 @@ finish-args:
   - --filesystem=xdg-videos
   - --filesystem=xdg-download
   # The app hardcodes its data to ~/MasonStudio (settings, credentials, state).
-  # Persist it under ~/.var/app/ai.artcraft.app/MasonStudio so data survives exits.
+  # Persist it under ~/.var/app/mason.app.studio/MasonStudio so data survives exits.
   - --persist=MasonStudio
 modules:
   - name: artcraft
     buildsystem: simple
     build-commands:
       - cp -a . /app/
-      - install -Dm644 /app/share/icons/hicolor/128x128/apps/artcraft.png /app/share/icons/hicolor/128x128/apps/ai.artcraft.app.png
-      - sed -i 's/^Icon=.*/Icon=ai.artcraft.app/' /app/share/applications/ai.artcraft.app.desktop
+      - install -Dm644 /app/share/icons/hicolor/128x128/apps/artcraft.png /app/share/icons/hicolor/128x128/apps/mason.app.studio
+      - sed -i 's/^Icon=.*/Icon=mason.app.studio/' /app/share/applications/mason.app.studio
       - mv /app/bin/artcraft /app/bin/artcraft.real
       - install -Dm755 artcraft-wrapper /app/bin/artcraft
     sources:

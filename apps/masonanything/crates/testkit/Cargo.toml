@@ -1,5 +1,5 @@
 [package]
-name = "craft-anything-testkit"
+name = "mason.app.anything-testkit"
 description = "Test helpers and synthetic sample builders for MasonAnything"
 version.workspace = true
 edition.workspace = true

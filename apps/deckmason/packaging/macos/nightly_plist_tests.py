@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.deckcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.deck")
         self.assertEqual(rendered["CFBundleExecutable"], "DeckMason")
         self.assertEqual(rendered["DeckMasonVersion"], VERSION)
         self.assertEqual(rendered["DeckMasonBuildCommit"], COMMIT)

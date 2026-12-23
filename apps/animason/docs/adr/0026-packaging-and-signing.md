@@ -28,7 +28,7 @@ prompt they didn't ask for.
    `postinst.sh`, the macOS signing helpers) are first-party copies from the same organisation,
    adapted only in names. FreeBSD uses the shared workflow's built-in fallback (no
    `packaging/freebsd/`), and there is no web package yet (`has-web: false`).
-2. **One app id: `ai.storyteller.anicraft`.** It names the desktop entry, AppStream component,
+2. **One app id: `mason.app.ani`.** It names the desktop entry, AppStream component,
    MIME package, hicolor icons (already in `assets/app-icon/`), the Flatpak and the macOS bundle,
    and is now also the window's Wayland app_id / X11 class (`platform::APP_ID`, was `anicraft`),
    so docks match the running window to the installed launcher and its icon.
@@ -52,7 +52,7 @@ prompt they didn't ask for.
      asks for display, GPU, sound (`pulseaudio`) and the Documents, Pictures and Videos folders;
      not network, not home.
 4. **Documents.** `.anicraft` (`application/x-anicraft`, a JSON sub-class on Linux, UTI
-   `ai.storyteller.anicraft.document`) is AniCraft's own: AniCraft is its default app on every OS.
+   `mason.app.ani`) is AniCraft's own: AniCraft is its default app on every OS.
    `.fla` and `.xfl` are offered as an alternative only ("Open with"; macOS role Viewer, rank
    Alternate), never taken over: they open as an untitled import (ADR 0009), so Save never
    writes them back. Their type names are neutral ("FLA document"), never Adobe's marks. The
@@ -85,7 +85,7 @@ prompt they didn't ask for.
   secrets are set; Packaging lint (actionlint, shellcheck, PowerShell parse, XML, desktop-file,
   AppStream and Flatpak checks, plus the Windows install-policy fixture build) guards every PR
   that touches packaging or workflows.
-* The window's app id changed from `anicraft` to `ai.storyteller.anicraft`. Nothing persisted
+* The window's app id changed from `anicraft` to `mason.app.ani`. Nothing persisted
   depends on it (eframe persistence is off; settings live in `platform::config_dir()`); window
   rules a user wrote for the old class need the new one.
 * Uninstalling removes program files and registrations only. Preferences, plug-ins and

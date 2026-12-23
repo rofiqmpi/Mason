@@ -73,7 +73,7 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
     {
         let mut roots = vec![PathBuf::from("/usr/bin/anicraft"), PathBuf::from("/usr/local/bin/anicraft"), PathBuf::from("/opt/anicraft")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.anicraft"));
+            roots.push(home.join(".var/app/mason.app.ani"));
         }
         roots
     }
@@ -83,8 +83,8 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = vec![PathBuf::from("/Applications").join("AniMason.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library"); // i18n-exempt: a path component
-            roots.push(library.join("Preferences").join("ai.storyteller.anicraft.plist")); // i18n-exempt: a path component
-            roots.push(library.join("Saved Application State").join("ai.storyteller.anicraft.savedState")); // i18n-exempt: a path component
+            roots.push(library.join("Preferences").join("mason.app.ani")); // i18n-exempt: a path component
+            roots.push(library.join("Saved Application State").join("mason.app.ani")); // i18n-exempt: a path component
             roots.push(home.join("Applications").join("AniMason.app")); // i18n-exempt: a path component
         }
         roots

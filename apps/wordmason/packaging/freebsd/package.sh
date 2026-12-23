@@ -20,7 +20,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.wordcraft
+APP_ID=mason.app.word
 
 SKIP_BUILD=0
 DRY_RUN=0
@@ -58,7 +58,7 @@ HOST_ARCH="$(release_arch "$(uname -m)" 2>/dev/null)" || HOST_ARCH="$(uname -m)"
 if [[ -n "${CARGO_BUILD_TARGET:-}" ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   HOST_ARCH="$(uname -s) $HOST_ARCH"
 fi
-BASENAME="wordcraft-$VERSION-freebsd-$ARCH"
+BASENAME="WordMason-$VERSION-freebsd-$ARCH"
 
 echo "==> WordMason $VERSION for FreeBSD $ARCH"
 

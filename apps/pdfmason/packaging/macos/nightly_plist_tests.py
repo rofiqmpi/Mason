@@ -15,7 +15,7 @@ SPEC = importlib.util.spec_from_file_location("photo_nightly_plist", HERE / "nig
 POLICY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(POLICY)
 COMMIT = "a" * 40
-VERSION = "0.23.1-nightly.20261121.12345.1.g" + COMMIT[:12]
+VERSION = "1.0.0-nightly.20261121.12345.1.g" + COMMIT[:12]
 
 
 class NightlyMetadata(unittest.TestCase):
@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.pdfcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.pdf")
         self.assertEqual(rendered["CFBundleExecutable"], "PdfMason")
         self.assertEqual(rendered["PdfMasonVersion"], VERSION)
         self.assertEqual(rendered["PdfMasonBuildCommit"], COMMIT)
@@ -52,7 +52,7 @@ class NightlyMetadata(unittest.TestCase):
         self.assertEqual((HERE / "Info.plist.in").read_bytes(), self.original)
 
     def test_bad_identity_or_template_refuses_before_creating_output(self):
-        for version, commit in (("0.23.1", COMMIT), (VERSION, "b" * 40), (VERSION, "not-a-commit"), (VERSION.replace("20261121", "20261399"), COMMIT)):
+        for version, commit in (("1.0.0", COMMIT), (VERSION, "b" * 40), (VERSION, "not-a-commit"), (VERSION.replace("20261121", "20261399"), COMMIT)):
             with self.subTest(version=version, commit=commit):
                 with self.assertRaises(ValueError):
                     POLICY.write_plist(self.template, self.output, version, commit)

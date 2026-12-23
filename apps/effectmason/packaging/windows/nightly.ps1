@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "effectcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('effectcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.effectcraft.nightly-v1'
+    AppId = 'mason.app.effect'
   }
 }
 

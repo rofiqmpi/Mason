@@ -73,7 +73,7 @@ pub fn install_headless(ctx: &egui::Context) {
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
         Host::builder(AppInfo { id: "soundcraft", name: "SoundMason", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.soundcraft.png"))
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.sound"))
             .build(),
     )
 }

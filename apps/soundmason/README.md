@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft.png" width="128" height="128" alt="SoundMason icon: a singing bird on a blue tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.sound" width="128" height="128" alt="SoundMason icon: a singing bird on a blue tile">
 </p>
 
 <h1 align="center">SoundMason</h1>
@@ -364,8 +364,8 @@ with a different identity, installed and updated by Mason Launcher:
 
 | | |
 |---|---|
-| Package, macOS bundle and Linux identity | `ai.storyteller.soundcraft.nightly` |
-| Window app id and Windows taskbar id | `ai.storyteller.soundcraft.nightly-v1` |
+| Package, macOS bundle and Linux identity | `mason.app.sound` |
+| Window app id and Windows taskbar id | `mason.app.sound` |
 | Data (settings, autosaves, presets, logs) | the Launcher's `profiles/soundcraft` folder, never the stable one |
 | Launch | `soundcraft --launch-profile nightly-v1 --profile-root <dir> -- <files>` |
 | Version | `soundcraft --version` → `SoundMason <x.y.z>-nightly.<date>.<run>.<attempt>.g<sha12> (nightly-v1)` |

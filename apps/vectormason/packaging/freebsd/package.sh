@@ -16,7 +16,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.vectorcraft
+APP_ID=mason.app.vector
 
 SKIP_BUILD=0
 while [[ $# -gt 0 ]]; do
@@ -43,7 +43,7 @@ if [[ -n "${CARGO_BUILD_TARGET:-}" ]]; then
   esac
   BIN="$CARGO_TARGET_DIR/$CARGO_BUILD_TARGET/release"
 fi
-BASENAME="vectorcraft-$VERSION-freebsd-$ARCH"
+BASENAME="VectorMason-$VERSION-freebsd-$ARCH"
 
 echo "==> VectorMason $VERSION for FreeBSD $ARCH"
 

@@ -20,7 +20,7 @@ cargo run -p artcraft_native --release
 The workspace's default member is the Tauri app, so pass `-p artcraft_native`.
 
 - **Sign-in.** On first launch the app reuses an existing ArtCraft login. It reads the session
-  cookie from the Tauri app's jar (`<cache dir>/ai.artcraft.app/.cookies`) and keeps its own copy in
+  cookie from the Tauri app's jar (`<cache dir>/mason.app.studio/.cookies`) and keeps its own copy in
   `~/Artcraft/credentials/native_session.json`. Otherwise use "Sign in with browser" (device code)
   or a username and password.
 - **API host.** `~/Artcraft/settings/env_configs.json` selects it, exactly as for the Tauri app.

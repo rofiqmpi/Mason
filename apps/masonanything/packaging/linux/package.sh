@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Build and package MasonAnything for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
-#   $DIST/craft-anything-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/craft-anything-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/craft-anything-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/craft-anything-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/craft-anything-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/mason.app.anything-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/mason.app.anything-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/mason.app.anything-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/mason.app.anything-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/mason.app.anything-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
-# craft-anything-cli is built and shipped next to craft-anything once apps/craft-anything-cli exists.
+# mason.app.anything-cli is built and shipped next to mason.app.anything once apps/mason.app.anything-cli exists.
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
@@ -23,7 +23,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.craft-anything
+APP_ID=mason.app.anything
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -45,14 +45,14 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export CRAFT_ANYTHING_MAINTAINER="${CRAFT_ANYTHING_MAINTAINER:-MasonAnything maintainers <craft-anything@storyteller.ai>}"
+export CRAFT_ANYTHING_MAINTAINER="${CRAFT_ANYTHING_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${CRAFT_ANYTHING_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
   export CRAFT_ANYTHING_BUILD_CHANNEL=nightly-v1
   export CRAFT_ANYTHING_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="craft-anything-$VERSION-linux-$ARCH"
+BASENAME="mason.app.anything-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -63,12 +63,12 @@ echo "==> MasonAnything $VERSION for Linux $ARCH ($FORMATS; ${BINS[*]}; channel=
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked "${CARGO_PKGS[@]}" ${CROSS_TARGET:+--target "$CROSS_TARGET"})
-  # The man-and-completions example writes craft-anything-cli's man pages and shell completions below.
+  # The man-and-completions example writes mason.app.anything-cli's man pages and shell completions below.
   # It is built in its own cargo run: built with the binaries, its dev-dependencies' features would be
   # unified into them. A cross build cannot run it, so it is built for the host (env -u keeps a
   # CARGO_BUILD_TARGET from the environment out of it, as the FreeBSD script does).
   if [[ "$HAS_CLI" = 1 ]]; then
-    (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p craft-anything-cli --example man-and-completions)
+    (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p mason.app.anything-cli --example man-and-completions)
   fi
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
@@ -83,24 +83,24 @@ for bin in "${BINS[@]}"; do
   install -Dm755 "$BIN/$bin" "$STAGE/usr/bin/$bin"
   "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/$bin" 2>/dev/null || true
 done
-# craft-anything-cli's man pages and shell completions (RFC-0018 rule 1.9), from its clap definition, written
+# mason.app.anything-cli's man pages and shell completions (RFC-0018 rule 1.9), from its clap definition, written
 # by the example built above (a --skip-build run needs it built too). zsh reads site-functions on Fedora
 # and openSUSE; the deb also links the completion into Debian's vendor-completions (nfpm.yaml).
 if [[ "$HAS_CLI" = 1 ]]; then
   CLI_DOCS="$HOST_BIN/examples/man-and-completions"
   if [[ ! -x "$CLI_DOCS" ]]; then
-    echo "error: $CLI_DOCS is not built (cargo build --release -p craft-anything-cli --example man-and-completions)" >&2
+    echo "error: $CLI_DOCS is not built (cargo build --release -p mason.app.anything-cli --example man-and-completions)" >&2
     exit 1
   fi
   "$CLI_DOCS" "$WORK/cli-docs"
   install -Dm644 -t "$STAGE/usr/share/man/man1" "$WORK"/cli-docs/*.1
-  install -Dm644 "$WORK/cli-docs/craft-anything-cli.bash" "$STAGE/usr/share/bash-completion/completions/craft-anything-cli"
-  install -Dm644 "$WORK/cli-docs/_craft-anything-cli" "$STAGE/usr/share/zsh/site-functions/_craft-anything-cli"
-  install -Dm644 "$WORK/cli-docs/craft-anything-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/craft-anything-cli.fish"
+  install -Dm644 "$WORK/cli-docs/mason.app.anything-cli.bash" "$STAGE/usr/share/bash-completion/completions/mason.app.anything-cli"
+  install -Dm644 "$WORK/cli-docs/_mason.app.anything-cli" "$STAGE/usr/share/zsh/site-functions/_mason.app.anything-cli"
+  install -Dm644 "$WORK/cli-docs/mason.app.anything-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/mason.app.anything-cli.fish"
 fi
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.craft-anything.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.anything|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -109,8 +109,8 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$CRAFT_ANYTHING_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/craft-anything"
-copy_docs "$STAGE/usr/share/doc/craft-anything"
+mkdir -p "$STAGE/usr/share/doc/mason.app.anything"
+copy_docs "$STAGE/usr/share/doc/mason.app.anything"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -144,18 +144,18 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="craft-anything"
-  export NFPM_BIN="craft-anything"
-  export NFPM_CLI="craft-anything-cli"
+  export NFPM_NAME="masonanything"
+  export NFPM_BIN="mason.app.anything"
+  export NFPM_CLI="mason.app.anything-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="craft-anything-nightly"
-    export NFPM_BIN="craft-anything-nightly"
-    export NFPM_CLI="craft-anything-nightly-cli"
+    export NFPM_NAME="masonanything"
+    export NFPM_BIN="mason.app.anything-nightly"
+    export NFPM_CLI="mason.app.anything-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    install -Dm755 "$NFPM_STAGE/usr/bin/craft-anything" "$NFPM_STAGE/usr/lib/craft-anything-nightly/craft-anything"
+    install -Dm755 "$NFPM_STAGE/usr/bin/mason.app.anything" "$NFPM_STAGE/usr/lib/mason.app.anything-nightly/mason.app.anything"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
 # Start the Nightly GUI with this channel's own launch profile, so an installed nightly never
@@ -164,40 +164,40 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec /usr/lib/craft-anything-nightly/craft-anything "$@" ;;
+  --launch-profile | --version | -V) exec /usr/lib/mason.app.anything-nightly/mason.app.anything "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec /usr/lib/craft-anything-nightly/craft-anything \
-  --launch-profile nightly-v1 --profile-root "$profile_base/craft-anything-nightly" -- "$@"
+exec /usr/lib/mason.app.anything-nightly/mason.app.anything \
+  --launch-profile nightly-v1 --profile-root "$profile_base/mason.app.anything-nightly" -- "$@"
 WRAPPER
     chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/craft-anything"
+    rm -f "$NFPM_STAGE/usr/bin/mason.app.anything"
     if [[ "$HAS_CLI" = 1 ]]; then
-      install -m755 "$NFPM_STAGE/usr/bin/craft-anything-cli" "$NFPM_STAGE/usr/lib/craft-anything-nightly/craft-anything-cli"
+      install -m755 "$NFPM_STAGE/usr/bin/mason.app.anything-cli" "$NFPM_STAGE/usr/lib/mason.app.anything-nightly/mason.app.anything-cli"
       cat >"$NFPM_STAGE/usr/bin/$NFPM_CLI" <<'CLI_WRAPPER'
 #!/bin/sh
 # The Nightly CLI keeps its settings in the same channel folder as the GUI.
 set -eu
 if [ "${CRAFT_ANYTHING_CONFIG_DIR+x}" != x ]; then
   profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-  CRAFT_ANYTHING_CONFIG_DIR="$profile_base/craft-anything-nightly"
+  CRAFT_ANYTHING_CONFIG_DIR="$profile_base/mason.app.anything-nightly"
   export CRAFT_ANYTHING_CONFIG_DIR
 fi
-exec /usr/lib/craft-anything-nightly/craft-anything-cli "$@"
+exec /usr/lib/mason.app.anything-nightly/mason.app.anything-cli "$@"
 CLI_WRAPPER
       chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_CLI"
-      rm -f "$NFPM_STAGE/usr/bin/craft-anything-cli"
-      # The CLI's man pages and completions name craft-anything-cli, which this package doesn't ship, and
+      rm -f "$NFPM_STAGE/usr/bin/mason.app.anything-cli"
+      # The CLI's man pages and completions name mason.app.anything-cli, which this package doesn't ship, and
       # stable's packages own the same paths, so installing both would fail. Nightly leaves them out; the
       # Debian zsh symlink to the completion goes too (nfpm.yaml, #cli-ref).
-      rm -f "$NFPM_STAGE"/usr/share/man/man1/craft-anything-cli*.1 \
-        "$NFPM_STAGE/usr/share/bash-completion/completions/craft-anything-cli" \
-        "$NFPM_STAGE/usr/share/zsh/site-functions/_craft-anything-cli" \
-        "$NFPM_STAGE/usr/share/fish/vendor_completions.d/craft-anything-cli.fish"
+      rm -f "$NFPM_STAGE"/usr/share/man/man1/mason.app.anything-cli*.1 \
+        "$NFPM_STAGE/usr/share/bash-completion/completions/mason.app.anything-cli" \
+        "$NFPM_STAGE/usr/share/zsh/site-functions/_mason.app.anything-cli" \
+        "$NFPM_STAGE/usr/share/fish/vendor_completions.d/mason.app.anything-cli.fish"
     fi
-    mv "$NFPM_STAGE/usr/share/doc/craft-anything" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=craft-anything\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=craft-anything$|TryExec=$NFPM_BIN|" \
+    mv "$NFPM_STAGE/usr/share/doc/mason.app.anything" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=mason.app.anything\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=mason.app.anything$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
         -e "s|^Name=MasonAnything$|Name=MasonAnything Nightly|" \
         -e '/^MimeType=/d' \
@@ -207,12 +207,12 @@ CLI_WRAPPER
         -e "s|<name>MasonAnything</name>|<name>MasonAnything Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
-        -e "s|<binary>craft-anything</binary>|<binary>$NFPM_BIN</binary>|g" \
-        -e "s|<binary>craft-anything-cli</binary>|<binary>$NFPM_CLI</binary>|g" \
+        -e "s|<binary>mason.app.anything</binary>|<binary>$NFPM_BIN</binary>|g" \
+        -e "s|<binary>mason.app.anything-cli</binary>|<binary>$NFPM_CLI</binary>|g" \
         "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml" >"$NFPM_STAGE/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$NFPM_STAGE/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/craft-anything-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/mason.app.anything-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$NFPM_STAGE/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
@@ -250,11 +250,11 @@ APPDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/craft-anything" "$@" ;;
+  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/mason.app.anything" "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec "$APPDIR/usr/bin/craft-anything" \
-  --launch-profile nightly-v1 --profile-root "$profile_base/craft-anything-nightly" -- "$@"
+exec "$APPDIR/usr/bin/mason.app.anything" \
+  --launch-profile nightly-v1 --profile-root "$profile_base/mason.app.anything-nightly" -- "$@"
 APPRUN
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
@@ -270,7 +270,7 @@ APPRUN
         "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml" >"$APPDIR/usr/share/metainfo/$APPIMAGE_ID.metainfo.xml"
     rm -f "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$APPDIR/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/craft-anything-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/mason.app.anything-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APPIMAGE_ID.png"
@@ -334,11 +334,11 @@ APPRUN
   # file and fetch only the blocks that changed in a newer release, through the .zsync published
   # next to each AppImage on GitHub Releases. `latest` is the newest published release that is
   # not a pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/craft-anything}"
+  REPO="${GITHUB_REPOSITORY:-storytold/mason.app.anything}"
   if [[ "$IS_NIGHTLY" = 0 ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|craft-anything-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|mason.app.anything-*-linux-$ARCH.AppImage.zsync"
   else
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|craft-anything-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|mason.app.anything-*-linux-$ARCH.AppImage.zsync"
   fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the static runtime,
   # so users don't need libfuse2 either. With zsyncmake on the host (CI installs the zsync

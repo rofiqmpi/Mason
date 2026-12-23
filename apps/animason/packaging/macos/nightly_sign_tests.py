@@ -102,7 +102,7 @@ elif name == "codesign":
         (target / "Contents/_CodeSignature").mkdir(exist_ok=True)
         (target / "Contents/_CodeSignature/CodeResources").write_bytes(b"sealed")
     if "-d" in args:
-        sys.stderr.write("Executable=%s\nIdentifier=ai.storyteller.anicraft.nightly\n"
+        sys.stderr.write("Executable=%s\nIdentifier=mason.app.ani\n"
                          "CodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+7 location=embedded\n"
                          "Authority=Developer ID Application: Generated Fixture (%s)\n"
                          "Timestamp=23 Nov 2026 at 17:00:00\nTeamIdentifier=%s\n" % (target, team, team))
@@ -255,7 +255,7 @@ def lib(function, *args):
     return result.returncode, result.stdout.strip()
 
 
-DETAILS = (f"Identifier=ai.storyteller.anicraft.nightly\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1\n"
+DETAILS = (f"Identifier=mason.app.ani\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1\n"
            f"Authority=Developer ID Application: Generated Fixture ({TEAM})\nAuthority=Developer ID Certification Authority\n"
            f"Timestamp=23 Nov 2026\nTeamIdentifier={TEAM}\n")
 
@@ -273,8 +273,8 @@ class Checks(unittest.TestCase):
         for broken in (DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)"),
                        DETAILS.replace("Timestamp=23 Nov 2026\n", "Signed Time=23 Nov 2026\n"),
                        "Identifier=anicraft-1234\nSignature=adhoc\nTeamIdentifier=not set\n",
-                       DETAILS.replace("ai.storyteller.anicraft.nightly", "ai.storyteller.anicraft"),
-                       DETAILS.replace("ai.storyteller.anicraft.nightly", "aiXstorytellerXanicraftXnightly")):
+                       DETAILS.replace("mason.app.ani", "mason.app.ani"),
+                       DETAILS.replace("mason.app.ani", "aiXstorytellerXanicraftXnightly")):
             with self.subTest(broken=broken):
                 self.assertNotEqual(lib("mac_nightly_check_signature", broken, TEAM)[0], 0)
         self.assertNotEqual(lib("mac_nightly_check_signature", DETAILS, "ZZZZZ99999")[0], 0, "another team")

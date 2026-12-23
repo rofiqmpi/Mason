@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 NS = {"m": "http://www.freedesktop.org/standards/shared-mime-info"}
-TYPES = ET.parse("packaging/linux/ai.storyteller.figcraft.mime.xml").getroot().findall("m:mime-type", NS)
+TYPES = ET.parse("packaging/linux/mason.app.ui").getroot().findall("m:mime-type", NS)
 ZIP_SIGNATURE = b"PK\x03\x04"
 
 def value_of(match):
@@ -88,10 +88,10 @@ done
 python3 - <<'PYEOF'
 import yaml
 manifests = []
-for name in ("ai.storyteller.figcraft.yml", "ai.storyteller.figcraft.bundle.yml"):
+for name in ("mason.app.ui", "mason.app.ui"):
     with open("packaging/linux/flatpak/" + name) as source:
         manifest = yaml.safe_load(source)
-    assert manifest["id"] == "ai.storyteller.figcraft" and manifest["command"] == "figcraft", name
+    assert manifest["id"] == "mason.app.ui" and manifest["command"] == "figcraft", name
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"

@@ -36,7 +36,7 @@ not check what the package ships.
 1. Install or extract the candidate package and open its desktop app. On macOS use the DMG's
    `Craft Anything.app`; on Windows use the MSI installation or extracted portable zip, recording
    which one. Check the bundled CLI's `--version` by its full path: beside the app executable on
-   Windows, or `Craft Anything.app/Contents/MacOS/craft-anything-cli` on macOS. It must match the
+   Windows, or `Craft Anything.app/Contents/MacOS/mason.app.anything-cli` on macOS. It must match the
    candidate version. Keep the app and CLI together throughout the check.
 2. Use a local, signed-in Claude Code as the builder. Record its version and the OS version.
    In Craft Anything select Deep mode and start a fresh project from a small app you own, with a
@@ -88,11 +88,11 @@ that fix only after the release containing it has been published.
 
 | Platform | Files |
 |---|---|
-| macOS | `craft-anything-<v>-macos-universal.dmg` (`Craft Anything.app`), `craft-anything-cli-<v>-macos-universal.zip` |
-| Windows | `craft-anything-<v>-windows-{x64,x86,arm64}.msi` and `-portable.zip` |
-| Linux | `craft-anything-<v>-linux-{x86_64,aarch64}.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}`, `craft-anything-<v>-linux-riscv64.tar.gz` |
-| FreeBSD | `craft-anything-<v>-freebsd-x86_64.tar.gz` |
-| Web | `craft-anything-web-<v>.zip` (the browser viewer, `apps/craft-anything-web`) |
+| macOS | `mason.app.anything-<v>-macos-universal.dmg` (`Craft Anything.app`), `mason.app.anything-cli-<v>-macos-universal.zip` |
+| Windows | `mason.app.anything-<v>-windows-{x64,x86,arm64}.msi` and `-portable.zip` |
+| Linux | `mason.app.anything-<v>-linux-{x86_64,aarch64}.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}`, `mason.app.anything-<v>-linux-riscv64.tar.gz` |
+| FreeBSD | `mason.app.anything-<v>-freebsd-x86_64.tar.gz` |
+| Web | `mason.app.anything-web-<v>.zip` (the browser viewer, `apps/mason.app.anything-web`) |
 
 Plus `SHA256SUMS.txt`.
 
@@ -101,11 +101,11 @@ Plus `SHA256SUMS.txt`.
 - **No file associations.** Craft Anything opens any file, so it claims no file type and no URL
   scheme on any platform. It appears in Windows' "Open with" list and accepts paths on the
   command line. Projects (`*.cany`) are folders.
-- **The macOS executable** is `Craft Anything.app/Contents/MacOS/craft-anything`. Only the bundle
-  carries the display name. `craft-anything-cli` sits beside it, as it does in the Windows zip: the
+- **The macOS executable** is `Craft Anything.app/Contents/MacOS/mason.app.anything`. Only the bundle
+  carries the display name. `mason.app.anything-cli` sits beside it, as it does in the Windows zip: the
   app starts it as the coding agents' MCP server, so an app without it can't build (#91).
 - **Windows portable mode:** the portable zip ships `portable.txt`. While it sits next to the exe,
-  settings live in `CraftAnythingData\` (`crates/engine/src/settings.rs`).
+  settings live in `MasonAnythingData\` (`crates/engine/src/settings.rs`).
 - **Flatpak** grants `--share=network` (AI backends, engine downloads) and `--filesystem=home:ro`
   (files to inspect, passed by path), plus `--filesystem=xdg-documents/Craft Anything:create` so the
   default projects folder can be made and written (#505).
@@ -122,7 +122,7 @@ Plus `SHA256SUMS.txt`.
 The release run builds and signs the Flatpak OCI images but pushes no registry tag
 (`stage-flatpak-oci: true`, storytold/craft-common-actions#536). Publishing the draft starts the
 Release workflow's `flatpak-oci` job, which pushes the staged images to
-`ghcr.io/storytold/craft-anything` (`<version>-<arch>` and, for a stable version, `stable-<arch>`), so
+`ghcr.io/storytold/mason.app.anything` (`<version>-<arch>` and, for a stable version, `stable-<arch>`), so
 nothing reaches Flatpak users while the release is a draft. Publish in the GitHub UI or with `gh`
 as yourself: a release published with the workflow's `GITHUB_TOKEN` fires no `release` event. If
 the job fails, rerun it, or run the Release workflow by hand on `release` with `flatpak-oci-tag`

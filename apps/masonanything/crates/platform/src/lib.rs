@@ -64,7 +64,7 @@ fn keep_awake_while(owner: u32, every: std::time::Duration) -> Option<KeepAwake>
     // ends the helper, so it never runs without doing its job. The owner is opened once and its
     // handle kept, so Windows can't give its id to another process the helper would then serve.
     let windows = format!(
-        "$ErrorActionPreference = 'Stop'; $k = Add-Type -Name P -Namespace CraftAnything -PassThru -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; $o = Get-Process -Id {owner}; $null = $o.Handle; while (-not $o.HasExited) {{ if ($k::SetThreadExecutionState(2147483649) -eq 0) {{ exit 1 }}; Start-Sleep -Seconds {} }}",
+        "$ErrorActionPreference = 'Stop'; $k = Add-Type -Name P -Namespace MasonAnything -PassThru -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; $o = Get-Process -Id {owner}; $null = $o.Handle; while (-not $o.HasExited) {{ if ($k::SetThreadExecutionState(2147483649) -eq 0) {{ exit 1 }}; Start-Sleep -Seconds {} }}",
         every.as_secs().max(1)
     );
     let p = if cfg!(windows) {

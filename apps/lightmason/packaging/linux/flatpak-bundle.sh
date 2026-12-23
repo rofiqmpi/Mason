@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `lightcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.lightcraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/mason.app.light
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.lightcraft
+APP_ID=mason.app.light
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -70,7 +70,7 @@ set -eu
 case "${1:-}" in
   --launch-profile | --profile-root | --version | -V | --help | -h) exec /app/libexec/lightcraft "$@" ;;
 esac
-profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.lightcraft.nightly/data}/lightcraft-nightly"
+profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/mason.app.light/data}/lightcraft-nightly"
 exec /app/libexec/lightcraft --launch-profile nightly-v1 --profile-root "$profile" -- "$@"
 WRAPPER
   cat >"$WORK/stage/bin/lightcraft-cli" <<'WRAPPER'
@@ -79,7 +79,7 @@ set -eu
 case "${1:-}" in
   --version | -V | --help | -h) exec /app/libexec/lightcraft-cli "$@" ;;
 esac
-profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.lightcraft.nightly/data}/lightcraft-nightly"
+profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/mason.app.light/data}/lightcraft-nightly"
 if [ -z "${LIGHTCRAFT_CONFIG_DIR+x}" ]; then export LIGHTCRAFT_CONFIG_DIR="$profile/Settings"; fi
 if [ -z "${LIGHTCRAFT_LIBRARY+x}" ]; then export LIGHTCRAFT_LIBRARY="$profile/Library"; fi
 exec /app/libexec/lightcraft-cli "$@"

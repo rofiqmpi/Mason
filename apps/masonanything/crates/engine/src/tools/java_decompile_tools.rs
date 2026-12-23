@@ -124,7 +124,7 @@ fn java_vineflower_decompile(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOut
     let p: Params = parse_params(params)?;
     let (file, subject) = input_file(ctx, p.path.as_deref())?;
     let vineflower = locate(ctx, "vineflower")?;
-    let out_dir = TempDir(fresh_temp_dir("craft-anything-vineflower")?);
+    let out_dir = TempDir(fresh_temp_dir("mason.app.anything-vineflower")?);
     let (exe, mut args) = super::external_disasm_tools::program_for(ctx, &vineflower)?;
     args.extend([file.display().to_string(), out_dir.0.display().to_string()]);
     ctx.report(None, "Decompiling with Vineflower");

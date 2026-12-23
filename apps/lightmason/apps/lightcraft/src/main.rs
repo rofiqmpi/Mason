@@ -92,7 +92,7 @@ use prefs::{load_prefs_at, write_atomic};
 use session::{open_session, services};
 
 /// Reverse-DNS app id of the selected channel: Wayland app id, `.desktop` file and icon name
-/// (see [`lightcraft_ui_egui::channel`]). Stable keeps `ai.storyteller.lightcraft` byte for byte.
+/// (see [`lightcraft_ui_egui::channel`]). Stable keeps `mason.app.light` byte for byte.
 fn app_id() -> &'static str {
     lightcraft_ui_egui::channel::app_id()
 }
@@ -124,7 +124,7 @@ fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/lightcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.light");
     eframe::icon_data::from_png_bytes(png).unwrap_or_default()
 }
 
@@ -687,7 +687,7 @@ fn main() -> eframe::Result {
             .with_titlebar_shown(false)
             .with_title_shown(false)
             .with_icon(app_icon())
-            // Wayland matches the window to packaging/linux/ai.storyteller.lightcraft.desktop by this id
+            // Wayland matches the window to packaging/linux/mason.app.light by this id
             .with_app_id(app_id()),
         wgpu_options,
         ..Default::default()

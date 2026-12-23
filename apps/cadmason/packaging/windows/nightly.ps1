@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "cadcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('cadcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.cadcraft.nightly-v1'
+    AppId = 'mason.app.cad'
   }
 }
 

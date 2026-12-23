@@ -21,7 +21,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.vectorcraft
+APP_ID=mason.app.vector
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -47,7 +47,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export VECTORCRAFT_MAINTAINER="${VECTORCRAFT_MAINTAINER:-VectorMason maintainers <vectorcraft@storyteller.ai>}"
+export VECTORCRAFT_MAINTAINER="${VECTORCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${VECTORCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -55,9 +55,9 @@ if [[ "${VECTORCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly*
   export VECTORCRAFT_OVERRIDE_VERSION="$VERSION"
 fi
 if [[ "$IS_NIGHTLY" = 1 && "$VERSION" != *-nightly* ]]; then
-  BASENAME="vectorcraft-$VERSION-nightly-linux-$ARCH"
+  BASENAME="VectorMason-$VERSION-nightly-linux-$ARCH"
 else
-  BASENAME="vectorcraft-$VERSION-linux-$ARCH"
+  BASENAME="VectorMason-$VERSION-linux-$ARCH"
 fi
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
@@ -98,7 +98,7 @@ if [[ "$IS_NIGHTLY" = 1 ]]; then
 fi
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.vectorcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.vector|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -151,12 +151,12 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="vectorcraft"
+  export NFPM_NAME="vectormason"
   export NFPM_BIN="vectorcraft"
   export NFPM_CLI="vectorcraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="vectorcraft-nightly"
+    export NFPM_NAME="vectormason"
     export NFPM_BIN="vectorcraft-nightly"
     export NFPM_CLI="vectorcraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"

@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.texturecraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.texture")
         self.assertEqual(rendered["CFBundleExecutable"], "TextureMason")
         self.assertEqual(rendered["TextureMasonVersion"], VERSION)
         self.assertEqual(rendered["TextureMasonBuildCommit"], COMMIT)

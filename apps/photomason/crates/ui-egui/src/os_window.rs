@@ -4,7 +4,7 @@
 //! `class:`, #6697). Without one the app id is empty.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.photocraft";
+pub const APP_ID: &str = "mason.app.photo";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +42,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.photocraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "mason.app.photo",
     }
 }
 
@@ -50,8 +50,8 @@ pub const fn id_for(identity: LaunchIdentity) -> &'static str {
 // needs the matching ID for each window. This only changes the display identifier;
 // profile selection and stable service eligibility still use LaunchIdentity.
 fn id_for_container(identity: LaunchIdentity, flatpak_id: Option<&str>) -> &'static str {
-    if identity == LaunchIdentity::NightlyV1 && flatpak_id == Some("ai.storyteller.photocraft.nightly") {
-        "ai.storyteller.photocraft.nightly"
+    if identity == LaunchIdentity::NightlyV1 && flatpak_id == Some("mason.app.photo") {
+        "mason.app.photo"
     } else {
         id_for(identity)
     }
@@ -85,7 +85,7 @@ pub fn builder() -> egui::ViewportBuilder {
 mod tests {
     #[test]
     fn extra_windows_carry_the_app_id() {
-        assert_eq!(super::builder().app_id.as_deref(), Some("ai.storyteller.photocraft"));
+        assert_eq!(super::builder().app_id.as_deref(), Some("mason.app.photo"));
     }
 }
 
@@ -94,10 +94,10 @@ mod profile_tests {
     use super::*;
     #[test]
     fn nightly_flatpak_window_matches_exported_desktop_id() {
-        let nightly_flatpak = Some("ai.storyteller.photocraft.nightly");
-        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, nightly_flatpak), "ai.storyteller.photocraft.nightly");
-        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, None), "ai.storyteller.photocraft.nightly-v1");
-        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, Some(APP_ID)), "ai.storyteller.photocraft.nightly-v1");
+        let nightly_flatpak = Some("mason.app.photo");
+        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, nightly_flatpak), "mason.app.photo");
+        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, None), "mason.app.photo");
+        assert_eq!(id_for_container(LaunchIdentity::NightlyV1, Some(APP_ID)), "mason.app.photo");
         assert_eq!(id_for_container(LaunchIdentity::Stable, nightly_flatpak), APP_ID);
     }
 

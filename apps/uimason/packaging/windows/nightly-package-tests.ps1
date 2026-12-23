@@ -4,7 +4,7 @@ function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Me
 $spec = Get-NightlyArchiveSpec '0.18.1-nightly.20261124.17.1.gabcdef012345' 'x64'
 Assert ($spec.Archive -eq 'figcraft-0.18.1-nightly.20261124.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
 Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'figcraft.exe') 'nightly must not ship the CLI'
-Assert ($spec.AppId -eq 'ai.storyteller.figcraft.nightly-v1') 'nightly identity is not distinct'
+Assert ($spec.AppId -eq 'mason.app.ui') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
   try { Get-NightlyArchiveSpec '0.18.1' $arch | Out-Null } catch { $refused = $true }

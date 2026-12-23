@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "photocraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('photocraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.photocraft.nightly-v1'
+    AppId = 'mason.app.photo'
   }
 }
 

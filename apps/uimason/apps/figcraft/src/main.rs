@@ -270,11 +270,11 @@ impl eframe::App for App {
 }
 
 /// The Windows taskbar identity of the Nightly: distinct from stable's, so both can be open.
-const NIGHTLY_WINDOW_ID: &str = "ai.storyteller.figcraft.nightly-v1";
+const NIGHTLY_WINDOW_ID: &str = "mason.app.ui";
 
 /// The window and Wayland/X11 app id: the Nightly's own, so its window is not the stable app's.
 fn window_app_id() -> &'static str {
-    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "ai.storyteller.figcraft" }
+    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "mason.app.ui" }
 }
 
 /// Whether a desktop session can show a dialog (a headless run has no one to ask).

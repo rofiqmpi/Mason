@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(picked(Os::Windows, Arch::X64, PackageKind::PortableZip).as_deref(), Some(names[2]));
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::AppImage).as_deref(), Some(names[3]));
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::TarGz).as_deref(), Some(names[4]));
-        assert_eq!(crate::UPDATE_APP.bundle_id(), "ai.storyteller.texturecraft");
+        assert_eq!(crate::UPDATE_APP.bundle_id(), "mason.app.texture");
         assert_eq!(crate::UPDATE_APP.repo, "storytold/texturecraft");
     }
 }

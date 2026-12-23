@@ -50,7 +50,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export ANICRAFT_MAINTAINER="${ANICRAFT_MAINTAINER:-AniMason maintainers <anicraft@storyteller.ai>}"
+export ANICRAFT_MAINTAINER="${ANICRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 BASENAME_VERSION="$VERSION"
 if [[ "${ANICRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
@@ -61,7 +61,7 @@ if [[ "${ANICRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]
     BASENAME_VERSION="$VERSION-nightly"
   fi
 fi
-BASENAME="anicraft-$BASENAME_VERSION-linux-$ARCH"
+BASENAME="AniMason-$BASENAME_VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -109,7 +109,7 @@ if [[ "$IS_NIGHTLY" != 1 ]]; then
 fi
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.anicraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.ani|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -162,12 +162,12 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="anicraft"
+  export NFPM_NAME="animason"
   export NFPM_BIN="anicraft"
   export NFPM_CLI="anicraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="anicraft-nightly"
+    export NFPM_NAME="animason"
     export NFPM_BIN="anicraft-nightly"
     export NFPM_CLI="anicraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"

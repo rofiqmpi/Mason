@@ -1,8 +1,7 @@
 {
-  "_comment": "Mason suite registry. Single source of truth for CI. 'package'/'extraPackages' are the current (upstream) Cargo package names; update them here when rebranding renames a package. 'dir' is the folder inside this repo.",
   "apps": [
     {
-      "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ",
+      "descriptionBn": "\u09b2\u09cb\u0997\u09cb \u0993 \u09ad\u09c7\u0995\u09cd\u099f\u09b0 \u099b\u09ac\u09bf \u0986\u0981\u0995\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Vector illustration editor",
       "dir": "apps/vectormason",
       "extraPackages": [
@@ -11,40 +10,48 @@
       "id": "vectormason",
       "name": "VectorMason",
       "package": "vectorcraft",
-      "upstream": "vectorcraft"
+      "upstream": "vectorcraft",
+      "appId": "mason.app.vector",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "ছবি সম্পাদনার অ্যাপ",
+      "descriptionBn": "\u099b\u09ac\u09bf \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Photo editor",
       "dir": "apps/photomason",
       "extraPackages": [],
       "id": "photomason",
       "name": "PhotoMason",
       "package": "photocraft",
-      "upstream": "photocraft"
+      "upstream": "photocraft",
+      "appId": "mason.app.photo",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ",
+      "descriptionBn": "\u09ad\u09bf\u09a1\u09bf\u0993 \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Video editor",
       "dir": "apps/filmmason",
       "extraPackages": [],
       "id": "filmmason",
       "name": "FilmMason",
       "package": "filmcraft",
-      "upstream": "filmcraft"
+      "upstream": "filmcraft",
+      "appId": "mason.app.film",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা",
+      "descriptionBn": "\u099b\u09ac\u09bf\u09b0 \u09b2\u09be\u0987\u09ac\u09cd\u09b0\u09c7\u09b0\u09bf \u0993 RAW \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be",
       "descriptionEn": "Photo library and RAW developer",
       "dir": "apps/lightmason",
       "extraPackages": [],
       "id": "lightmason",
       "name": "LightMason",
       "package": "lightcraft",
-      "upstream": "lightcraft"
+      "upstream": "lightcraft",
+      "appId": "mason.app.light",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "PDF পড়া ও সম্পাদনা",
+      "descriptionBn": "PDF \u09aa\u09a1\u09bc\u09be \u0993 \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be",
       "descriptionEn": "PDF tools",
       "dir": "apps/pdfmason",
       "extraPackages": [
@@ -53,145 +60,164 @@
       "id": "pdfmason",
       "name": "PdfMason",
       "package": "pdfcraft",
-      "upstream": "pdfcraft"
+      "upstream": "pdfcraft",
+      "appId": "mason.app.pdf",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "মোশন গ্রাফিক্স ও ইফেক্ট",
+      "descriptionBn": "\u09ae\u09cb\u09b6\u09a8 \u0997\u09cd\u09b0\u09be\u09ab\u09bf\u0995\u09cd\u09b8 \u0993 \u0987\u09ab\u09c7\u0995\u09cd\u099f",
       "descriptionEn": "Motion graphics and VFX",
       "dir": "apps/effectmason",
       "extraPackages": [],
       "id": "effectmason",
       "name": "EffectMason",
       "package": "effectcraft",
-      "upstream": "effectcraft"
+      "upstream": "effectcraft",
+      "appId": "mason.app.effect",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
+      "descriptionBn": "2D \u0985\u09cd\u09af\u09be\u09a8\u09bf\u09ae\u09c7\u09b6\u09a8 \u09ac\u09be\u09a8\u09be\u09a8\u09cb\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "2D animation editor",
       "dir": "apps/animason",
       "extraPackages": [],
       "id": "animason",
       "name": "AniMason",
       "package": "anicraft",
-      "upstream": "anicraft"
+      "upstream": "anicraft",
+      "appId": "mason.app.ani",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "পেজ লেআউট ও ডিজাইন",
+      "descriptionBn": "\u09aa\u09c7\u099c \u09b2\u09c7\u0986\u0989\u099f \u0993 \u09a1\u09bf\u099c\u09be\u0987\u09a8",
       "descriptionEn": "Page layout design",
       "dir": "apps/designmason",
       "extraPackages": [],
       "id": "designmason",
       "name": "DesignMason",
       "package": "designcraft",
-      "upstream": "designcraft"
+      "upstream": "designcraft",
+      "appId": "mason.app.design",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "UI ডিজাইনের অ্যাপ",
+      "descriptionBn": "UI \u09a1\u09bf\u099c\u09be\u0987\u09a8\u09c7\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "UI design editor",
       "dir": "apps/uimason",
       "extraPackages": [],
       "id": "uimason",
       "name": "UiMason",
       "package": "figcraft",
-      "upstream": "figcraft"
+      "upstream": "figcraft",
+      "appId": "mason.app.ui",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "3D টেক্সচার আঁকার অ্যাপ",
+      "descriptionBn": "3D \u099f\u09c7\u0995\u09cd\u09b8\u099a\u09be\u09b0 \u0986\u0981\u0995\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "3D texture painting",
       "dir": "apps/texturemason",
       "extraPackages": [],
       "id": "texturemason",
       "name": "TextureMason",
       "package": "texturecraft",
-      "upstream": "texturecraft"
+      "upstream": "texturecraft",
+      "appId": "mason.app.texture",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল বানানোর অ্যাপ",
+      "descriptionBn": "\u09aa\u09cd\u09b0\u09b8\u09bf\u09a1\u09bf\u0989\u09b0\u09be\u09b2 \u09ae\u09cd\u09af\u09be\u099f\u09c7\u09b0\u09bf\u09af\u09bc\u09be\u09b2 \u09ac\u09be\u09a8\u09be\u09a8\u09cb\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Procedural materials",
       "dir": "apps/materialmason",
       "extraPackages": [],
       "id": "materialmason",
       "name": "MaterialMason",
       "package": "materialcraft",
-      "upstream": "materialcraft"
+      "upstream": "materialcraft",
+      "appId": "mason.app.material",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "অডিও সম্পাদনার অ্যাপ",
+      "descriptionBn": "\u0985\u09a1\u09bf\u0993 \u09b8\u09ae\u09cd\u09aa\u09be\u09a6\u09a8\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Audio editor",
       "dir": "apps/soundmason",
       "extraPackages": [],
       "id": "soundmason",
       "name": "SoundMason",
       "package": "soundcraft",
-      "upstream": "soundcraft"
+      "upstream": "soundcraft",
+      "appId": "mason.app.sound",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "লেখালেখির অ্যাপ",
+      "descriptionBn": "\u09b2\u09c7\u0996\u09be\u09b2\u09c7\u0996\u09bf\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Word processor",
       "dir": "apps/wordmason",
       "extraPackages": [],
       "id": "wordmason",
       "name": "WordMason",
       "package": "wordcraft",
-      "upstream": "wordcraft"
+      "upstream": "wordcraft",
+      "appId": "mason.app.word",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ",
+      "descriptionBn": "\u09aa\u09cd\u09b0\u09c7\u099c\u09c7\u09a8\u09cd\u099f\u09c7\u09b6\u09a8 \u09ac\u09be\u09a8\u09be\u09a8\u09cb\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "Presentations",
       "dir": "apps/deckmason",
       "extraPackages": [],
       "id": "deckmason",
       "name": "DeckMason",
       "package": "deckcraft",
-      "upstream": "deckcraft"
+      "upstream": "deckcraft",
+      "appId": "mason.app.deck",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "CAD নকশা আঁকার অ্যাপ",
+      "descriptionBn": "CAD \u09a8\u0995\u09b6\u09be \u0986\u0981\u0995\u09be\u09b0 \u0985\u09cd\u09af\u09be\u09aa",
       "descriptionEn": "CAD drafting",
       "dir": "apps/cadmason",
       "extraPackages": [],
       "id": "cadmason",
       "name": "CadMason",
       "package": "cadcraft",
-      "upstream": "cadcraft"
+      "upstream": "cadcraft",
+      "appId": "mason.app.cad",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা",
+      "descriptionBn": "\u09b8\u09cd\u09aa\u09cd\u09b0\u09c7\u09a1\u09b6\u09bf\u099f / \u09b9\u09bf\u09b8\u09be\u09ac\u09c7\u09b0 \u0996\u09be\u09a4\u09be",
       "descriptionEn": "Spreadsheet",
       "dir": "apps/gridmason",
       "extraPackages": [],
       "id": "gridmason",
       "name": "GridMason",
       "package": "gridcraft",
-      "upstream": "gridcraft"
+      "upstream": "gridcraft",
+      "appId": "mason.app.grid",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "নতুন সফটওয়্যার খোঁজা ও বানানো",
+      "descriptionBn": "\u09a8\u09a4\u09c1\u09a8 \u09b8\u09ab\u099f\u0993\u09af\u09bc\u09cd\u09af\u09be\u09b0 \u0996\u09cb\u0981\u099c\u09be \u0993 \u09ac\u09be\u09a8\u09be\u09a8\u09cb",
       "descriptionEn": "Software exploration and creation",
       "dir": "apps/masonanything",
       "extraPackages": [],
       "id": "masonanything",
       "name": "MasonAnything",
       "package": "craft-anything",
-      "upstream": "craft-anything"
+      "upstream": "craft-anything",
+      "appId": "mason.app.anything",
+      "version": "1.0.0"
     },
     {
-      "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও",
+      "descriptionBn": "AI \u099b\u09ac\u09bf \u0993 \u09ad\u09bf\u09a1\u09bf\u0993 \u09a4\u09c8\u09b0\u09bf\u09b0 \u09b8\u09cd\u099f\u09c1\u09a1\u09bf\u0993",
       "descriptionEn": "AI image and video studio",
       "dir": "apps/masonstudio",
       "extraPackages": [],
       "id": "masonstudio",
       "name": "Mason Studio",
-      "package": "artcraft"
+      "package": "artcraft",
+      "appId": "mason.app.studio",
+      "version": "1.0.0"
     }
-  ],
-  "launcher": {
-    "descriptionBn": "Mason অ্যাপ বেছে install করার launcher",
-    "descriptionEn": "Launcher to install Mason apps",
-    "dir": "launcher",
-    "id": "launcher",
-    "name": "Mason",
-    "upstream": null,
-    "_note": "Mason's own Tauri launcher (package mason-launcher); not imported from upstream"
-  }
+  ]
 }

@@ -4,7 +4,7 @@
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
 MAC_NIGHTLY_APP='UiMason Nightly.app'
-MAC_NIGHTLY_ID='ai.storyteller.figcraft.nightly'
+MAC_NIGHTLY_ID='mason.app.ui'
 # The GUI's file name inside the bundle (CFBundleExecutable / CFBundleIconFile name their own).
 MAC_NIGHTLY_EXE='UiMason'
 # The version key this app's Info.plist.in carries (package.sh substitutes it too).

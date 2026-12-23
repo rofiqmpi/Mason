@@ -584,8 +584,8 @@ mod tests {
     /// Shell-quoting the fixture executable path escapes apostrophes for `/bin/sh` while preserving plain paths.
     #[test]
     fn stand_in_gdb_shell_quoting_escapes_apostrophes() {
-        assert_eq!(sh_single_quote("/tmp/plain/craft-anything"), "'/tmp/plain/craft-anything'");
-        assert_eq!(sh_single_quote("/tmp/dev's/a'b/craft-anything"), "'/tmp/dev'\\''s/a'\\''b/craft-anything'");
+        assert_eq!(sh_single_quote("/tmp/plain/mason.app.anything"), "'/tmp/plain/mason.app.anything'");
+        assert_eq!(sh_single_quote("/tmp/dev's/a'b/mason.app.anything"), "'/tmp/dev'\\''s/a'\\''b/mason.app.anything'");
         #[cfg(not(windows))]
         {
             let dir = tempfile::tempdir().unwrap();

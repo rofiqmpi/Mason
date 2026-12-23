@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `pdfcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.pdfcraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/mason.app.pdf
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.pdfcraft
+APP_ID=mason.app.pdf
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -70,14 +70,14 @@ case "${1-}" in
   # plain version query answers without touching any profile.
   --launch-profile | --version | -V) exec /app/libexec/pdfcraft "$@" ;;
 esac
-profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.pdfcraft.nightly/data}"
+profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/mason.app.pdf/data}"
 exec /app/libexec/pdfcraft \
   --launch-profile nightly-v1 --profile-root "$profile_base/pdfcraft-nightly" -- "$@"
 WRAPPER
   chmod 755 "$WORK/stage/bin/pdfcraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=PdfMason$|Name=PdfMason Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.pdfcraft.nightly|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.pdf|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"

@@ -209,7 +209,7 @@ fn enrich_entry(mut e: AppEntry) -> AppEntry {
                 "win64".into(),
                 PlatformAsset {
                     url: format!(
-                        "https://github.com/rofiqmpi/Mason/releases/download/{}-v{version}/{file_name}-{version}-win64.zip",
+                        "https://github.com/rofiqmpi/Mason-Releases/releases/download/{}-v{version}/{file_name}-{version}-win64.zip",
                         e.id
                     ),
                     size_bytes: Some(size),

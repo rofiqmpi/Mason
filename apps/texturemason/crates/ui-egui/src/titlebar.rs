@@ -35,11 +35,11 @@ pub enum TitleBar {
 
 /// The app icon's PNGs (`assets/app-icon/hicolor`), smallest first, by side in pixels
 const ICONS: [(f32, &[u8]); 5] = [
-    (16.0, include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/ai.storyteller.texturecraft.png")),
-    (24.0, include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/ai.storyteller.texturecraft.png")),
-    (32.0, include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/ai.storyteller.texturecraft.png")),
-    (48.0, include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/ai.storyteller.texturecraft.png")),
-    (64.0, include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png")),
+    (16.0, include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/mason.app.texture")),
+    (24.0, include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/mason.app.texture")),
+    (32.0, include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/mason.app.texture")),
+    (48.0, include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/mason.app.texture")),
+    (64.0, include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/mason.app.texture")),
 ];
 
 /// The override variable's prefix: `TEXTURECRAFT_TITLEBAR`.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/craft-anything-<version>-macos-<arch>.dmg          MasonAnything.app on a drag-to-Applications DMG
-#   $DIST/craft-anything-cli-<version>-macos-<arch>.zip      the headless CLI (when apps/craft-anything-cli exists)
+#   $DIST/mason.app.anything-<version>-macos-<arch>.dmg          MasonAnything.app on a drag-to-Applications DMG
+#   $DIST/mason.app.anything-cli-<version>-macos-<arch>.zip      the headless CLI (when apps/mason.app.anything-cli exists)
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,8 +40,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/MasonAnything.app"
-DMG="$DIST/craft-anything-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/craft-anything-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/mason.app.anything-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/mason.app.anything-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then
@@ -113,26 +113,26 @@ notarize() {
 
 # ---- icon --------------------------------------------------------------------------------------
 # No .icns is committed for this app; make it here from the committed 512px tile
-# (assets/app-icon/craft-anything-nightly.png, identical artwork to branding/masonanything.png)
+# (assets/app-icon/mason.app.anything-nightly.png, identical artwork to branding/masonanything.png)
 # with the system's own sips and iconutil, so no generated binary is committed for it.
-ICONSET="$WORK/craft-anything.iconset"
+ICONSET="$WORK/mason.app.anything.iconset"
 mkdir -p "$ICONSET"
 for s in 16 32 128 256; do
-  sips -z "$s" "$s" "$ROOT/assets/app-icon/craft-anything-nightly.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s * 2)) $((s * 2)) "$ROOT/assets/app-icon/craft-anything-nightly.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+  sips -z "$s" "$s" "$ROOT/assets/app-icon/mason.app.anything-nightly.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s * 2)) $((s * 2)) "$ROOT/assets/app-icon/mason.app.anything-nightly.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
-iconutil -c icns -o "$WORK/craft-anything.icns" "$ICONSET"
-ICNS="$WORK/craft-anything.icns"
+iconutil -c icns -o "$WORK/mason.app.anything.icns" "$ICONSET"
+ICNS="$WORK/mason.app.anything.icns"
 
 # ---- MasonAnything.app ----------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable keeps the machine name (CFBundleExecutable); the bundle carries the display name.
-cp "$WORK/bin/craft-anything" "$APP/Contents/MacOS/craft-anything"
+cp "$WORK/bin/mason.app.anything" "$APP/Contents/MacOS/mason.app.anything"
 # The CLI goes beside it: the app starts it as the MCP server its coding agents use, and finds it
 # next to its own executable (`self_cli_path`). Without it every Claude Code build fails (#91).
-if [[ "$HAS_CLI" = 1 ]]; then cp "$WORK/bin/craft-anything-cli" "$APP/Contents/MacOS/craft-anything-cli"; fi
-cp "$ICNS" "$APP/Contents/Resources/craft-anything.icns"
+if [[ "$HAS_CLI" = 1 ]]; then cp "$WORK/bin/mason.app.anything-cli" "$APP/Contents/MacOS/mason.app.anything-cli"; fi
+cp "$ICNS" "$APP/Contents/Resources/mason.app.anything.icns"
 # Licences of the embedded fonts (assets/fonts, OFL-1.1).
 mkdir -p "$APP/Contents/Resources/Licenses"
 copy_font_licences "$APP/Contents/Resources/Licenses"
@@ -146,15 +146,15 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 # The nested code is the main executable and the CLI; frameworks/helpers would be signed here too.
 # The CLI keeps the identifier its zip has.
 if [[ "$HAS_CLI" = 1 ]]; then
-  sign --options runtime --identifier ai.storyteller.craft-anything-cli "$APP/Contents/MacOS/craft-anything-cli"
+  sign --options runtime --identifier mason.app.anything "$APP/Contents/MacOS/mason.app.anything-cli"
 fi
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/craft-anything"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/mason.app.anything"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/craft-anything-notarize.zip"
-  notarize "$WORK/craft-anything-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/mason.app.anything-notarize.zip"
+  notarize "$WORK/mason.app.anything-notarize.zip"
   retry xcrun stapler staple "$APP"
   retry xcrun stapler validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -215,13 +215,13 @@ smoke_version() {
 }
 
 if [[ "$HAS_CLI" = 1 ]]; then
-  if [[ ! -x "$MOUNT/MasonAnything.app/Contents/MacOS/craft-anything-cli" ]]; then
-    echo "error: the app in the DMG has no executable craft-anything-cli beside its executable" >&2
+  if [[ ! -x "$MOUNT/MasonAnything.app/Contents/MacOS/mason.app.anything-cli" ]]; then
+    echo "error: the app in the DMG has no executable mason.app.anything-cli beside its executable" >&2
     hdiutil_retry detach detach "$MOUNT" >/dev/null || true
     exit 1
   fi
-  if ! smoke_version "$MOUNT/MasonAnything.app/Contents/MacOS/craft-anything-cli"; then
-    echo "error: the app in the DMG has no working craft-anything-cli beside its executable" >&2
+  if ! smoke_version "$MOUNT/MasonAnything.app/Contents/MacOS/mason.app.anything-cli"; then
+    echo "error: the app in the DMG has no working mason.app.anything-cli beside its executable" >&2
     hdiutil_retry detach detach "$MOUNT" >/dev/null || true
     exit 1
   fi
@@ -237,25 +237,25 @@ fi
 # ---- CLI ---------------------------------------------------------------------------------------
 if [[ "$HAS_CLI" = 1 ]]; then
   echo "==> building $CLI_ZIP"
-  CLI_DIR="$WORK/craft-anything-cli-$VERSION-macos-$ARCH"
+  CLI_DIR="$WORK/mason.app.anything-cli-$VERSION-macos-$ARCH"
   mkdir -p "$CLI_DIR"
-  cp "$WORK/bin/craft-anything-cli" "$CLI_DIR/"
+  cp "$WORK/bin/mason.app.anything-cli" "$CLI_DIR/"
   copy_docs "$CLI_DIR"
   # Same Developer ID and hardened runtime as the app, with an explicit reverse-DNS identifier
   # (codesign would otherwise use the bare file name).
-  sign --options runtime --identifier ai.storyteller.craft-anything-cli "$CLI_DIR/craft-anything-cli"
-  codesign --verify --strict --verbose=2 "$CLI_DIR/craft-anything-cli"
+  sign --options runtime --identifier mason.app.anything "$CLI_DIR/mason.app.anything-cli"
+  codesign --verify --strict --verbose=2 "$CLI_DIR/mason.app.anything-cli"
   rm -f "$CLI_ZIP"
   ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
   # notarytool accepts a zip of the bare binary. A bare Mach-O can't carry a stapled ticket, so
   # Gatekeeper looks the notarization up online when a quarantined copy first runs.
   if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
-  smoke_version "$WORK/bin/craft-anything-cli"
+  smoke_version "$WORK/bin/mason.app.anything-cli"
 else
-  warn "apps/craft-anything-cli is not in this workspace: no CLI zip"
+  warn "apps/mason.app.anything-cli is not in this workspace: no CLI zip"
   rm -f "$CLI_ZIP"
 fi
 
-smoke_version "$WORK/bin/craft-anything"
+smoke_version "$WORK/bin/mason.app.anything"
 echo "==> done (check the artifacts as shipped with packaging/macos/verify.sh --arch $ARCH)"
-ls -lh "$DIST"/craft-anything*-"$VERSION"-macos-"$ARCH".*
+ls -lh "$DIST"/mason.app.anything*-"$VERSION"-macos-"$ARCH".*

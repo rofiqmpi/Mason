@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "designcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('designcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.designcraft.nightly-v1'
+    AppId = 'mason.app.design'
   }
 }
 

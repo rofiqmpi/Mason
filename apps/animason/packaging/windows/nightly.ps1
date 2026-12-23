@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "anicraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('anicraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.anicraft.nightly-v1'
+    AppId = 'mason.app.ani'
   }
 }
 

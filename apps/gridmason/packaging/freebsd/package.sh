@@ -12,7 +12,7 @@
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
-APP_ID=ai.storyteller.gridcraft
+APP_ID=mason.app.grid
 LINUX="$ROOT/packaging/linux"
 
 SKIP_BUILD=0
@@ -39,7 +39,7 @@ else
     *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
   esac
 fi
-BASENAME="gridcraft-$VERSION-freebsd-$ARCH"
+BASENAME="GridMason-$VERSION-freebsd-$ARCH"
 
 echo "==> GridMason $VERSION for FreeBSD $ARCH"
 

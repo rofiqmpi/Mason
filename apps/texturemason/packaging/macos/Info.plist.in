@@ -13,7 +13,7 @@
   <key>CFBundleExecutable</key>
   <string>TextureMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.texturecraft</string>
+  <string>mason.app.texture</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -50,7 +50,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.texturecraft.project</string>
+      <string>mason.app.texture</string>
       <key>UTTypeDescription</key>
       <string>TextureMason Project</string>
       <key>UTTypeConformsTo</key>
@@ -74,7 +74,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.texturecraft.gltf-binary</string>
+      <string>mason.app.texture</string>
       <key>UTTypeDescription</key>
       <string>glTF Binary Model</string>
       <key>UTTypeConformsTo</key>
@@ -89,7 +89,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.texturecraft.gltf</string>
+      <string>mason.app.texture</string>
       <key>UTTypeDescription</key>
       <string>glTF Model</string>
       <key>UTTypeConformsTo</key>
@@ -104,7 +104,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.texturecraft.fbx</string>
+      <string>mason.app.texture</string>
       <key>UTTypeDescription</key>
       <string>FBX Model</string>
       <key>UTTypeConformsTo</key>
@@ -162,7 +162,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.texturecraft.alembic</string>
+      <string>mason.app.texture</string>
       <key>UTTypeDescription</key>
       <string>Alembic Model</string>
       <key>UTTypeConformsTo</key>
@@ -232,7 +232,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>TextureMason</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.texturecraft.project</string></array>
+      <array><string>mason.app.texture</string></array>
     </dict>
     <!-- Meshes: offered under "Open With", never claimed as the default. -->
     <dict>
@@ -244,13 +244,13 @@
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
       <array>
-        <string>ai.storyteller.texturecraft.gltf-binary</string>
-        <string>ai.storyteller.texturecraft.gltf</string>
-        <string>ai.storyteller.texturecraft.fbx</string>
+        <string>mason.app.texture</string>
+        <string>mason.app.texture</string>
+        <string>mason.app.texture</string>
         <string>org.khronos.collada.digital-asset-exchange</string>
         <string>com.pixar.universal-scene-description</string>
         <string>com.pixar.universal-scene-description-mobile</string>
-        <string>ai.storyteller.texturecraft.alembic</string>
+        <string>mason.app.texture</string>
         <string>public.geometry-definition-format</string>
         <string>public.polygon-file-format</string>
         <string>public.standard-tesselated-geometry-format</string>

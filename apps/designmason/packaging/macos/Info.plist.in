@@ -35,7 +35,7 @@
   <key>CFBundleExecutable</key>
   <string>DesignMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.designcraft</string>
+  <string>mason.app.design</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -81,7 +81,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>DesignMason</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.designcraft.document</string></array>
+      <array><string>mason.app.design</string></array>
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
@@ -92,7 +92,7 @@
       <key>LSHandlerRank</key>
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.designcraft.idml</string></array>
+      <array><string>mason.app.design</string></array>
     </dict>
     <!-- The same, by extension. When another installed app (InDesign) exports its own type for
          .idml, files get that type instead of the one imported below, so the entry above no
@@ -129,7 +129,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.designcraft.document</string>
+      <string>mason.app.design</string>
       <key>UTTypeDescription</key>
       <string>DesignMason Document</string>
       <key>UTTypeConformsTo</key>
@@ -153,7 +153,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.designcraft.idml</string>
+      <string>mason.app.design</string>
       <key>UTTypeDescription</key>
       <string>IDML Document</string>
       <key>UTTypeConformsTo</key>

@@ -23,7 +23,7 @@ set -euo pipefail
 HERE="$ROOT/packaging/linux"
 # shellcheck source=verified-download.sh
 . "$HERE/verified-download.sh"
-APP_ID=ai.storyteller.photocraft
+APP_ID=mason.app.photo
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -49,7 +49,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export PHOTOCRAFT_MAINTAINER="${PHOTOCRAFT_MAINTAINER:-PhotoMason maintainers <photocraft@storyteller.ai>}"
+export PHOTOCRAFT_MAINTAINER="${PHOTOCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${PHOTOCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -57,7 +57,7 @@ if [[ "${PHOTOCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* 
   export PHOTOCRAFT_VERSION="$VERSION"
   export PHOTOCRAFT_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="photocraft-$VERSION-linux-$ARCH"
+BASENAME="PhotoMason-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -89,7 +89,7 @@ install -Dm755 "$BIN/photocraft-cli" "$STAGE/usr/bin/photocraft-cli"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/photocraft" "$STAGE/usr/bin/photocraft-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.photocraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.photo|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -159,12 +159,12 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="photocraft"
+  export NFPM_NAME="photomason"
   export NFPM_BIN="photocraft"
   export NFPM_CLI="photocraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="photocraft-nightly"
+    export NFPM_NAME="photomason"
     export NFPM_BIN="photocraft-nightly"
     export NFPM_CLI="photocraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"

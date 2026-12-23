@@ -39,12 +39,12 @@ body with a transparent margin.
 | `gridcraft-macos-512.png` | Runtime Dock icon on macOS (for `apps/gridcraft` to embed) |
 | `gridcraft.icns` | macOS bundle icon (`CFBundleIconFile`) |
 | `gridcraft.ico` | Windows exe icon, 16–256 px (embedded by `apps/gridcraft/build.rs`) |
-| `hicolor/<size>/apps/ai.storyteller.gridcraft.png` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
-| `hicolor/scalable/apps/ai.storyteller.gridcraft.svg` | Linux scalable icon |
+| `hicolor/<size>/apps/mason.app.grid` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
+| `hicolor/scalable/apps/mason.app.grid` | Linux scalable icon |
 | `LICENSE.txt` | MIT OR Apache-2.0 |
 
-The app ID is `ai.storyteller.gridcraft`. It's used for the hicolor icon names, the Wayland app
-ID and `packaging/linux/ai.storyteller.gridcraft.desktop`.
+The app ID is `mason.app.grid`. It's used for the hicolor icon names, the Wayland app
+ID and `packaging/linux/mason.app.grid`.
 
 ## Regenerate
 
@@ -56,7 +56,7 @@ Edit `gridcraft.svg`, then run `packaging/icons.sh`. It needs `resvg`, and `icon
 The nightly (`nightly-v1`) derivatives keep the artwork, geometry and the Mac padding unchanged and
 change only the field colour: `#1f9d55` in the stable icon, `#14532d` in
 `gridcraft-nightly.svg`. There is no letter, badge or crescent; the app and the Launcher name the
-channel in text (`GridCraft Nightly`, the `ai.storyteller.gridcraft.nightly-v1` window id).
+channel in text (`GridCraft Nightly`, the `mason.app.grid` window id).
 
 `gridcraft-nightly.svg` is the vector master. `packaging/nightly-icons.py` renders every frame from
 it at its own size (never an upscale) and packs the nine-frame ICO and the eleven-slot ICNS; it

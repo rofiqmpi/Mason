@@ -482,7 +482,7 @@ fn native_options(agent: bool) -> eframe::NativeOptions {
         (include_bytes!("../../../assets/app-icon/filmcraft-macos-512.png"), include_bytes!("../../../assets/app-icon/filmcraft-nightly-macos-512.png"));
     #[cfg(not(target_os = "macos"))]
     let (stable, nightly): (&[u8], &[u8]) = (
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.filmcraft.png"),
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.film"),
         include_bytes!("../../../assets/app-icon/filmcraft-nightly.png"),
     );
     let png = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 { nightly } else { stable };

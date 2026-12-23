@@ -5,13 +5,13 @@
 #   ROOT                  workspace root
 #   VERSION               [workspace.package] version from Cargo.toml (override: CRAFT_ANYTHING_VERSION)
 #   DIST                  output directory for release artifacts (default: $ROOT/dist/release)
-#   CRAFT_ANYTHING_BUILD_SHA    git commit baked into the binaries (apps/craft-anything/build.rs)
+#   CRAFT_ANYTHING_BUILD_SHA    git commit baked into the binaries (apps/mason.app.anything/build.rs)
 #   CRAFT_ANYTHING_BUILD_DATE   UTC build date, YYYY-MM-DD
 #   CARGO_TARGET_DIR      cargo's target dir (default: $ROOT/target)
 # Sets (not exported):
-#   BINS                  the binaries to build and ship: craft-anything, plus craft-anything-cli when the
-#                         workspace has apps/craft-anything-cli
-#   HAS_CLI               1 when craft-anything-cli is part of the build, else 0
+#   BINS                  the binaries to build and ship: mason.app.anything, plus mason.app.anything-cli when the
+#                         workspace has apps/mason.app.anything-cli
+#   HAS_CLI               1 when mason.app.anything-cli is part of the build, else 0
 #   CARGO_PKGS            `-p <bin>` arguments for cargo build
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,11 +44,11 @@ export CRAFT_ANYTHING_BUILD_SHA
 export CRAFT_ANYTHING_BUILD_DATE="${CRAFT_ANYTHING_BUILD_DATE:-$(date -u +%Y-%m-%d)}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
-# The headless CLI ships next to the app once apps/craft-anything-cli exists.
-BINS=(craft-anything)
+# The headless CLI ships next to the app once apps/mason.app.anything-cli exists.
+BINS=(mason.app.anything)
 HAS_CLI=0
-if [ -f "$ROOT/apps/craft-anything-cli/Cargo.toml" ]; then
-  BINS+=(craft-anything-cli)
+if [ -f "$ROOT/apps/mason.app.anything-cli/Cargo.toml" ]; then
+  BINS+=(mason.app.anything-cli)
   HAS_CLI=1
 fi
 CARGO_PKGS=()
@@ -58,7 +58,7 @@ unset _bin
 # The binary used for a `--version` smoke test: the CLI when shipped, else the app (which answers
 # --version before opening a window).
 smoke_bin() {
-  if [ "$HAS_CLI" = 1 ]; then echo craft-anything-cli; else echo craft-anything; fi
+  if [ "$HAS_CLI" = 1 ]; then echo mason.app.anything-cli; else echo mason.app.anything; fi
 }
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).

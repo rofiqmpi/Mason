@@ -141,12 +141,12 @@
 每个工具同时是一个 CLI 子命令和一个 MCP 工具，所以 agent 不用打开应用也能研究目标或跑完整个重建：
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
-结果是带置信度、覆盖范围和局限性的证据记录；大结果先给摘要，再用 `core_evidence_browse` 分页读取。`craft-anything-cli setup` 把 MasonAnything 接到编码 agent 应用上。
+结果是带置信度、覆盖范围和局限性的证据记录；大结果先给摘要，再用 `core_evidence_browse` 分页读取。`mason.app.anything-cli setup` 把 MasonAnything 接到编码 agent 应用上。
 
 <a id="under-the-hood"></a>
 
@@ -167,18 +167,18 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 然后：
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 构建需要你电脑上已登录一个编码 agent（见 [AI](#ai)）；`doctor` 会告诉你缺什么。从命令行重建（问题在终端里问）：
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 新项目放在 `Documents/MasonAnything`（可在设置 → 通用里改）。每个项目文件夹里有 `craft.json`（请求、目标、状态和历史）、`capture/`（从目标录到的内容）、`app/`（生成的项目）、`checks/`（每次与原件比对的结果）、`investigation.cany/`（证据）和 `inbox/`（待回答问题）。
@@ -213,9 +213,9 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | 构建 | 安装包 | 便携版 |
 |---|---|---|
-| x64（64 位 Intel/AMD） | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64（骁龙及其他 ARM PC） | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86（32 位） | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64（64 位 Intel/AMD） | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64（骁龙及其他 ARM PC） | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86（32 位） | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 安装包和可执行文件都有代码签名。便携版把设置放在应用旁边。
 
@@ -223,8 +223,8 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | 构建 | 文件 | 说明 |
 |---|---|---|
-| 应用，通用版（Apple silicon + Intel） | `craft-anything-<ver>-macos-universal.dmg` | 已签名并公证 |
-| 命令行工具，通用版 | `craft-anything-cli-<ver>-macos-universal.zip` | 已签名并公证 |
+| 应用，通用版（Apple silicon + Intel） | `mason.app.anything-<ver>-macos-universal.dmg` | 已签名并公证 |
+| 命令行工具，通用版 | `mason.app.anything-cli-<ver>-macos-universal.zip` | 已签名并公证 |
 
 #### 检查 Mac 下载是否已签名并公证
 
@@ -232,17 +232,17 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 ```sh
 # 磁盘映像:"accepted" 和 "source=Notarized Developer ID" 表示通过
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # 公证票据已附加:会输出 "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # 应用(打开磁盘映像后):签名必须验证通过
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # 命令行工具:独立程序无法携带票据,macOS 会在线上检查
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 `Authority` 行应显示 "Developer ID Application" 证书。检查失败时不要运行该文件,请把输出和发布标签一起报告。
@@ -251,25 +251,25 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | 格式 | x86_64 | aarch64（ARM64） | 说明 |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | 随处可跑；用 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 自我更新（`.zsync` 文件） |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | 沙箱运行；`flatpak install --user <file>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | 解压到任意位置 |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | 随处可跑；用 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 自我更新（`.zsync` 文件） |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | 沙箱运行；`flatpak install --user <file>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | 解压到任意位置 |
 
-RISC-V（riscv64）：`craft-anything-<ver>-linux-riscv64.tar.gz`，只有 tarball。
+RISC-V（riscv64）：`mason.app.anything-<ver>-linux-riscv64.tar.gz`，只有 tarball。
 
 ### FreeBSD
 
 | 构建 | 文件 |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web（WebAssembly）
 
 | 构建 | 文件 | 说明 |
 |---|---|---|
-| 浏览器查看器 | `craft-anything-web-<ver>.zip` | 在浏览器里说明一个文件是什么（文件本身不离开浏览器）；把这个文件夹放到任意静态 Web 服务器上即可（[packaging/web/README.md](packaging/web/README.md)） |
+| 浏览器查看器 | `mason.app.anything-web-<ver>.zip` | 在浏览器里说明一个文件是什么（文件本身不离开浏览器）；把这个文件夹放到任意静态 Web 服务器上即可（[packaging/web/README.md](packaging/web/README.md)） |
 
 <br>
 

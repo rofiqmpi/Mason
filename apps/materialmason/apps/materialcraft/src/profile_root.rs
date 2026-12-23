@@ -22,8 +22,8 @@ fn spec_with_env(env: &impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
         app_id: APP_ID,
         display_name: "MaterialMason",
         stable_dir_names: &["materialcraft", "MaterialMason"],
-        stable_package_id: "ai.storyteller.materialcraft",
-        nightly_package_id: "ai.storyteller.materialcraft.nightly",
+        stable_package_id: "mason.app.material",
+        nightly_package_id: "mason.app.material",
         profile_root_env: None,
         forbidden_env_vars: &["MATERIALCRAFT_DATA_DIR", "MATERIALCRAFT_CACHE_DIR", "MATERIALCRAFT_NO_PREFS"],
         portable_markers: &["portable.txt"],
@@ -74,7 +74,7 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
         // The stable Flatpak keeps its data in its own per-app folder
         if let Some(home) = non_empty_abs(env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.materialcraft"));
+            roots.push(home.join(".var/app/mason.app.material"));
         }
     }
 
@@ -82,8 +82,8 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.materialcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.materialcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.material"));
+            roots.push(library.join("Saved Application State/mason.app.material"));
             roots.push(home.join("Applications/MaterialMason.app"));
         }
         roots.push(PathBuf::from("/Applications/MaterialMason.app"));

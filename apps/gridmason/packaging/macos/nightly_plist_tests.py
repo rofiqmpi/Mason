@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.gridcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.grid")
         self.assertEqual(rendered["CFBundleExecutable"], "GridMason")
         self.assertEqual(rendered["GridMasonVersion"], VERSION)
         self.assertEqual(rendered["GridMasonBuildCommit"], COMMIT)

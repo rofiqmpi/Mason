@@ -20,7 +20,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.lightcraft
+APP_ID=mason.app.light
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -46,7 +46,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-LightMason maintainers <lightcraft@storyteller.ai>}"
+export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${LIGHTCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -56,7 +56,7 @@ ARTIFACT_VERSION="$VERSION"
 if [[ "$IS_NIGHTLY" = 1 && "$VERSION" != *-nightly* ]]; then
   ARTIFACT_VERSION="${VERSION}-nightly"
 fi
-BASENAME="lightcraft-$ARTIFACT_VERSION-linux-$ARCH"
+BASENAME="LightMason-$ARTIFACT_VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -83,7 +83,7 @@ install -Dm755 "$BIN/lightcraft-cli" "$STAGE/usr/bin/lightcraft-cli"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/lightcraft" "$STAGE/usr/bin/lightcraft-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.lightcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.light|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -115,7 +115,7 @@ has() {
 # side-by-side fixture, and Flatpak/OCI staging.
 stage_nightly() {
   local stage="$WORK/nightly-root" icon
-  export NFPM_NAME="lightcraft-nightly"
+  export NFPM_NAME="lightmason"
   export NFPM_BIN="lightcraft-nightly"
   export NFPM_CLI="lightcraft-nightly-cli"
   NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
@@ -182,7 +182,7 @@ if has deb || has rpm; then
   # the rendered nfpm.yaml at files the Nightly stage has removed (and named the package
   # `lightcraft`, colliding with stable).
   if [[ -z "$NIGHTLY_STAGE" ]]; then
-    export NFPM_NAME="lightcraft"
+    export NFPM_NAME="lightmason"
     export NFPM_BIN="lightcraft"
     export NFPM_CLI="lightcraft-cli"
   fi

@@ -3,7 +3,7 @@
 # exports VERSION and NFPM_ARCH.
 #
 #   nfpm package -f packaging/linux/nfpm.yaml -p deb -t dist/release/
-name: ${NFPM_NAME}
+name: gridmason
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -12,7 +12,7 @@ version_schema: semver
 release: 1
 section: misc
 priority: optional
-maintainer: ${GRIDCRAFT_MAINTAINER}
+maintainer: Mason <rofiqmpi@users.noreply.github.com>
 vendor: Mason
 homepage: https://github.com/rofiqmpi
 license: MIT OR Apache-2.0

@@ -240,7 +240,7 @@ fn an_ssh_host_that_looks_like_an_option_or_names_a_git_server_is_refused() {
     let mut checked = false;
     let dash = h
         .add_backend_with_check(
-            BackendEntry { config: config("Dash", "-oProxyCommand=touch /tmp/craft-anything-ssh-test"), options: BackendOptions::default() },
+            BackendEntry { config: config("Dash", "-oProxyCommand=touch /tmp/mason.app.anything-ssh-test"), options: BackendOptions::default() },
             None,
             &CancelToken::default(),
             |_, _, _| {
@@ -1085,7 +1085,7 @@ fn copilot_uses_shared_selection_and_rejects_failed_discovery_without_saving() {
             config,
             options: BackendOptions {
                 cli_model: Some("chosen-copilot-model".into()),
-                command: Some("craft-anything-no-such-test-agent".into()),
+                command: Some("mason.app.anything-no-such-test-agent".into()),
                 ..Default::default()
             },
         },
@@ -1167,9 +1167,9 @@ fn copilot_cli_enforces_mcp_only_and_empty_tool_filters() {
     }
 
     for (access, mut expected) in [
-        (Access::Analyse, vec!["craft-anything-core_target_triage"]),
-        (Access::Build, vec!["craft-anything-core_target_triage"]),
-        (Access::CleanRoomBuild, vec!["craft-anything-core_target_triage"]),
+        (Access::Analyse, vec!["mason.app.anything-core_target_triage"]),
+        (Access::Build, vec!["mason.app.anything-core_target_triage"]),
+        (Access::CleanRoomBuild, vec!["mason.app.anything-core_target_triage"]),
         (Access::Question, vec!["view", "grep", "glob"]),
         (Access::CleanRoomQuestion, Vec::new()),
     ] {
@@ -1595,7 +1595,7 @@ fn anthropic_streaming_tool_loop_through_the_engine() {
     assert_eq!(r1.header("x-api-key"), Some("sk-test-123"));
     assert_eq!(r1.header("anthropic-version"), Some("2023-06-01"));
     assert_eq!(r1.header("anthropic-beta"), Some("thinking-binding-controls-2026-08-01,server-side-fallback-2026-07-01"));
-    assert_eq!(r1.header("user-agent"), Some("CraftAnything-dev"));
+    assert_eq!(r1.header("user-agent"), Some("MasonAnything-dev"));
     let b = &r1.body;
     assert_eq!(b["model"], "claude-opus-5-5");
     assert_eq!(b["stream"], true);

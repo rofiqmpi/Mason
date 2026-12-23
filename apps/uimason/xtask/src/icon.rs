@@ -42,7 +42,7 @@ pub fn generate(root: &Path) -> bool {
         if size <= 512 {
             let hd = dir.join(format!("hicolor/{size}x{size}/apps"));
             let _ = std::fs::create_dir_all(&hd);
-            ok &= render(&tile, size, &hd.join("ai.storyteller.figcraft.png"));
+            ok &= render(&tile, size, &hd.join("mason.app.ui"));
         }
     }
     // Windows .ico (PNG-compressed entries).
@@ -76,8 +76,8 @@ pub fn generate(root: &Path) -> bool {
     // Qt 5.15's QtSvg reads xlink:href on <image>; newer renderers read href. Keep both.
     let sd = dir.join("hicolor/scalable/apps");
     let _ = std::fs::create_dir_all(&sd);
-    let target = sd.join("ai.storyteller.figcraft.svg");
-    let png = dir.join("hicolor/512x512/apps/ai.storyteller.figcraft.png");
+    let target = sd.join("mason.app.ui");
+    let png = dir.join("hicolor/512x512/apps/mason.app.ui");
     match std::fs::read(&png) {
         Ok(bytes) => {
             use base64::Engine as _;

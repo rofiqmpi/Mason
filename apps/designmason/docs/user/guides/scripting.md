@@ -13,7 +13,7 @@ Write the commands in a text file, one per line, and run the file with `designcr
 
 - Windows: `designcraft-cli.exe`, in DesignMason's install folder next to `designcraft.exe`, usually `C:\Program Files\Mason\DesignMason`.
 - macOS: inside the app, at `/Applications/DesignMason.app/Contents/MacOS/designcraft-cli`.
-- Linux: `designcraft-cli` in the deb, rpm and tar packages. In the Flatpak, run `flatpak run --command=designcraft-cli ai.storyteller.designcraft` instead.
+- Linux: `designcraft-cli` in the deb, rpm and tar packages. In the Flatpak, run `flatpak run --command=designcraft-cli mason.app.design` instead.
 
 Run it from a terminal: PowerShell or Terminal on Windows, Terminal on macOS and Linux. This page writes it as `designcraft-cli`. If the terminal can't find it, type its full path instead. In PowerShell, put the path in quotes after `&`:
 

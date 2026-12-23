@@ -31,7 +31,7 @@ fn the_entry_starts_the_appimage_and_keeps_the_packaged_fields() {
     assert_eq!(value(&entry, MARKER_KEY), Some("/home/ana/Apps/AniCraft.AppImage"));
     // Everything else is the packaged entry, so menus, docks and file types match the packages.
     for key in ["Type", "Name", "Icon", "StartupWMClass", "Categories", "MimeType", "Terminal"] {
-        let packaged = include_str!("../../../packaging/linux/ai.storyteller.anicraft.desktop");
+        let packaged = include_str!("../../../packaging/linux/mason.app.ani");
         assert_eq!(value(&entry, key), value(packaged, key), "{key}");
     }
     assert_eq!(value(&entry, "Icon"), Some(APP_ID));

@@ -242,7 +242,7 @@ folder if it is missing; a launch with neither `XDG_DATA_HOME` nor `HOME` set cr
 the folder can't be created or reached, or `XDG_DATA_HOME` is relative, they pass the path as
 written. A version or help query creates nothing. The plain Nightly tar is the exception:
 its `filmcraft` is craft-common-actions' shared launcher template, rendered for this app, whose
-default root is `${XDG_DATA_HOME:-$HOME/.local/share}/ai.storyteller.filmcraft.nightly`. A
+default root is `${XDG_DATA_HOME:-$HOME/.local/share}/mason.app.film`. A
 first-argument `--version` or `-V` still answers, and a first-argument `--launch-profile` pair is
 forwarded unchanged; the packaged launchers also pass `--profile-root`, `--help` and `-h` through
 untouched, which the plain tar's narrower template does not.

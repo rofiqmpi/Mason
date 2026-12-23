@@ -30,7 +30,7 @@
   <key>CFBundleExecutable</key>
   <string>EffectMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.effectcraft</string>
+  <string>mason.app.effect</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -75,7 +75,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>EffectMason</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.effectcraft.document</string></array>
+      <array><string>mason.app.effect</string></array>
     </dict>
   </array>
   <!-- EffectMason's own format: the project (.ecproj) and its XML copy (.ecprojx). -->
@@ -83,7 +83,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.effectcraft.document</string>
+      <string>mason.app.effect</string>
       <key>UTTypeDescription</key>
       <string>EffectMason Project</string>
       <key>UTTypeConformsTo</key>
@@ -126,7 +126,7 @@
     </dict>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.effectcraft.qoi</string>
+      <string>mason.app.effect</string>
       <key>UTTypeDescription</key>
       <string>QOI Image</string>
       <key>UTTypeConformsTo</key>

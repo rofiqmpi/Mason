@@ -5,7 +5,7 @@
   "source_commit": null,
   "inputs": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png",
+      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.material",
       "sha256": "9277652831eddf91d36fb67f8f8926623d0a785f531307ad1090502821b529b9",
       "purpose": "full-bleed 256 master (Windows/Linux, runtime window icon, nightly tar icon)"
     },

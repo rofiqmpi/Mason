@@ -32,7 +32,7 @@ install_package_launcher() {
 
 export HOME="$work/home with space"
 unset XDG_CONFIG_HOME XDG_DATA_HOME
-identity=ai.storyteller.figcraft.nightly
+identity=mason.app.ui
 tar_profile="$HOME/.local/share/$identity"
 profile="$HOME/.local/share/figcraft-nightly/profile"
 

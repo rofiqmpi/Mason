@@ -2429,7 +2429,7 @@ entries between here and the `.fla` import are the last changes before the relea
   notarized) and the Linux packages and checksums are signed when the release secrets are set.
   `anicraft --version` and `anicraft-cli --version` print the version. On Windows, AniCraft no
   longer opens a console window beside the app. On Linux the window now
-  reports the app id `ai.storyteller.anicraft`, so docks show AniCraft's icon. Not yet: on macOS,
+  reports the app id `mason.app.ani`, so docks show AniCraft's icon. Not yet: on macOS,
   double-clicking a document starts AniCraft but doesn't open the file.
 
 * **Bevel, Gradient Glow and Gradient Bevel filters** (ADR 0025). Properties › Filters ›

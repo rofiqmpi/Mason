@@ -24,7 +24,7 @@ SPEC = importlib.util.spec_from_file_location("photo_mac_nightly_plist", HERE / 
 PLIST = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PLIST)
 COMMIT = "b" * 40
-VERSION = "0.23.1-nightly.20261123.4567.1.g" + COMMIT[:12]
+VERSION = "1.0.0-nightly.20261123.4567.1.g" + COMMIT[:12]
 ASSET = f"pdfcraft-{VERSION}-macos-aarch64-nightly.zip"
 APP = "PdfMason Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")
@@ -103,7 +103,7 @@ elif name == "codesign":
         (target / "Contents/_CodeSignature").mkdir(exist_ok=True)
         (target / "Contents/_CodeSignature/CodeResources").write_bytes(b"sealed")
     if "-d" in args:
-        sys.stderr.write("Executable=%s\nIdentifier=ai.storyteller.pdfcraft.nightly\n"
+        sys.stderr.write("Executable=%s\nIdentifier=mason.app.pdf\n"
                          "CodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1+7 location=embedded\n"
                          "Authority=Developer ID Application: Generated Fixture (%s)\n"
                          "Timestamp=23 Nov 2026 at 17:00:00\nTeamIdentifier=%s\n" % (target, team, team))
@@ -257,7 +257,7 @@ def lib(function, *args):
     return result.returncode, result.stdout.strip()
 
 
-DETAILS = (f"Identifier=ai.storyteller.pdfcraft.nightly\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1\n"
+DETAILS = (f"Identifier=mason.app.pdf\nCodeDirectory v=20500 size=1 flags=0x10000(runtime) hashes=1\n"
            f"Authority=Developer ID Application: Generated Fixture ({TEAM})\nAuthority=Developer ID Certification Authority\n"
            f"Timestamp=23 Nov 2026\nTeamIdentifier={TEAM}\n")
 
@@ -265,7 +265,7 @@ DETAILS = (f"Identifier=ai.storyteller.pdfcraft.nightly\nCodeDirectory v=20500 s
 class Checks(unittest.TestCase):
     def test_the_version_comes_only_from_a_prepared_nightly_asset_name(self):
         self.assertEqual(lib("mac_nightly_version_from_asset", ASSET), (0, VERSION))
-        for name in (f"pdfcraft-0.23.1-macos-aarch64.zip", f"pdfcraft-{VERSION}-macos-universal-nightly.zip",
+        for name in (f"pdfcraft-1.0.0-macos-aarch64.zip", f"pdfcraft-{VERSION}-macos-universal-nightly.zip",
                      f"pdfcraft-{VERSION}-linux-x86_64-nightly.tar.gz", ASSET.replace(".g", ".x"), "../" + ASSET):
             with self.subTest(name=name):
                 self.assertNotEqual(lib("mac_nightly_version_from_asset", name)[0], 0)
@@ -275,8 +275,8 @@ class Checks(unittest.TestCase):
         for broken in (DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)"),
                        DETAILS.replace("Timestamp=23 Nov 2026\n", "Signed Time=23 Nov 2026\n"),
                        "Identifier=pdfcraft-1234\nSignature=adhoc\nTeamIdentifier=not set\n",
-                       DETAILS.replace("ai.storyteller.pdfcraft.nightly", "ai.storyteller.pdfcraft"),
-                       DETAILS.replace("ai.storyteller.pdfcraft.nightly", "aiXstorytellerXpdfcraftXnightly")):
+                       DETAILS.replace("mason.app.pdf", "mason.app.pdf"),
+                       DETAILS.replace("mason.app.pdf", "aiXstorytellerXpdfcraftXnightly")):
             with self.subTest(broken=broken):
                 self.assertNotEqual(lib("mac_nightly_check_signature", broken, TEAM)[0], 0)
         self.assertNotEqual(lib("mac_nightly_check_signature", DETAILS, "ZZZZZ99999")[0], 0, "another team")
@@ -411,7 +411,7 @@ class Verify(unittest.TestCase):
         self.f.bundle(gui=f"#!/bin/sh\n[ -z \"$INHERITED\" ] || exit 9\necho 'PdfMason {VERSION} (nightly-v1)'\n")
         result = self.verify("--expect", "unsigned", INHERITED="generated")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.f.bundle(gui="#!/bin/sh\necho 'PdfMason 0.23.1 (stable)'\n")
+        self.f.bundle(gui="#!/bin/sh\necho 'PdfMason 1.0.0 (stable)'\n")
         self.assertNotEqual(self.verify("--expect", "unsigned").returncode, 0)
 
     def test_the_launcher_profile_form_must_answer_promptly_and_cleanly(self):

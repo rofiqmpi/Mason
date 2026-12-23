@@ -371,7 +371,7 @@ function confirmDialog(text) {
    stays in-app via install_app/update_app. */
 function openExternal(url){ if(invoke) runAction(()=>invoke("open_url",{url})); else window.open(url,"_blank","noopener"); }
 const LATEST_LAUNCHER_VERSION = "1.1.9";
-const releaseBase = (v) => `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v || LATEST_LAUNCHER_VERSION}`;
+const releaseBase = (v) => `https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v${v || LATEST_LAUNCHER_VERSION}`;
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || LATEST_LAUNCHER_VERSION;
   const provided = (state && state.launcherDownloads) || {};
@@ -423,7 +423,7 @@ function platformsFor(appId) {
   return [["windows","Windows"],["macos","macOS"],["linux","Linux"],["freebsd","FreeBSD"],["web","Web"]];
 }
 function appDownloadItems(ownUrl, appId, sizeBytes) {
-  const rel = "https://github.com/rofiqmpi/Mason/releases";
+  const rel = "https://github.com/rofiqmpi/Mason-Releases/releases";
   // Every platform is downloadable: own system installs in-app,
   // other platforms open the download URL in the default browser.
   return platformsFor(appId)
@@ -643,7 +643,7 @@ function renderCard(app) {
   if (!app.isWebsite) menuItem(s.download, () => {
     const url = app.downloadUrl || (app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
-      : "https://github.com/rofiqmpi/Mason/releases");
+      : "https://github.com/rofiqmpi/Mason-Releases/releases");
     openExternal(url);
   });
   if (!app.isWebsite && _plats.includes("web")) menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
@@ -725,7 +725,7 @@ function renderCard(app) {
   } else {
     const ownUrl = app.downloadUrl || (app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
-      : "https://github.com/rofiqmpi/Mason/releases");
+      : "https://github.com/rofiqmpi/Mason-Releases/releases");
     actions.append(uniformDownload(app, ownBuild, ownUrl));
   }
   if (isBusy) {
@@ -895,7 +895,7 @@ function renderSupport() {
   const cp = document.createElement("p"); cp.textContent = s.contactText;
   const actions = document.createElement("div"); actions.className = "support-actions";
   const issues = document.createElement("a"); issues.className = "lineup-btn lineup-btn-primary"; issues.href = "https://github.com/rofiqmpi/Mason/issues"; issues.rel = "noopener"; issues.textContent = s.issuesBtn;
-  const releases = document.createElement("a"); releases.className = "lineup-btn"; releases.href = "https://github.com/rofiqmpi/Mason/releases"; releases.rel = "noopener"; releases.textContent = s.releasesBtn;
+  const releases = document.createElement("a"); releases.className = "lineup-btn"; releases.href = "https://github.com/rofiqmpi/Mason-Releases/releases"; releases.rel = "noopener"; releases.textContent = s.releasesBtn;
   actions.append(issues, releases); contact.append(ch, cp, actions); right.append(contact);
   cols.append(left, right);
   page.append(kicker, h, lead, grid, cols);
@@ -1031,8 +1031,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
         dl.querySelector("span").textContent = label;
         if (_dlSize) dl.querySelector(".dl-size").textContent = formatMB(_dlSize) + " MB"; };
       _dlLabel("GET");
-      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("GET"); }
-      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("GET"); }
+      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason-Releases/releases"; _dlLabel("GET"); }
+      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason-Releases/releases"; _dlLabel("GET"); }
       /* Main button is always Download (same as cards); the platform
          dropdown decides: own system installs in-app/downloads,
          other systems and Web open in the default browser. The
@@ -1052,7 +1052,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";
-      const navFiles = compactMode ? Object.fromEntries(platformsFor(studioMode ? "masonstudio" : detailApp.id).map(([k,label]) => [k,[label, k === "web" ? webUrlFor(studioMode ? "masonstudio" : detailApp.id) : "https://github.com/rofiqmpi/Mason/releases"]])) : files;
+      const navFiles = compactMode ? Object.fromEntries(platformsFor(studioMode ? "masonstudio" : detailApp.id).map(([k,label]) => [k,[label, k === "web" ? webUrlFor(studioMode ? "masonstudio" : detailApp.id) : "https://github.com/rofiqmpi/Mason-Releases/releases"]])) : files;
       for (const [key, [label, url]] of Object.entries(navFiles)) {
         if (!compactMode && key === ownPlatform()) continue;
         const a = document.createElement("a");
@@ -1088,7 +1088,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     const files = {windows:`Mason-Setup-${v}.exe`,macos:`Mason-Launcher-${v}-macos.dmg`,linux:`Mason-Launcher-${v}-linux.AppImage`,android:`Mason-Launcher-${v}-android.apk`,ios:`Mason-Launcher-${v}-ios.ipa`};
     updateBanner.innerHTML = "";
     const a = document.createElement("a");
-    a.href = `https://github.com/rofiqmpi/Mason/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
+    a.href = `https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v${v}/${files[ownPlatform()]||files.windows}`;
     a.textContent = s.launcherUpdate(v) + " ↓";
     updateBanner.append(a);
   }

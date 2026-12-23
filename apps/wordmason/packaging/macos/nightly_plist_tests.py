@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.wordcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.word")
         self.assertEqual(rendered["CFBundleExecutable"], "WordMason")
         self.assertEqual(rendered["WordMasonVersion"], VERSION)
         self.assertEqual(rendered["WordMasonBuildCommit"], COMMIT)

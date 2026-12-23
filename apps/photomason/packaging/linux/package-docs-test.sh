@@ -123,7 +123,7 @@ for index, arg in enumerate(args[:-1]):
     cargo.chmod(0o755)
     env["PATH"] = str(tools) + os.pathsep + env["PATH"]
     for suffix, directory in ((".yml", fixture), (".bundle.yml", bundle)):
-        manifest = yaml.safe_load((root / f"packaging/linux/flatpak/ai.storyteller.photocraft{suffix}").read_text())
+        manifest = yaml.safe_load((root / f"packaging/linux/flatpak/mason.app.photo{suffix}").read_text())
         app = temp / ("flatpak-source" if suffix == ".yml" else "flatpak-bundle")
         # Other modules, such as cups-client, build their own sources; only photocraft is checked here.
         module = next(m for m in manifest["modules"] if isinstance(m, dict) and m.get("name") == "photocraft")
@@ -138,7 +138,7 @@ for index, arg in enumerate(args[:-1]):
         print(f"PASS: Flatpak {suffix} build commands install the CLI and both protocol documents")
 
     # Nightly mode (PHOTOCRAFT_BUILD_CHANNEL=nightly-v1) must namespace AppImage desktop/icon IDs
-    # to ai.storyteller.photocraft.nightly-v1 (matching LaunchIdentity::NightlyV1) and route launches
+    # to mason.app.photo (matching LaunchIdentity::NightlyV1) and route launches
     # through the --launch-profile nightly-v1 bootstrap while preserving protocol documents.
     nightly_dist = temp / "dist-nightly"
     arg_dump_binary = (
@@ -158,9 +158,9 @@ for index, arg in enumerate(args[:-1]):
     }
     run(["bash", "packaging/linux/package.sh", "--skip-build", "--formats", "tar appimage"], fixture, nightly_env)
     nightly_appdir = target / "linux-package/PhotoMason.AppDir"
-    assert (nightly_appdir / "ai.storyteller.photocraft.nightly-v1.desktop").is_file()
-    assert not (nightly_appdir / "ai.storyteller.photocraft.desktop").exists()
-    assert "StartupWMClass=ai.storyteller.photocraft.nightly-v1\n" in (nightly_appdir / "ai.storyteller.photocraft.nightly-v1.desktop").read_text()
+    assert (nightly_appdir / "mason.app.photo").is_file()
+    assert not (nightly_appdir / "mason.app.photo").exists()
+    assert "StartupWMClass=mason.app.photo\n" in (nightly_appdir / "mason.app.photo").read_text()
     launch_out = subprocess.run(
         [str(nightly_appdir / "AppRun"), "sample.psd"],
         env={**nightly_env, "HOME": str(temp), "XDG_DATA_HOME": str(temp / "xdg-data"), "PHOTOCRAFT_NO_DESKTOP_INTEGRATION": "1"},
@@ -168,19 +168,19 @@ for index, arg in enumerate(args[:-1]):
     ).stdout.splitlines()
     assert launch_out == ["--launch-profile", "nightly-v1", "--profile-root", str(temp / "xdg-data/photocraft-nightly"), "--", "sample.psd"], launch_out
     assert_docs(nightly_appdir / "usr/share/doc/photocraft")
-    print("PASS: Nightly package.sh namespaces AppImage to ai.storyteller.photocraft.nightly-v1 and bootstraps nightly-v1 profile")
+    print("PASS: Nightly package.sh namespaces AppImage to mason.app.photo and bootstraps nightly-v1 profile")
     # Inspect the real native package staging without invoking the packager.
     nfpm = tools / "nfpm"
     nfpm.write_text("#!/bin/sh\nexit 0\n")
     nfpm.chmod(0o755)
     run(["bash", "packaging/linux/package.sh", "--skip-build", "--formats", "deb"], fixture, nightly_env)
     native = target / "linux-package/nfpm-root/usr"
-    desktop = native / "share/applications/ai.storyteller.photocraft.nightly-v1.desktop"
+    desktop = native / "share/applications/mason.app.photo"
     entry = desktop.read_text().splitlines()
     assert "Exec=photocraft-nightly %F" in entry, entry
     assert "TryExec=photocraft-nightly" in entry, entry
-    assert "StartupWMClass=ai.storyteller.photocraft.nightly-v1" in entry, entry
-    assert not (native / "share/applications/ai.storyteller.photocraft.desktop").exists()
+    assert "StartupWMClass=mason.app.photo" in entry, entry
+    assert not (native / "share/applications/mason.app.photo").exists()
     assert (native / "bin/photocraft-nightly").is_file()
     print("PASS: Nightly native package desktop launches the isolated nightly executable")
 PY

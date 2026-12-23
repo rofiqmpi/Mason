@@ -23,7 +23,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.figcraft
+APP_ID=mason.app.ui
 
 verify_sha256() {
   local expected="$1"
@@ -55,7 +55,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export FIGCRAFT_MAINTAINER="${FIGCRAFT_MAINTAINER:-UiMason maintainers <figcraft@storyteller.ai>}"
+export FIGCRAFT_MAINTAINER="${FIGCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${FIGCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -119,7 +119,7 @@ if [[ "$IS_NIGHTLY" = 1 ]]; then
   chmod 755 "$STAGE/usr/bin/figcraft-nightly"
   # The entry starts the launcher, names the Nightly and registers no file types (a Nightly never
   # takes a document association from the stable app). `#` delimits, so \(...\|...\) is alternation.
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.figcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.ui|' \
       -e "s#^Exec=figcraft\([[:space:]]\|$\)#Exec=figcraft-nightly\1#" \
       -e "s|^TryExec=figcraft$|TryExec=figcraft-nightly|" \
       -e "s|^Name=UiMason$|Name=UiMason Nightly|" \
@@ -185,14 +185,14 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="figcraft"
+  export NFPM_NAME="uimason"
   export NFPM_BIN="figcraft"
   export NFPM_CLI="figcraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
     NIGHTLY_ICON="$ROOT/assets/app-icon/figcraft-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
-    export NFPM_NAME="figcraft-nightly"
+    export NFPM_NAME="uimason"
     export NFPM_BIN="figcraft-nightly"
     export NFPM_CLI="figcraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"

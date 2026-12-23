@@ -13,7 +13,7 @@
   <key>CFBundleExecutable</key>
   <string>MaterialMason</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.materialcraft</string>
+  <string>mason.app.material</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -50,7 +50,7 @@
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>ai.storyteller.materialcraft.package</string>
+      <string>mason.app.material</string>
       <key>UTTypeDescription</key>
       <string>MaterialMason Package</string>
       <key>UTTypeConformsTo</key>
@@ -82,7 +82,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>MaterialMason</string>
       <key>LSItemContentTypes</key>
-      <array><string>ai.storyteller.materialcraft.package</string></array>
+      <array><string>mason.app.material</string></array>
     </dict>
   </array>
 </dict>

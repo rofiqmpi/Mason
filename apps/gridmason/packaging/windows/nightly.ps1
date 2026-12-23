@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "gridcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('gridcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.gridcraft.nightly-v1'
+    AppId = 'mason.app.grid'
   }
 }
 

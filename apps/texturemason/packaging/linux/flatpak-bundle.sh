@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and the
 # app (`texturecraft --version`) is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.TextureMason.bundle.yml.
+# Manifest: packaging/linux/flatpak/mason.app.texture
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.texturecraft
+APP_ID=mason.app.texture
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -86,7 +86,7 @@ WRAPPER
   chmod 755 "$WORK/stage/bin/texturecraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=TextureMason$|Name=TextureMason Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.texturecraft.nightly-v1|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.texture|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
@@ -115,9 +115,9 @@ WRAPPER
       -e '/bin\/texturecraft-cli/d' \
       -e '/--talk-name=org\.freedesktop\.Flatpak/d' \
       -e 's|- install -Dm755 bin/texturecraft /app/bin/texturecraft|- install -Dm755 bin/texturecraft-bin /app/libexec/texturecraft\n      - install -Dm755 bin/texturecraft /app/bin/texturecraft|' \
-      "$HERE/flatpak/ai.storyteller.TextureMason.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/mason.app.texture" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/ai.storyteller.TextureMason.bundle.yml" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/mason.app.texture" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

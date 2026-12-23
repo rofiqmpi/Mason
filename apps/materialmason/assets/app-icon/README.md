@@ -30,7 +30,7 @@ size 4, `OPT=1.0 DP=0`). `materialcraft.svg` is the canonical artwork. Licence: 
 | `materialcraft.svg` | master vector (traced at 2048 px, about 1.1 MB) | source for everything below |
 | `materialcraft-small.svg` | lighter vector (traced at 1024 px, about 450 KB) | `hicolor/scalable` |
 | `materialcraft-1024.png` | full tile, 1024 px | docs, store listings |
-| `hicolor/<size>/apps/ai.storyteller.materialcraft.png` | 16–512 px PNGs | Linux packages; the 256 px one is the runtime window icon and the README icon |
+| `hicolor/<size>/apps/mason.app.material` | 16–512 px PNGs | Linux packages; the 256 px one is the runtime window icon and the README icon |
 | `materialcraft.ico` | Windows icon (16–256 px) | embedded in the `.exe` |
 | `materialcraft.icns` | macOS icon (16–1024 px, Apple grid) | the `.app` bundle |
 

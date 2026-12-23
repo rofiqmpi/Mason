@@ -5,7 +5,7 @@
   "source_commit": "a12c11ee0245f46807ce3ddb62e0fee294760c8a",
   "inputs": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png",
+      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.effect",
       "sha256": "186a1d869a4602ec86cd03f6e5e288ebbd328e0c3d8a17c205329829392f9add",
       "purpose": "Windows/Linux native 256 master"
     },

@@ -11,10 +11,10 @@ use crate::portable::PORTABLE_MARKER;
 pub const APP_ID: &str = "cadcraft";
 
 /// The app id eframe derives stable's storage folder from (`main.rs` `persistence_path`).
-const STABLE_PACKAGE_ID: &str = "ai.storyteller.cadcraft";
+const STABLE_PACKAGE_ID: &str = "mason.app.cad";
 
 /// The app id of the nightly bundle (`packaging/linux/flatpak-bundle.sh`).
-const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.cadcraft.nightly";
+const NIGHTLY_PACKAGE_ID: &str = "mason.app.cad";
 
 const STABLE_DIR_NAMES: &[&str] = &["CadMason", "cadcraft"];
 const FORBIDDEN_ENV_VARS: &[&str] = &["CADCRAFT_CONFIG_DIR"];
@@ -57,15 +57,15 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         roots.extend(["/usr/bin/cadcraft", "/usr/local/bin/cadcraft", "/opt/cadcraft"].map(PathBuf::from));
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.cadcraft"));
+            roots.push(home.join(".var/app/mason.app.cad"));
         }
     }
     #[cfg(target_os = "macos")]
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.cadcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.cadcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.cad"));
+            roots.push(library.join("Saved Application State/mason.app.cad"));
             roots.push(home.join("Applications/CadMason.app"));
         }
         roots.push(PathBuf::from("/Applications/CadMason.app"));
@@ -146,13 +146,13 @@ mod tests {
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/cadcraft")));
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/cadcraft")));
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/opt/cadcraft")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/.var/app/ai.storyteller.cadcraft")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/.var/app/mason.app.cad")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Preferences/ai.storyteller.cadcraft.plist")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Preferences/mason.app.cad")));
             assert!(
-                s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Saved Application State/ai.storyteller.cadcraft.savedState"))
+                s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Saved Application State/mason.app.cad"))
             );
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/CadMason.app")));
             assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/CadMason.app")));

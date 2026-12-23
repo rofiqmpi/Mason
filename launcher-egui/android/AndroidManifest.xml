@@ -3,7 +3,7 @@
      Theme.Mason gives a SOLID status/navigation bar (no see-through):
      light #f3f2ee, dark #101a2e (res/values-night). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.rofiqmpi.mason">
+    package="mason.app.launcher">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application

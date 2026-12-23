@@ -13,7 +13,7 @@ mod shell;
 mod theme;
 mod ui;
 
-const APP_ID: &str = "ai.artcraft.native";
+const APP_ID: &str = "mason.app.studio";
 
 fn main() -> eframe::Result {
   env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();

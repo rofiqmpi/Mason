@@ -3307,11 +3307,11 @@ fn a_plugin_is_checked_and_tested_before_its_added() {
     h.run_steps(3);
     assert!(h.get_by_label("Test").accesskit_node().is_disabled(), "nothing to test yet");
     h.state_mut().state.plugin_form.id = "docs".into();
-    h.state_mut().state.plugin_form.place = "craft-anything-no-such-plugin-server".into();
+    h.state_mut().state.plugin_form.place = "mason.app.anything-no-such-plugin-server".into();
     h.run_steps(2);
     h.get_by_label("Add").click();
     assert!(wait(&mut h, |a| a.state.toasts.iter().any(|(t, err)| *err && t.contains("isn't on this computer"))), "{:?}", h.state().state.toasts);
-    assert_eq!(h.state().state.plugin_form.place, "craft-anything-no-such-plugin-server", "kept to be fixed");
+    assert_eq!(h.state().state.plugin_form.place, "mason.app.anything-no-such-plugin-server", "kept to be fixed");
     assert!(h.state().settings.plugins.mcp.is_empty());
     h.state_mut().state.toasts.clear();
     // The message's going moves the form; click where Test is now.

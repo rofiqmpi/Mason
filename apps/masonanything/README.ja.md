@@ -138,12 +138,12 @@ MasonAnything で対象を指定し、欲しいものを伝えて「Start」を�
 すべてのツールは CLI サブコマンドでも MCP ツールでもあるので、エージェントはアプリなしで対象を調べたり、再構築を丸ごと実行したりできます:
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
-結果は、信頼度・カバレッジ・制限事項を備えたエビデンス記録です。大きな結果はまず要約として返り、`core_evidence_browse` でページ送りできます。`craft-anything-cli setup` は MasonAnything をコーディングエージェントのアプリにつなぎます。
+結果は、信頼度・カバレッジ・制限事項を備えたエビデンス記録です。大きな結果はまず要約として返り、`core_evidence_browse` でページ送りできます。`mason.app.anything-cli setup` は MasonAnything をコーディングエージェントのアプリにつなぎます。
 
 <a name="under-the-hood"></a>
 
@@ -164,18 +164,18 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 続いて:
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 ビルドには、コンピュータ上でサインイン済みのコーディングエージェントが必要です ([AI](#ai) を参照)。足りないものは `doctor` が示します。コマンドラインからの再構築 (ターミナルで質問に答えます):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 新しいプロジェクトは `Documents/MasonAnything` に作られます (Settings → General で変更できます)。各プロジェクトフォルダには `craft.json` (リクエスト、対象、状態、履歴)、`capture/` (対象から記録したもの)、`app/` (生成されたプロジェクト)、`checks/` (元のソフトとの比較ごとの結果)、`investigation.cany/` (エビデンス)、`inbox/` (未回答の質問)が入ります。
@@ -216,9 +216,9 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | ビルド | インストーラ | ポータブル |
 |---|---|---|
-| x64 (64 ビット Intel/AMD) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon などの ARM PC) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32 ビット) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (64 ビット Intel/AMD) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon などの ARM PC) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32 ビット) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 インストーラと実行ファイルはコード署名済みです。ポータブルの zip は設定をアプリの隣に保存します。
 
@@ -226,28 +226,28 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | ビルド | ファイル | 備考 |
 |---|---|---|
-| アプリ、ユニバーサル (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | 署名・公証済み |
-| コマンドラインツール、ユニバーサル | `craft-anything-cli-<ver>-macos-universal.zip` | 署名・公証済み。macOS がブロックする場合は下記を参照 |
+| アプリ、ユニバーサル (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | 署名・公証済み |
+| コマンドラインツール、ユニバーサル | `mason.app.anything-cli-<ver>-macos-universal.zip` | 署名・公証済み。macOS がブロックする場合は下記を参照 |
 
 0.2.0 以降のバージョンではコマンドラインツールがアプリに同梱されるため、ビルドに別の zip は
 不要です。必要なのは、アプリなしでコマンドラインだけを使う場合です。
 
-ブラウザから zip をダウンロードすると「Apple could not verify craft-anything-cli」で止まることが
+ブラウザから zip をダウンロードすると「Apple could not verify mason.app.anything-cli」で止まることが
 あります(単体のプログラムは公証を自分に添付できないため、macOS がオンラインで確認します)。
 ターミナルからのダウンロードはこの検査を受けないので、代わりに次を使ってください:
 
 ```sh
 ver=0.2.0   # change this to the version you want
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-`craft-anything-cli` だけで実行したい場合は、`~/.local/bin` を `PATH` に追加してください。
+`mason.app.anything-cli` だけで実行したい場合は、`~/.local/bin` を `PATH` に追加してください。
 
 すでにブロックされたコピーがある場合は、Done(「ゴミ箱に入れる」ではなく)を押してから
-`xattr -d com.apple.quarantine <craft-anything-cli のパス>` を実行するか、システム設定 →
+`xattr -d com.apple.quarantine <mason.app.anything-cli のパス>` を実行するか、システム設定 →
 プライバシーとセキュリティ → このまま開く で許可してください。
 
 #### Mac のダウンロードが署名・公証されているか確認する
@@ -256,17 +256,17 @@ Mac 版は Developer ID 証明書で署名され、Apple の公証を受けて�
 
 ```sh
 # ディスクイメージ: "accepted" と "source=Notarized Developer ID" なら合格
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # 公証チケットが添付されている: "The validate action worked!" と表示される
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # アプリ(ディスクイメージを開いた後): 署名が検証されること
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # コマンドラインツール: 単体のプログラムはチケットを添付できないため、macOS がオンラインで確認します
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 `Authority` の行に "Developer ID Application" 証明書が出れば正しい状態です。確認に失敗したファイルは実行せず、出力とリリースのタグを添えて報告してください。
@@ -275,25 +275,25 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | 形式 | x86_64 | aarch64 (ARM64) | 備考 |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | どこでも動きます。[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) で自己更新します (`.zsync` ファイル) |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | サンドボックス化。`flatpak install --user <file>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | どこにでも展開できます |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | どこでも動きます。[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) で自己更新します (`.zsync` ファイル) |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | サンドボックス化。`flatpak install --user <file>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | どこにでも展開できます |
 
-RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`、tarball のみです。
+RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`、tarball のみです。
 
 ### FreeBSD
 
 | ビルド | ファイル |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | ビルド | ファイル | 備考 |
 |---|---|---|
-| ブラウザビューア | `craft-anything-web-<ver>.zip` | ファイルが何であるかをブラウザ上で示します (ファイルはブラウザから出ません)。フォルダはどんな静的 Web サーバーでも公開できます ([packaging/web/README.md](packaging/web/README.md)) |
+| ブラウザビューア | `mason.app.anything-web-<ver>.zip` | ファイルが何であるかをブラウザ上で示します (ファイルはブラウザから出ません)。フォルダはどんな静的 Web サーバーでも公開できます ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

@@ -889,7 +889,7 @@ The release packages ship `vectorcraft-cli` alongside the desktop app, so no bui
 |---|---|
 | Windows (MSI) | `%LOCALAPPDATA%\Programs\ArtCraft\VectorCraft\vectorcraft-cli.exe` by default (`C:\Program Files\ArtCraft\VectorCraft\vectorcraft-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
 | Linux (deb, rpm) | `/usr/bin/vectorcraft-cli` |
-| Linux (Flatpak) | `/app/bin/vectorcraft-cli` inside the sandbox, run with `flatpak run --command=vectorcraft-cli ai.storyteller.vectorcraft` |
+| Linux (Flatpak) | `/app/bin/vectorcraft-cli` inside the sandbox, run with `flatpak run --command=vectorcraft-cli mason.app.vector` |
 | macOS | `VectorCraft.app/Contents/MacOS/vectorcraft-cli`, beside the app, where the ArtCraft Launcher finds it (`/Applications/VectorCraft.app` by default), or the separate `vectorcraft-cli-<version>-macos-<arch>.zip` release asset |
 
 ```sh
@@ -900,16 +900,16 @@ claude mcp add vectorcraft -- "/Applications/VectorCraft.app/Contents/MacOS/vect
 # Linux (deb, rpm)
 claude mcp add vectorcraft -- /usr/bin/vectorcraft-cli mcp
 # Linux (Flatpak)
-claude mcp add vectorcraft -- flatpak run --command=vectorcraft-cli ai.storyteller.vectorcraft mcp
+claude mcp add vectorcraft -- flatpak run --command=vectorcraft-cli mason.app.vector mcp
 # Linux (Flatpak, Nightly)
-claude mcp add vectorcraft -- flatpak run --command=vectorcraft-cli ai.storyteller.vectorcraft.nightly mcp
+claude mcp add vectorcraft -- flatpak run --command=vectorcraft-cli mason.app.vector mcp
 ```
 
 For any other install, give the absolute path of its `vectorcraft-cli`.
 
 The Flatpak sees only the folders it is granted: Pictures, and a few folders read-only, not your home folder.
 Grant each folder you give as an automation root, and the agent folders (also the default one in Documents),
-before agents use them, for example `flatpak override --user --filesystem=/work/project ai.storyteller.vectorcraft`
+before agents use them, for example `flatpak override --user --filesystem=/work/project mason.app.vector`
 (with the Nightly's id for the Nightly).
 
 These register the open window; add the two automation roots for a server without a window. Open VectorCraft

@@ -6,7 +6,7 @@
 #
 #   VERSION=1.2.3 NFPM_ARCH=amd64 NFPM_NAME=texturecraft NFPM_BIN=texturecraft \
 #   NFPM_CLI=texturecraft-cli nfpm package -f packaging/linux/nfpm.yaml -p deb -t dist/release/
-name: ${NFPM_NAME}
+name: texturemason
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -15,7 +15,7 @@ version_schema: semver
 release: 1
 section: graphics
 priority: optional
-maintainer: ${TEXTURECRAFT_MAINTAINER}
+maintainer: Mason <rofiqmpi@users.noreply.github.com>
 vendor: Mason
 homepage: https://github.com/rofiqmpi
 license: MIT OR Apache-2.0

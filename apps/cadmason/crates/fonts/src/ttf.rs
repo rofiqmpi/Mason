@@ -2122,7 +2122,7 @@ mod scan_tests {
         let env = craft_font_catalog::FontEnv {
             os: craft_font_catalog::Os::Unix,
             home: Some(home.clone()),
-            xdg_data_home: Some(home.join(".var/app/ai.storyteller.cadcraft/data")),
+            xdg_data_home: Some(home.join(".var/app/mason.app.cad/data")),
             flatpak: true,
             ..Default::default()
         };
@@ -2136,7 +2136,7 @@ mod scan_tests {
         // Outside a Flatpak, XDG_DATA_HOME is the user's own data folder.
         let mut dirs = Vec::new();
         add_font_store(&mut dirs, &craft_font_catalog::FontEnv { flatpak: false, ..env.clone() }, Some(host));
-        assert_eq!(dirs, vec![home.join(".var/app/ai.storyteller.cadcraft/data/craft-fonts")]);
+        assert_eq!(dirs, vec![home.join(".var/app/mason.app.cad/data/craft-fonts")]);
     }
 
     #[cfg(unix)]

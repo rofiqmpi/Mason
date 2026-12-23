@@ -117,7 +117,7 @@ disagree. Stable still prints its Cargo version.
 (separate tokens, refused in any other form) and keeps settings, prefs, logs and the control token
 inside that folder; `profile_root` refuses the stable rows in both directions, a relative or
 traversing root, a root that resolves through a link into a fenced folder, an inherited
-`FLATPAK_ID` other than `ai.storyteller.gridcraft.nightly`, and the running installation. Users get
+`FLATPAK_ID` other than `mason.app.grid`, and the running installation. Users get
 `${XDG_DATA_HOME:-$HOME/.local/share}/gridcraft-nightly/profile`, a sibling of stable's
 `<xdg>/gridcraft`, never an ancestor.
 
@@ -129,7 +129,7 @@ supplies its own profile; the packaged formats pass an already-supplied profile 
 |---|---|---|---|
 | deb/rpm | `/usr/bin/gridcraft-nightly` | `/usr/lib/gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | AppImage | `AppRun` (a script) and `usr/bin/gridcraft-nightly` | `usr/bin/gridcraft` | same |
-| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/ai.storyteller.gridcraft.nightly` |
+| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/mason.app.grid` |
 | plain tree tarball | `bin/gridcraft-nightly` | `bin/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | Arch handoff | `bin/gridcraft-nightly` | `.gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
 | Flatpak bundle | `/app/bin/gridcraft-nightly` | `/app/bin/gridcraft` | the sandbox's own `~/.local/share` |
@@ -137,13 +137,13 @@ supplies its own profile; the packaged formats pass an already-supplied profile 
 The flat nightly tar uses the kit's standard layout: `<app>` is the launcher people run and
 `<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `gridcraft`
 as the entrypoint. That launcher is the shared template: it resolves its own directory once and execs
-`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/ai.storyteller.gridcraft.nightly --`
+`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/mason.app.grid --`
 and the user's arguments, asking a bare `--version`/`-V` in the Launcher's own form.
 
 **macOS and Windows.** `GridCraft Nightly.app` (`CFBundleIdentifier
-ai.storyteller.gridcraft.nightly`, associations removed) is built and verified unsigned on main and
+mason.app.grid`, associations removed) is built and verified unsigned on main and
 signed/notarized in the release signer; Windows gets a GUI-only x86_64 `.unsigned.zip` with the AUMID
-`ai.storyteller.gridcraft.nightly-v1`, no MSI, no CLI and no portable marker. Both refuse signing
+`mason.app.grid`, no MSI, no CLI and no portable marker. Both refuse signing
 material during compilation.
 
 **Local checks.** `python3 packaging/nightly-tests.py` runs every synthetic suite in one pass: the

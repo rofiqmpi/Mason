@@ -35,7 +35,7 @@ tar_dir="$work/tar"
 mkdir -p "$tar_dir"
 cp "$work/recorder" "$tar_dir/lightcraft-bin"
 install -m755 "$HERE/nightly-tar-launch.sh" "$tar_dir/lightcraft"
-identity="ai.storyteller.lightcraft.nightly"
+identity="mason.app.light"
 profile="$HOME/.local/share/$identity"
 
 # The shared template, rendered for LightMason: a hand-unpacked tar opens the channel's own profile

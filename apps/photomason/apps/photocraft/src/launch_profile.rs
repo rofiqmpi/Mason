@@ -46,7 +46,7 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/photocraft", "/usr/local/bin/photocraft", "/opt/photocraft"].map(PathBuf::from));
         if let Some(home) = absolute("HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.photocraft"));
+            roots.push(home.join(".var/app/mason.app.photo"));
         }
     }
     #[cfg(target_os = "macos")]
@@ -54,8 +54,8 @@ fn extra_install_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
         roots.push(PathBuf::from("/Applications/PhotoMason.app"));
         if let Some(home) = absolute("HOME") {
             roots.push(home.join("Applications/PhotoMason.app"));
-            roots.push(home.join("Library/Preferences/ai.storyteller.photocraft.plist"));
-            roots.push(home.join("Library/Saved Application State/ai.storyteller.photocraft.savedState"));
+            roots.push(home.join("Library/Preferences/mason.app.photo"));
+            roots.push(home.join("Library/Saved Application State/mason.app.photo"));
         }
     }
     roots
@@ -66,8 +66,8 @@ pub fn profile_spec_with_extra(extra_forbidden_roots: Vec<PathBuf>) -> craft_nig
         app_id: APP_ID,
         display_name: "PhotoMason",
         stable_dir_names: STABLE_DIR_NAMES,
-        stable_package_id: "ai.storyteller.photocraft",
-        nightly_package_id: "ai.storyteller.photocraft.nightly",
+        stable_package_id: "mason.app.photo",
+        nightly_package_id: "mason.app.photo",
         profile_root_env: None,
         forbidden_env_vars: FORBIDDEN_ENV_VARS,
         portable_markers: &photocraft_automation::app_dirs::PORTABLE_MARKERS,
@@ -112,13 +112,13 @@ mod tests {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(roots.contains(&PathBuf::from("/opt/photocraft")));
-            assert!(roots.contains(&base.join(".var/app/ai.storyteller.photocraft")));
+            assert!(roots.contains(&base.join(".var/app/mason.app.photo")));
         }
         #[cfg(target_os = "macos")]
         {
             assert!(roots.contains(&PathBuf::from("/Applications/PhotoMason.app")));
-            assert!(roots.contains(&base.join("Library/Preferences/ai.storyteller.photocraft.plist")));
-            assert!(roots.contains(&base.join("Library/Saved Application State/ai.storyteller.photocraft.savedState")));
+            assert!(roots.contains(&base.join("Library/Preferences/mason.app.photo")));
+            assert!(roots.contains(&base.join("Library/Saved Application State/mason.app.photo")));
         }
     }
 

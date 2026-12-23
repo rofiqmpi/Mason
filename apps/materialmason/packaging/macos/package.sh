@@ -132,7 +132,7 @@ copy_docs "$APP/Contents/Resources"
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code, signed as the standalone CLI is (its own identifier,
 # hardened runtime), before the app's executable and the bundle are sealed.
-sign --options runtime --identifier ai.storyteller.materialcraft-cli "$APP/Contents/MacOS/materialcraft-cli"
+sign --options runtime --identifier mason.app.material "$APP/Contents/MacOS/materialcraft-cli"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/MaterialMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -174,7 +174,7 @@ cp "$WORK/bin/materialcraft-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
 # Same Developer ID and hardened runtime as the app, with an explicit reverse-DNS identifier
 # (codesign would otherwise use the bare file name).
-sign --options runtime --identifier ai.storyteller.materialcraft-cli "$CLI_DIR/materialcraft-cli"
+sign --options runtime --identifier mason.app.material "$CLI_DIR/materialcraft-cli"
 codesign --verify --strict --verbose=2 "$CLI_DIR/materialcraft-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"

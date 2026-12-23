@@ -5,10 +5,10 @@ use std::path::PathBuf;
 use craft_nightly::AppProfileSpec;
 
 /// The app id of the nightly Flatpak bundle (`packaging/linux/flatpak-bundle.sh`).
-pub const NIGHTLY_FLATPAK_ID: &str = "ai.storyteller.pdfcraft.nightly";
+pub const NIGHTLY_FLATPAK_ID: &str = "mason.app.pdf";
 
 /// The app id eframe derives stable's storage folder from.
-const STABLE_APP_ID: &str = "ai.storyteller.pdfcraft";
+const STABLE_APP_ID: &str = "mason.app.pdf";
 
 /// The subfolder autosave and recovery write inside a nightly profile.
 pub const AUTOSAVE: &str = "autosave";
@@ -50,7 +50,7 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
     {
         roots.extend(["/usr/bin/pdfcraft", "/usr/local/bin/pdfcraft", "/opt/pdfcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs_env("HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.pdfcraft"));
+            roots.push(home.join(".var/app/mason.app.pdf"));
         }
     }
 
@@ -59,8 +59,8 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
         roots.push(PathBuf::from("/Applications/PdfMason.app"));
         if let Some(home) = non_empty_abs_env("HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.pdfcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.pdfcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.pdf"));
+            roots.push(library.join("Saved Application State/mason.app.pdf"));
             roots.push(home.join("Applications/PdfMason.app"));
         }
     }
@@ -113,7 +113,7 @@ mod tests {
         assert_eq!(spec.app_id, "pdfcraft");
         assert_eq!(spec.display_name, "PdfMason");
         assert_eq!(spec.stable_dir_names, &STABLE_DIR_NAMES);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.pdfcraft");
+        assert_eq!(spec.stable_package_id, "mason.app.pdf");
         assert_eq!(spec.nightly_package_id, NIGHTLY_FLATPAK_ID);
         assert_eq!(nightly_flatpak_id(spec.app_id), NIGHTLY_FLATPAK_ID);
         assert_eq!(spec.profile_root_env, None);

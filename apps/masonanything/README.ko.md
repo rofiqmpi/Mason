@@ -140,12 +140,12 @@ MasonAnything에서 대상을 지정하고 원하는 것을 말한 뒤 Start를 
 모든 도구는 CLI 하위 명령이자 MCP 도구이므로, 에이전트는 앱 없이도 대상을 조사하거나 재구현 전체를 실행할 수 있습니다:
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
-결과는 신뢰도, 범위, 한계가 적힌 근거 기록입니다. 큰 결과는 요약을 먼저 보여 주고, `core_evidence_browse`로 나눠 볼 수 있습니다. `craft-anything-cli setup`은 MasonAnything을 코딩 에이전트 앱에 연결합니다.
+결과는 신뢰도, 범위, 한계가 적힌 근거 기록입니다. 큰 결과는 요약을 먼저 보여 주고, `core_evidence_browse`로 나눠 볼 수 있습니다. `mason.app.anything-cli setup`은 MasonAnything을 코딩 에이전트 앱에 연결합니다.
 
 ## <a id="under-the-hood"></a>내부 구조
 
@@ -162,18 +162,18 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 그다음:
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 빌드하려면 컴퓨터에 로그인된 코딩 에이전트가 있어야 합니다([AI](#ai) 참고). `doctor`가 빠진 것을 알려 줍니다. 명령줄에서 재구현하세요(질문은 터미널에 나옵니다):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 새 프로젝트는 `Documents/MasonAnything`에 저장됩니다(Settings → General에서 바꿀 수 있습니다). 각 프로젝트 폴더에는 `craft.json`(요청, 대상, 상태, 기록), `capture/`(대상에서 기록한 것), `app/`(생성된 프로젝트), `checks/`(원본과의 각 비교), `investigation.cany/`(근거), `inbox/`(미답변 질문)가 들어 있습니다.
@@ -200,9 +200,9 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | 빌드                              | 설치 프로그램                            | 포터블                                            |
 | --------------------------------- | ---------------------------------------- | ------------------------------------------------- |
-| x64 (64비트 Intel/AMD)            | `craft-anything-<ver>-windows-x64.msi`   | `craft-anything-<ver>-windows-x64-portable.zip`   |
-| arm64 (Snapdragon 및 기타 ARM PC) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32비트)                      | `craft-anything-<ver>-windows-x86.msi`   | `craft-anything-<ver>-windows-x86-portable.zip`   |
+| x64 (64비트 Intel/AMD)            | `mason.app.anything-<ver>-windows-x64.msi`   | `mason.app.anything-<ver>-windows-x64-portable.zip`   |
+| arm64 (Snapdragon 및 기타 ARM PC) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32비트)                      | `mason.app.anything-<ver>-windows-x86.msi`   | `mason.app.anything-<ver>-windows-x86-portable.zip`   |
 
 설치 프로그램과 실행 파일은 코드 서명되어 있습니다. 포터블 zip은 설정을 앱 옆에 보관합니다.
 
@@ -210,24 +210,24 @@ craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder
 
 | 빌드                               | 파일                                           | 참고                                                   |
 | ---------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
-| 앱, 유니버설(Apple 실리콘 + Intel) | `craft-anything-<ver>-macos-universal.dmg`     | 서명 및 공증됨                                         |
-| 명령줄 도구, 유니버설              | `craft-anything-cli-<ver>-macos-universal.zip` | 서명 및 공증됨. macOS가 막으면 아래를 참고하세요 |
+| 앱, 유니버설(Apple 실리콘 + Intel) | `mason.app.anything-<ver>-macos-universal.dmg`     | 서명 및 공증됨                                         |
+| 명령줄 도구, 유니버설              | `mason.app.anything-cli-<ver>-macos-universal.zip` | 서명 및 공증됨. macOS가 막으면 아래를 참고하세요 |
 
 0.2.0 이후 버전은 앱 안에 명령줄 도구가 들어 있어서, 빌드할 때 별도 zip이 필요 없습니다. 앱 없이 명령줄만 쓰려는 경우에만 필요합니다.
 
-브라우저로 zip을 내려받으면 "Apple could not verify craft-anything-cli"라며 멈출 수 있습니다(단독 프로그램은 공증 정보를 함께 담을 수 없어서, macOS가 온라인으로 확인해야 하기 때문입니다). 터미널로 내려받으면 이 확인을 거치지 않으므로, 대신 다음을 사용하세요:
+브라우저로 zip을 내려받으면 "Apple could not verify mason.app.anything-cli"라며 멈출 수 있습니다(단독 프로그램은 공증 정보를 함께 담을 수 없어서, macOS가 온라인으로 확인해야 하기 때문입니다). 터미널로 내려받으면 이 확인을 거치지 않으므로, 대신 다음을 사용하세요:
 
 ```sh
 ver=0.2.0   # change this to the version you want
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-`craft-anything-cli`만으로 실행하려면 `~/.local/bin`을 `PATH`에 추가하세요.
+`mason.app.anything-cli`만으로 실행하려면 `~/.local/bin`을 `PATH`에 추가하세요.
 
-이미 막힌 파일이 있다면 휴지통으로 이동(Move to Bin) 대신 완료(Done)를 누른 뒤 `xattr -d com.apple.quarantine <path to craft-anything-cli>`를 실행하거나, 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기(Open Anyway)에서 허용하세요.
+이미 막힌 파일이 있다면 휴지통으로 이동(Move to Bin) 대신 완료(Done)를 누른 뒤 `xattr -d com.apple.quarantine <path to mason.app.anything-cli>`를 실행하거나, 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기(Open Anyway)에서 허용하세요.
 
 #### Mac 다운로드가 서명·공증되었는지 확인하기
 
@@ -235,17 +235,17 @@ Mac 릴리스는 Developer ID 인증서로 서명되고 Apple의 공증을 받�
 
 ```sh
 # 디스크 이미지: "accepted"와 "source=Notarized Developer ID"면 통과
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # 공증 티켓이 첨부됨: "The validate action worked!"가 출력됩니다
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # 앱(디스크 이미지를 연 뒤): 서명이 검증되어야 합니다
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # 명령줄 도구: 단독 프로그램은 티켓을 가질 수 없어 macOS가 온라인으로 확인합니다
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 `Authority` 줄에 "Developer ID Application" 인증서가 나와야 합니다. 확인에 실패한 파일은 실행하지 말고, 출력과 릴리스 태그를 알려 주세요.
@@ -254,25 +254,25 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | 형식                 | x86_64                                       | aarch64 (ARM64)                               | 참고                                                                                                                |
 | -------------------- | -------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| AppImage             | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | 어디서나 실행. [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)(`.zsync` 파일)로 자체 업데이트 |
-| Flatpak              | `craft-anything-<ver>-linux-x86_64.flatpak`  | `craft-anything-<ver>-linux-aarch64.flatpak`  | 샌드박스. `flatpak install --user <file>`                                                                           |
-| Debian/Ubuntu        | `craft-anything-<ver>-linux-x86_64.deb`      | `craft-anything-<ver>-linux-aarch64.deb`      |                                                                                                                     |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm`      | `craft-anything-<ver>-linux-aarch64.rpm`      |                                                                                                                     |
-| Tarball              | `craft-anything-<ver>-linux-x86_64.tar.gz`   | `craft-anything-<ver>-linux-aarch64.tar.gz`   | 원하는 곳에 압축 해제                                                                                               |
+| AppImage             | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | 어디서나 실행. [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)(`.zsync` 파일)로 자체 업데이트 |
+| Flatpak              | `mason.app.anything-<ver>-linux-x86_64.flatpak`  | `mason.app.anything-<ver>-linux-aarch64.flatpak`  | 샌드박스. `flatpak install --user <file>`                                                                           |
+| Debian/Ubuntu        | `mason.app.anything-<ver>-linux-x86_64.deb`      | `mason.app.anything-<ver>-linux-aarch64.deb`      |                                                                                                                     |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm`      | `mason.app.anything-<ver>-linux-aarch64.rpm`      |                                                                                                                     |
+| Tarball              | `mason.app.anything-<ver>-linux-x86_64.tar.gz`   | `mason.app.anything-<ver>-linux-aarch64.tar.gz`   | 원하는 곳에 압축 해제                                                                                               |
 
-RISC-V(riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, tarball만 제공합니다.
+RISC-V(riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`, tarball만 제공합니다.
 
 ### <a id="freebsd"></a>FreeBSD
 
 | 빌드   | 파일                                         |
 | ------ | -------------------------------------------- |
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### <a id="web-webassembly"></a>Web (WebAssembly)
 
 | 빌드          | 파일                           | 참고                                                                                                                                                                           |
 | ------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 브라우저 뷰어 | `craft-anything-web-<ver>.zip` | 브라우저 안에서 파일이 무엇인지 분석해 알려 줌(파일은 브라우저를 벗어나지 않습니다). 폴더를 아무 정적 웹 서버에나 올리세요([packaging/web/README.md](packaging/web/README.md)) |
+| 브라우저 뷰어 | `mason.app.anything-web-<ver>.zip` | 브라우저 안에서 파일이 무엇인지 분석해 알려 줌(파일은 브라우저를 벗어나지 않습니다). 폴더를 아무 정적 웹 서버에나 올리세요([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

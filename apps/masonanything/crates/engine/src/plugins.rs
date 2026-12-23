@@ -443,7 +443,7 @@ mod tests {
     fn a_plugin_that_cant_start_names_its_log_and_a_remote_one_writes_none() {
         let config = tempfile::tempdir().unwrap();
         let args = vec!["--url".to_string(), "https://mcp.example.test/mcp?token=plainsecretvalue42".to_string()];
-        let e = refresh(&McpPlugin { args, ..plugin("craft-anything-no-such-plugin-server") }, config.path()).unwrap_err();
+        let e = refresh(&McpPlugin { args, ..plugin("mason.app.anything-no-such-plugin-server") }, config.path()).unwrap_err();
         assert!(e.remediation.unwrap_or_default().contains("The details are in"), "a missing program is logged too");
         let logs: Vec<_> = std::fs::read_dir(crate::failure_log::dir_in(config.path())).unwrap().flatten().map(|f| f.path()).collect();
         let log = std::fs::read_to_string(&logs[0]).unwrap();
@@ -460,9 +460,9 @@ mod tests {
     fn a_plugins_program_is_looked_for_where_it_would_start() {
         let me = std::env::current_exe().unwrap();
         assert_eq!(plugin(&me.to_string_lossy()).program().unwrap(), Some(me.clone()));
-        let missing = plugin("craft-anything-no-such-plugin-server").program().unwrap_err();
+        let missing = plugin("mason.app.anything-no-such-plugin-server").program().unwrap_err();
         assert_eq!(missing.code, ErrorCode::NotFound);
-        assert!(missing.message.contains("craft-anything-no-such-plugin-server") && missing.message.contains("isn't on this computer"), "{missing:?}");
+        assert!(missing.message.contains("mason.app.anything-no-such-plugin-server") && missing.message.contains("isn't on this computer"), "{missing:?}");
         let remote = McpPlugin { url: Some("https://mcp.example.com/mcp".into()), ..plugin("") };
         assert_eq!(remote.program().unwrap(), None);
 
@@ -501,7 +501,7 @@ mod tests {
         assert_eq!(tools.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["echo"]);
         assert!(!p.cache_path(config.path()).exists(), "nothing is cached");
 
-        let missing = test(&plugin("craft-anything-no-such-plugin-server"), config.path()).unwrap_err();
+        let missing = test(&plugin("mason.app.anything-no-such-plugin-server"), config.path()).unwrap_err();
         assert_eq!(missing.code, ErrorCode::NotFound, "{missing:?}");
         assert!(test(&McpPlugin { id: "Bad Id".into(), ..p }, config.path()).is_err());
     }

@@ -9,7 +9,7 @@ published crate unchanged except `src/metal/adapter.rs` and this note.
 `src/metal/adapter.rs`, `accepted_msl_version`: the Metal shading language version is no longer
 taken from the macOS version alone. A tiny kernel is compiled with each version up to the OS's,
 newest first, and the first one the system's Metal compiler accepts is used. If none is accepted,
-the OS's version is kept, as upstream does. The same patch is in storytold/craft-anything
+the OS's version is kept, as upstream does. The same patch is in storytold/mason.app.cad
 `vendor/wgpu-hal`.
 
 ## Why

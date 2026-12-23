@@ -82,7 +82,7 @@ fn validate_pdf(a: &ValidatePdfArgs, io: &mut Io) -> Result<(), CliError> {
 
 /// `thumbnail FILE OUT [SIZE]`: the first-page preview saved in a `.designcraft` file, as a PNG
 /// whose longer side is at most SIZE pixels (never enlarged). It is the freedesktop thumbnailer
-/// (`packaging/linux/ai.storyteller.designcraft.thumbnailer`), so it only reads the preview: a file
+/// (`packaging/linux/mason.app.design`), so it only reads the preview: a file
 /// without one fails, and the file manager keeps the file type's icon.
 fn thumbnail(a: &ThumbnailArgs) -> Result<(), CliError> {
     let ThumbnailArgs { input, out, size } = a;

@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="$ROOT/assets/app-icon"
 SVG="$DIR/texturecraft.svg"
-ID=ai.storyteller.texturecraft
+ID=mason.app.texture
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

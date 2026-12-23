@@ -490,7 +490,7 @@ fn ctrl_word_keys_edit_text() {
 /// PowerPoint does, instead of a text box with the link. Without a picture the link pastes as text.
 #[test]
 fn ctrl_v_pastes_the_picture_a_browser_copied_not_its_link() {
-    let url = "https://github.com/storytold/deckcraft/raw/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png";
+    let url = "https://github.com/storytold/deckcraft/raw/main/assets/app-icon/hicolor/256x256/apps/mason.app.deck";
     let caption = format!("{url}\nDeckMason icon: a presentation screen with a bar chart on an orange tile");
     for (text, html, with_picture, pictures_after) in [
         (caption.clone(), Some(format!("<img src=\"{url}\" alt=\"DeckMason icon\">")), true, 1),

@@ -146,7 +146,7 @@ copy_docs "$APP/Contents/Resources"
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code, signed as the standalone CLI is (its own identifier,
 # hardened runtime), before the app's executable and the bundle are sealed.
-sign --options runtime --identifier ai.storyteller.texturecraft-cli "$APP/Contents/MacOS/texturecraft-cli"
+sign --options runtime --identifier mason.app.texture "$APP/Contents/MacOS/texturecraft-cli"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/TextureMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -188,7 +188,7 @@ cp "$WORK/bin/texturecraft-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
 # Same Developer ID and hardened runtime as the app, with an explicit reverse-DNS identifier
 # (codesign would otherwise use the bare file name).
-sign --options runtime --identifier ai.storyteller.texturecraft-cli "$CLI_DIR/texturecraft-cli"
+sign --options runtime --identifier mason.app.texture "$CLI_DIR/texturecraft-cli"
 codesign --verify --strict --verbose=2 "$CLI_DIR/texturecraft-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"

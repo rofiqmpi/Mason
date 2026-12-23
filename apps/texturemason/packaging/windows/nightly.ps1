@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "texturecraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('texturecraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.texturecraft.nightly-v1'
+    AppId = 'mason.app.texture'
   }
 }
 

@@ -7,7 +7,7 @@ use std::process::Command;
 /// The name the UI asks for when it means PhotoCraft (`lightcraft_ui_egui::state::PHOTOCRAFT`).
 const PHOTOCRAFT: &str = lightcraft_ui_egui::state::PHOTOCRAFT;
 /// PhotoCraft's application id (Flatpak, desktop entry).
-const PHOTOCRAFT_ID: &str = "ai.storyteller.photocraft";
+const PHOTOCRAFT_ID: &str = "mason.app.light";
 
 /// How an editor is started.
 #[derive(Debug, PartialEq)]

@@ -32,7 +32,7 @@ use crate::SheetApp;
 pub use craft_ui::shell::embed::before_ui;
 
 /// The id every OS window of the app carries, as the main window's builder sets it.
-const APP_ID: &str = "ai.storyteller.gridcraft";
+const APP_ID: &str = "mason.app.grid";
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
@@ -68,7 +68,7 @@ pub fn install_headless(ctx: &egui::Context) {
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
         Host::builder(AppInfo { id: "gridcraft", name: "GridMason", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png"))
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.grid"))
             .build(),
     )
 }

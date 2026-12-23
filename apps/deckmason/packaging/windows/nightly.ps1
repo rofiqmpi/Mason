@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "deckcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('deckcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.deckcraft.nightly-v1'
+    AppId = 'mason.app.deck'
   }
 }
 

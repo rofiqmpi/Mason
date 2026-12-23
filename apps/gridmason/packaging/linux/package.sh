@@ -23,7 +23,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.gridcraft
+APP_ID=mason.app.grid
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -49,14 +49,14 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export GRIDCRAFT_MAINTAINER="${GRIDCRAFT_MAINTAINER:-GridMason maintainers <gridcraft@storyteller.ai>}"
+export GRIDCRAFT_MAINTAINER="${GRIDCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${GRIDCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
   export GRIDCRAFT_BUILD_CHANNEL=nightly-v1
   export GRIDCRAFT_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="gridcraft-$VERSION-linux-$ARCH"
+BASENAME="GridMason-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -101,7 +101,7 @@ install -Dm644 "$WORK/cli-docs/_gridcraft-cli" "$STAGE/usr/share/zsh/site-functi
 install -Dm644 "$WORK/cli-docs/gridcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/gridcraft-cli.fish"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.gridcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.grid|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -187,12 +187,12 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="gridcraft"
+  export NFPM_NAME="gridmason"
   export NFPM_BIN="gridcraft"
   export NFPM_CLI="gridcraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="gridcraft-nightly"
+    export NFPM_NAME="gridmason"
     export NFPM_BIN="gridcraft-nightly"
     export NFPM_CLI="gridcraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"
@@ -343,7 +343,7 @@ if has appimage; then
   # APPIMAGE_RUNTIME may be relative, e.g. target/agent-<name>).
   APPIMAGE_BASENAME="$BASENAME"
   if [[ "$IS_NIGHTLY" = 1 && "$VERSION" != *-nightly* ]]; then
-    APPIMAGE_BASENAME="gridcraft-$VERSION-nightly-linux-$ARCH"
+    APPIMAGE_BASENAME="GridMason-$VERSION-nightly-linux-$ARCH"
   fi
   OUT="$(cd "$DIST" && pwd)/$APPIMAGE_BASENAME.AppImage"
   APPDIR="$(cd "$APPDIR" && pwd)"

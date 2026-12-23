@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
-const FORMAT: &str = "craft-anything-inbox-delivery";
+const FORMAT: &str = "mason.app.anything-inbox-delivery";
 const VERSION: u32 = 1;
 const MAX_RECEIPT_BYTES: u64 = 4096;
 

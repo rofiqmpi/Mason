@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 LINUX = HERE / "linux"
 PROFILE = "cadcraft-nightly"
 # The tar launcher is the canonical template, so its profile folder is the nightly package identity.
-TEMPLATE_IDENTITY = "ai.storyteller.cadcraft.nightly"
+TEMPLATE_IDENTITY = "mason.app.cad"
 RECORDER = '#!/bin/sh\nfor arg in "$@"; do printf "<%s>\\n" "$arg"; done\n'
 CONFIG_RECORDER = (
     '#!/bin/sh\nprintf "config=%s\\n" "${CADCRAFT_CONFIG_DIR+<$CADCRAFT_CONFIG_DIR>}"\n'
@@ -105,7 +105,7 @@ class Launcher(unittest.TestCase):
                       launcher.read_text(encoding="utf-8"))
         self.assertIn('target="$dir/cadcraft-bin"', launcher.read_text(encoding="utf-8"))
         self.assertIn('  --launch-profile) exec "$target" "$@" ;;', launcher.read_text(encoding="utf-8"))
-        self.assertIn('}/ai.storyteller.cadcraft.nightly"', launcher.read_text(encoding="utf-8"))
+        self.assertIn('}/mason.app.cad"', launcher.read_text(encoding="utf-8"))
 
     def test_the_plain_tar_launcher_starts_the_profile(self):
         command = self.template()
@@ -272,9 +272,9 @@ class Launcher(unittest.TestCase):
     def test_the_flatpak_wrapper_starts_the_profile(self):
         generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/cadcraft", self.real)
         # Inside the bundle XDG_DATA_HOME is the nightly app's own sandbox folder.
-        sandbox = self.home / ".var/app/ai.storyteller.cadcraft.nightly/data"
+        sandbox = self.home / ".var/app/mason.app.cad/data"
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(sandbox)})
-        self.assert_starts_the_profile(generated, fallback=(".var", "app", "ai.storyteller.cadcraft.nightly", "data"))
+        self.assert_starts_the_profile(generated, fallback=(".var", "app", "mason.app.cad", "data"))
 
 
 if __name__ == "__main__":

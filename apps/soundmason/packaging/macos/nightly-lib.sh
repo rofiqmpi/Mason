@@ -4,7 +4,7 @@
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
 MAC_NIGHTLY_APP='SoundMason Nightly.app'
-MAC_NIGHTLY_ID='ai.storyteller.soundcraft.nightly'
+MAC_NIGHTLY_ID='mason.app.sound'
 # The release environment's names, as stable release.yml passes them (packaging/macos/import-cert.sh).
 MAC_NIGHTLY_SECRETS=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
 

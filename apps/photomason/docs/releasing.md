@@ -5,7 +5,7 @@ signed installers for macOS, Windows, Linux and the web, plus a FreeBSD tarball,
 or updates a **draft** GitHub Release named `PhotoCraft v<version>`. Nobody sees a draft until a
 maintainer publishes it.
 
-User-facing names say **PhotoCraft**. Files, binaries and ids stay lowercase (`photocraft-<version>-<platform>-<arch>.<ext>`, `ai.storyteller.photocraft`).
+User-facing names say **PhotoCraft**. Files, binaries and ids stay lowercase (`photocraft-<version>-<platform>-<arch>.<ext>`, `mason.app.photo`).
 
 ## In-app update checks
 
@@ -153,7 +153,7 @@ in `ci.yml`. Build option: `docs/development.md` › Fonts.
 only that target and uses its binaries as they are; for `universal` (the default) it builds
 `aarch64-apple-darwin` and `x86_64-apple-darwin` and joins them with `lipo`:
 
-- `Info.plist` is generated from `Info.plist.in`. The bundle id is `ai.storyteller.photocraft`.
+- `Info.plist` is generated from `Info.plist.in`. The bundle id is `mason.app.photo`.
   The plist sets `LSMinimumSystemVersion` 11.0, `NSHighResolutionCapable`, and document types:
   `.pcraft` (Owner), plus PSD/PSB and the image formats PhotoCraft reads (Alternate, so it never
   takes over Preview's defaults). The icon is `assets/app-icon/photocraft.icns`.
@@ -174,7 +174,7 @@ only that target and uses its binaries as they are; for `universal` (the default
   `PHOTOCRAFT_CLI` when set, then the bundled CLI in `/Applications` or `~/Applications`, then
   `photocraft-cli` on `PATH`. Finder drag-and-drop onto droplets still requires an app wrapper.
   The standalone `photocraft-cli`, single-architecture or universal, is signed with the same
-  Developer ID, the hardened runtime and a secure timestamp (identifier `ai.storyteller.photocraft-cli`), zipped, and the zip
+  Developer ID, the hardened runtime and a secure timestamp (identifier `mason.app.photo`), zipped, and the zip
   is sent to `notarytool`. Only `.app`, `.dmg` and `.pkg` can hold a stapled ticket, not a bare
   Mach-O, so Gatekeeper looks the CLI's ticket up online the first time a downloaded
   (quarantined) copy runs. Offline, that first run can be refused until the Mac is online again.
@@ -284,7 +284,7 @@ Locally on Windows: `dotnet tool install -g wix --version 5.0.2`,
 ### Linux
 
 `packaging/linux/package.sh` stages one FHS tree and makes every format from it. The tree
-holds both binaries, `ai.storyteller.photocraft.desktop`, hicolor icons from 16 px to 512 px
+holds both binaries, `mason.app.photo`, hicolor icons from 16 px to 512 px
 plus a scalable SVG, AppStream metainfo, a shared-mime-info file for `.pcraft`, `.psb` and
 `.qoi`, and `photocraft-cli`'s man pages and bash, zsh and fish completions. The
 `man-and-completions` example, built with the binaries, writes those; a cross build runs it
@@ -311,7 +311,7 @@ Why these formats:
   Wayland the dock icon comes from the compositor resolving the window's app_id against an
   *installed* `.desktop` file, which an AppImage alone never provides — without this every
   AppImage run shows the generic Wayland logo (#593). Best effort: it installs
-  `~/.local/share/applications/ai.storyteller.photocraft.desktop` with `Exec` rewritten to
+  `~/.local/share/applications/mason.app.photo` with `Exec` rewritten to
   the AppImage's path (`TryExec` dropped, the binary isn't on the host PATH) and the
   hicolor icons beside it, rewriting only when the content changed, and any failure leaves
   the launch untouched. Launcher refresh uses a hidden generated snapshot to preserve
@@ -323,8 +323,8 @@ Why these formats:
   install. These checks do not synchronize concurrent changes by other processes.
   This overlaps the deduplication protection proposed in #5168 without depending on it.
   `PHOTOCRAFT_NO_DESKTOP_INTEGRATION=1` opts out; to uninstall, `rm
-  ~/.local/share/applications/ai.storyteller.photocraft.desktop` and `find
-  ~/.local/share/icons/hicolor -name 'ai.storyteller.photocraft*' -delete`. The script is
+  ~/.local/share/applications/mason.app.photo` and `find
+  ~/.local/share/icons/hicolor -name 'mason.app.photo*' -delete`. The script is
   covered by `packaging/linux/apprun-test.sh` in the packaging-lint workflow.
   A leading `--cli` launches the bundled `usr/bin/photocraft-cli`, without desktop
   integration: `./photocraft-<version>-linux-x86_64.AppImage --cli mcp` serves MCP on
@@ -342,7 +342,7 @@ Why these formats:
 - **Flatpak bundle** (`.flatpak`) is a single file that installs into Flatpak, sandboxed and
   updatable by installing a newer bundle, for people who prefer Flatpak to AppImage.
   `packaging/linux/flatpak-bundle.sh` repackages the job's `.tar.gz` with
-  `packaging/linux/flatpak/ai.storyteller.photocraft.bundle.yml` on the freedesktop 26.08
+  `packaging/linux/flatpak/mason.app.photo` on the freedesktop 26.08
   runtime. It does no Rust build and needs no network inside `flatpak-builder`, so the bundle
   holds the same binaries as the other formats. A separate `flatpak` job per architecture
   (`ubuntu-24.04` and `ubuntu-24.04-arm`, for flatpak-builder 1.4) downloads the Linux job's
@@ -352,7 +352,7 @@ Why these formats:
 
   ```sh
   flatpak install --user photocraft-<v>-linux-x86_64.flatpak   # pulls org.freedesktop.Platform//26.08 from Flathub if missing
-  flatpak run ai.storyteller.photocraft
+  flatpak run mason.app.photo
   ```
 
   Sandbox permissions (justified in the manifest): Wayland with X11 fallback, IPC (X11
@@ -362,7 +362,7 @@ Why these formats:
   checks and makes the optional loopback `--control` server reachable from the host. Host fonts
   are read from `/run/host/fonts` and `/run/host/user-fonts`. Locally (on Linux, with `flatpak` and
   `flatpak-builder`): `packaging/linux/package.sh --formats tar && packaging/linux/flatpak-bundle.sh`.
-- **Flathub**: `packaging/linux/flatpak/ai.storyteller.photocraft.yml` builds from source and
+- **Flathub**: `packaging/linux/flatpak/mason.app.photo` builds from source and
   is ready for a Flathub submission (it keeps the same runtime and `finish-args` as the bundle
   manifest, which packaging-lint checks). CI doesn't build it. A real build needs vendored crate
   sources (`cargo-sources.json` from `flatpak-cargo-generator.py`) and adds 20+ minutes per
@@ -388,7 +388,7 @@ Both Flatpak manifests install `photocraft-cli`, alongside the GUI. To start the
 server with a project in the sandbox's allowed Documents directory:
 
 ```sh
-flatpak run --command=photocraft-cli ai.storyteller.photocraft mcp \
+flatpak run --command=photocraft-cli mason.app.photo mcp \
   --automation-read-root "$HOME/Documents/project" \
   --automation-write-root "$HOME/Documents/project"
 ```
@@ -409,7 +409,7 @@ Linux packages include the original `mcp.md` and `control-protocol.md` for offli
 For example, read the Flatpak's MCP guide without opening the GUI:
 
 ```sh
-flatpak run --command=cat ai.storyteller.photocraft /app/share/doc/photocraft/mcp.md
+flatpak run --command=cat mason.app.photo /app/share/doc/photocraft/mcp.md
 ```
 
 To read an AppImage's guides, run `./PhotoCraft.AppImage --appimage-extract` in a directory

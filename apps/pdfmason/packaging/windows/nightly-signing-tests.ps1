@@ -33,7 +33,7 @@ $savedEnvironment = foreach ($name in ($names + @('PDFCRAFT_VERSION', 'PDFCRAFT_
 if (-not [IO.Path]::IsPathRooted($FixtureRoot)) { throw 'use an owned absolute FixtureRoot' }
 $root = Join-Path $FixtureRoot ('signing-policy-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
-$version = '0.23.1-nightly.20261121.12345.1.gaaaaaaaaaaaa'
+$version = '1.0.0-nightly.20261121.12345.1.gaaaaaaaaaaaa'
 $env:PDFCRAFT_VERSION = $version
 # The preflight's other two identities: the fixture commit the version names, and its run date.
 $env:PDFCRAFT_BUILD_SHA = 'a' * 40

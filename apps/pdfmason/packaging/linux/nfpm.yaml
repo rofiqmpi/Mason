@@ -3,7 +3,7 @@
 # exports VERSION, RELEASE and NFPM_ARCH.
 #
 #   nfpm package -f packaging/linux/nfpm.yaml -p deb -t dist/release/
-name: ${NFPM_NAME}
+name: pdfmason
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -14,7 +14,7 @@ version_schema: semver
 release: ${RELEASE}
 section: graphics
 priority: optional
-maintainer: ${PDFCRAFT_MAINTAINER}
+maintainer: Mason <rofiqmpi@users.noreply.github.com>
 vendor: Mason
 homepage: https://github.com/rofiqmpi
 license: MIT OR Apache-2.0

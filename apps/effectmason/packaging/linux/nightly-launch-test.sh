@@ -24,7 +24,7 @@ chmod 755 "$stage/effectcraft"
 
 # A fixed profile base keeps the recorded arguments exactly comparable.
 export XDG_DATA_HOME="$work/xdg-data"
-identity=ai.storyteller.effectcraft.nightly
+identity=mason.app.effect
 profile() {
   printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$XDG_DATA_HOME/$identity" -- "$@"
 }

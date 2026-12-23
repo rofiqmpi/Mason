@@ -171,13 +171,13 @@ Cada herramienta es también un subcomando de CLI y una herramienta MCP, así qu
 estudiar un objetivo o ejecutar una reconstrucción completa sin la app:
 
 ```sh
-craft-anything-cli commands                                   # every tool, by toolset
-craft-anything-cli mcp                                        # serve them to any MCP client
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # every tool, by toolset
+mason.app.anything-cli mcp                                        # serve them to any MCP client
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
 Los resultados son registros de evidencia con su confianza, cobertura y limitaciones; los grandes
-vuelven primero como resumen y se paginan con `core_evidence_browse`. `craft-anything-cli setup`
+vuelven primero como resumen y se paginan con `core_evidence_browse`. `mason.app.anything-cli setup`
 conecta MasonAnything con las apps de agentes de programación.
 
 <a id="under-the-hood"></a>
@@ -206,19 +206,19 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Después:
 
 ```sh
-cargo run --release -p craft-anything                # the desktop app
-cargo install --path apps/craft-anything-cli         # the CLI, as `craft-anything-cli`
-craft-anything-cli doctor                            # checks the install, coding agents and engines
+cargo run --release -p mason.app.anything                # the desktop app
+cargo install --path apps/mason.app.anything-cli         # the CLI, as `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # checks the install, coding agents and engines
 ```
 
 Construir necesita un agente de programación con sesión iniciada en tu computadora (ver [IA](#ai));
 `doctor` dice qué falta. Reconstruye desde la línea de comandos (las preguntas se hacen en la terminal):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 Los proyectos nuevos van en `Documents/MasonAnything` (cámbialo en Settings → General). Cada carpeta
@@ -277,9 +277,9 @@ npm sin sus scripts de instalación, usa `npm install --ignore-scripts`.
 
 | Compilación | Instalador | Portable |
 |---|---|---|
-| x64 (Intel/AMD de 64 bits) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon y otras PC ARM) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32 bits) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (Intel/AMD de 64 bits) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon y otras PC ARM) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32 bits) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 Los instaladores y ejecutables están firmados. El zip portable guarda sus ajustes junto a la app.
 
@@ -287,29 +287,29 @@ Los instaladores y ejecutables están firmados. El zip portable guarda sus ajust
 
 | Compilación | Archivo | Notas |
 |---|---|---|
-| App, universal (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | Firmada y notarizada |
-| Herramienta de línea de comandos, universal | `craft-anything-cli-<ver>-macos-universal.zip` | Firmada y notarizada; ver abajo si macOS la bloquea |
+| App, universal (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | Firmada y notarizada |
+| Herramienta de línea de comandos, universal | `mason.app.anything-cli-<ver>-macos-universal.zip` | Firmada y notarizada; ver abajo si macOS la bloquea |
 
 Las versiones posteriores a la 0.2.0 incluyen la herramienta de línea de comandos en la app, así que
 las compilaciones no necesitan el zip aparte. Solo lo necesitas para usar la línea de comandos sin la app.
 
 Una descarga del zip desde el navegador puede detenerse con "Apple could not verify
-craft-anything-cli" (un programa suelto no puede llevar su notarización consigo, así que macOS tiene
+mason.app.anything-cli" (un programa suelto no puede llevar su notarización consigo, así que macOS tiene
 que consultarla en línea). Una descarga desde la terminal no se comprueba así, de modo que usa esto
 en su lugar:
 
 ```sh
 ver=0.2.0   # change this to the version you want
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-Para ejecutarla solo como `craft-anything-cli`, añade `~/.local/bin` a tu `PATH`.
+Para ejecutarla solo como `mason.app.anything-cli`, añade `~/.local/bin` a tu `PATH`.
 
 Si ya tienes la copia bloqueada, presiona Done (no Move to Bin) y luego ejecuta
-`xattr -d com.apple.quarantine <ruta a craft-anything-cli>`, o permítela en System Settings →
+`xattr -d com.apple.quarantine <ruta a mason.app.anything-cli>`, o permítela en System Settings →
 Privacy & Security → Open Anyway.
 
 #### Comprobar que una descarga de Mac está firmada y notarizada
@@ -319,17 +319,17 @@ descarga tú mismo, ejecuta esto en Terminal (cambia `<ver>` por la versión y l
 
 ```sh
 # The disk image: "accepted" and "source=Notarized Developer ID" mean it passed
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # The notarization ticket is attached: prints "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # The app, after you open the disk image: the signature must verify
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # The command-line tool: a bare program can't carry a ticket, so macOS checks it online
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 Las líneas `Authority` deben nombrar un certificado "Developer ID Application". Si una comprobación
@@ -339,29 +339,29 @@ falla, no ejecutes el archivo; repórtalo con la salida y la etiqueta del releas
 
 | Formato | x86_64 | aarch64 (ARM64) | Notas |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | Corre en cualquier parte; se actualiza sola con [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (archivos `.zsync`) |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | En caja de arena; `flatpak install --user <file>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | Descomprime donde quieras |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | Corre en cualquier parte; se actualiza sola con [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (archivos `.zsync`) |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | En caja de arena; `flatpak install --user <file>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | Descomprime donde quieras |
 
-RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, solo tarball.
+RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`, solo tarball.
 
 El AppImage también lleva la CLI: ejecuta `<AppImage> --cli <comando>` (por ejemplo
 `<AppImage> --cli mcp` para un cliente MCP), o haz un enlace al AppImage llamado
-`craft-anything-cli` y ejecútalo.
+`mason.app.anything-cli` y ejecútalo.
 
 ### FreeBSD
 
 | Compilación | Archivo |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | Compilación | Archivo | Notas |
 |---|---|---|
-| Visor de navegador | `craft-anything-web-<ver>.zip` | Dice qué es un archivo, en el navegador (el archivo nunca sale de él); aloja la carpeta en cualquier servidor web estático ([packaging/web/README.md](packaging/web/README.md)) |
+| Visor de navegador | `mason.app.anything-web-<ver>.zip` | Dice qué es un archivo, en el navegador (el archivo nunca sale de él); aloja la carpeta en cualquier servidor web estático ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

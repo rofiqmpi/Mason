@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.soundcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.sound")
         self.assertEqual(rendered["CFBundleExecutable"], "SoundMason")
         self.assertEqual(rendered["SoundMasonVersion"], VERSION)
         self.assertEqual(rendered["SoundMasonBuildCommit"], COMMIT)

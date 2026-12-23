@@ -16,7 +16,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.materialcraft
+APP_ID=mason.app.material
 
 SKIP_BUILD=0
 DRY_RUN=0
@@ -48,7 +48,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   echo "error: build on FreeBSD (or pass --dry-run to check the tree layout)" >&2
   exit 2
 fi
-BASENAME="materialcraft-$VERSION-freebsd-$ARCH"
+BASENAME="MaterialMason-$VERSION-freebsd-$ARCH"
 
 echo "==> MaterialMason $VERSION for FreeBSD $ARCH"
 

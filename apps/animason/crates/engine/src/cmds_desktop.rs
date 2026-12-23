@@ -4,12 +4,12 @@
 //! types. With the user's yes, `desktop.integrate` writes them into the user's XDG data folder
 //! (`$XDG_DATA_HOME`, default `~/.local/share`), as a package would into `/usr/share`:
 //!
-//! * `applications/ai.storyteller.anicraft.desktop`: the packaged entry (`packaging/linux`) with
+//! * `applications/mason.app.ani`: the packaged entry (`packaging/linux`) with
 //!   `Exec` and `TryExec` pointing at the `.AppImage`, quoted as the Desktop Entry spec says, and
 //!   an `X-AniCraft-AppImage` key that marks it as ours;
-//! * `mime/packages/ai.storyteller.anicraft.xml`: the packaged MIME types (`.anicraft`, `.fla`,
+//! * `mime/packages/mason.app.ani`: the packaged MIME types (`.anicraft`, `.fla`,
 //!   `.xfl`);
-//! * `icons/hicolor/<size>/apps/ai.storyteller.anicraft.{png,svg}`: the packaged icons.
+//! * `icons/hicolor/<size>/apps/mason.app.ani{png,svg}`: the packaged icons.
 //!
 //! Then it refreshes the user's MIME and desktop databases (`update-mime-database`,
 //! `update-desktop-database`) where those tools are installed, and makes sure an icon cache
@@ -39,25 +39,25 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 /// The app id (ADR 0026), which names every file written.
-pub const APP_ID: &str = "ai.storyteller.anicraft";
+pub const APP_ID: &str = "mason.app.ani";
 /// The key that marks a desktop entry as written by `desktop.integrate`; its value is the
 /// AppImage it starts.
 pub const MARKER_KEY: &str = "X-AniCraft-AppImage";
 
-const DESKTOP_TEMPLATE: &str = include_str!("../../../packaging/linux/ai.storyteller.anicraft.desktop");
-const MIME_XML: &str = include_str!("../../../packaging/linux/ai.storyteller.anicraft.mime.xml");
+const DESKTOP_TEMPLATE: &str = include_str!("../../../packaging/linux/mason.app.ani");
+const MIME_XML: &str = include_str!("../../../packaging/linux/mason.app.ani");
 
 /// The packaged icons: `(hicolor size folder, file extension, contents)`. The 512 px one is left
 /// out (desktops scale the SVG), which keeps the programs small.
 const ICONS: [(&str, &str, &[u8]); 8] = [
-    ("16x16", "png", include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/ai.storyteller.anicraft.png")),
-    ("24x24", "png", include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/ai.storyteller.anicraft.png")),
-    ("32x32", "png", include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/ai.storyteller.anicraft.png")),
-    ("48x48", "png", include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/ai.storyteller.anicraft.png")),
-    ("64x64", "png", include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/ai.storyteller.anicraft.png")),
-    ("128x128", "png", include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.anicraft.png")),
-    ("256x256", "png", include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.anicraft.png")),
-    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/ai.storyteller.anicraft.svg")),
+    ("16x16", "png", include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/mason.app.ani")),
+    ("24x24", "png", include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/mason.app.ani")),
+    ("32x32", "png", include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/mason.app.ani")),
+    ("48x48", "png", include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/mason.app.ani")),
+    ("64x64", "png", include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/mason.app.ani")),
+    ("128x128", "png", include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.ani")),
+    ("256x256", "png", include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.ani")),
+    ("scalable", "svg", include_bytes!("../../../assets/app-icon/hicolor/scalable/apps/mason.app.ani")),
 ];
 
 /// Longest path accepted (anything longer is not a path a user has).

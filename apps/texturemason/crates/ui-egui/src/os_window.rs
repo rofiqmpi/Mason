@@ -5,14 +5,14 @@
 //! the TextureCraft icon and Wayland window rules match it. The Nightly window carries its own id
 //! (the `.desktop` id the Nightly package installs), so a taskbar, a dock and a window rule can
 //! tell the two side by side installs apart. The *package* identity is a different string again
-//! (`ai.storyteller.texturecraft.nightly`, the bundle and package id); the two are never mixed.
+//! (`mason.app.texture`, the bundle and package id); the two are never mixed.
 
 /// Matches the stable `.desktop` file and hicolor icon name.
-pub const APP_ID: &str = "ai.storyteller.texturecraft";
+pub const APP_ID: &str = "mason.app.texture";
 
 /// The Nightly window's id, matching `packaging/linux/package.sh`'s `StartupWMClass` and the
 /// nightly `.desktop` file.
-pub const NIGHTLY_APP_ID: &str = "ai.storyteller.texturecraft.nightly-v1";
+pub const NIGHTLY_APP_ID: &str = "mason.app.texture";
 
 /// Immutable startup identity. The desktop app selects it before any window or service exists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

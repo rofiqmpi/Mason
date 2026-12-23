@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `materialcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.MaterialMason.bundle.yml.
+# Manifest: packaging/linux/flatpak/mason.app.material
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.materialcraft
+APP_ID=mason.app.material
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -77,7 +77,7 @@ case "${1-}" in
 esac
 # A caller-written `--` is ours to strip: the app receives exactly one, from here.
 if [ "${1-}" = "--" ]; then shift; fi
-profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.materialcraft.nightly/data}"
+profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/mason.app.material/data}"
 exec /app/libexec/materialcraft \
   --launch-profile nightly-v1 --profile-root "$profile_base/materialcraft-nightly" -- "$@"
 WRAPPER
@@ -86,7 +86,7 @@ WRAPPER
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=MaterialMason$|Name=MaterialMason Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.materialcraft.nightly-v1|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.material|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
@@ -106,9 +106,9 @@ WRAPPER
       -e 's|- install -Dm755 bin/materialcraft /app/bin/materialcraft|- install -Dm755 bin/materialcraft-bin /app/libexec/materialcraft\n      - install -Dm755 bin/materialcraft /app/bin/materialcraft|' \
       -e '\|# .mcraft, plus mesh types|d' \
       -e '\|share/mime/packages|d' \
-      "$HERE/flatpak/ai.storyteller.MaterialMason.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/mason.app.material" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/ai.storyteller.MaterialMason.bundle.yml" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/mason.app.material" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

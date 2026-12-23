@@ -17,7 +17,7 @@ from nightly_paths import OwnedBuildRoot
 
 MAX_TEMPLATE_BYTES = 256 * 1024
 
-IDENTIFIER = "ai.storyteller.figcraft.nightly"
+IDENTIFIER = "mason.app.ui"
 # This app's template keys: CFBundleExecutable, CFBundleIconFile and the version key are its own.
 EXECUTABLE = "UiMason"
 ICON = "figcraft-nightly"

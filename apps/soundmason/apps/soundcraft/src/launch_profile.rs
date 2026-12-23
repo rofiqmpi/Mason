@@ -15,8 +15,8 @@ use crate::build_flavor;
 const APP_ID: &str = "soundcraft";
 const DISPLAY_NAME: &str = "SoundMason";
 const STABLE_DIR_NAMES: &[&str] = &["soundcraft", "SoundMason"];
-const STABLE_PACKAGE_ID: &str = "ai.storyteller.soundcraft";
-const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.soundcraft.nightly";
+const STABLE_PACKAGE_ID: &str = "mason.app.sound";
+const NIGHTLY_PACKAGE_ID: &str = "mason.app.sound";
 const FORBIDDEN_ENV_VARS: &[&str] = &[crate::env::CONFIG_DIR];
 const PORTABLE_MARKERS: &[&str] = &[crate::config::PORTABLE_MARKER];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["Autosave", "Presets", "Templates", "logs"];
@@ -60,7 +60,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.extend(["/usr/bin/soundcraft", "/usr/local/bin/soundcraft", "/opt/soundcraft"].map(PathBuf::from));
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs_env(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.soundcraft"));
+            roots.push(home.join(".var/app/mason.app.sound"));
         }
     }
 
@@ -69,8 +69,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.push(PathBuf::from("/Applications/SoundMason.app"));
         if let Some(home) = non_empty_abs_env(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.soundcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.soundcraft.savedState"));
+            roots.push(library.join("Preferences/mason.app.sound"));
+            roots.push(library.join("Saved Application State/mason.app.sound"));
             roots.push(home.join("Applications/SoundMason.app"));
         }
     }
@@ -152,8 +152,8 @@ mod tests {
         assert_eq!(spec.app_id, "soundcraft");
         assert_eq!(spec.display_name, "SoundMason");
         assert_eq!(spec.stable_dir_names, &["soundcraft", "SoundMason"]);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.soundcraft");
-        assert_eq!(spec.nightly_package_id, "ai.storyteller.soundcraft.nightly");
+        assert_eq!(spec.stable_package_id, "mason.app.sound");
+        assert_eq!(spec.nightly_package_id, "mason.app.sound");
         assert_eq!(spec.profile_root_env, None);
         assert_eq!(spec.forbidden_env_vars, &["SOUNDCRAFT_CONFIG_DIR"]);
         assert_eq!(spec.portable_markers, &["portable.txt"]);
@@ -277,12 +277,12 @@ mod tests {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/soundcraft")));
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join(".var/app/ai.storyteller.soundcraft")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join(".var/app/mason.app.sound")));
         }
         #[cfg(target_os = "macos")]
         {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/SoundMason.app")));
-            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join("Library/Preferences/ai.storyteller.soundcraft.plist")));
+            assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(home).join("Library/Preferences/mason.app.sound")));
         }
         let _ = (home, local, program_files, &spec);
     }

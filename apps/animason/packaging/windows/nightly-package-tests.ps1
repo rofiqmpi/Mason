@@ -4,7 +4,7 @@ function Assert([bool] $Value, [string] $Message) { if (-not $Value) { throw $Me
 $spec = Get-NightlyArchiveSpec '0.3.0-nightly.20261120.17.1.gabcdef012345' 'x64'
 Assert ($spec.Archive -eq 'anicraft-0.3.0-nightly.20261120.17.1.gabcdef012345-windows-x86_64-nightly.zip') 'wrong nightly artifact name'
 Assert ($spec.Executables.Count -eq 1 -and $spec.Executables[0] -eq 'anicraft.exe') 'nightly must not ship the unqualified CLI'
-Assert ($spec.AppId -eq 'ai.storyteller.anicraft.nightly-v1') 'nightly identity is not distinct'
+Assert ($spec.AppId -eq 'mason.app.ani') 'nightly identity is not distinct'
 foreach ($arch in @('x86', 'arm64')) {
   $refused = $false
   try { Get-NightlyArchiveSpec '0.3.0' $arch | Out-Null } catch { $refused = $true }

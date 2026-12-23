@@ -27,7 +27,7 @@ pub const PLATFORM: &str = "linux";
 /// bundled sample manifest.
 /// Override at runtime for development with `MASON_MANIFEST_URL`
 /// or `MASON_MANIFEST_FILE` (local file path).
-pub const MANIFEST_URL: &str = "https://github.com/rofiqmpi/Mason/releases/download/manifest/manifest.json";
+pub const MANIFEST_URL: &str = "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/manifest.json";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

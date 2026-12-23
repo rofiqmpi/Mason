@@ -23,7 +23,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets" / "app-icon"
-STABLE_ID = "ai.storyteller.texturecraft"
+STABLE_ID = "mason.app.texture"
 
 # The palette the artwork is drawn in, read from the tile itself (the three colours it is made of).
 INK = (11, 11, 12)

@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 
 pub const DEFAULT_MANIFEST_URL: &str =
-    "https://github.com/rofiqmpi/Mason/releases/download/manifest/manifest.json";
+    "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/manifest.json";
 pub const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub fn manifest_url() -> String {
@@ -442,7 +442,7 @@ mod tests {
 
     #[test]
     fn token_urls_rejected() {
-        assert!(url_is_safe("https://github.com/rofiqmpi/Mason/releases/download/x/y.zip"));
+        assert!(url_is_safe("https://github.com/rofiqmpi/Mason-Releases/releases/download/x/y.zip"));
         assert!(!url_is_safe("https://github.com/x?token=abc"));
         assert!(!url_is_safe("http://example.com/y.zip"));
     }

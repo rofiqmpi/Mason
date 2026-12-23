@@ -20,7 +20,7 @@ package_launcher="$HERE/nightly-package-launch.sh"
 export HOME="$work/home"
 mkdir -p "$HOME"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
-identity=ai.storyteller.deckcraft.nightly
+identity=mason.app.deck
 tar_profile="$XDG_DATA_HOME/$identity"
 profile="$XDG_DATA_HOME/deckcraft-nightly/launcher/profiles/deckcraft"
 

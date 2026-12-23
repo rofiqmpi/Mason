@@ -13,10 +13,10 @@ grep -qF '<DialogRef Id="ExitDialog" />' packaging/windows/lightcraft.wxs \
 python3 - <<'PYEOF'
 import yaml
 manifests = []
-for name in ("ai.storyteller.lightcraft.yml", "ai.storyteller.lightcraft.bundle.yml"):
+for name in ("mason.app.light", "mason.app.light"):
     with open("packaging/linux/flatpak/" + name) as source:
         manifest = yaml.safe_load(source)
-    assert manifest["id"] == "ai.storyteller.lightcraft" and manifest["command"] == "lightcraft", name
+    assert manifest["id"] == "mason.app.light" and manifest["command"] == "lightcraft", name
     # Without this talk-name the sandbox hides the accessibility bus and Orca cannot see the app.
     assert "--talk-name=org.a11y.Bus" in manifest["finish-args"], f"{name} lost --talk-name=org.a11y.Bus"
     # Without the host's cursor themes the pointer vanishes on Wayland once a tool hides it (#1657).
@@ -38,7 +38,7 @@ import plistlib
 with open("packaging/macos/Info.plist.in", "rb") as source:
     plist = plistlib.load(source)
 for key, value in {
-    "CFBundleIdentifier": "ai.storyteller.lightcraft",
+    "CFBundleIdentifier": "mason.app.light",
     "CFBundleExecutable": "LightMason",
     "CFBundleIconFile": "LightMason",
     "LSMinimumSystemVersion": "11.0",
@@ -58,8 +58,8 @@ unsupported = {name.lower() for name in declared} & {
     "psb",
     "qoi",
     "application/x-lightcraft",
-    "ai.storyteller.lightcraft.document",
-    "ai.storyteller.lightcraft.qoi",
+    "mason.app.light",
+    "mason.app.light",
     "com.adobe.photoshop-large-image",
 }
 assert not unsupported, f"Info.plist declares types LightMason cannot open: {sorted(unsupported)}"

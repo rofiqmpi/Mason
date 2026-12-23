@@ -2,7 +2,7 @@
 
 A Craft Anything check plugin written in Rust. Its one check, `readme_says_how_to_run`, passes when
 the build has a `README.md` at its top that tells a person how to start it, and otherwise says what
-to add. It implements `craft-anything:plugin/checks` from
+to add. It implements `mason.app.anything:plugin/checks` from
 [`crates/engines/wit/plugin.wit`](../../crates/engines/wit/plugin.wit), imports nothing, and asks
 only for `.md` files' text (`"extensions": ["md"]`); every other file comes as path and size.
 
@@ -33,5 +33,5 @@ Its check is then `readme_readme_says_how_to_run` in each build's check results.
 
 ```sh
 CRAFT_ANYTHING_TEST_WASM_CHECK=/full/path/to/readme-check.wasm \
-  cargo test -p craft-anything-engines --features wasm-plugins the_example_check
+  cargo test -p mason.app.anything-engines --features wasm-plugins the_example_check
 ```

@@ -8,11 +8,11 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// The stable `.desktop` file name, hicolor icon name and Windows identity.
-pub const APP_ID: &str = "ai.storyteller.designcraft";
-/// The nightly package, bundle and Launcher identity (`ai.storyteller.designcraft.nightly`).
-pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.designcraft.nightly";
+pub const APP_ID: &str = "mason.app.design";
+/// The nightly package, bundle and Launcher identity (`mason.app.design`).
+pub const NIGHTLY_PACKAGE_ID: &str = "mason.app.design";
 /// The nightly window/Wayland app id and Windows AUMID; deliberately not the package id.
-pub const NIGHTLY_APP_ID: &str = "ai.storyteller.designcraft.nightly-v1";
+pub const NIGHTLY_APP_ID: &str = "mason.app.design";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Channel {

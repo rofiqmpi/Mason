@@ -20,7 +20,7 @@ fn built_version() -> &'static str {
     env!("CRAFT_ANYTHING_BUILT_VERSION")
 }
 
-/// The Nightly identity line every nightly script checks: `CraftAnything <version> (nightly-v1)`.
+/// The Nightly identity line every nightly script checks: `MasonAnything <version> (nightly-v1)`.
 fn nightly_version_line() -> String {
     format!("MasonAnything {}", build_flavor::version(build_flavor::BuildFlavor::NightlyV1, built_version()))
 }
@@ -66,7 +66,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         let line = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
             nightly_version_line()
         } else {
-            format!("craft-anything {}", env!("CARGO_PKG_VERSION"))
+            format!("mason.app.anything {}", env!("CARGO_PKG_VERSION"))
         };
         let _ = writeln!(std::io::stdout(), "{line}");
         return None;
@@ -127,7 +127,7 @@ fn main() -> eframe::Result {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<String> = launch_args.iter().map(|a| a.to_string_lossy().into_owned()).collect();
     if !is_nightly && args.iter().take_while(|a| *a != "--").any(|a| a == "--version" || a == "-V") {
-        println!("craft-anything {}", env!("CARGO_PKG_VERSION"));
+        println!("mason.app.anything {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     // A path on the command line (or from "Open with…") opens as the first target.
@@ -183,7 +183,7 @@ fn main() -> eframe::Result {
     log::info!("engine and AI ready; opening the window");
 
     let window_title = if is_nightly { "MasonAnything Nightly" } else { "MasonAnything" };
-    let app_id = if is_nightly { "ai.storyteller.craft-anything.nightly-v1" } else { "ai.storyteller.craft-anything" };
+    let app_id = if is_nightly { "mason.app.anything" } else { "mason.app.anything" };
     let viewport = eframe::egui::ViewportBuilder::default()
         .with_title(window_title)
         .with_app_id(app_id)
@@ -202,7 +202,7 @@ fn main() -> eframe::Result {
     // Apple's icon grid (the full tile looked bigger than other apps', #102). An empty icon keeps
     // the bundle's; no icon at all would bring eframe's own.
     let icon_bytes: &[u8] = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
-        include_bytes!("../../../assets/app-icon/craft-anything-nightly.png")
+        include_bytes!("../../../assets/app-icon/mason.app.anything-nightly.png")
     } else {
         craft_anything_ui_egui::APP_ICON_PNG
     };

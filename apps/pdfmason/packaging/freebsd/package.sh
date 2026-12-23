@@ -11,7 +11,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.pdfcraft
+APP_ID=mason.app.pdf
 
 SKIP_BUILD=0
 while [[ $# -gt 0 ]]; do
@@ -46,7 +46,7 @@ HOST_ARCH="$(release_arch "$(uname -m)" 2>/dev/null)" || HOST_ARCH="$(uname -m)"
 if [[ -n "${CARGO_BUILD_TARGET:-}" ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   HOST_ARCH="$(uname -s) $HOST_ARCH"
 fi
-BASENAME="pdfcraft-$VERSION-freebsd-$ARCH"
+BASENAME="PdfMason-$VERSION-freebsd-$ARCH"
 
 echo "==> PdfMason $VERSION for FreeBSD $ARCH"
 

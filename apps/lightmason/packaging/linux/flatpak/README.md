@@ -1,14 +1,14 @@
 # From-source Flatpak packaging
 
-`ai.storyteller.lightcraft.yml` builds LightMason and `lightcraft-cli` from this
+`mason.app.light` builds LightMason and `lightcraft-cli` from this
 repository inside the Flatpak SDK. Flatpak builders have no network access, so
 `cargo-sources.json` lists every crate and git source with a fixed checksum or
 commit. Regenerate it after changing `Cargo.lock`:
 
 ```sh
 ./packaging/linux/flatpak/generate-cargo-sources.py
-flatpak-builder --user --install --force-clean build-flatpak packaging/linux/flatpak/ai.storyteller.lightcraft.yml
-flatpak run ai.storyteller.lightcraft
+flatpak-builder --user --install --force-clean build-flatpak packaging/linux/flatpak/mason.app.light
+flatpak run mason.app.light
 ```
 
 ## Regeneration wrapper

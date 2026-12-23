@@ -1043,7 +1043,7 @@ fn core_archive_extract(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, 
             .with_remediation("Pass if_tampered=continue to extract anyway.")
             .with_details(json!({"contradictions": contradictions})));
     }
-    let out = fresh_temp_dir("craft-anything-extract")?;
+    let out = fresh_temp_dir("mason.app.anything-extract")?;
     let mut written = 0usize;
     let mut total = 0u64;
     let mut skipped = Vec::new();

@@ -6,7 +6,7 @@ dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 readonly dir
 target="$dir/materialcraft-bin"
 readonly target
-profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/ai.storyteller.materialcraft.nightly"
+profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/mason.app.material"
 readonly profile_root
 case "${1-}" in
   # The Mason Launcher passes its own profile and per-install root; the app validates the pair.

@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "figcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('figcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.figcraft.nightly-v1'
+    AppId = 'mason.app.ui'
   }
 }
 

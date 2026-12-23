@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.filmcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.film")
         self.assertEqual(rendered["CFBundleExecutable"], "FilmMason")
         self.assertEqual(rendered["FilmMasonVersion"], VERSION)
         self.assertEqual(rendered["FilmMasonBuildCommit"], COMMIT)

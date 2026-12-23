@@ -16,7 +16,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.filmcraft
+APP_ID=mason.app.film
 
 SKIP_BUILD=0
 DRY_RUN=0
@@ -49,7 +49,7 @@ if [[ "$DRY_RUN" = 0 ]] && [[ "$(uname -s)" != FreeBSD ]]; then
   echo "error: build on FreeBSD (or pass --dry-run to check the tree layout)" >&2
   exit 2
 fi
-BASENAME="filmcraft-$VERSION-freebsd-$ARCH"
+BASENAME="FilmMason-$VERSION-freebsd-$ARCH"
 
 echo "==> FilmMason $VERSION for FreeBSD $ARCH"
 

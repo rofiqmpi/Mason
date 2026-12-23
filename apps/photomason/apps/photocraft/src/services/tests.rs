@@ -122,8 +122,8 @@ fn each_clipboard_reader_reports_only_its_own_open_failure() {
 #[test]
 fn xwayland_command_matches_how_photocraft_was_installed() {
     // Flatpak: WAYLAND_DISPLAY doesn't reach the sandbox's socket choice; flatpak's flags do.
-    let flatpak = xwayland_command(Some("ai.storyteller.photocraft"), None, false);
-    assert_eq!(flatpak.as_deref(), Some("flatpak run --nosocket=wayland --socket=x11 ai.storyteller.photocraft"));
+    let flatpak = xwayland_command(Some("mason.app.photo"), None, false);
+    assert_eq!(flatpak.as_deref(), Some("flatpak run --nosocket=wayland --socket=x11 mason.app.photo"));
     // AppImage: its own path, quoted for the shell (spaces, quotes).
     let appimage = xwayland_command(None, Some("/home/me/My Apps/it's.AppImage"), true);
     assert_eq!(appimage.as_deref(), Some(r"WAYLAND_DISPLAY= '/home/me/My Apps/it'\''s.AppImage'"));
@@ -466,13 +466,13 @@ fn an_unreadable_file_in_a_flatpak_says_how_to_reach_it() {
     let plain = unreadable_file_message(path, &error, None);
     assert_eq!(plain, format!("Can't read cat.png: {error}"));
     assert_eq!(unreadable_file_message(path, &error, Some("")), plain);
-    let sandboxed = unreadable_file_message(path, &error, Some("ai.storyteller.photocraft"));
+    let sandboxed = unreadable_file_message(path, &error, Some("mason.app.photo"));
     assert!(sandboxed.starts_with(&plain), "{sandboxed}");
     assert!(sandboxed.contains("File › Open"), "{sandboxed}");
-    assert!(sandboxed.contains("`flatpak override --user --filesystem='/media/me/HDD 2TB/Imgs' ai.storyteller.photocraft`"), "{sandboxed}");
+    assert!(sandboxed.contains("`flatpak override --user --filesystem='/media/me/HDD 2TB/Imgs' mason.app.photo`"), "{sandboxed}");
     // The folder is one literal shell word: no expansion, and a quote in the name survives.
-    let odd = unreadable_file_message(std::path::Path::new("/media/me/$Photos/Bob's/cat.png"), &error, Some("ai.storyteller.photocraft"));
-    assert!(odd.contains(r"--filesystem='/media/me/$Photos/Bob'\''s' ai.storyteller.photocraft`"), "{odd}");
+    let odd = unreadable_file_message(std::path::Path::new("/media/me/$Photos/Bob's/cat.png"), &error, Some("mason.app.photo"));
+    assert!(odd.contains(r"--filesystem='/media/me/$Photos/Bob'\''s' mason.app.photo`"), "{odd}");
 }
 
 /// Flatpak reads `--filesystem=PATH[:MODE]`: an unescaped `:` starts the mode suffix (`:ro`) and
@@ -482,11 +482,11 @@ fn an_unreadable_file_in_a_flatpak_says_how_to_reach_it() {
 #[test]
 fn the_flatpak_hint_escapes_the_folder_and_says_to_restart() {
     let error = std::io::Error::from(std::io::ErrorKind::NotFound);
-    let hint = |path: &str| unreadable_file_message(std::path::Path::new(path), &error, Some("ai.storyteller.photocraft"));
+    let hint = |path: &str| unreadable_file_message(std::path::Path::new(path), &error, Some("mason.app.photo"));
     let colon = hint("/home/user/photos:ro/cat.png");
-    assert!(colon.contains(r"--filesystem='/home/user/photos\:ro' ai.storyteller.photocraft`"), "{colon}");
+    assert!(colon.contains(r"--filesystem='/home/user/photos\:ro' mason.app.photo`"), "{colon}");
     let backslash = hint(r"/home/user/a\b/cat.png");
-    assert!(backslash.contains(r"--filesystem='/home/user/a\\b' ai.storyteller.photocraft`"), "{backslash}");
+    assert!(backslash.contains(r"--filesystem='/home/user/a\\b' mason.app.photo`"), "{backslash}");
     assert!(colon.ends_with("`, then restart PhotoMason and paste again."), "{colon}");
 }
 

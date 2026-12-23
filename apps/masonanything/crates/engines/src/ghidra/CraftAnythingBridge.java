@@ -1,6 +1,6 @@
 // Craft Anything headless bridge for Ghidra (our own clean-room implementation).
 //
-// Run as a Ghidra post-script: analyzeHeadless ... -postScript CraftAnythingBridge.java <descriptor>
+// Run as a Ghidra post-script: analyzeHeadless ... -postScript MasonAnythingBridge.java <descriptor>
 //
 // It opens a loopback TCP socket, writes {"host","port"} to the endpoint file named in the
 // descriptor, accepts exactly one client, and answers newline-delimited JSON requests. Every
@@ -15,7 +15,7 @@
 //
 // Methods: ping, shutdown, native_functions_list, native_function_address, native_function_pseudocode.
 //
-//@category CraftAnything
+//@category MasonAnything
 
 import ghidra.app.cmd.disassemble.DisassembleCommand;
 import ghidra.app.cmd.function.CreateFunctionCmd;
@@ -61,7 +61,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 
-public class CraftAnythingBridge extends GhidraScript {
+public class MasonAnythingBridge extends GhidraScript {
 
     /** How long making a function on demand may take before the bridge gives up. */
     private static final long CREATE_SECONDS = 60;
@@ -75,7 +75,7 @@ public class CraftAnythingBridge extends GhidraScript {
     public void run() throws Exception {
         String[] args = getScriptArgs();
         if (args.length < 1) {
-            println("CraftAnythingBridge: missing descriptor path");
+            println("MasonAnythingBridge: missing descriptor path");
             return;
         }
         String descriptorText = new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8);
@@ -145,7 +145,7 @@ public class CraftAnythingBridge extends GhidraScript {
 
     private String dispatch(String method, String line) throws NotFound {
         if ("ping".equals(method)) {
-            return "{\"name\":\"CraftAnything bridge\",\"provider\":{\"id\":\"ghidra\",\"version\":\""
+            return "{\"name\":\"MasonAnything bridge\",\"provider\":{\"id\":\"ghidra\",\"version\":\""
                 + jsonEscape(ghidra.framework.Application.getApplicationVersion())
                 + "\"},\"read_only\":true,\"analysed\":true,\"analysis_cut_short\":false,\"target\":{\"name\":\""
                 + jsonEscape(currentProgram.getName()) + "\",\"image_base\":\"0x"

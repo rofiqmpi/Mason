@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 /// Service name in the OS keychain.
-pub const SERVICE: &str = "ai.storyteller.craft-anything";
+pub const SERVICE: &str = "mason.app.anything";
 /// Set to `1` to skip the OS keychain (tests, headless servers).
 pub const NO_KEYCHAIN_ENV: &str = "CRAFT_ANYTHING_NO_KEYCHAIN";
 /// The keychain can block (a locked desktop keyring); never wait longer than this.

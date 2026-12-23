@@ -163,13 +163,13 @@ Her araç aynı zamanda bir CLI alt komutu ve bir MCP aracıdır; böylece bir a
 bir hedefi inceleyebilir ya da baştan sona bir yeniden yapım çalıştırabilir:
 
 ```sh
-craft-anything-cli commands                                   # araç setine göre her araç
-craft-anything-cli mcp                                        # hepsini herhangi bir MCP istemcisine sun
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # araç setine göre her araç
+mason.app.anything-cli mcp                                        # hepsini herhangi bir MCP istemcisine sun
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
 Sonuçlar; güven düzeyi, kapsamı ve sınırlamalarıyla birlikte kanıt kayıtlarıdır. Büyük olanlar önce özet olarak
-gelir ve `core_evidence_browse` ile sayfa sayfa gezilir. `craft-anything-cli setup`,
+gelir ve `core_evidence_browse` ile sayfa sayfa gezilir. `mason.app.anything-cli setup`,
 MasonAnything'i kodlama ajanı uygulamalarına bağlar.
 
 ## Perde arkası
@@ -193,19 +193,19 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 Sonra:
 
 ```sh
-cargo run --release -p craft-anything                # masaüstü uygulaması
-cargo install --path apps/craft-anything-cli         # CLI, `craft-anything-cli` olarak
-craft-anything-cli doctor                            # kurulumu, kodlama ajanlarını ve motorları kontrol eder
+cargo run --release -p mason.app.anything                # masaüstü uygulaması
+cargo install --path apps/mason.app.anything-cli         # CLI, `mason.app.anything-cli` olarak
+mason.app.anything-cli doctor                            # kurulumu, kodlama ajanlarını ve motorları kontrol eder
 ```
 
 Yapım için bilgisayarında giriş yapılmış bir kodlama ajanı gerekir (bkz. [Yapay zekâ](#yapay-zekâ)); `doctor` neyin
 eksik olduğunu söyler. Komut satırından yeniden yapım (sorular terminalde sorulur):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<proje klasörü>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<senin klasörün>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<proje klasörü>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<senin klasörün>" --existing edit
 ```
 
 Yeni projeler `Documents/MasonAnything` klasörüne gider (Ayarlar → General'dan değiştirilebilir). Her proje
@@ -260,9 +260,9 @@ bağımlılıklarına güvendiğin bir proje için yap. npm paketlerini kurulum 
 
 | Derleme | Kurulum dosyası | Taşınabilir |
 |---|---|---|
-| x64 (64-bit Intel/AMD) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon ve diğer ARM bilgisayarlar) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32-bit) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (64-bit Intel/AMD) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon ve diğer ARM bilgisayarlar) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32-bit) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 Kurulum dosyaları ve çalıştırılabilir dosyalar kod imzalıdır. Taşınabilir zip, ayarlarını uygulamanın yanında tutar.
 
@@ -270,28 +270,28 @@ Kurulum dosyaları ve çalıştırılabilir dosyalar kod imzalıdır. Taşınabi
 
 | Derleme | Dosya | Notlar |
 |---|---|---|
-| Uygulama, evrensel (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | İmzalı ve Apple onaylı (notarized) |
-| Komut satırı aracı, evrensel | `craft-anything-cli-<ver>-macos-universal.zip` | İmzalı ve Apple onaylı; macOS engellerse aşağıya bak |
+| Uygulama, evrensel (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | İmzalı ve Apple onaylı (notarized) |
+| Komut satırı aracı, evrensel | `mason.app.anything-cli-<ver>-macos-universal.zip` | İmzalı ve Apple onaylı; macOS engellerse aşağıya bak |
 
 0.2.0'dan sonraki sürümler komut satırı aracını uygulamanın içinde getirir, yani ayrı zip'e gerek yoktur.
 Ona yalnızca komut satırını uygulama olmadan kullanmak istiyorsan ihtiyacın var.
 
-Zip'i tarayıcıdan indirdiğinde "Apple could not verify craft-anything-cli" hatasıyla durabilir (tek başına bir
+Zip'i tarayıcıdan indirdiğinde "Apple could not verify mason.app.anything-cli" hatasıyla durabilir (tek başına bir
 program onay bilgisini yanında taşıyamaz, bu yüzden macOS'un bunu internetten kontrol etmesi gerekir). Terminalden
 yapılan indirme bu şekilde kontrol edilmez, bu yüzden bunun yerine şunu kullan:
 
 ```sh
 ver=0.2.0   # bunu istediğin sürümle değiştir
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-Sadece `craft-anything-cli` yazarak çalıştırmak için `~/.local/bin` klasörünü `PATH`'ine ekle.
+Sadece `mason.app.anything-cli` yazarak çalıştırmak için `~/.local/bin` klasörünü `PATH`'ine ekle.
 
 Engellenmiş kopya zaten sendeyse Done'a bas (Move to Bin değil), sonra
-`xattr -d com.apple.quarantine <craft-anything-cli yolu>` çalıştır ya da Sistem Ayarları →
+`xattr -d com.apple.quarantine <mason.app.anything-cli yolu>` çalıştır ya da Sistem Ayarları →
 Gizlilik ve Güvenlik → Yine de Aç bölümünden izin ver.
 
 #### Mac indirmesinin imzalı ve onaylı olduğunu kontrol etmek
@@ -301,17 +301,17 @@ kendin kontrol etmek için bunları Terminal'de çalıştır (`<ver>` yerine sü
 
 ```sh
 # Disk imajı: "accepted" ve "source=Notarized Developer ID" geçtiği anlamına gelir
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # Onay bileti ekli: "The validate action worked!" yazdırır
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # Uygulama, disk imajını açtıktan sonra: imza doğrulanmalı
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk imajı adı>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk imajı adı>/MasonAnything.app"
 
 # Komut satırı aracı: tek başına bir program bilet taşıyamaz, bu yüzden macOS internetten kontrol eder
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 `Authority` satırları bir "Developer ID Application" sertifikasını göstermeli. Bir kontrol başarısız olursa dosyayı
@@ -321,28 +321,28 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | Format | x86_64 | aarch64 (ARM64) | Notlar |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | Her yerde çalışır; [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ile kendini günceller (`.zsync` dosyaları) |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | Sandbox içinde çalıştığı için bilgisayarında tarayıcı başlatamaz, web sitelerini incelemek ise bunu gerektirir (bunun için başka bir paket kullan); `flatpak install --user <dosya>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | İstediğin yere aç |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | Her yerde çalışır; [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ile kendini günceller (`.zsync` dosyaları) |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | Sandbox içinde çalıştığı için bilgisayarında tarayıcı başlatamaz, web sitelerini incelemek ise bunu gerektirir (bunun için başka bir paket kullan); `flatpak install --user <dosya>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | İstediğin yere aç |
 
-RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz`, yalnızca tarball.
+RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`, yalnızca tarball.
 
 AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin bir MCP istemcisi için
-`<AppImage> --cli mcp`) ya da AppImage'a `craft-anything-cli` adlı bir bağlantı oluştur ve onu çalıştır.
+`<AppImage> --cli mcp`) ya da AppImage'a `mason.app.anything-cli` adlı bir bağlantı oluştur ve onu çalıştır.
 
 ### FreeBSD
 
 | Derleme | Dosya |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | Derleme | Dosya | Notlar |
 |---|---|---|
-| Tarayıcı görüntüleyici | `craft-anything-web-<ver>.zip` | Bir dosyanın ne olduğunu tarayıcıda söyler (dosya tarayıcıdan hiç çıkmaz); klasörü herhangi bir statik web sunucusunda barındır ([packaging/web/README.md](packaging/web/README.md)) |
+| Tarayıcı görüntüleyici | `mason.app.anything-web-<ver>.zip` | Bir dosyanın ne olduğunu tarayıcıda söyler (dosya tarayıcıdan hiç çıkmaz); klasörü herhangi bir statik web sunucusunda barındır ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 

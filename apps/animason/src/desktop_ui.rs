@@ -261,7 +261,7 @@ mod tests {
         assert!(app.desktop.as_ref().is_some_and(|d| d.offer), "a new AppImage is offered");
         add(&mut app);
         assert_eq!(app.desktop.as_ref().map(|d| d.entry.clone()), Some(Entry::ThisCopy));
-        assert!(d.data_home.join("applications/ai.storyteller.anicraft.desktop").is_file());
+        assert!(d.data_home.join("applications/mason.app.ani").is_file());
         // Already added: no offer, even if the question was never answered.
         start_with(&mut app, d.clone(), false);
         assert!(!app.desktop.as_ref().is_some_and(|d| d.offer));
@@ -325,7 +325,7 @@ mod tests {
         frames(&ctx, &mut app, 2, click(egui::pos2(card.min.x + 40.0, card.max.y - 24.0)));
         assert!(app.prefs.desktop_offered, "answered");
         assert_eq!(app.desktop.as_ref().map(|d| (d.offer, d.entry.clone())), Some((false, Entry::ThisCopy)));
-        assert!(data.join("applications/ai.storyteller.anicraft.desktop").is_file());
+        assert!(data.join("applications/mason.app.ani").is_file());
         let _ = std::fs::remove_dir_all(&data);
     }
 
@@ -365,7 +365,7 @@ mod tests {
         frames(&ctx, &mut app, 2, vec![]);
         apply(&mut app, Act::Remove);
         assert_eq!(app.desktop.as_ref().map(|d| d.entry.clone()), Some(Entry::None));
-        let entry = d.data_home.join("applications/ai.storyteller.anicraft.desktop");
+        let entry = d.data_home.join("applications/mason.app.ani");
         std::fs::create_dir_all(entry.parent().unwrap()).unwrap();
         std::fs::write(&entry, "[Desktop Entry]\nName=Mine\n").unwrap();
         start_with(&mut app, d.clone(), false);

@@ -64,7 +64,7 @@ and caches are its own: the deb/rpm wrapper, the AppImage `AppRun`, the Flatpak 
 launcher and the `effectcraft` launcher inside the flat Nightly tar (the GUI beside it is
 `effectcraft-bin`). A wrapper answers `--version`/`-V` first, and passes an already-selected profile
 through, because after the injected `--` either would be a file name. The Nightly Flatpak is the one
-sandbox whose own instance id (`ai.storyteller.effectcraft.nightly`) may carry a profile.
+sandbox whose own instance id (`mason.app.effect`) may carry a profile.
 
 Initial installation **and later signer/policy updates** ride an already-intended reviewed stable
 release sync, with an appropriate version/build state. Every release-branch push may rebuild or
@@ -143,9 +143,9 @@ version. `package.sh` writes the `.zsync` when `zsyncmake` (the `zsync` package)
 workflow checks both.
 
 The `.flatpak` bundles repackage the Linux job's tarball with
-`packaging/linux/flatpak-bundle.sh` and `packaging/linux/flatpak/ai.storyteller.effectcraft.bundle.yml`
+`packaging/linux/flatpak-bundle.sh` and `packaging/linux/flatpak/mason.app.effect`
 (no Rust build inside flatpak-builder), then install the bundle and run `effectcraft-cli --version`
-in the sandbox. `ai.storyteller.effectcraft.yml` is the from-source manifest for Flathub; packaging
+in the sandbox. `mason.app.effect` is the from-source manifest for Flathub; packaging
 lint keeps the runtime and sandbox permissions of the two identical.
 
 ### FreeBSD

@@ -17,35 +17,35 @@
       "sha256": "8451f91be8c1bc9c2e1a594e193ae5d1793d2d12f26a8bc64d2bd83fe4b789e4"
     },
     {
-      "path": "assets/app-icon/hicolor/16x16/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/16x16/apps/mason.app.texture",
       "sha256": "79ee309754be54b56052ab05fff87a2427bbc38bb057c96094f8f070ee13ca1d"
     },
     {
-      "path": "assets/app-icon/hicolor/24x24/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/24x24/apps/mason.app.texture",
       "sha256": "f8f89220ce68be236d63edfd94d4fef2aad2aa9840a50e430f874649a9816171"
     },
     {
-      "path": "assets/app-icon/hicolor/32x32/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/32x32/apps/mason.app.texture",
       "sha256": "ff8578ffc95f5123bb2e4a00636080f02adf259334ecb0ac9f952fac3378ddb2"
     },
     {
-      "path": "assets/app-icon/hicolor/48x48/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/48x48/apps/mason.app.texture",
       "sha256": "f7f19ffbd8904ff462bc6d785b865153112025bbdeb868bc0f136e39c7d725e1"
     },
     {
-      "path": "assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/64x64/apps/mason.app.texture",
       "sha256": "39d17421579ace5dbe4705fb0a52cd6002d433ded7ba0ee2fdeb5d6d7cd16c8c"
     },
     {
-      "path": "assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/128x128/apps/mason.app.texture",
       "sha256": "ac629a038a215a13d86172286142502b6efd17618869652050f291d9745346d2"
     },
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.texture",
       "sha256": "757f858b26897cb0e9f0c8cd43db9ade9664dd6199bd190d1af406839769c71f"
     },
     {
-      "path": "assets/app-icon/hicolor/512x512/apps/ai.storyteller.texturecraft.png",
+      "path": "assets/app-icon/hicolor/512x512/apps/mason.app.texture",
       "sha256": "705513dc82aa908f962b9a466743b42e53b0f586752d2d69a5b6596b8ff928f0"
     }
   ],

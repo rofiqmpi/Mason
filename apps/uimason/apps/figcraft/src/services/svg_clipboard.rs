@@ -18,7 +18,7 @@ const COPY_PREFIX: &str = "copy-";
 const RANDOM_CHARS: usize = 16;
 
 fn cache() -> PathBuf {
-    std::env::temp_dir().join("ai.storyteller.figcraft.svg-clipboard")
+    std::env::temp_dir().join("mason.app.ui")
 }
 
 fn is_private_directory(path: &Path) -> bool {

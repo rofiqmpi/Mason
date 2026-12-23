@@ -369,12 +369,12 @@ mod tests {
     #[test]
     fn x11_preference_without_an_x_server_says_so() {
         // A Flatpak with `--socket=fallback-x11` on a Wayland session: no DISPLAY (#17998).
-        let flatpak = [("WAYLAND_DISPLAY", "wayland-0"), ("FLATPAK_ID", "ai.storyteller.photocraft")];
+        let flatpak = [("WAYLAND_DISPLAY", "wayland-0"), ("FLATPAK_ID", "mason.app.photo")];
         assert_eq!(
             x11_choice(true, DisplaySession::Wayland, env(&flatpak), || panic!("probed")),
-            X11Choice::NoXServer { flatpak_override: Some("flatpak override --user --nosocket=wayland --socket=x11 ai.storyteller.photocraft".into()) }
+            X11Choice::NoXServer { flatpak_override: Some("flatpak override --user --nosocket=wayland --socket=x11 mason.app.photo".into()) }
         );
-        let empty_display = [("WAYLAND_DISPLAY", "wayland-0"), ("DISPLAY", ""), ("FLATPAK_ID", "ai.storyteller.photocraft")];
+        let empty_display = [("WAYLAND_DISPLAY", "wayland-0"), ("DISPLAY", ""), ("FLATPAK_ID", "mason.app.photo")];
         assert!(matches!(x11_choice(true, DisplaySession::Wayland, env(&empty_display), || true), X11Choice::NoXServer { flatpak_override: Some(_) }));
         // Outside Flatpak (a Wayland session without Xwayland): the notice has no command.
         assert_eq!(

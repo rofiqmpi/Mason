@@ -1201,7 +1201,7 @@ fn the_macos_bundle_opens_every_readable_format() {
 }
 
 /// The MIME types a Linux desktop gives each extension in `OPEN_EXTS` but `UNASSOCIATED_EXTS`
-/// (one row per type): shared-mime-info's, or one that `ai.storyteller.vectorcraft.mime.xml`
+/// (one row per type): shared-mime-info's, or one that `mason.app.vector`
 /// declares.
 const LINUX_TYPES: &[(&str, &str)] = &[
     ("vectorcraft", "application/x-vectorcraft"),
@@ -1299,7 +1299,7 @@ fn the_freebsd_aarch64_desktop_entry_does_not_list_dwg_types() {
     assert!(command.contains(" \"$LINUX/$APP_ID.desktop\" "), "the aarch64 branch doesn't read the Linux desktop entry: {command}");
     assert!(command.contains(">\"$STAGE/share/applications/$APP_ID.desktop\""), "the aarch64 branch doesn't write the staged desktop entry");
     // Applies each `-e 's#<type>;##'` expression to the desktop entry, as sed does.
-    let desktop = include_str!("../../../packaging/linux/ai.storyteller.vectorcraft.desktop");
+    let desktop = include_str!("../../../packaging/linux/mason.app.vector");
     let staged =
         command.split("-e 's#").skip(1).filter_map(|e| e.split_once("##'")).fold(desktop.to_owned(), |text, (from, _)| text.replace(from, ""));
     let types = |text: &str| -> Vec<String> {
@@ -1320,8 +1320,8 @@ fn the_freebsd_aarch64_desktop_entry_does_not_list_dwg_types() {
 /// have.
 #[test]
 fn the_linux_desktop_entry_opens_every_readable_format() {
-    let desktop = include_str!("../../../packaging/linux/ai.storyteller.vectorcraft.desktop");
-    let mime = include_str!("../../../packaging/linux/ai.storyteller.vectorcraft.mime.xml");
+    let desktop = include_str!("../../../packaging/linux/mason.app.vector");
+    let mime = include_str!("../../../packaging/linux/mason.app.vector");
     let listed: Vec<&str> =
         desktop.lines().find_map(|l| l.strip_prefix("MimeType=")).unwrap_or_default().split(';').filter(|t| !t.is_empty()).collect();
     // Each type the MIME package declares, with the extensions of its globs and its `<magic>`

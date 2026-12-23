@@ -1371,14 +1371,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything"
+name = "mason.app.anything"
 version = "0.7.0"
 dependencies = [
- "craft-anything-ai",
- "craft-anything-engine",
- "craft-anything-platform",
- "craft-anything-setup",
- "craft-anything-ui-egui",
+ "mason.app.anything-ai",
+ "mason.app.anything-engine",
+ "mason.app.anything-platform",
+ "mason.app.anything-setup",
+ "mason.app.anything-ui-egui",
  "craft-nightly",
  "eframe",
  "log",
@@ -1388,16 +1388,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-ai"
+name = "mason.app.anything-ai"
 version = "0.7.0"
 dependencies = [
  "base64 0.22.1",
- "craft-anything-engine",
- "craft-anything-engines",
- "craft-anything-evidence",
- "craft-anything-formats",
- "craft-anything-platform",
- "craft-anything-testkit",
+ "mason.app.anything-engine",
+ "mason.app.anything-engines",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
+ "mason.app.anything-platform",
+ "mason.app.anything-testkit",
  "dirs 6.0.0",
  "icu_locale_core",
  "keyring",
@@ -1415,32 +1415,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-analysis"
+name = "mason.app.anything-analysis"
 version = "0.7.0"
 dependencies = [
- "craft-anything-disasm",
- "craft-anything-evidence",
- "craft-anything-formats",
- "craft-anything-js",
- "craft-anything-testkit",
+ "mason.app.anything-disasm",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
+ "mason.app.anything-js",
+ "mason.app.anything-testkit",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "craft-anything-cli"
+name = "mason.app.anything-cli"
 version = "0.7.0"
 dependencies = [
  "clap",
  "clap_complete",
  "clap_mangen",
- "craft-anything-ai",
- "craft-anything-engine",
- "craft-anything-engines",
- "craft-anything-evidence",
- "craft-anything-mcp",
- "craft-anything-platform",
- "craft-anything-setup",
+ "mason.app.anything-ai",
+ "mason.app.anything-engine",
+ "mason.app.anything-engines",
+ "mason.app.anything-evidence",
+ "mason.app.anything-mcp",
+ "mason.app.anything-platform",
+ "mason.app.anything-setup",
  "ctrlc",
  "log",
  "serde",
@@ -1451,11 +1451,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-disasm"
+name = "mason.app.anything-disasm"
 version = "0.7.0"
 dependencies = [
- "craft-anything-formats",
- "craft-anything-testkit",
+ "mason.app.anything-formats",
+ "mason.app.anything-testkit",
  "iced-x86",
  "serde",
  "serde_json",
@@ -1466,19 +1466,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-engine"
+name = "mason.app.anything-engine"
 version = "0.7.0"
 dependencies = [
  "base64 0.22.1",
  "bitflags 2.13.2",
- "craft-anything-analysis",
- "craft-anything-disasm",
- "craft-anything-engines",
- "craft-anything-evidence",
- "craft-anything-formats",
- "craft-anything-js",
- "craft-anything-platform",
- "craft-anything-testkit",
+ "mason.app.anything-analysis",
+ "mason.app.anything-disasm",
+ "mason.app.anything-engines",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
+ "mason.app.anything-js",
+ "mason.app.anything-platform",
+ "mason.app.anything-testkit",
  "craft-image-codecs",
  "craft-sniff",
  "dirs 6.0.0",
@@ -1499,14 +1499,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-engines"
+name = "mason.app.anything-engines"
 version = "0.7.0"
 dependencies = [
  "base64 0.22.1",
- "craft-anything-evidence",
- "craft-anything-formats",
- "craft-anything-platform",
- "craft-anything-testkit",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
+ "mason.app.anything-platform",
+ "mason.app.anything-testkit",
  "hex",
  "log",
  "rcgen",
@@ -1524,7 +1524,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-evidence"
+name = "mason.app.anything-evidence"
 version = "0.7.0"
 dependencies = [
  "hex",
@@ -1535,12 +1535,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-formats"
+name = "mason.app.anything-formats"
 version = "0.7.0"
 dependencies = [
  "bzip2-rs",
  "craft-android-res",
- "craft-anything-testkit",
+ "mason.app.anything-testkit",
  "craft-dds",
  "craft-dex",
  "craft-elf",
@@ -1579,11 +1579,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-js"
+name = "mason.app.anything-js"
 version = "0.7.0"
 dependencies = [
- "craft-anything-formats",
- "craft-anything-testkit",
+ "mason.app.anything-formats",
+ "mason.app.anything-testkit",
  "hex",
  "oxc_allocator",
  "oxc_ast",
@@ -1600,12 +1600,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-mcp"
+name = "mason.app.anything-mcp"
 version = "0.7.0"
 dependencies = [
- "craft-anything-engine",
- "craft-anything-evidence",
- "craft-anything-platform",
+ "mason.app.anything-engine",
+ "mason.app.anything-evidence",
+ "mason.app.anything-platform",
  "craft-jsonrpc",
  "craft-mcp-server",
  "log",
@@ -1615,11 +1615,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-platform"
+name = "mason.app.anything-platform"
 version = "0.7.0"
 dependencies = [
  "base64 0.22.1",
- "craft-anything-evidence",
+ "mason.app.anything-evidence",
  "hex",
  "log",
  "nix 0.31.3",
@@ -1639,14 +1639,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-setup"
+name = "mason.app.anything-setup"
 version = "0.7.0"
 dependencies = [
- "craft-anything-engine",
- "craft-anything-engines",
- "craft-anything-evidence",
- "craft-anything-formats",
- "craft-anything-platform",
+ "mason.app.anything-engine",
+ "mason.app.anything-engines",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
+ "mason.app.anything-platform",
  "log",
  "schemars",
  "serde",
@@ -1658,7 +1658,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-testkit"
+name = "mason.app.anything-testkit"
 version = "0.7.0"
 dependencies = [
  "miniz_oxide 0.8.9",
@@ -1672,16 +1672,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-ui-egui"
+name = "mason.app.anything-ui-egui"
 version = "0.7.0"
 dependencies = [
  "arboard",
- "craft-anything-ai",
- "craft-anything-engine",
- "craft-anything-engines",
- "craft-anything-platform",
- "craft-anything-setup",
- "craft-anything-testkit",
+ "mason.app.anything-ai",
+ "mason.app.anything-engine",
+ "mason.app.anything-engines",
+ "mason.app.anything-platform",
+ "mason.app.anything-setup",
+ "mason.app.anything-testkit",
  "craft-ui",
  "craft-update",
  "eframe",
@@ -1699,12 +1699,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-anything-web"
+name = "mason.app.anything-web"
 version = "0.7.0"
 dependencies = [
- "craft-anything-analysis",
- "craft-anything-evidence",
- "craft-anything-formats",
+ "mason.app.anything-analysis",
+ "mason.app.anything-evidence",
+ "mason.app.anything-formats",
  "eframe",
  "egui",
  "log",
@@ -10406,7 +10406,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "0.7.0"
 dependencies = [
- "craft-anything-engine",
+ "mason.app.anything-engine",
  "proc-macro2",
  "quote",
  "serde_json",

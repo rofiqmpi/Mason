@@ -325,7 +325,7 @@ impl Client {
         let payload = serde_json::to_vec(body).map_err(|e| ToolError::internal(e.to_string()))?;
         let mut stream = self.connect()?;
         let mut req = format!(
-            "POST {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: CraftAnything-dev\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: {PROTOCOL_VERSION}\r\nContent-Length: {}\r\nConnection: close\r\n",
+            "POST {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: MasonAnything-dev\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: {PROTOCOL_VERSION}\r\nContent-Length: {}\r\nConnection: close\r\n",
             self.ep.path,
             self.ep.host_header,
             payload.len()
@@ -465,7 +465,7 @@ impl Client {
     fn initialize(&mut self) -> Result<Value, ToolError> {
         let r = self.request(
             "initialize",
-            json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "craft-anything", "version": env!("CARGO_PKG_VERSION")}}),
+            json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "mason.app.anything", "version": env!("CARGO_PKG_VERSION")}}),
         )?;
         self.post(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}), None)?;
         Ok(r)

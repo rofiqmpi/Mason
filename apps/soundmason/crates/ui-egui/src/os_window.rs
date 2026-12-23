@@ -4,7 +4,7 @@
 //! `class:`, #6697). Without one the app id is empty.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.soundcraft";
+pub const APP_ID: &str = "mason.app.sound";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +33,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.soundcraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "mason.app.sound",
     }
 }
 
@@ -65,7 +65,7 @@ pub fn builder() -> egui::ViewportBuilder {
 mod tests {
     #[test]
     fn extra_windows_carry_the_app_id() {
-        assert_eq!(super::builder().app_id.as_deref(), Some("ai.storyteller.soundcraft"));
+        assert_eq!(super::builder().app_id.as_deref(), Some("mason.app.sound"));
     }
 }
 

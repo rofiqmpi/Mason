@@ -18,9 +18,9 @@ const BRAND: &str = "TextureMason";
 /// is `$XDG_DATA_HOME/texturecraft`, not the capitalised `TextureCraft` the app is called.
 const LINUX_STORAGE_BRAND: &str = "texturecraft";
 /// The bundle identifier of the stable package (macOS library folders, the Linux Flatpak).
-const STABLE_ID: &str = "ai.storyteller.texturecraft";
+const STABLE_ID: &str = "mason.app.texture";
 /// The package id of the Nightly Flatpak bundle (`packaging/linux/flatpak-bundle.sh`).
-const NIGHTLY_ID: &str = "ai.storyteller.texturecraft.nightly";
+const NIGHTLY_ID: &str = "mason.app.texture";
 
 /// Known folder-only entries directly inside a Nightly profile.
 const PROFILE_FOLDERS: &[&str] = &["autosave", "logs", "cache", "library", "layouts", "templates", "brushes", "export", "export-presets", "Samples"];
@@ -154,8 +154,8 @@ mod tests {
         assert_eq!(spec.app_id, "texturecraft");
         assert_eq!(spec.display_name, "TextureMason");
         assert_eq!(spec.stable_dir_names, &["TextureMason", "texturecraft"]);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.texturecraft");
-        assert_eq!(spec.nightly_package_id, "ai.storyteller.texturecraft.nightly");
+        assert_eq!(spec.stable_package_id, "mason.app.texture");
+        assert_eq!(spec.nightly_package_id, "mason.app.texture");
         assert_eq!(spec.profile_root_env, None);
         assert!(spec.forbidden_env_vars.is_empty());
         assert!(spec.portable_markers.is_empty());

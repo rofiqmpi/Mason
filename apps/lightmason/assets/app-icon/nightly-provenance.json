@@ -4,7 +4,7 @@
   "license": "MIT OR Apache-2.0",
   "inputs": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png",
+      "path": "assets/app-icon/hicolor/256x256/apps/mason.app.light",
       "sha256": "57e58898ea1a1012ebafe1472e2438db2f02886a0e022c6abf88bcb71b690fc3",
       "purpose": "Windows/Linux full-bleed 256 px master"
     },

@@ -872,7 +872,7 @@ fn jadx_source(ctx: &Ctx<'_>, input: &Path, class_java: &str) -> (Value, Option<
             )),
         );
     };
-    let out = match fresh_temp_dir("craft-anything-jadx") {
+    let out = match fresh_temp_dir("mason.app.anything-jadx") {
         Ok(o) => o,
         Err(e) => {
             return (json!({"status": "failed", "error": e.message}), Some(Limitation::new("jadx_failed", "Could not create a temporary folder for JADX.")));

@@ -2456,7 +2456,7 @@ fn web_walkthrough_record(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput
         web_common::dialogs_said(&dialogs)
     );
     let result = json!({
-        "browser": {"product": browser.product, "started_by": if browser.launched { "craft-anything" } else { "external" }, "cleanup": if browser.launched { "closed" } else { "disconnected" }},
+        "browser": {"product": browser.product, "started_by": if browser.launched { "mason.app.anything" } else { "external" }, "cleanup": if browser.launched { "closed" } else { "disconnected" }},
         "start_url": start_url,
         "action_count": p.actions.len(),
         "keep_bodies": p.keep_bodies,

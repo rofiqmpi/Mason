@@ -12,7 +12,7 @@ release branch, no signing); this page describes what exists and how to exercise
 | Version | `ANICRAFT_VERSION=X.Y.Z-nightly.YYYYMMDD.<run>.<attempt>.g<sha12>`, with `ANICRAFT_BUILD_SHA` (40 hex) and `ANICRAFT_BUILD_DATE` (`YYYY-MM-DD`) that must match it. A nightly build without them fails in `build.rs`. |
 | Version query | `--version`, `-V`, and the Launcher's `--launch-profile nightly-v1 --profile-root <abs> --version` print exactly `AniCraft <version> (nightly-v1)` on stdout, nothing on stderr, exit 0 — before logging, the profile check, IPC or any window. `AniCraft Nightly` is the display name (window title, Windows ProductName, desktop `Name=`), never part of this line. |
 | Launch | `--launch-profile nightly-v1 --profile-root <abs> -- [files…]`, `ANICRAFT_PROFILE_ROOT=<abs>`, or direct launch (which self-isolates into `craft_nightly::canonical_profile_root("anicraft")`). A stable build refuses nightly profile flags and `ANICRAFT_PROFILE_ROOT`. |
-| Identities | Package, macOS bundle and Launcher: `ai.storyteller.anicraft.nightly`. Window/Wayland app id and Windows AUMID: `ai.storyteller.anicraft.nightly-v1`. Two different strings; `src/platform.rs` keeps both. |
+| Identities | Package, macOS bundle and Launcher: `mason.app.ani`. Window/Wayland app id and Windows AUMID: `mason.app.ani`. Two different strings; `src/platform.rs` keeps both. |
 | Assets | `anicraft-<v>-windows-x86_64-nightly.unsigned.zip` (the compiler's intermediate), `anicraft-<v>-linux-x86_64-nightly.tar.gz` (`anicraft` the launcher, `anicraft-bin` the GUI, the icon and the notices), `anicraft-<v>-macos-aarch64-nightly.zip` holding `AniCraft Nightly.app`. GUI only: no `anicraft-cli`, portable marker, `.desktop`, DMG, associations or URL types. |
 
 ## Data
@@ -35,7 +35,7 @@ layouts wholesale, so every folder above follows it and stable's is never read. 
 validated before the first folder is created (`src/profile_root.rs`): it must not overlap stable's
 `%APPDATA%\AniCraft`, `%LOCALAPPDATA%\AniCraft`, `Library/{Application Support,Caches,Preferences}/
 AniCraft`, `$XDG_{CONFIG,DATA,CACHE,STATE}_HOME/anicraft`, the Flatpak folder
-`~/.var/app/ai.storyteller.anicraft`, `/usr/bin/anicraft`, `/usr/local/bin/anicraft`,
+`~/.var/app/mason.app.ani`, `/usr/bin/anicraft`, `/usr/local/bin/anicraft`,
 `/opt/anicraft`, or the installation (the `.app` on macOS); it must not be inside a portable copy
 (`anicraft-portable`) or one of its `data` folders; every entry in the profile must resolve inside
 it (no symlinked `Recovery`); and it is refused when `ANICRAFT_RECOVERY_DIR`,

@@ -41,7 +41,7 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.effectcraft.nightly")
+        self.assertEqual(rendered["CFBundleIdentifier"], "mason.app.effect")
         self.assertEqual(rendered["CFBundleExecutable"], "EffectMason")
         self.assertEqual(rendered["EffectMasonVersion"], VERSION)
         self.assertEqual(rendered["EffectMasonBuildCommit"], COMMIT)

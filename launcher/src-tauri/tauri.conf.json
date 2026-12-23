@@ -44,7 +44,7 @@
     },
     "category": "DeveloperTool"
   },
-  "identifier": "io.github.rofiqmpi.mason",
+  "identifier": "mason.app.launcher",
   "productName": "Mason",
-    "version": "1.2.0"
+    "version": "1.2.1"
 }

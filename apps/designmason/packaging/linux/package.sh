@@ -9,7 +9,7 @@
 #
 # The Arch package (.pkg.tar.zst) is not built here. The release workflow builds it with
 # craft-common-actions/actions/arch-package from this script's tarball, which names it after the
-# .desktop bundle id (ai.storyteller.designcraft, not designcraft, so an AUR helper does not claim
+# .desktop bundle id (mason.app.design, not designcraft, so an AUR helper does not claim
 # it) and declares provides/conflicts against the AUR packages. Building a second one here under
 # the same asset name is what made the published package depend on upload order.
 #
@@ -23,7 +23,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.designcraft
+APP_ID=mason.app.design
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -49,14 +49,14 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export DESIGNCRAFT_MAINTAINER="${DESIGNCRAFT_MAINTAINER:-DesignMason maintainers <designcraft@storyteller.ai>}"
+export DESIGNCRAFT_MAINTAINER="${DESIGNCRAFT_MAINTAINER:-Mason <rofiqmpi@users.noreply.github.com>}"
 IS_NIGHTLY=0
 if [[ "${DESIGNCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
   export DESIGNCRAFT_BUILD_CHANNEL=nightly-v1
   export DESIGNCRAFT_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="designcraft-$VERSION-linux-$ARCH"
+BASENAME="DesignMason-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -113,7 +113,7 @@ install -Dm644 "$WORK/cli-docs/_designcraft-cli" "$STAGE/usr/share/zsh/site-func
 install -Dm644 "$WORK/cli-docs/designcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/designcraft-cli.fish"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.designcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.design|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -159,12 +159,12 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="designcraft"
+  export NFPM_NAME="designmason"
   export NFPM_BIN="designcraft"
   export NFPM_CLI="designcraft-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    export NFPM_NAME="designcraft-nightly"
+    export NFPM_NAME="designmason"
     export NFPM_BIN="designcraft-nightly"
     export NFPM_CLI="designcraft-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"

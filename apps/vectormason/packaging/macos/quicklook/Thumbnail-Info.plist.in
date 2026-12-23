@@ -15,7 +15,7 @@
   <string>VectorMasonThumbnail</string>
   <!-- Prefixed by the app's identifier, as an app extension's must be. -->
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.vectorcraft.thumbnail</string>
+  <string>mason.app.vector</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -41,7 +41,7 @@
     <dict>
       <!-- The type ../Info.plist.in exports: .vectorcraft and .drawcraft files. -->
       <key>QLSupportedContentTypes</key>
-      <array><string>ai.storyteller.vectorcraft.document</string></array>
+      <array><string>mason.app.vector</string></array>
       <key>QLThumbnailMinimumDimension</key>
       <integer>0</integer>
     </dict>

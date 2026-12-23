@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `designcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.designcraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/mason.app.design
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.designcraft
+APP_ID=mason.app.design
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -63,7 +63,7 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   cat >"$WORK/stage/bin/designcraft" <<'WRAPPER'
 #!/bin/sh
 # Start the compiled nightly-v1 flavor inside the sandbox. The profile is the Launcher's protocol
-# and stays in this bundle's own per-app home (ai.storyteller.designcraft.nightly), never the
+# and stays in this bundle's own per-app home (mason.app.design), never the
 # stable bundle's folder; the app refuses a DESIGNCRAFT_CONFIG_DIR override.
 set -eu
 real_bin=/app/libexec/designcraft
@@ -84,7 +84,7 @@ WRAPPER
   chmod 755 "$WORK/stage/bin/designcraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=DesignMason$|Name=DesignMason Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.designcraft.nightly-v1|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.design|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"

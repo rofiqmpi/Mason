@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "materialcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('materialcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.materialcraft.nightly-v1'
+    AppId = 'mason.app.material'
   }
 }
 

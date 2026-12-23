@@ -32,7 +32,7 @@ vectorised. License: see `LICENSE.txt`.
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
 - `photocraft.ico`: Windows icon, 16–256 px, embedded in the `.exe` by `apps/photocraft/build.rs`.
-- `hicolor/<size>/apps/ai.storyteller.photocraft.png` (16–512) and `hicolor/scalable/...svg`:
+- `hicolor/<size>/apps/mason.app.photo` (16–512) and `hicolor/scalable/...svg`:
   Linux icon theme. The scalable slot wraps the 512 px render (same artwork) because QtSvg drops
   the trace's 319 KB ink path and draws only the silhouette in Qt-based launchers. The wrapper
   carries both `href` and `xlink:href` so Qt 5 and Qt 6 renderers load it.

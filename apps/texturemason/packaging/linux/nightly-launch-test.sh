@@ -30,7 +30,7 @@ head -n 1 "$work/tree/texturecraft" | grep -qx '#!/bin/sh' || { echo "FAIL: text
 # A hand-unpacked tar has to start the private profile even when nobody passes a flag.
 export HOME="$work/home with space"
 unset XDG_DATA_HOME
-identity="ai.storyteller.texturecraft.nightly"
+identity="mason.app.texture"
 
 expect() {
   local root="$1"

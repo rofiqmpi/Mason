@@ -133,7 +133,7 @@ without creating the profile. The plain nightly `.tar.gz` is the one format whos
 ours: its `materialcraft` is craft-common-actions' shared template (craft-common-actions #363,
 rendered for this app), which adds its own profile tokens unless the first argument is already a `--launch-profile` pair,
 names the GUI `materialcraft-bin`
-beside it and uses `$XDG_DATA_HOME/ai.storyteller.materialcraft.nightly`, and which asks a bare
+beside it and uses `$XDG_DATA_HOME/mason.app.material`, and which asks a bare
 `--version`/`-V` in the Launcher's own form. Stable `release.yml`, its schedule, tags, concurrency,
 environment values and environment rules are unchanged.
 
@@ -179,10 +179,10 @@ scripts smoke-test `materialcraft-cli --version`, and the Linux job also runs th
 
 | What | Value |
 |---|---|
-| Bundle / app id | `ai.storyteller.materialcraft` |
-| Package format | `.mcraft`, MIME `application/x-materialcraft`, UTI `ai.storyteller.materialcraft.package` (owned). Declared in `materialcraft.wxs`, `Info.plist.in`, the `.desktop` file, `mime.xml` and the AppStream metainfo: keep all five in step |
+| Bundle / app id | `mason.app.material` |
+| Package format | `.mcraft`, MIME `application/x-materialcraft`, UTI `mason.app.material` (owned). Declared in `materialcraft.wxs`, `Info.plist.in`, the `.desktop` file, `mime.xml` and the AppStream metainfo: keep all five in step |
 | WiX UpgradeCode | `89DE105E-B6C8-4261-ADBE-25BCFA3A0C91`, never change it |
-| Flathub manifest | `packaging/linux/flatpak/ai.storyteller.MaterialMason.yml` (release bundle: `…MaterialCraft.bundle.yml`) |
+| Flathub manifest | `packaging/linux/flatpak/mason.app.material` (release bundle: `…MaterialCraft.bundle.yml`) |
 | macOS minimum | 11.0 (`LSMinimumSystemVersion`, `MACOSX_DEPLOYMENT_TARGET`) |
 
 ## Version and build info in the binaries

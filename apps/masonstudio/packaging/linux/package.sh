@@ -26,11 +26,11 @@ mkdir -p "$work/$base"
 cp -a "$work/deb/usr/." "$work/$base/"
 mapfile -t desktops < <(find "$work/$base/share/applications" -name '*.desktop')
 [[ ${#desktops[@]} == 1 ]] || { echo 'Expected one desktop entry' >&2; exit 1; }
-if [[ "${desktops[0]}" != "$work/$base/share/applications/ai.artcraft.app.desktop" ]]; then
-  mv "${desktops[0]}" "$work/$base/share/applications/ai.artcraft.app.desktop"
+if [[ "${desktops[0]}" != "$work/$base/share/applications/mason.app.studio" ]]; then
+  mv "${desktops[0]}" "$work/$base/share/applications/mason.app.studio"
 fi
-install -Dm644 "$script_dir/ai.artcraft.app.metainfo.xml" "$work/$base/share/metainfo/ai.artcraft.app.metainfo.xml"
-sed -i 's/^Name=.*/Name=Mason Studio/' "$work/$base/share/applications/ai.artcraft.app.desktop"
+install -Dm644 "$script_dir/mason.app.studio" "$work/$base/share/metainfo/mason.app.studio"
+sed -i 's/^Name=.*/Name=Mason Studio/' "$work/$base/share/applications/mason.app.studio"
 [[ -x "$work/$base/bin/artcraft" ]]
 case "$arch" in
   x86_64) machine='Advanced Micro Devices X86-64' ;;

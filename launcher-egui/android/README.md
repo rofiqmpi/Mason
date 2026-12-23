@@ -2,7 +2,7 @@
 
 Prepared packaging for the pure-Rust egui launcher on Android:
 
-- `AndroidManifest.xml` — NativeActivity, `io.github.rofiqmpi.mason`,
+- `AndroidManifest.xml` — NativeActivity, `mason.app.launcher`,
   INTERNET + REQUEST_INSTALL_PACKAGES (in-app APK install), FileProvider.
 - `res/values/themes.xml` — **solid status/navigation bar, light `#f3f2ee`**
   with dark icons, applied before the first frame (no see-through bar,

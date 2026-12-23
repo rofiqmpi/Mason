@@ -23,7 +23,7 @@ fn waiting_analysis(d: &Path, project: &Path, bytes: &'static [u8]) -> std::thre
     settings.engines.ghidra.install_dir = Some(launcher);
     settings.engines.ghidra.startup_timeout_secs = Some(60);
     let sha = sha256_hex(bytes);
-    let digest = sha256_hex(b"craft-anything-ghidra-fast-profile-v2|lang=");
+    let digest = sha256_hex(b"mason.app.anything-ghidra-fast-profile-v2|lang=");
     let cache = ghidra::project_cache_dir(&store, &sha, &digest);
     std::fs::create_dir_all(cache.parent().unwrap()).unwrap();
     std::fs::write(cache.with_extension("analysing"), "").unwrap();

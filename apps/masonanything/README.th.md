@@ -158,12 +158,12 @@ Qwen Code, opencode, goose, Hermes, Maki, Devin) สามารถสลับ�
 ทุกเครื่องมือยังเป็นคำสั่งย่อยของ CLI และเครื่องมือของ MCP ด้วย ทำให้เอเจนต์สามารถศึกษาเป้าหมายหรือสั่งรันการสร้างใหม่ทั้งหมดได้โดยไม่ต้องเปิดแอป:
 
 ```sh
-craft-anything-cli commands                                   # แสดงเครื่องมือทั้งหมด แยกตามชุดเครื่องมือ
-craft-anything-cli mcp                                        # ให้บริการเครื่องมือแก่ไคลเอนต์ MCP ใดๆ
-craft-anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli commands                                   # แสดงเครื่องมือทั้งหมด แยกตามชุดเครื่องมือ
+mason.app.anything-cli mcp                                        # ให้บริการเครื่องมือแก่ไคลเอนต์ MCP ใดๆ
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
 ```
 
-ผลลัพธ์ที่ได้จะเป็นบันทึกหลักฐาน (evidence records) พร้อมระดับความเชื่อมั่น ความครอบคลุม และข้อจำกัด ข้อมูลขนาดใหญ่จะถูกส่งกลับมาเป็นบทสรุปก่อน แล้วเปิดดูแบบแบ่งหน้าได้ด้วย `core_evidence_browse` คำสั่ง `craft-anything-cli setup`
+ผลลัพธ์ที่ได้จะเป็นบันทึกหลักฐาน (evidence records) พร้อมระดับความเชื่อมั่น ความครอบคลุม และข้อจำกัด ข้อมูลขนาดใหญ่จะถูกส่งกลับมาเป็นบทสรุปก่อน แล้วเปิดดูแบบแบ่งหน้าได้ด้วย `core_evidence_browse` คำสั่ง `mason.app.anything-cli setup`
 จะช่วยเชื่อมต่อ MasonAnything เข้ากับแอปของ coding agent ต่างๆ
 
 ## เบื้องหลังการทำงาน
@@ -185,19 +185,19 @@ sudo apt-get install build-essential libxkbcommon-dev libxkbcommon-x11-0 libwayl
 จากนั้น:
 
 ```sh
-cargo run --release -p craft-anything                # เรียกใช้งานแอปเดสก์ท็อป
-cargo install --path apps/craft-anything-cli         # ติดตั้ง CLI ในชื่อ `craft-anything-cli`
-craft-anything-cli doctor                            # ตรวจสอบความพร้อมของการติดตั้ง coding agent และเอนจิน
+cargo run --release -p mason.app.anything                # เรียกใช้งานแอปเดสก์ท็อป
+cargo install --path apps/mason.app.anything-cli         # ติดตั้ง CLI ในชื่อ `mason.app.anything-cli`
+mason.app.anything-cli doctor                            # ตรวจสอบความพร้อมของการติดตั้ง coding agent และเอนจิน
 ```
 
 การสร้างผลงานต้องมีการลงชื่อเข้าใช้ coding agent ในเครื่องของคุณ (ดูหัวข้อ [AI](#ai)); คำสั่ง `doctor` จะบอกว่ามีสิ่งใดขาดหายไป
 คุณสามารถสั่งสร้างใหม่ผ่านคอมมานด์ไลน์ได้ (คำถามจะแสดงในเทอร์มินัล):
 
 ```sh
-craft-anything-cli rebuild https://example.com "Recreate this website"
-craft-anything-cli rebuild - "A snake game in Rust" --rounds 1
-craft-anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
-craft-anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
+mason.app.anything-cli rebuild https://example.com "Recreate this website"
+mason.app.anything-cli rebuild - "A snake game in Rust" --rounds 1
+mason.app.anything-cli rebuild https://example.com "Make the header blue" --continue-in "<project folder>"
+mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your folder>" --existing edit
 ```
 
 โปรเจกต์ใหม่จะถูกจัดเก็บไว้ใน `Documents/MasonAnything` (สามารถเปลี่ยนตำแหน่งได้ที่ Settings → General) โฟลเดอร์โปรเจกต์แต่ละแห่งจะประกอบด้วย `craft.json` (คำขอ เป้าหมาย สถานะ และประวัติ), `capture/` (สิ่งที่บันทึกได้จากเป้าหมาย), `app/` (โปรเจกต์ที่สร้างขึ้น), `checks/` (ผลการเปรียบเทียบแต่ละครั้งกับต้นฉบับ), `investigation.cany/` (หลักฐาน) และ `inbox/` (คำถามที่รอคำตอบ)
@@ -236,9 +236,9 @@ Settings → General ยังแสดงรายการโปรเจก�
 
 | บิลด์ | ตัวติดตั้ง (Installer) | พกพา (Portable) |
 |---|---|---|
-| x64 (64-bit Intel/AMD) | `craft-anything-<ver>-windows-x64.msi` | `craft-anything-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon และคอมพิวเตอร์ ARM) | `craft-anything-<ver>-windows-arm64.msi` | `craft-anything-<ver>-windows-arm64-portable.zip` |
-| x86 (32-bit) | `craft-anything-<ver>-windows-x86.msi` | `craft-anything-<ver>-windows-x86-portable.zip` |
+| x64 (64-bit Intel/AMD) | `mason.app.anything-<ver>-windows-x64.msi` | `mason.app.anything-<ver>-windows-x64-portable.zip` |
+| arm64 (Snapdragon และคอมพิวเตอร์ ARM) | `mason.app.anything-<ver>-windows-arm64.msi` | `mason.app.anything-<ver>-windows-arm64-portable.zip` |
+| x86 (32-bit) | `mason.app.anything-<ver>-windows-x86.msi` | `mason.app.anything-<ver>-windows-x86-portable.zip` |
 
 ตัวติดตั้งและไฟล์โปรแกรมผ่านการเซ็นโค้ดดิจิทัล (code-signed) สำหรับไฟล์ zip แบบพกพาจะเก็บการตั้งค่าไว้ข้างตัวแอป
 
@@ -246,25 +246,25 @@ Settings → General ยังแสดงรายการโปรเจก�
 
 | บิลด์ | ไฟล์ | หมายเหตุ |
 |---|---|---|
-| แอป Universal (Apple silicon + Intel) | `craft-anything-<ver>-macos-universal.dmg` | เซ็นชื่อกำกับและรับรองโดย Apple (Signed & notarized) |
-| เครื่องมือคอมมานด์ไลน์ Universal | `craft-anything-cli-<ver>-macos-universal.zip` | เซ็นชื่อกำกับและรับรองโดย Apple ดูข้อมูลด้านล่างหาก macOS มีการบล็อก |
+| แอป Universal (Apple silicon + Intel) | `mason.app.anything-<ver>-macos-universal.dmg` | เซ็นชื่อกำกับและรับรองโดย Apple (Signed & notarized) |
+| เครื่องมือคอมมานด์ไลน์ Universal | `mason.app.anything-cli-<ver>-macos-universal.zip` | เซ็นชื่อกำกับและรับรองโดย Apple ดูข้อมูลด้านล่างหาก macOS มีการบล็อก |
 
 เวอร์ชันหลังจาก 0.2.0 จะรวมเครื่องมือคอมมานด์ไลน์ไว้ในตัวแอปแล้ว จึงไม่จำเป็นต้องดาวน์โหลด zip แยกต่างหาก เว้นแต่ต้องการใช้งานเฉพาะคอมมานด์ไลน์โดยไม่เปิดแอป
 
-การดาวน์โหลด zip ผ่านเบราว์เซอร์อาจติดข้อความเตือน "Apple could not verify craft-anything-cli" (เนื่องจากโปรแกรมเดี่ยวไม่สามารถแนบการรับรองมาด้วยได้ ทำให้ macOS ต้องตรวจสอบผ่านออนไลน์) หากดาวน์โหลดผ่านเทอร์มินัลจะไม่ผ่านการตรวจสอบนี้ จึงแนะนำให้ใช้วิธีนี้แทน:
+การดาวน์โหลด zip ผ่านเบราว์เซอร์อาจติดข้อความเตือน "Apple could not verify mason.app.anything-cli" (เนื่องจากโปรแกรมเดี่ยวไม่สามารถแนบการรับรองมาด้วยได้ ทำให้ macOS ต้องตรวจสอบผ่านออนไลน์) หากดาวน์โหลดผ่านเทอร์มินัลจะไม่ผ่านการตรวจสอบนี้ จึงแนะนำให้ใช้วิธีนี้แทน:
 
 ```sh
 ver=0.2.0   # เปลี่ยนเป็นเวอร์ชันที่คุณต้องการ
-ditto -x -k "craft-anything-cli-$ver-macos-universal.zip" .
+ditto -x -k "mason.app.anything-cli-$ver-macos-universal.zip" .
 mkdir -p ~/.local/bin
-mv "craft-anything-cli-$ver-macos-universal/craft-anything-cli" ~/.local/bin/
-~/.local/bin/craft-anything-cli --version
+mv "mason.app.anything-cli-$ver-macos-universal/mason.app.anything-cli" ~/.local/bin/
+~/.local/bin/mason.app.anything-cli --version
 ```
 
-หากต้องการเรียกใช้ด้วยคำสั่ง `craft-anything-cli` โดยตรง ให้เพิ่ม `~/.local/bin` เข้าไปใน `PATH` ของคุณ
+หากต้องการเรียกใช้ด้วยคำสั่ง `mason.app.anything-cli` โดยตรง ให้เพิ่ม `~/.local/bin` เข้าไปใน `PATH` ของคุณ
 
 หากคุณดาวน์โหลดไฟล์ที่ถูกบล็อกไว้แล้ว ให้กด Done (อย่ากด Move to Bin) จากนั้นรันคำสั่ง
-`xattr -d com.apple.quarantine <path to craft-anything-cli>` หรืออนุญาตใน System Settings →
+`xattr -d com.apple.quarantine <path to mason.app.anything-cli>` หรืออนุญาตใน System Settings →
 Privacy & Security → Open Anyway
 
 #### การตรวจสอบว่าไฟล์ดาวน์โหลดของ Mac ได้รับการเซ็นและรับรองความถูกต้อง
@@ -273,17 +273,17 @@ Privacy & Security → Open Anyway
 
 ```sh
 # ตรวจสอบ Disk image: ข้อความ "accepted" และ "source=Notarized Developer ID" แปลว่าผ่าน
-spctl --assess --type open --context context:primary-signature -v "craft-anything-<ver>-macos-universal.dmg"
+spctl --assess --type open --context context:primary-signature -v "mason.app.anything-<ver>-macos-universal.dmg"
 # ตั๋วรับรองถูกแนบมาด้วย: แสดงผล "The validate action worked!"
-xcrun stapler validate "craft-anything-<ver>-macos-universal.dmg"
+xcrun stapler validate "mason.app.anything-<ver>-macos-universal.dmg"
 
 # ตัวแอป หลังจากเปิด Disk image: ลายเซ็นต้องถูกต้องสมบูรณ์
 codesign --verify --deep --strict --verbose=2 "/Volumes/<disk image name>/MasonAnything.app"
 spctl --assess --type execute --verbose "/Volumes/<disk image name>/MasonAnything.app"
 
 # เครื่องมือคอมมานด์ไลน์: โปรแกรมเดี่ยวไม่สามารถแนบตั๋วได้ macOS จะตรวจสอบผ่านออนไลน์
-codesign --verify --strict --verbose=2 ~/.local/bin/craft-anything-cli
-codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
+codesign --verify --strict --verbose=2 ~/.local/bin/mason.app.anything-cli
+codesign -dv --verbose=4 ~/.local/bin/mason.app.anything-cli 2>&1 | grep Authority
 ```
 
 บรรทัด `Authority` ควรระบุใบรับรอง "Developer ID Application" หากการตรวจสอบล้มเหลว อย่ารันไฟล์นั้น และโปรดแจ้งปัญหาพร้อมเอาต์พุตและแท็กรีลีส
@@ -292,29 +292,29 @@ codesign -dv --verbose=4 ~/.local/bin/craft-anything-cli 2>&1 | grep Authority
 
 | รูปแบบ | x86_64 | aarch64 (ARM64) | หมายเหตุ |
 |---|---|---|---|
-| AppImage | `craft-anything-<ver>-linux-x86_64.AppImage` | `craft-anything-<ver>-linux-aarch64.AppImage` | รันได้ทุกที่ อัปเดตตัวเองผ่าน [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (ไฟล์ `.zsync`) |
-| Flatpak | `craft-anything-<ver>-linux-x86_64.flatpak` | `craft-anything-<ver>-linux-aarch64.flatpak` | ทำงานในแซนด์บ็อกซ์ จึงไม่สามารถเปิดเบราว์เซอร์บนเครื่องได้ ซึ่งจำเป็นสำหรับการศึกษาเว็บไซต์ (แนะนำให้ใช้แพ็กเกจอื่นสำหรับงานนี้); ติดตั้งด้วย `flatpak install --user <file>` |
-| Debian/Ubuntu | `craft-anything-<ver>-linux-x86_64.deb` | `craft-anything-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `craft-anything-<ver>-linux-x86_64.rpm` | `craft-anything-<ver>-linux-aarch64.rpm` | |
-| Tarball | `craft-anything-<ver>-linux-x86_64.tar.gz` | `craft-anything-<ver>-linux-aarch64.tar.gz` | แตกไฟล์ใช้งานได้ทันทีทุกที่ |
+| AppImage | `mason.app.anything-<ver>-linux-x86_64.AppImage` | `mason.app.anything-<ver>-linux-aarch64.AppImage` | รันได้ทุกที่ อัปเดตตัวเองผ่าน [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (ไฟล์ `.zsync`) |
+| Flatpak | `mason.app.anything-<ver>-linux-x86_64.flatpak` | `mason.app.anything-<ver>-linux-aarch64.flatpak` | ทำงานในแซนด์บ็อกซ์ จึงไม่สามารถเปิดเบราว์เซอร์บนเครื่องได้ ซึ่งจำเป็นสำหรับการศึกษาเว็บไซต์ (แนะนำให้ใช้แพ็กเกจอื่นสำหรับงานนี้); ติดตั้งด้วย `flatpak install --user <file>` |
+| Debian/Ubuntu | `mason.app.anything-<ver>-linux-x86_64.deb` | `mason.app.anything-<ver>-linux-aarch64.deb` | |
+| Fedora/RHEL/openSUSE | `mason.app.anything-<ver>-linux-x86_64.rpm` | `mason.app.anything-<ver>-linux-aarch64.rpm` | |
+| Tarball | `mason.app.anything-<ver>-linux-x86_64.tar.gz` | `mason.app.anything-<ver>-linux-aarch64.tar.gz` | แตกไฟล์ใช้งานได้ทันทีทุกที่ |
 
-RISC-V (riscv64): `craft-anything-<ver>-linux-riscv64.tar.gz` รูปแบบทาร์บอลเท่านั้น
+RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz` รูปแบบทาร์บอลเท่านั้น
 
 ไฟล์ AppImage จะรวม CLI ไว้ด้วยเช่นกัน: รันด้วย `<AppImage> --cli <command>` (เช่น
 `<AppImage> --cli mcp` สำหรับไคลเอนต์ MCP) หรือสร้างลิงก์ไปยัง AppImage ในชื่อ
-`craft-anything-cli` แล้วเรียกใช้ได้เลย
+`mason.app.anything-cli` แล้วเรียกใช้ได้เลย
 
 ### FreeBSD
 
 | บิลด์ | ไฟล์ |
 |---|---|
-| x86_64 | `craft-anything-<ver>-freebsd-x86_64.tar.gz` |
+| x86_64 | `mason.app.anything-<ver>-freebsd-x86_64.tar.gz` |
 
 ### Web (WebAssembly)
 
 | บิลด์ | ไฟล์ | หมายเหตุ |
 |---|---|---|
-| โปรแกรมดูในเบราว์เซอร์ | `craft-anything-web-<ver>.zip` | ระบุชนิดของไฟล์ได้โดยตรงในเบราว์เซอร์ (ไฟล์จะไม่ออกจากเครื่องของคุณ); สามารถนำโฟลเดอร์ไปโฮสต์บนเว็บเซิร์ฟเวอร์แบบ static ใดก็ได้ ([packaging/web/README.md](packaging/web/README.md)) |
+| โปรแกรมดูในเบราว์เซอร์ | `mason.app.anything-web-<ver>.zip` | ระบุชนิดของไฟล์ได้โดยตรงในเบราว์เซอร์ (ไฟล์จะไม่ออกจากเครื่องของคุณ); สามารถนำโฟลเดอร์ไปโฮสต์บนเว็บเซิร์ฟเวอร์แบบ static ใดก็ได้ ([packaging/web/README.md](packaging/web/README.md)) |
 
 <br>
 
