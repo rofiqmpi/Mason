@@ -1079,3 +1079,16 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 .bottom-more-menu[hidden]{display:none}
 .bottom-more-menu button{padding:16px 20px;text-align:left;background:none;border:0;border-bottom:1px solid var(--border,#eee);font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;color:inherit;cursor:pointer}
 @media(min-width:761px){.bottom-more-menu{display:none!important}}
+
+/* dropdown-flip-v93: every dropdown stays flush attached to its button
+   but opens on the side that fits the display (app.js placeDropdown:
+   up when below would leave the screen, right-aligned when opening
+   right would overflow, internal scroll when neither side fits).
+   Square corners everywhere; download menu is JS-positioned fixed. */
+.lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu,.dl-menu{border-radius:0!important;overflow-y:auto;overscroll-behavior:contain}
+@media(hover:hover){
+  .dl-wrap:hover .dl-menu,.dl-wrap:focus-within .dl-menu{opacity:0;visibility:hidden}
+  .dl-wrap:hover .dl-menu.open,.dl-wrap:focus-within .dl-menu.open{opacity:1;visibility:visible;transform:none}
+}
+.dl-menu.open{opacity:1;visibility:visible;transform:none}
+.card:has(.dl-menu.open){content-visibility:visible;position:relative;z-index:60}
