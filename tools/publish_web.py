@@ -19,7 +19,9 @@ reassembles and inflates it in the browser, so the app's own loader
 (fetch / wasm-bindgen init) sees the original .wasm response unchanged.
 """
 import gzip
+import html as html_mod
 import json
+import re
 import shutil
 import sys
 import zipfile
@@ -87,6 +89,85 @@ def split_big_wasm(site: Path) -> list[str]:
     return done
 
 
+SPLASH = """<style id="mason-splash-style">
+#mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#111318;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#mason-splash.done{opacity:0;pointer-events:none}
+#mason-splash .card{position:relative;width:min(760px,94vw);aspect-ratio:3/2;max-height:92vh;overflow:hidden;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.65);background:#000}
+#mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#mason-splash .shade{position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+#mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#mason-splash .brand img{width:34px;height:34px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#mason-splash .brand b{font-size:19px;letter-spacing:.2px}
+#mason-splash .brand span{display:block;font-size:11px;opacity:.85;font-weight:400}
+#mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#fff}
+#mason-splash .loading{font-size:13px;opacity:.95}
+#mason-splash .copy{font-size:11px;opacity:.75;text-align:right;white-space:nowrap}
+#mason-splash .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+#mason-splash .fill{height:100%;width:8%;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
+@keyframes ms-shimmer{to{background-position:-200% 0}}
+@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
+@media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
+</style>
+<div id="mason-splash" role="status" aria-label="Loading __NAME__"><div class="card">
+<img class="art" src="__ART__" alt="">
+<div class="shade"></div>
+<div class="brand">__LOGO__<div><b>__NAME__</b><span>by Mason</span></div></div>
+<div class="bottom"><div class="loading" id="mason-splash-pct">Loading\u2026</div><div class="copy">\u00a9 2026 Mason. All rights reserved.</div></div>
+<div class="bar"><div class="fill" id="mason-splash-fill"></div></div>
+</div></div>
+<script>
+(() => {
+  document.querySelectorAll('[id$="_loading"]').forEach(e => e.style.display = "none");
+  const fill = document.getElementById("mason-splash-fill");
+  const pct = document.getElementById("mason-splash-pct");
+  let p = 8;
+  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading\u2026 " + Math.round(p) + "%"; }, 180);
+  const ready = () => {
+    const c = document.querySelector("canvas");
+    if (c && c.width > 10 && c.height > 10) return true;
+    const root = document.getElementById("root");
+    return !!(root && root.children.length && root.textContent.trim().length > 20);
+  };
+  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  const started = Date.now();
+  const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
+  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+})();
+</script>
+"""
+
+
+def inject_splash(site: Path, app_id: str) -> None:
+    """Smart Mason loading splash instead of blank + plain 'Loading…' text."""
+    index = site / "index.html"
+    html = index.read_text(encoding="utf-8")
+    if "mason-splash" in html:
+        return
+    m = re.search(r"<title>([^<]+)</title>", html, re.I)
+    name = (m.group(1).strip() if m else app_id) or app_id
+    icons = re.findall(r'<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]+href="([^"]+)"', html)
+    icons += re.findall(r'<link[^>]+href="([^"]+)"[^>]+rel="(?:icon|apple-touch-icon)"', html)
+    logo = ""
+    for href in icons:
+        if href.endswith(".png") and "256" in href:
+            logo = href; break
+    if not logo and icons:
+        logo = icons[0]
+    logo_html = (f'<img src="{html_mod.escape(logo, quote=True)}" alt="">' if logo else "")
+    art_file = ROOT / "tools" / "splash-art" / f"{app_id}.webp"
+    if art_file.exists():
+        shutil.copyfile(art_file, site / "splash-art.webp")
+        art = "splash-art.webp"
+    else:
+        art = logo  # fallback: app artwork fills the card edge-to-edge
+    splash = (SPLASH.replace("__NAME__", html_mod.escape(name))
+              .replace("__LOGO__", logo_html)
+              .replace("__ART__", html_mod.escape(art, quote=True)))
+    html = html.replace("</body>", splash + "</body>", 1) if "</body>" in html else html + splash
+    index.write_text(html, encoding="utf-8")
+
+
 def tree_bytes(path: Path) -> int:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
 
@@ -117,6 +198,7 @@ def main() -> int:
         (site / name).unlink(missing_ok=True)
 
     split_big_wasm(site)
+    inject_splash(site, app_id)
 
     big = [f for f in site.rglob("*") if f.is_file() and f.stat().st_size > MAX_FILE_BYTES]
     if big:
