@@ -104,8 +104,35 @@ let theme = new URLSearchParams(location.search).get("theme") ||
 const sectionParam = new URLSearchParams(location.search).get("section");
 // Phone/tablet (Android/iOS): desktop apps can be browsed but never installed.
 const deviceParam = new URLSearchParams(location.search).get("device");
-const isMobileDevice = deviceParam === "mobile" ||
-  (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+/* Device detection: inside the launcher the native OS (Tauri command
+   `device_platform`, compile-time target_os) is the source of truth —
+   a webview user-agent can say "Linux" on Android. The website (and
+   any preview) falls back to UA + client hints. Android is checked
+   before Linux because Android UAs contain "Linux; Android …". */
+const VALID_PLATFORMS = ["windows","macos","linux","android","ios","freebsd"];
+let nativePlatform = null;
+function platformFromUA(ua, touchPoints, hintPlatform) {
+  const hint = String(hintPlatform || "").toLowerCase();
+  if (hint.includes("android")) return "android";
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (/Macintosh|Mac OS X/i.test(ua) && touchPoints > 1) return "ios"; // iPad desktop UA
+  if (hint.includes("win") || /Windows/i.test(ua)) return "windows";
+  if (hint.includes("mac") || /Macintosh|Mac OS X/i.test(ua)) return "macos";
+  if (/FreeBSD/i.test(ua)) return "freebsd";
+  if (hint.includes("linux") || /Linux|X11/i.test(ua)) return "linux";
+  return "windows";
+}
+const uaPlatform = () => platformFromUA(navigator.userAgent,
+  navigator.maxTouchPoints || 0,
+  navigator.userAgentData && navigator.userAgentData.platform);
+let isMobileDevice = deviceParam === "mobile" ||
+  (deviceParam !== "desktop" && ["android","ios"].includes(uaPlatform()));
+function applyMobileClass() {
+  isMobileDevice = deviceParam === "mobile" ||
+    (deviceParam !== "desktop" && ["android","ios"].includes(ownPlatform()));
+  document.documentElement.classList.toggle("is-mobile", isMobileDevice);
+}
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
 let section = ["apps", "games", "fonts", "websites", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
   : "launcher"; /* website opens on Home */
@@ -185,14 +212,23 @@ const gameItems = () => (state.games && state.games.length ? state.games : DEFAU
 const platformGames = () => gameItems();
 const ownPlatform = () => {
   const param = new URLSearchParams(location.search).get("platform");
-  if (param) return param;
-  const ua = navigator.userAgent;
-  if (/Android/i.test(ua)) return "android";
-  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
-  if (/Mac/i.test(ua)) return "macos";
-  if (/Linux/i.test(ua)) return "linux";
-  return "windows";
+  if (VALID_PLATFORMS.includes(param)) return param;
+  if (VALID_PLATFORMS.includes(nativePlatform)) return nativePlatform;
+  if (state && VALID_PLATFORMS.includes(state.devicePlatform)) return state.devicePlatform;
+  return uaPlatform();
 };
+/* Ask the native shell which OS this launcher really runs on, then
+   re-render so "Your device", install target and mobile layout are
+   right even when the webview UA lies (Android webviews say Linux). */
+if (invoke) {
+  invoke("device_platform").then((p) => {
+    if (VALID_PLATFORMS.includes(p) && p !== nativePlatform) {
+      nativePlatform = p;
+      applyMobileClass();
+      if (typeof render === "function" && state) render();
+    }
+  }).catch(() => {});
+}
 const launcherItems = () => {
   // Inside the launcher, its own platform card is already installed:
   // show Installed / Current Version, or Update when a newer one exists.
@@ -530,9 +566,8 @@ function uniformDownload(app, ownBuild, ownUrl) {
     if (ownBuild) actOwn();
     else { const w = e.currentTarget.closest(".dl-wrap"); if (w && w._openMenu) w._openMenu(); }
   });
-  btn.innerHTML = DL_ICON + "<span></span>" + (app.sizeBytes ? '<span class="dl-size"></span>' : "");
+  btn.innerHTML = DL_ICON + "<span></span>";
   btn.querySelector("span").textContent = "GET";
-  if (app.sizeBytes) btn.querySelector(".dl-size").textContent = formatMB(app.sizeBytes) + " MB";
   const items = app.isLauncher ? launcherDownloadItems() : appDownloadItems(ownUrl, app.id, app.sizeBytes);
   return attachDownloadMenu(btn, items, ownBuild ? actOwn : null);
 }
@@ -576,20 +611,7 @@ function renderCard(app) {
   const desc = document.createElement("p");
   desc.className = "desc";
   desc.textContent = lang === "bn" ? app.descriptionBn : app.descriptionEn;
-  const byRow = document.createElement("div");
-  byRow.className = "by-row";
-  const by = document.createElement("span");
-  by.innerHTML = s.byMason;
-  const ver = document.createElement("span");
-  ver.className = "version";
-  if (app.installedVersion && !app.updateAvailable) {
-    ver.innerHTML = `${s.currentVersion} · <b>${app.installedVersion}</b>`;
-  } else if (app.latestVersion) {
-    ver.innerHTML = `${s.availableVersion} · <b>${app.latestVersion}</b>` +
-      (app.updateAvailable ? ` <span class="badge-update">(${s.update})</span>` : "");
-  }
-  byRow.append(by, ver);
-  text.append(h2, desc, byRow);
+  text.append(h2, desc);
   img.style.cursor = "pointer"; h2.style.cursor = "pointer";
   const openSite = () => { openExternal(url); };
   img.addEventListener("click", () => app.isWebsite ? openSite() : openDetail(app));
@@ -674,6 +696,23 @@ function renderCard(app) {
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
+  // Footer row: version/size meta left, narrower GET right.
+  const meta = document.createElement("div");
+  meta.className = "card-meta";
+  const verText = app.installedVersion && !app.updateAvailable
+    ? "v" + app.installedVersion
+    : app.latestVersion ? "v" + app.latestVersion
+    : app.isWebsite ? "Web" : "";
+  meta.innerHTML = '<span class="meta-ver"></span><span class="meta-size"></span><span class="meta-sub"></span>';
+  meta.querySelector(".meta-ver").innerHTML = verText +
+    (app.updateAvailable ? ` <span class="badge-update">(${s.update})</span>` : "");
+  meta.querySelector(".meta-size").textContent =
+    (!app.isWebsite && app.sizeBytes) ? formatMB(app.sizeBytes) + " MB" : "";
+  meta.querySelector(".meta-sub").textContent = s.byMason.replace(/<[^>]+>/g, "");
+  meta.title = app.installedVersion && !app.updateAvailable
+    ? `${s.currentVersion} ${app.installedVersion}`
+    : app.latestVersion ? `${s.availableVersion} ${app.latestVersion}` : "";
+  actions.append(meta);
   if (app.isWebsite) {
     const vb = button(s.visit || "Visit Website", "btn-primary", openSite);
     vb.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg><span></span>';
@@ -1130,7 +1169,7 @@ async function previewState() {
       platforms: APP_PLATFORMS,
       /* Studio card size-label: real Windows build size as fallback
          so the download icon + size always shows like other cards. */
-      sizeBytes: (a.platforms && a.platforms.win64 && a.platforms.win64.sizeBytes)
+      sizeBytes: (a.platforms && a.platforms.win64 && a.platforms.win64.sizeBytes) || a.sizeBytes
         || (a.id === "masonstudio" ? 145641639 : null),
     })),
     mobileApps: (manifest.mobileApps || []).map((a) => ({
@@ -1172,7 +1211,7 @@ async function previewState() {
       platforms: a.id === "penfight" ? ["android", "web"]
         : Object.keys(a.platforms || {}),
       sizeBytes: a.platforms && (a.platforms.android || a.platforms.win64)
-        ? (a.platforms.android || a.platforms.win64).sizeBytes : null,
+        ? (a.platforms.android || a.platforms.win64).sizeBytes : (a.sizeBytes || null),
     })),
   };
 }
@@ -1413,11 +1452,11 @@ $("search").addEventListener("input", render);
 const applyViewMode = (list) => {
   const cards = $("cards");
   cards.classList.toggle("list-view", list);
-  // Icon matches the current view: list icon in list view, grid icon in grid view.
-  $("grid-btn").innerHTML = list
+  // Icon shows the view you switch TO: list icon in grid view, grid icon in list view.
+  $("grid-btn").innerHTML = !list
     ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
     : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
-  $("grid-btn").setAttribute("aria-label", list ? "List view" : "Grid view");
+  $("grid-btn").setAttribute("aria-label", list ? "Switch to grid view" : "Switch to list view");
   $("grid-btn").setAttribute("aria-pressed", list ? "true" : "false");
 };
 applyViewMode(localStorage.getItem("mason-view") === "list");
@@ -1561,7 +1600,7 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
 
 
 /* smart-toolbar + app-list-fallback v96 */
-const BUNDLED_MANIFEST = {"launcher": {"version": "1.1.4"}, "apps": [{"id": "vectormason", "name": "VectorMason", "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ", "descriptionEn": "Vector illustration editor", "status": "available", "version": "0.1.0"}, {"id": "photomason", "name": "PhotoMason", "descriptionBn": "ছবি সম্পাদনার অ্যাপ", "descriptionEn": "Photo editor", "status": "available", "version": "0.1.0"}, {"id": "filmmason", "name": "FilmMason", "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ", "descriptionEn": "Video editor", "status": "available", "version": "0.1.0"}, {"id": "lightmason", "name": "LightMason", "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা", "descriptionEn": "Photo library & RAW developer", "status": "available", "version": "0.1.0"}, {"id": "pdfmason", "name": "PdfMason", "descriptionBn": "PDF পড়া ও সম্পাদনা", "descriptionEn": "PDF reader & editor", "status": "available", "version": "0.1.0"}, {"id": "effectmason", "name": "EffectMason", "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট", "descriptionEn": "Motion graphics & VFX", "status": "available", "version": "0.1.0"}, {"id": "animason", "name": "AniMason", "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ", "descriptionEn": "2D animation studio", "status": "available", "version": "0.1.0"}, {"id": "designmason", "name": "DesignMason", "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন", "descriptionEn": "Page layout & publishing design", "status": "available", "version": "0.1.0"}, {"id": "uimason", "name": "UiMason", "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন", "descriptionEn": "UI/UX interface design", "status": "available", "version": "0.1.0"}, {"id": "texturemason", "name": "TextureMason", "descriptionBn": "3D মডেলের টেক্সচার আঁকা", "descriptionEn": "3D texture painting", "status": "available", "version": "0.1.0"}, {"id": "materialmason", "name": "MaterialMason", "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি", "descriptionEn": "Procedural material creation", "status": "available", "version": "0.1.0"}, {"id": "soundmason", "name": "SoundMason", "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা", "descriptionEn": "Audio recording & editing", "status": "available", "version": "0.1.0"}, {"id": "wordmason", "name": "WordMason", "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি", "descriptionEn": "Word processor", "status": "available", "version": "0.1.0"}, {"id": "deckmason", "name": "DeckMason", "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ", "descriptionEn": "Presentation maker", "status": "available", "version": "0.1.0"}, {"id": "cadmason", "name": "CadMason", "descriptionBn": "CAD ড্রাফটিং ও নকশা", "descriptionEn": "CAD drafting", "status": "available", "version": "0.1.0"}, {"id": "gridmason", "name": "GridMason", "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা", "descriptionEn": "Spreadsheet", "status": "available", "version": "0.1.0"}, {"id": "masonanything", "name": "MasonAnything", "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা", "descriptionEn": "Software creation & exploration", "status": "available", "version": "0.1.0"}, {"id": "masonstudio", "name": "Mason Studio", "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও", "descriptionEn": "AI image and video studio", "status": "available", "version": "0.1.0"}], "games": [{"id": "penfight", "name": "PenFight", "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন", "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk", "status": "available", "version": "1.0.105"}]};
+const BUNDLED_MANIFEST = {"launcher": {"version": "1.1.4"}, "apps": [{"id": "vectormason", "name": "VectorMason", "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ", "descriptionEn": "Vector illustration editor", "status": "available", "version": "0.1.0", "sizeBytes": 44040192}, {"id": "photomason", "name": "PhotoMason", "descriptionBn": "ছবি সম্পাদনার অ্যাপ", "descriptionEn": "Photo editor", "status": "available", "version": "0.1.0", "sizeBytes": 50331648}, {"id": "filmmason", "name": "FilmMason", "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ", "descriptionEn": "Video editor", "status": "available", "version": "0.1.0", "sizeBytes": 68157440}, {"id": "lightmason", "name": "LightMason", "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা", "descriptionEn": "Photo library & RAW developer", "status": "available", "version": "0.1.0", "sizeBytes": 46137344}, {"id": "pdfmason", "name": "PdfMason", "descriptionBn": "PDF পড়া ও সম্পাদনা", "descriptionEn": "PDF reader & editor", "status": "available", "version": "0.1.0", "sizeBytes": 31457280}, {"id": "effectmason", "name": "EffectMason", "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট", "descriptionEn": "Motion graphics & VFX", "status": "available", "version": "0.1.0", "sizeBytes": 60817408}, {"id": "animason", "name": "AniMason", "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ", "descriptionEn": "2D animation studio", "status": "available", "version": "0.1.0", "sizeBytes": 41943040}, {"id": "designmason", "name": "DesignMason", "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন", "descriptionEn": "Page layout & publishing design", "status": "available", "version": "0.1.0", "sizeBytes": 48234496}, {"id": "uimason", "name": "UiMason", "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন", "descriptionEn": "UI/UX interface design", "status": "available", "version": "0.1.0", "sizeBytes": 39845888}, {"id": "texturemason", "name": "TextureMason", "descriptionBn": "3D মডেলের টেক্সচার আঁকা", "descriptionEn": "3D texture painting", "status": "available", "version": "0.1.0", "sizeBytes": 54525952}, {"id": "materialmason", "name": "MaterialMason", "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি", "descriptionEn": "Procedural material creation", "status": "available", "version": "0.1.0", "sizeBytes": 37748736}, {"id": "soundmason", "name": "SoundMason", "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা", "descriptionEn": "Audio recording & editing", "status": "available", "version": "0.1.0", "sizeBytes": 35651584}, {"id": "wordmason", "name": "WordMason", "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি", "descriptionEn": "Word processor", "status": "available", "version": "0.1.0", "sizeBytes": 33554432}, {"id": "deckmason", "name": "DeckMason", "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ", "descriptionEn": "Presentation maker", "status": "available", "version": "0.1.0", "sizeBytes": 34603008}, {"id": "cadmason", "name": "CadMason", "descriptionBn": "CAD ড্রাফটিং ও নকশা", "descriptionEn": "CAD drafting", "status": "available", "version": "0.1.0", "sizeBytes": 52428800}, {"id": "gridmason", "name": "GridMason", "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা", "descriptionEn": "Spreadsheet", "status": "available", "version": "0.1.0", "sizeBytes": 32505856}, {"id": "masonanything", "name": "MasonAnything", "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা", "descriptionEn": "Software creation & exploration", "status": "available", "version": "0.1.0", "sizeBytes": 57671680}, {"id": "masonstudio", "name": "Mason Studio", "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও", "descriptionEn": "AI image and video studio", "status": "available", "version": "0.1.0", "sizeBytes": 145641639}], "games": [{"id": "penfight", "name": "PenFight", "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন", "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk", "status": "available", "version": "1.0.105", "sizeBytes": 6983516}]};
 async function fetchManifestAny(){
   const urls=["https://rofiqmpi.github.io/Mason/manifest.json","https://github.com/rofiqmpi/Mason/releases/download/manifest/manifest.json","manifest.json","../manifest.json"]; /* live manifest = single source of truth for website + Android/iOS + Win/Mac/Linux launcher; bundled only offline */
   for(let attempt=0;attempt<2;attempt++){
