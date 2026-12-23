@@ -375,11 +375,46 @@ fn restore_toolbar_steps(app: &mut PdfCraftApp, ui: &Ui) {
     drop(Arc::make_mut(&mut app.dock).apply(Action::set_column_steps(PanelId::Toolbar, steps), false, permissions));
 }
 
+/// Below this window width (egui points, so a phone in portrait) the Tools pane is capped
+/// and an open side panel starts collapsed to its rail icons: the pane's 272 points plus
+/// an open side panel leave the page a sliver. Mason's other egui apps use the same
+/// threshold and latch.
+const NARROW_DOCK_WIDTH: f32 = 700.0;
+
+/// Whether the window has just entered the narrow range: true on the first narrow frame
+/// (a phone launch) and on a resize down into it, false while it stays narrow, so a panel
+/// opened by hand on a phone is not collapsed again under the user. Widening past the
+/// threshold re-arms it; a width under 200 points is no real window yet (a headless or
+/// sizing pass) and neither fires nor re-arms.
+fn entered_narrow_dock(ctx: &egui::Context) -> bool {
+    let key = egui::Id::unique("mason-narrow-dock");
+    let (entered, narrow) = narrow_transition(ctx.data(|data| data.get_temp::<bool>(key)).unwrap_or(false), ctx.content_rect().width());
+    if let Some(narrow) = narrow {
+        ctx.data_mut(|data| data.insert_temp(key, narrow));
+    }
+    entered
+}
+
+/// The latch behind [`entered_narrow_dock`]: `(fire now, narrow state to keep)`, the
+/// state `None` when the width says nothing.
+fn narrow_transition(was_narrow: bool, width: f32) -> (bool, Option<bool>) {
+    if !width.is_finite() || width < 200.0 {
+        return (false, None);
+    }
+    let narrow = width < NARROW_DOCK_WIDTH;
+    (narrow && !was_narrow, Some(narrow))
+}
+
 /// Home fits the localized tool list. An open document also needs room for the editing controls
 /// that share this dock, so switching tools keeps both the controls and the page in place.
+/// On a narrow window the pane takes at most 45% of it instead; the cap flows through
+/// `default_tools_width` like any other fit, so widening the window fits it back, and a
+/// width the user dragged themselves is still left alone (the `previous` check below).
 fn fit_tools_to_window(app: &mut PdfCraftApp, ui: &Ui) {
     let list_width = super::tools::all_tools_width(ui, app.all_tools_expanded);
     let width = if app.active.is_some() { list_width.max(TOOLS_WIDTH) } else { list_width };
+    let window = ui.ctx().content_rect().width();
+    let width = if (200.0..NARROW_DOCK_WIDTH).contains(&window) { width.min(window * 0.45) } else { width };
     let previous = app.default_tools_width;
     if (width - previous).abs() < 1.0 {
         return;
@@ -787,6 +822,14 @@ pub fn dock(app: &mut PdfCraftApp, ui: &mut Ui) {
     let organizing = app.active_ids().and_then(|(index, _)| app.views.get(index)).is_some_and(|view| view.organize);
     let toolbar = active && !app.hotbar_hidden() && !organizing && !expanded;
     let anchor = rail_anchor(app);
+    // A narrow window starts with the side panel collapsed to its rail icons (a tap on
+    // the rail reopens it over the page's edge); the Tools pane narrows in
+    // `fit_tools_to_window` below.
+    if entered_narrow_dock(ui.ctx())
+        && let Some(panel) = open_side(&app.dock)
+    {
+        let _ = set_shown(Arc::make_mut(&mut app.dock), panel, false);
+    }
     forget_a_placed_toolbar(app);
     keep_toolbar_in_the_margin(app);
     fit_tools_to_window(app, ui);
