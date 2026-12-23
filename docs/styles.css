@@ -1105,3 +1105,15 @@ html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 .dl-menu-item.is-disabled:hover{background:transparent!important;color:var(--text)!important}
 .dl-menu-item.is-disabled:hover small{color:var(--muted)!important}
 .platform-wrap[hidden],.lock-box[hidden]{display:none!important}
+
+/* smart-toolbar-v96: Android/iOS header fixed always; Apps toolbar
+   sticky flush below header, slides up under it on scroll down and
+   floats back on the slightest scroll up (app.js). No layout jump:
+   transform only, sticky space is kept. Desktop unchanged. */
+@media(max-width:760px){
+  .topbar{position:sticky!important;top:0;z-index:1000}
+  .toolbar{position:sticky;top:var(--header-h,64px);z-index:900;background:var(--bg);
+    transition:transform .28s ease;will-change:transform;
+    padding-bottom:10px;box-shadow:0 1px 0 var(--border)}
+  .toolbar.toolbar-hidden{transform:translateY(calc(-100% - 16px));pointer-events:none}
+}

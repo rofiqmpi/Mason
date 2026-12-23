@@ -1079,8 +1079,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
 
 /* Browser: build card data from the manifest next to ui/. */
 async function previewState() {
-  const response = await fetch("manifest.json", { cache: "no-cache" });
-  const manifest = await response.json();
+  const manifest = await fetchManifestAny();
   return {
     launcherVersion: manifest.launcher ? manifest.launcher.version : "0.1.0",
     launcherUpdateVersion: null,
@@ -1148,8 +1147,8 @@ async function loadState(refresh) {
       : await previewState();
     lastCheckedAt = Date.now();
   } catch (e) {
-    toast(t().loadFailed(e), true);
-    return;
+    try { state = await previewState(); }
+    catch (_) { if (!state || !state.apps || !state.apps.length) { toast(t().loadFailed(e), true); return; } }
   }
   render();
 }
@@ -1505,3 +1504,32 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
   }
 }
 
+
+/* smart-toolbar + app-list-fallback v96 */
+const BUNDLED_MANIFEST = {"launcher": {"version": "1.1.4"}, "apps": [{"id": "vectormason", "name": "VectorMason", "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ", "descriptionEn": "Vector illustration editor", "status": "available", "version": "0.1.0"}, {"id": "photomason", "name": "PhotoMason", "descriptionBn": "ছবি সম্পাদনার অ্যাপ", "descriptionEn": "Photo editor", "status": "available", "version": "0.1.0"}, {"id": "filmmason", "name": "FilmMason", "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ", "descriptionEn": "Video editor", "status": "available", "version": "0.1.0"}, {"id": "lightmason", "name": "LightMason", "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা", "descriptionEn": "Photo library & RAW developer", "status": "available", "version": "0.1.0"}, {"id": "pdfmason", "name": "PdfMason", "descriptionBn": "PDF পড়া ও সম্পাদনা", "descriptionEn": "PDF reader & editor", "status": "available", "version": "0.1.0"}, {"id": "effectmason", "name": "EffectMason", "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট", "descriptionEn": "Motion graphics & VFX", "status": "available", "version": "0.1.0"}, {"id": "animason", "name": "AniMason", "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ", "descriptionEn": "2D animation studio", "status": "available", "version": "0.1.0"}, {"id": "designmason", "name": "DesignMason", "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন", "descriptionEn": "Page layout & publishing design", "status": "available", "version": "0.1.0"}, {"id": "uimason", "name": "UiMason", "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন", "descriptionEn": "UI/UX interface design", "status": "available", "version": "0.1.0"}, {"id": "texturemason", "name": "TextureMason", "descriptionBn": "3D মডেলের টেক্সচার আঁকা", "descriptionEn": "3D texture painting", "status": "available", "version": "0.1.0"}, {"id": "materialmason", "name": "MaterialMason", "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি", "descriptionEn": "Procedural material creation", "status": "available", "version": "0.1.0"}, {"id": "soundmason", "name": "SoundMason", "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা", "descriptionEn": "Audio recording & editing", "status": "available", "version": "0.1.0"}, {"id": "wordmason", "name": "WordMason", "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি", "descriptionEn": "Word processor", "status": "available", "version": "0.1.0"}, {"id": "deckmason", "name": "DeckMason", "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ", "descriptionEn": "Presentation maker", "status": "available", "version": "0.1.0"}, {"id": "cadmason", "name": "CadMason", "descriptionBn": "CAD ড্রাফটিং ও নকশা", "descriptionEn": "CAD drafting", "status": "available", "version": "0.1.0"}, {"id": "gridmason", "name": "GridMason", "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা", "descriptionEn": "Spreadsheet", "status": "available", "version": "0.1.0"}, {"id": "masonanything", "name": "MasonAnything", "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা", "descriptionEn": "Software creation & exploration", "status": "available", "version": "0.1.0"}, {"id": "masonstudio", "name": "Mason Studio", "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও", "descriptionEn": "AI image and video studio", "status": "available", "version": "0.1.0"}], "games": [{"id": "penfight", "name": "PenFight", "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন", "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk", "status": "available", "version": "1.0.105"}]};
+async function fetchManifestAny(){
+  const urls=["https://rofiqmpi.github.io/Mason/manifest.json","https://github.com/rofiqmpi/Mason/releases/download/manifest/manifest.json","manifest.json","../manifest.json"]; /* live manifest = single source of truth for website + Android/iOS + Win/Mac/Linux launcher; bundled only offline */
+  for(let attempt=0;attempt<2;attempt++){
+    for(const u of urls){
+      try{const r=await fetch(u,{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.apps)&&j.apps.length){try{localStorage.setItem("mason-manifest-cache",JSON.stringify(j));}catch(_){}return j;}}}catch(_){}
+    }
+  }
+  try{const c=JSON.parse(localStorage.getItem("mason-manifest-cache")||"null");if(c&&c.apps&&c.apps.length)return c;}catch(_){}
+  return BUNDLED_MANIFEST; /* ~4KB names/descriptions only; icons already in logos.js */
+}
+(function smartToolbar(){
+  const bar=document.querySelector(".toolbar");const head=document.querySelector(".topbar");
+  if(!bar)return;
+  const setH=()=>{if(head)document.documentElement.style.setProperty("--header-h",head.offsetHeight+"px");};
+  setH();addEventListener("resize",setH);
+  let lastY=scrollY,downAcc=0,upAcc=0,ticking=false;
+  function onScroll(){
+    const y=Math.max(0,scrollY),dy=y-lastY;lastY=y;
+    if(innerWidth>760||y<140){bar.classList.remove("toolbar-hidden");downAcc=upAcc=0;return;}
+    const busy=bar.contains(document.activeElement)||document.querySelector(".dl-menu.open,.platform-menu:not([hidden]),.status-menu:not([hidden])");
+    if(busy){bar.classList.remove("toolbar-hidden");return;}
+    if(dy>0){downAcc+=dy;upAcc=0;if(downAcc>28)bar.classList.add("toolbar-hidden");}
+    else if(dy<0){upAcc+=-dy;downAcc=0;if(upAcc>6)bar.classList.remove("toolbar-hidden");}
+  }
+  addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{onScroll();ticking=false;});}},{passive:true});
+})();
