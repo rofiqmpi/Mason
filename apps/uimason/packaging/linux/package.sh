@@ -62,7 +62,7 @@ if [[ "${FIGCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]
   export FIGCRAFT_BUILD_CHANNEL=nightly-v1
   export FIGCRAFT_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="figcraft-$VERSION-linux-$ARCH"
+BASENAME="UiMason-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
