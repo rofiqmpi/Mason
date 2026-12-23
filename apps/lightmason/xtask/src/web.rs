@@ -52,7 +52,7 @@ fn copy_chinese_font(out: &Path) -> Result<bool, String> {
             Err(e) => return Err(format!("{}: {e}", path.display())),
         }
     }
-    let Some(dir) = std::env::var_os("CRAFT_FONTS_DIR") else {
+    let Some(dir) = std::env::var_os("CRAFT_FONTS_DIR").filter(|d| !d.is_empty()) else {
         if std::env::var_os("CRAFT_FONTS_REQUIRED").is_some() {
             return Err("CRAFT_FONTS_REQUIRED is set but CRAFT_FONTS_DIR is missing".into());
         }
