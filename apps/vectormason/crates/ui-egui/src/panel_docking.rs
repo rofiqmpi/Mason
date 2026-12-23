@@ -1997,6 +1997,35 @@ pub(crate) fn continue_move(app: &mut VectorcraftApp, panel: &str, grab: egui::V
     app.dock_rt.hand_over = Some((panel.to_owned(), grab));
 }
 
+/// Below this window width (egui points, so a phone in portrait) the dock columns start
+/// collapsed to icons: an expanded column beside the tool rail leaves the canvas a sliver.
+/// Mason's other egui apps use the same threshold and latch.
+const NARROW_DOCK_WIDTH: f32 = 700.0;
+
+/// Whether the window has just entered the narrow range: true on the first narrow frame
+/// (a phone launch) and on a resize down into it, false while it stays narrow, so a column
+/// the user expands by hand on a phone is not collapsed again under them. Widening past
+/// the threshold re-arms it; a width under 200 points is no real window yet (a headless
+/// or sizing pass) and neither fires nor re-arms.
+fn entered_narrow_dock(ctx: &egui::Context) -> bool {
+    let key = egui::Id::unique("mason-narrow-dock");
+    let (entered, narrow) = narrow_transition(ctx.data(|data| data.get_temp::<bool>(key)).unwrap_or(false), ctx.content_rect().width());
+    if let Some(narrow) = narrow {
+        ctx.data_mut(|data| data.insert_temp(key, narrow));
+    }
+    entered
+}
+
+/// The latch behind [`entered_narrow_dock`]: `(fire now, narrow state to keep)`, the
+/// state `None` when the width says nothing.
+fn narrow_transition(was_narrow: bool, width: f32) -> (bool, Option<bool>) {
+    if !width.is_finite() || width < 200.0 {
+        return (false, None);
+    }
+    let narrow = width < NARROW_DOCK_WIDTH;
+    (narrow && !was_narrow, Some(narrow))
+}
+
 /// Draw the canvas, the tool rails and the panels below the bars, and apply what the user did to
 /// them. Tab and Shift+Tab hide the panels through the window's shell; Shift+Tab keeps the rails.
 /// Presentation Mode hides every panel and rail; the canvas stays. `shell` gives the visibility of this pass;
@@ -2007,6 +2036,21 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui, shell: Option<&S
     app.dock_rt.floating_visible = Some((app.ui.screen_mode, shell.is_none_or(|shell| shell.panels_hidden() || shell.floating_visible())));
     app.dock_rt.visibility_pending = false;
     let ctx = ui.ctx().clone();
+    // A narrow window starts with every dock column collapsed to icons (the tool rails
+    // stay; a tap opens a panel as a flyout over the canvas), as Window > Collapse Dock
+    // does but without unhiding panels the user hid. Applied at once, before the area's
+    // pass, so this frame already draws the collapsed columns; the saved column widths
+    // are kept, so expanding again restores them.
+    if entered_narrow_dock(&ctx) {
+        let targets: Vec<String> = dock_columns(layout_of(&app.ui))
+            .iter()
+            .filter(|column| !column.iconic)
+            .filter_map(|column| column.groups.first().and_then(|group| group.panels.first()).cloned())
+            .collect();
+        if !targets.is_empty() {
+            let _ = apply(app, None, targets.into_iter().map(|panel| Action::set_iconic(panel, true)).collect());
+        }
+    }
     if let Some(panel) = app.dock_rt.raise.take() {
         raise(app, &ctx, &panel);
     }
