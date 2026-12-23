@@ -37,6 +37,17 @@ fn icon_font() -> Option<&'static [u8]> {
 pub fn ui_fonts(language: &str) -> UiFonts<'static> {
     let codes: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
     let mut fonts = UiFonts::new(&SCRIPTS).languages(&codes).ui_language(language).craft_faces(CRAFT_FONTS);
+    // Without the craft-fonts checkout APP_FACES is empty; the icon face below must never head a
+    // family (its Latin glyphs would draw the whole UI, one letter per word). Lead with the
+    // suite's own Inter from the deflated defaults instead.
+    if APP_FACES.is_empty() {
+        let defaults = craft::ui::fonts::deflated_default_definitions();
+        for (name, family) in [("Inter-Regular", FontRef::proportional()), ("Inter-SemiBold", FontRef::named(SEMIBOLD))] {
+            if let Some(data) = defaults.font_data.get(name) {
+                fonts = fonts.app_face(name, (**data).clone(), &[family]);
+            }
+        }
+    }
     for &(name, bytes) in APP_FACES {
         let family = if name == "inter-semibold" { FontRef::named(SEMIBOLD) } else { FontRef::proportional() };
         let data = FontData::from_static(bytes).tweak(FontTweak { scale: INTER_SCALE, ..Default::default() });
