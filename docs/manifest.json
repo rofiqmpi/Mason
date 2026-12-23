@@ -2,7 +2,14 @@
   "schemaVersion": 1,
   "generatedAt": "2026-12-21T17:03:36+06:00",
   "launcher": {
-    "version": "1.0.4"
+    "version": "1.1.8",
+    "downloads": {
+      "windows": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.1.8/Mason-Setup-1.1.8.exe",
+      "macos": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.1.8/Mason-Launcher-1.1.8-macos.dmg",
+      "linux": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.1.8/Mason-Launcher-1.1.8-linux.AppImage",
+      "android": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.1.8/Mason-Launcher-1.1.8-android.apk",
+      "ios": "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.1.8/Mason-Launcher-1.1.8-ios.ipa"
+    }
   },
   "apps": [
     {
