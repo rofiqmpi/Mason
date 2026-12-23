@@ -1623,7 +1623,7 @@ dependencies = [
 
 [[package]]
 name = "cookie_store"
-version = "1.0.0"
+version = "0.21.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2eac901828f88a5241ee0600950ab981148a18f2f756900ffba1b125ca6a3ef9"
 dependencies = [
