@@ -1117,3 +1117,8 @@ html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
     padding-bottom:10px;box-shadow:0 1px 0 var(--border)}
   .toolbar.toolbar-hidden{transform:translateY(calc(-100% - 16px));pointer-events:none}
 }
+
+/* smart-hide thin status/social strip; bottom nav stays fixed above it */
+.footer.status-bar{transition:transform .28s ease;will-change:transform}
+.footer.status-bar.status-bar-hidden{transform:translateY(110%)}
+@media(max-width:780px){.footer.status-bar.status-bar-hidden{transform:translateY(calc(100% + 62px))}}

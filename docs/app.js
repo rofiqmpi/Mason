@@ -327,6 +327,10 @@ function confirmDialog(text) {
   });
 }
 
+/* External links (websites, other-platform downloads, Use on Web)
+   always open in the device default browser; own-platform install
+   stays in-app via install_app/update_app. */
+function openExternal(url){ if(invoke) runAction(()=>invoke("open_url",{url})); else window.open(url,"_blank","noopener"); }
 const RELEASE_BASE = "https://github.com/rofiqmpi/Mason/releases/download/launcher-v1.0.1";
 function desktopDownloads(app) {
   const v = (state && state.launcherVersion) || "latest";
@@ -348,8 +352,7 @@ function openDesktopDownloads(app) {
     a.className = "btn download-link"; a.href = url; a.textContent = s.downloadFor(os);
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      if (invoke) runAction(() => invoke("open_url", { url }));
-      else window.open(url, "_blank", "noopener");
+      openExternal(url);
     });
     list.append(a);
   }
@@ -381,12 +384,12 @@ function platformsFor(appId) {
 }
 function appDownloadItems(ownUrl, appId) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
-  // Only the visitor's own system (and Web) can be downloaded;
-  // other platforms are listed but clearly disabled.
+  // Every platform is downloadable: own system installs in-app,
+  // other platforms open the download URL in the default browser.
   return platformsFor(appId)
     .map(([k, label]) => [k, label,
       k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel,
-      k === "web" || k === ownPlatform()]);
+      true]);
 }
 function attachDownloadMenu(btn, items) {
   if (!btn) return btn;
@@ -413,11 +416,10 @@ function attachDownloadMenu(btn, items) {
     else { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; }
     a.innerHTML = "<span></span><small></small>";
     a.querySelector("span").textContent = label;
-    a.querySelector("small").textContent = !enabled ? "Not this device"
-      : key === ownPlatform() ? "Your device" : "Use on Web";
+    a.querySelector("small").textContent = key === ownPlatform() ? "Your device" : key === "web" ? "Use on Web" : "Opens browser";
     a.addEventListener("click", (e) => {
       if (!enabled) { e.preventDefault(); e.stopPropagation(); return; }
-      if (invoke) { e.preventDefault(); runAction(() => invoke("open_url", { url })); }
+      e.preventDefault(); openExternal(url);
     });
     menu.append(a);
   }
@@ -548,7 +550,7 @@ function renderCard(app) {
   byRow.append(by, ver);
   text.append(h2, desc, byRow);
   img.style.cursor = "pointer"; h2.style.cursor = "pointer";
-  const openSite = () => { if (invoke) runAction(() => invoke("open_url", { url: app.url })); else window.open(app.url, "_blank", "noopener"); };
+  const openSite = () => { openExternal(url); };
   img.addEventListener("click", () => app.isWebsite ? openSite() : openDetail(app));
   h2.addEventListener("click", () => app.isWebsite ? openSite() : openDetail(app));
   main.append(img, tile, text);
@@ -575,13 +577,11 @@ function renderCard(app) {
     const url = app.downloadUrl || (app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
       : "https://github.com/rofiqmpi/Mason/releases");
-    if (invoke) runAction(() => invoke("open_url", { url }));
-    else window.open(url, "_blank", "noopener");
+    openExternal(url);
   });
   if (!app.isWebsite && _plats.includes("web")) menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
     const url = webUrlFor(app.id);
-    if (invoke) runAction(() => invoke("open_url", { url }));
-    else window.open(url, "_blank", "noopener");
+    openExternal(url);
   });
   if (!desktopOnly && !app.isLauncher && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
@@ -647,15 +647,13 @@ function renderCard(app) {
     actions.append(button(s.filters.installed, "btn-primary", null, true));
   } else if (app.downloadUrl) {
     actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
-      if (invoke) runAction(() => invoke("open_url", { url: app.downloadUrl }));
-      else window.open(app.downloadUrl, "_blank", "noopener");
+      openExternal(url);
     }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl, app.id)));
   } else if (desktopOnly) {
     if (_plats.includes("web")) {
       const wb = button(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", "btn-primary", () => {
         const url = webUrlFor(app.id);
-        if (invoke) runAction(() => invoke("open_url", { url }));
-        else window.open(url, "_blank", "noopener");
+        openExternal(url);
       });
       actions.append(attachDownloadMenu(wb, appDownloadItems(null, app.id)));
     } else {
@@ -1455,8 +1453,7 @@ document.querySelectorAll(".social-link").forEach((a) => {
     e.preventDefault();
     const href = a.getAttribute("href");
     if (href === "#") { toast(t().comingSoon); return; }
-    if (invoke) runAction(() => invoke("open_url", { url: href }));
-    else window.open(href, "_blank", "noopener");
+    openExternal(url);
   });
 });
 setInterval(() => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); }, 30000);
@@ -1518,18 +1515,18 @@ async function fetchManifestAny(){
   return BUNDLED_MANIFEST; /* ~4KB names/descriptions only; icons already in logos.js */
 }
 (function smartToolbar(){
-  const bar=document.querySelector(".toolbar");const head=document.querySelector(".topbar");
+  const bar=document.querySelector(".toolbar");const head=document.querySelector(".topbar");const strip=document.querySelector(".footer.status-bar");
   if(!bar)return;
   const setH=()=>{if(head)document.documentElement.style.setProperty("--header-h",head.offsetHeight+"px");};
   setH();addEventListener("resize",setH);
   let lastY=scrollY,downAcc=0,upAcc=0,ticking=false;
   function onScroll(){
     const y=Math.max(0,scrollY),dy=y-lastY;lastY=y;
-    if(innerWidth>760||y<140){bar.classList.remove("toolbar-hidden");downAcc=upAcc=0;return;}
+    if(y<140){bar.classList.remove("toolbar-hidden");if(strip)strip.classList.remove("status-bar-hidden");downAcc=upAcc=0;return;}
     const busy=bar.contains(document.activeElement)||document.querySelector(".dl-menu.open,.platform-menu:not([hidden]),.status-menu:not([hidden])");
-    if(busy){bar.classList.remove("toolbar-hidden");return;}
-    if(dy>0){downAcc+=dy;upAcc=0;if(downAcc>28)bar.classList.add("toolbar-hidden");}
-    else if(dy<0){upAcc+=-dy;downAcc=0;if(upAcc>6)bar.classList.remove("toolbar-hidden");}
+    if(busy){bar.classList.remove("toolbar-hidden");if(strip)strip.classList.remove("status-bar-hidden");return;}
+    if(dy>0){downAcc+=dy;upAcc=0;if(downAcc>28){if(innerWidth<=760)bar.classList.add("toolbar-hidden");if(strip)strip.classList.add("status-bar-hidden");}}
+    else if(dy<0){upAcc+=-dy;downAcc=0;if(upAcc>6){bar.classList.remove("toolbar-hidden");if(strip)strip.classList.remove("status-bar-hidden");}}
   }
   addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{onScroll();ticking=false;});}},{passive:true});
 })();
