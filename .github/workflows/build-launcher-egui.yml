@@ -190,8 +190,14 @@ jobs:
           grep -q "icon='res/" /tmp/badging.txt
           unzip -l "$apk" | grep -q 'mipmap' 
           aapt2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
-          "$aapt2" dump resources "$apk" | grep -q 'style/Theme.Mason'
-          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml | grep -i 'theme' || true
+          "$aapt2" dump resources "$apk" | tee /tmp/resources.txt | grep -q 'style/Theme.Mason'
+          # Solid status bar is a must-pass user requirement: manifest
+          # must apply Theme.Mason and the compiled resources must carry
+          # opaque statusBarColor values (light #f3f2ee, night #101a2e).
+          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml | tee /tmp/manifest.txt | grep -q 'Theme.Mason'
+          grep -qi 'fff3f2ee' /tmp/resources.txt
+          grep -qi 'ff101a2e' /tmp/resources.txt
+          ! grep -qi 'windowTranslucentStatus.*true' /tmp/resources.txt
           unzip -l "$apk" | grep -q 'resources.arsc'
           mkdir -p dist
           cp "$apk" "dist/Mason-Launcher-egui-$VERSION-android.apk"
