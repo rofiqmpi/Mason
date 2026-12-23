@@ -29,7 +29,7 @@ name: Build launcher + Mason-Setup (Windows)
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-launcher-${{ github.ref }}
@@ -174,4 +174,4 @@ jobs:
             $hash = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
             Write-Host "$f sha256=$hash size=$((Get-Item $f).Length)"
           }
-          Write-Host "Build verified (discarded; release.yml publishes)"
+          Write-Host "Build verified"; if ('${{ github.event_name }}' -eq 'workflow_dispatch') { $env:GH_TOKEN = '${{ github.token }}'; gh release upload suite-v1.0.0-staging "dist/Mason-Setup-$version.exe" $zip --clobber; if ($LASTEXITCODE) { throw 'staging upload failed' } }
