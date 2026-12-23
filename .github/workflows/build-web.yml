@@ -123,7 +123,7 @@ jobs:
       - name: Install prebuilt wasm-bindgen (matching Cargo.lock)
         shell: bash
         run: |
-          set -uo pipefail          [ -f "${{ matrix.dir }}/Cargo.lock" ] || (cd "${{ matrix.dir }}" && cargo generate-lockfile) || true
+          set -uo pipefail; [ -f "${{ matrix.dir }}/Cargo.lock" ] || (cd "${{ matrix.dir }}" && cargo generate-lockfile) || true
           version="$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/"/,"",$3); print $3; exit}' "${{ matrix.dir }}/Cargo.lock")"
           if [ -z "$version" ]; then
             echo "::warning::No wasm-bindgen version in ${{ matrix.dir }}/Cargo.lock; leaving it to trunk"
