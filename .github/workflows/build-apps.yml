@@ -31,9 +31,10 @@ name: Build apps (Windows)
         required: true
         default: "vectormason"
         type: string
+        
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apps-${{ github.ref }}
@@ -164,7 +165,7 @@ jobs:
 
           # app.json: how the launcher recognises this install.
           @{
-            id = "${{ matrix.id }}"; name = $name; version = $version
+            id = "${{ matrix.id }}"; appId = "${{ matrix.appId }}"; name = $name; version = $version
             exe = "$name.exe"
           } | ConvertTo-Json | Set-Content "$stage/app.json" -Encoding utf8
 
@@ -173,4 +174,4 @@ jobs:
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "$hash  $name-$version-win64.zip" | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
           Get-ChildItem dist | Format-Table Name, Length
-          Write-Host "Built $zip sha256=$hash (discarded; release.yml publishes)"
+          Write-Host "Built $zip sha256=$hash"; if ('${{ github.event_name }}' -eq 'workflow_dispatch') { $env:GH_TOKEN = '${{ github.token }}'; gh release upload suite-v1.0.0-staging $zip --clobber; if ($LASTEXITCODE) { throw 'staging upload failed' } }
