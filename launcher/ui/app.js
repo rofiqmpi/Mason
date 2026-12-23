@@ -413,6 +413,34 @@ function attachDownloadMenu(btn, items) {
     menu.append(a);
   }
   btn.setAttribute("aria-haspopup", "true");
+  btn.setAttribute("aria-expanded", menu.classList.contains("open") ? "true" : "false");
+  menu._dlAnchor = btn;
+  if (!wrap.dataset.dlBound) {
+    wrap.dataset.dlBound = "1";
+    let timer = null;
+    const open = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      document.querySelectorAll(".dl-menu.open").forEach((m) => { if (m !== menu) m.classList.remove("open"); });
+      menu.classList.add("open");
+      placeDropdown(menu, menu._dlAnchor || btn);
+      btn.setAttribute("aria-expanded", "true");
+    };
+    const closeSoon = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }, 250);
+    };
+    wrap.addEventListener("mouseenter", open);
+    wrap.addEventListener("mouseleave", closeSoon);
+    wrap.addEventListener("focusin", open);
+    wrap.addEventListener("focusout", closeSoon);
+    menu.addEventListener("click", () => menu.classList.remove("open"));
+    // Touch: first tap opens the platform menu, second tap downloads.
+    btn.addEventListener("click", (e) => {
+      if (matchMedia("(hover: none)").matches && !menu.classList.contains("open")) {
+        e.preventDefault(); e.stopPropagation(); open();
+      }
+    }, true);
+  }
   return wrap;
 }
 
@@ -1086,18 +1114,41 @@ async function loadState(refresh) {
 }
 
 
-// Dropdown placement: flush against the button's bottom border (no gap),
-// opening to whichever side has room, with its edge in a straight line
-// with the button's left edge (opens right) or right edge (opens left).
+// Dropdown placement (dropdown-flip-v93): flush attached to its button
+// (shared border, no gap) but opening on whichever side fits the
+// display. Below the button normally; if it would run off the bottom
+// (e.g. Download menu on the lowest app cards) it opens upward, flush
+// against the button's top border. Horizontally its edge lines up with
+// the button's left edge, or the right edge when opening right would
+// overflow. If neither side fits fully, it takes the roomier side and
+// scrolls internally instead of leaving the screen.
 function placeDropdown(el, anchor) {
   el._anchor = anchor;
   const r = anchor.getBoundingClientRect();
   el.style.position = "fixed";
   el.style.right = "auto";
-  el.style.top = (r.bottom - 1) + "px";
+  el.style.bottom = "auto";
+  el.style.maxHeight = "";
+  el.style.maxWidth = "calc(100vw - 16px)";
   const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const roomBelow = innerHeight - r.bottom;
+  const roomAbove = r.top;
+  let top;
+  if (h <= roomBelow - 8 || roomBelow >= roomAbove) {
+    el.dataset.direction = "down";
+    top = r.bottom - 1;
+    if (h > roomBelow - 8) el.style.maxHeight = Math.max(120, roomBelow - 9) + "px";
+  } else {
+    el.dataset.direction = "up";
+    const shown = Math.min(h, Math.max(120, roomAbove - 9));
+    if (shown < h) el.style.maxHeight = shown + "px";
+    top = r.top - shown + 1;
+  }
+  el.style.top = top + "px";
   let left;
-  if (r.left + w <= innerWidth - 8) { left = r.left; el.dataset.side = "left"; }
+  if (w > innerWidth - 16) { left = 8; el.dataset.side = "clamp"; }
+  else if (r.left + w <= innerWidth - 8) { left = r.left; el.dataset.side = "left"; }
   else if (r.right - w >= 8) { left = r.right - w; el.dataset.side = "right"; }
   else { left = Math.max(8, Math.min(r.left, innerWidth - w - 8)); el.dataset.side = "clamp"; }
   el.style.left = left + "px";
@@ -1117,6 +1168,7 @@ function closeAllDropdowns(except, keepId) {
   document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu").forEach((el) => {
     if (el !== except) el.hidden = true;
   });
+  document.querySelectorAll(".dl-menu.open").forEach((el) => { if (el !== except) el.classList.remove("open"); });
   for (const id of ["settings-page", "notifications-page"]) {
     const p = $(id); if (p && p !== except && p.id !== keepId) p.hidden = true;
   }
@@ -1155,10 +1207,18 @@ function hoverDropdown(btn, open, getMenu) {
   btn.addEventListener("mouseleave", closeSoon);
 }
 
-addEventListener("resize", () => {
+function repositionOpenDropdowns() {
   document.querySelectorAll(".lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu,.full-page").forEach((el) => {
     if (!el.hidden && el._anchor) placeDropdown(el, el._anchor);
   });
+  document.querySelectorAll(".dl-menu.open").forEach((el) => {
+    if (el._dlAnchor) placeDropdown(el, el._dlAnchor);
+  });
+}
+addEventListener("resize", repositionOpenDropdowns);
+addEventListener("scroll", repositionOpenDropdowns, true);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".dl-wrap")) document.querySelectorAll(".dl-menu.open").forEach((m) => m.classList.remove("open"));
 });
 
 function openLangMenu(anchor = $("lang-toggle")) {

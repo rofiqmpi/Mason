@@ -1094,3 +1094,16 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 /* websites-v91: WEBSITES category in MORE, Visit button */
 .tab-menu-item{display:flex;align-items:center;gap:10px}
 .card-actions .btn{display:inline-flex;align-items:center;gap:8px}
+
+/* dropdown-flip-v93: every dropdown stays flush attached to its button
+   but opens on the side that fits the display (app.js placeDropdown:
+   up when below would leave the screen, right-aligned when opening
+   right would overflow, internal scroll when neither side fits).
+   Square corners everywhere; download menu is JS-positioned fixed. */
+.lang-menu,.theme-menu,.tab-menu,.platform-menu,.menu,.status-menu,.dl-menu{border-radius:0!important;overflow-y:auto;overscroll-behavior:contain}
+@media(hover:hover){
+  .dl-wrap:hover .dl-menu,.dl-wrap:focus-within .dl-menu{opacity:0;visibility:hidden}
+  .dl-wrap:hover .dl-menu.open,.dl-wrap:focus-within .dl-menu.open{opacity:1;visibility:visible;transform:none}
+}
+.dl-menu.open{opacity:1;visibility:visible;transform:none}
+.card:has(.dl-menu.open){content-visibility:visible;position:relative;z-index:60}
