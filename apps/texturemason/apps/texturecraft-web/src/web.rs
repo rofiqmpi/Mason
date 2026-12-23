@@ -20,9 +20,11 @@ const CANVAS_ID: &str = "texturecraft_canvas";
 const LOADING_ID: &str = "texturecraft_loading";
 const STATUS_ID: &str = "texturecraft_status";
 const PROGRESS_ID: &str = "texturecraft_progress";
+const ERROR_ID: &str = "texturecraft_error";
 
 pub fn start() {
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    install_panic_hook();
     capture_app_shortcuts();
     guard_unsaved_changes();
     wasm_bindgen_futures::spawn_local(async {
@@ -35,15 +37,17 @@ pub fn start() {
             Some(canvas) => run(canvas).await,
             None => Err(format!("the page has no <canvas id=\"{CANVAS_ID}\">")),
         };
-        if let Some(el) = document.get_element_by_id(LOADING_ID) {
-            match result {
-                Ok(()) => el.remove(),
-                Err(e) => {
-                    log::error!("TextureMason failed to start: {e}");
-                    el.set_text_content(Some(&format!(
-                        "TextureMason failed to start: {e}. It needs a browser with WebGPU (current Chrome, Edge or Safari) or at least WebGL2."
-                    )));
+        match result {
+            Ok(()) => {
+                if let Some(el) = document.get_element_by_id(LOADING_ID) {
+                    el.remove();
                 }
+            }
+            Err(e) => {
+                log::error!("TextureMason failed to start: {e}");
+                show_dom_error(&format!(
+                    "TextureMason failed to start: {e}. It needs a browser with WebGPU (current Chrome, Edge or Safari) or at least WebGL2. Reload to try again, or add ?webgl to the address to force WebGL2."
+                ));
             }
         }
     });
@@ -60,11 +64,26 @@ async fn run(canvas: web_sys::HtmlCanvasElement) -> Result<(), String> {
         .ok();
     texturecraft_ui_egui::web_assets::install(icon_font, studio);
 
-    // The app starts with no project, like File > Close
-    let session = Session::closed().map_err(|e| e.to_string())?;
+    // WebGPU first (unless ?webgl forces WebGL2). A WebGPU adapter can exist yet fail to
+    // start the renderer on some drivers/browsers, which used to leave a blank black
+    // canvas; retry once on WebGL2 (the banner in the app says so) before giving up.
+    let force_gl = query().contains("webgl");
+    match start_runner(canvas.clone(), force_gl).await {
+        Ok(()) => Ok(()),
+        Err(e) if !force_gl => {
+            log::warn!("TextureMason: WebGPU start failed ({e}); retrying with WebGL2");
+            step(0.85, "WebGPU failed; retrying with WebGL2…").await;
+            start_runner(canvas, true).await.map_err(|e2| format!("{e} (the WebGL2 retry also failed: {e2})"))
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// One renderer start attempt: `force_gl` pins wgpu to the WebGL2 backend.
+async fn start_runner(canvas: web_sys::HtmlCanvasElement, force_gl: bool) -> Result<(), String> {
     step(0.8, "Starting the renderer…").await;
     let mut options = eframe::WebOptions::default();
-    if query().contains("webgl")
+    if force_gl
         && let eframe::egui_wgpu::WgpuSetup::CreateNew(create) = &mut options.wgpu_options.wgpu_setup
     {
         create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
@@ -76,6 +95,9 @@ async fn run(canvas: web_sys::HtmlCanvasElement) -> Result<(), String> {
             options,
             Box::new(|cc| {
                 texturecraft_ui_egui::framework::install_headless(&cc.egui_ctx);
+                // The app starts with no project, like File > Close. A fresh session per
+                // attempt, so the WebGL2 retry above can build its own app.
+                let session = Session::closed().map_err(|e| std::io::Error::other(e.to_string()))?;
                 let mut app = TextureCraftApp::new(cc, session);
                 if let Some(rs) = &cc.wgpu_render_state {
                     let backend = rs.adapter.get_info().backend;
@@ -83,6 +105,16 @@ async fn run(canvas: web_sys::HtmlCanvasElement) -> Result<(), String> {
                     if backend == eframe::wgpu::Backend::Gl {
                         app.banner = Some(texturecraft_ui_egui::Banner::WebGl);
                     }
+                    // On the web there is no GPU-reset path (that is desktop-only), so a
+                    // lost device would freeze on a black canvas: say so in the page
+                    // instead. Set after `TextureCraftApp::new`, whose own callback only
+                    // raises a flag nothing on wasm acts on.
+                    rs.device.set_device_lost_callback(|reason, message| {
+                        log::error!("TextureMason: GPU device lost ({reason:?}): {message}");
+                        show_dom_error(&format!(
+                            "TextureMason lost its graphics device ({reason:?}: {message}). Reload to restart it, or add ?webgl to the address to force WebGL2."
+                        ));
+                    });
                 }
                 let (requests, received) = std::sync::mpsc::channel();
 
@@ -95,6 +127,50 @@ async fn run(canvas: web_sys::HtmlCanvasElement) -> Result<(), String> {
         )
         .await
         .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")))
+}
+
+/// A panic in wasm traps and freezes whatever is on screen (a black canvas once the
+/// loading element is gone, with the message only in the console). Show it in the page.
+fn install_panic_hook() {
+    std::panic::set_hook(Box::new(|info| {
+        log::error!("TextureMason crashed: {info}");
+        show_dom_error(&format!(
+            "TextureMason crashed: {info}. Reload to try again, or add ?webgl to the address to force WebGL2."
+        ));
+    }));
+}
+
+/// Show a startup/crash failure in the page itself, never a silent black screen: dismiss
+/// the Mason splash if the published page injected one (it hides the loading element and
+/// dismisses itself on the canvas's default size, long before the app is ready), un-hide
+/// the loading element with the message, or create a panel if it was already removed.
+fn show_dom_error(text: &str) {
+    let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
+    if let Some(splash) = document.get_element_by_id("mason-splash") {
+        splash.remove();
+    }
+    if let Some(el) = document.get_element_by_id(LOADING_ID) {
+        // Replacing the inline style undoes the splash's display:none; the element's own
+        // stylesheet rules (centred, dark) still apply.
+        let _ = el.set_attribute("style", "display:flex");
+        el.set_text_content(Some(text));
+        return;
+    }
+    if document.get_element_by_id(ERROR_ID).is_some() {
+        return;
+    }
+    if let Ok(panel) = document.create_element("div") {
+        panel.set_id(ERROR_ID);
+        let _ = panel.set_attribute("role", "alert");
+        let _ = panel.set_attribute(
+            "style",
+            "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#1c1c1c;color:#f2f2f2;font:15px system-ui,sans-serif;line-height:1.6",
+        );
+        panel.set_text_content(Some(text));
+        if let Some(body) = document.body() {
+            let _ = body.append_child(&panel);
+        }
+    }
 }
 
 /// How often a page request looks for the app's reply, in milliseconds: the app answers between
