@@ -52,7 +52,7 @@ if [[ "${CRAFT_ANYTHING_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-night
   export CRAFT_ANYTHING_BUILD_CHANNEL=nightly-v1
   export CRAFT_ANYTHING_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="mason.app.anything-$VERSION-linux-$ARCH"
+BASENAME="MasonAnything-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
