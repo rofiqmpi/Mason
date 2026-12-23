@@ -1,0 +1,43 @@
+name: Rebrand Studio frontend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebrand-studio-frontend
+  cancel-in-progress: false
+
+jobs:
+  rebrand:
+    name: Rebrand Studio frontend on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Studio frontend rebrand
+        run: python3 tools/rebrand_studio_frontend.py --logo branding/masonstudio.png
+
+      - name: Commit and push changes to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Rebrand Studio frontend"
+            git push origin HEAD:main
+          fi
