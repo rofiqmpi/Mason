@@ -1,0 +1,49 @@
+name: Fix include paths after APP_ID rebrand (one-time)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repair include_bytes/include_str paths
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          EXT=['.png','.svg','.xml','.desktop','.metainfo.xml','.icns','.ico','.jpg','.jpeg','.json','.toml','.txt','.md']
+          bad=[]
+          for rs in Path('apps').rglob('*.rs'):
+              if 'target' in rs.parts: continue
+              t=rs.read_text(errors='ignore'); o=t
+              def repl(m):
+                  kind,path=m.group(1),m.group(2)
+                  rel=Path(os.path.normpath(rs.parent/path))
+                  if rel.exists(): return m.group(0)
+                  cands=[]
+                  base=path.rstrip('.')
+                  for e in EXT: cands.append(base+e)
+                  stem=re.sub(r'\.[A-Za-z0-9]+$','',base)
+                  for e in EXT: cands.append(stem+e)
+                  cands.append(stem)
+                  for c in cands:
+                      if Path(os.path.normpath(rs.parent/c)).exists():
+                          print('fix',rs,path,'->',c); return f'include_{kind}!("{c}")'
+                  bad.append((str(rs),path)); return m.group(0)
+              t=re.sub(r'include_(bytes|str)!\("([^"]+)"\)',repl,t)
+              if t!=o: rs.write_text(t)
+          print('still missing',bad)
+          PY
+          git diff --stat | tail -30
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && { echo nothing; exit 0; }
+          git commit -m 'Fix include paths after mason.app.* APP_ID rebrand'
+          git pull --rebase origin main
+          git push
