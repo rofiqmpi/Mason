@@ -113,6 +113,16 @@ let detailApp = null;
 function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{detailApp=app;section="detail";} render(); window.scrollTo(0,0); }
 let filter = "all";       // source: all | mason | community
 let statusFilter = "all"; // all | installed | updates | notInstalled
+const NAV_ICONS = {
+  launcher: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  apps: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  studio: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  support: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  games: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4.7A2.5 2.5 0 0 0 5.5 17c.6 0 1.2-.3 1.6-.8L8.6 14h6.8l1.5 2.2c.4.5 1 .8 1.6.8a2.5 2.5 0 0 0 2.5-1.7l.9-4.7A4.7 4.7 0 0 0 17.3 5z"/>',
+  fonts: '<path d="M5 20 12 4l7 16M8 14h8"/>',
+};
+const navIcon = (key) => '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (NAV_ICONS[key] || "") + '</svg>';
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
 // "all" shows every platform (detected OS launcher first); a specific
 // platform shows only items that exist on that platform.
@@ -773,7 +783,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     : section === "mobile" ? s.searchMobile
     : section === "desktop" ? s.searchDesktop : s.search;
   for (const [id, key, label] of [["tab-apps","apps",s.tabApps],["tab-games","games",s.tabGames],["tab-fonts","fonts",s.tabFonts],["tab-launcher","launcher","HOME"],["tab-support","support",s.tabSupport||"SUPPORT"],["tab-studio","studio",s.tabStudio||"STUDIO"]]) {
-    const el = $(id); if (!el) continue; el.textContent = label;
+    const el = $(id); if (!el) continue; el.innerHTML = navIcon(key) + '<span class="nav-label"></span>'; el.querySelector(".nav-label").textContent = label;
     const active = section === key || (key === "apps" && (section === "mobile" || section === "desktop"));
     el.classList.toggle("active", active);
     el.setAttribute("aria-selected", String(active));
@@ -795,9 +805,15 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   }
   const moreBtn = $("tab-more");
   renderMoreMenu();
-  if (moreBtn) { const _inMore = ["games","fonts"].includes(section) || isExtraCategory(section); moreBtn.textContent = s.more + " \u25be"; moreBtn.classList.toggle("active", _inMore); }
+  if (moreBtn) { const _inMore = ["games","fonts"].includes(section) || isExtraCategory(section); moreBtn.innerHTML = navIcon("more") + '<span class="nav-label"></span>'; moreBtn.querySelector(".nav-label").textContent = s.more; moreBtn.classList.toggle("active", _inMore); }
   const platformBtn = $("platform-btn");
-  if (platformBtn) platformBtn.textContent = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1] + " ▾";
+  if (platformBtn) {
+    const _platLabel = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1];
+    platformBtn.innerHTML = '<svg class="plat-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg><span class="plat-label"></span><span class="plat-chev" aria-hidden="true">\u25be</span>';
+    platformBtn.querySelector(".plat-label").textContent = _platLabel;
+    platformBtn.setAttribute("aria-label", "Platform: " + _platLabel);
+    platformBtn.title = _platLabel;
+  }
 
   /* Launcher screen: orbital hero with one centred Download Launcher
      for the visitor's OS, instead of many launcher cards. */

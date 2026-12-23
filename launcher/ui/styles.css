@@ -999,3 +999,65 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 .bottom-more-menu[hidden]{display:none}
 .bottom-more-menu button{padding:16px 20px;text-align:left;background:none;border:0;border-bottom:1px solid var(--border,#eee);font:inherit;font-weight:600;letter-spacing:.04em;color:inherit}
 @media(min-width:641px){.bottom-more-menu{display:none}}
+
+/* toolbar-oneline-v89: mobile Apps toolbar all in ONE line —
+   filters | platform | search + refresh + grid, no wrapping.
+   Search shrinks, icons fixed, square joined group. */
+.plat-icon{display:none}
+.plat-chev{margin-left:6px}
+@media(max-width:760px){
+  .toolbar{flex-wrap:nowrap;gap:5px;padding:14px 8px 4px;align-items:stretch}
+  .toolbar-spacer{display:none}
+  .toolbar .segmented{flex:none}
+  .toolbar .filter-btn{flex:none;padding:0 4px;font-size:10.5px;white-space:nowrap}
+  .toolbar .status-filter{flex:none}
+  .toolbar .platform-btn{width:38px;padding:0;gap:1px}
+  .toolbar .plat-icon{display:block;flex:none}
+  .toolbar .plat-label{display:none}
+  .toolbar .plat-chev{margin-left:0;font-size:10px}
+  .toolbar .lock-box{display:none}
+  .toolbar .toolbar-tools{flex:1 1 auto;min-width:0;order:0}
+  .toolbar .toolbar-tools .search-box{flex:1 1 auto;min-width:0;height:44px;padding:0 8px;gap:6px;order:0}
+  .toolbar .search-icon{width:16px;height:16px}
+  .toolbar #search{min-width:0;font-size:13px}
+  .toolbar .toolbar-tools .icon-btn.boxed{width:34px;height:44px;flex:none}
+}
+
+/* mobile-no-top-tabs-v89: bottom bar already navigates, so the
+   duplicate top tabs bar is hidden on mobile; header = brand+icons */
+@media(max-width:760px){
+  .tabs{display:none!important}
+}
+
+/* nav-icons-v89: smaller nav text + outline icon on every
+   header tab and bottom-bar button, identical app/website */
+.tab{gap:7px;font-size:12px}
+.nav-icon{width:16px;height:16px;flex:none}
+.nav-label{white-space:nowrap}
+.bottom-nav-btn{font-size:12px;letter-spacing:.04em}
+.bottom-nav-btn svg{width:20px;height:20px}
+@media(max-width:760px){.bottom-nav-btn{font-size:11.5px}}
+
+/* tablet-v89: 761-900px one-line toolbar, compact header tabs,
+   no bottom nav (top tabs navigate on tablet/desktop) */
+@media(min-width:761px) and (max-width:900px){
+  .bottom-nav{display:none!important}
+  .tab{padding:0 7px;font-size:10.5px;gap:5px}
+  .nav-icon{width:14px;height:14px}
+  .topbar-actions .icon-btn{width:42px}
+  .toolbar{flex-wrap:nowrap;gap:8px;padding:18px 14px 4px}
+  .toolbar-spacer{display:none}
+  .toolbar .segmented{flex:none}
+  .toolbar .filter-btn{flex:none;padding:0 12px;font-size:13px;white-space:nowrap}
+  .toolbar .status-filter{flex:none}
+  .toolbar .toolbar-tools{flex:1 1 auto;min-width:0;order:0}
+  .toolbar .toolbar-tools .search-box{flex:1 1 auto;min-width:0;order:0}
+  .toolbar #search{min-width:0}
+}
+
+@media(min-width:761px) and (max-width:900px){
+  .topbar{grid-template-rows:52px 44px;height:auto}
+  .brand{display:flex;align-items:center}
+  .topbar-actions{align-items:stretch}
+  .topbar-actions .icon-btn{height:52px}
+}
