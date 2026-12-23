@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./webviewWindow-BjtWQIhx.js","./window-DLETA2Hi.js","./TextToImage-CdO7-JIT.js","./useAutoGrowEditorHeight-BbCnfxDW.js","./DesktopGenerationGallery-B8QyEw9N.js","./CreateEmptyState-BxS252q_.js","./useDesktopGenerationFeed-UGs4jFvY.js","./ImageToVideo-B1lwRZfJ.js","./CreateAudio-DsiJP7lC.js","./index-Bn17awGP.js","./VideoTransportControls-wfKOwApW.js","./index-DE0Ns4Kc.js","./index-C0sj0NwS.js","./ImageTo3DExperience-SSqBdfw-.js","./index-5TZF4AQn.js","./index-CZ7wiJA6.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./webviewWindow-BtJn_ucN.js","./window-DBNwR02i.js","./TextToImage-CrjFNL36.js","./useAutoGrowEditorHeight-C1p10A_M.js","./DesktopGenerationGallery-A9Q2vlwA.js","./CreateEmptyState-B6hZ53q9.js","./useDesktopGenerationFeed-Bxy9-hNZ.js","./ImageToVideo-CKBIgvb-.js","./CreateAudio--PwT6qTf.js","./index-CtvMNiKB.js","./VideoTransportControls-DvsA9MZV.js","./index-jPAdYies.js","./index-BoZnUgG4.js","./ImageTo3DExperience-DYM4dPQJ.js","./index-2Hz-hxKx.js","./index-BqRD8EzJ.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -26139,7 +26139,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${e.do
   window.FetchProxy = Ob;
   async function l2() {
     const { getCurrentWindow: t } = await sa(async () => {
-      const { getCurrentWindow: e } = await import("./window-DLETA2Hi.js").then((n) => n.w);
+      const { getCurrentWindow: e } = await import("./window-DBNwR02i.js").then((n) => n.w);
       return {
         getCurrentWindow: e
       };
@@ -100057,7 +100057,7 @@ If you're a creative, please enjoy Mason Studio. We built it for ourselves and f
       return (async () => {
         try {
           const { getCurrentWebviewWindow: I } = await sa(async () => {
-            const { getCurrentWebviewWindow: k } = await import("./webviewWindow-BjtWQIhx.js");
+            const { getCurrentWebviewWindow: k } = await import("./webviewWindow-BtJn_ucN.js");
             return {
               getCurrentWebviewWindow: k
             };
@@ -141126,7 +141126,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
         var _a2;
         !F || U !== E.current || (D ? (u(true), (_a2 = R.current) == null ? void 0 : _a2.call(R, D), o()) : (c(false), f(r), g(""), y(false), v(false), T(null), u(false), $_.getState().openModal()));
       }).catch((D) => {
-        !F || U !== E.current || (g(DL(D) ? D.message : "Unable to check your account. Please sign in again."), $_.getState().openModal());
+        !F || U !== E.current || (g(DL(D) ? D.message : ""), $_.getState().openModal());
       }), () => {
         F = false;
       };
@@ -141280,7 +141280,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
                                     className: "mb-8 text-left",
                                     children: [
                                       p.jsx("img", {
-                                        src: "/resources/logo/artcraft-icon.png",
+                                        src: "./mason-studio-icon.png",
                                         alt: "Mason Studio",
                                         className: "pointer-events-none mb-8 h-8 w-auto select-none",
                                         draggable: false
@@ -141300,7 +141300,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
                                       }),
                                       p.jsx("p", {
                                         className: "text-sm leading-relaxed text-white/60",
-                                        children: h ? "Sign up to start creating with ArtCraft" : "Log in to your creative workspace."
+                                        children: h ? "Sign up to start creating with Mason Studio" : "Log in to your creative workspace."
                                       })
                                     ]
                                   }),
@@ -163531,46 +163531,46 @@ For more info see: https://github.com/konvajs/react-konva/issues/194
       adapter: t
     });
   };
-  I5t = x.lazy(() => sa(() => import("./TextToImage-CdO7-JIT.js"), __vite__mapDeps([2,3,4,5,6]), import.meta.url));
-  E5t = x.lazy(() => sa(() => import("./ImageToVideo-B1lwRZfJ.js"), __vite__mapDeps([7,6,4,5]), import.meta.url));
-  T5t = x.lazy(() => sa(() => import("./CreateAudio-DsiJP7lC.js"), __vite__mapDeps([8,3,4,5]), import.meta.url));
-  k5t = x.lazy(() => sa(() => import("./index-Bn17awGP.js"), __vite__mapDeps([9,10]), import.meta.url).then((t) => ({
+  I5t = x.lazy(() => sa(() => import("./TextToImage-CrjFNL36.js"), __vite__mapDeps([2,3,4,5,6]), import.meta.url));
+  E5t = x.lazy(() => sa(() => import("./ImageToVideo-CKBIgvb-.js"), __vite__mapDeps([7,6,4,5]), import.meta.url));
+  T5t = x.lazy(() => sa(() => import("./CreateAudio--PwT6qTf.js"), __vite__mapDeps([8,3,4,5]), import.meta.url));
+  k5t = x.lazy(() => sa(() => import("./index-CtvMNiKB.js"), __vite__mapDeps([9,10]), import.meta.url).then((t) => ({
     default: t.VideoFrameExtractor
   })));
-  R5t = x.lazy(() => sa(() => import("./index-DE0Ns4Kc.js"), __vite__mapDeps([11,10]), import.meta.url).then((t) => ({
+  R5t = x.lazy(() => sa(() => import("./index-jPAdYies.js"), __vite__mapDeps([11,10]), import.meta.url).then((t) => ({
     default: t.VideoWatermarkRemover
   })));
-  M5t = x.lazy(() => sa(() => import("./index-CIqkQy7V.js"), [], import.meta.url).then((t) => ({
+  M5t = x.lazy(() => sa(() => import("./index-PsoMOdtN.js"), [], import.meta.url).then((t) => ({
     default: t.ImageWatermarkRemover
   })));
-  N5t = x.lazy(() => sa(() => import("./index-C0sj0NwS.js"), __vite__mapDeps([12,13,5]), import.meta.url).then((t) => ({
+  N5t = x.lazy(() => sa(() => import("./index-BoZnUgG4.js"), __vite__mapDeps([12,13,5]), import.meta.url).then((t) => ({
     default: t.ImageTo3DObject
   })));
-  L5t = x.lazy(() => sa(() => import("./index-5TZF4AQn.js"), __vite__mapDeps([14,13,5]), import.meta.url).then((t) => ({
+  L5t = x.lazy(() => sa(() => import("./index-2Hz-hxKx.js"), __vite__mapDeps([14,13,5]), import.meta.url).then((t) => ({
     default: t.ImageTo3DWorld
   })));
-  G5t = x.lazy(() => sa(() => import("./index-UgN-O3Lg.js"), [], import.meta.url).then((t) => ({
+  G5t = x.lazy(() => sa(() => import("./index-CGSbn9XH.js"), [], import.meta.url).then((t) => ({
     default: t.RemoveBackground
   })));
-  P5t = x.lazy(() => sa(() => import("./index-CHVCOzSN.js"), [], import.meta.url).then((t) => ({
+  P5t = x.lazy(() => sa(() => import("./index-BDxhfZ4v.js"), [], import.meta.url).then((t) => ({
     default: t.Angles
   })));
-  B5t = x.lazy(() => sa(() => import("./index-BQrKlBmD.js"), [], import.meta.url).then((t) => ({
+  B5t = x.lazy(() => sa(() => import("./index-DpXYQ9rK.js"), [], import.meta.url).then((t) => ({
     default: t.Storyboard
   })));
-  F5t = x.lazy(() => sa(() => import("./index-CZ7wiJA6.js"), __vite__mapDeps([15,5]), import.meta.url).then((t) => ({
+  F5t = x.lazy(() => sa(() => import("./index-BqRD8EzJ.js"), __vite__mapDeps([15,5]), import.meta.url).then((t) => ({
     default: t.PageBackgroundChange
   })));
-  X5t = x.lazy(() => sa(() => import("./index-CG0NFduo.js"), [], import.meta.url).then((t) => ({
+  X5t = x.lazy(() => sa(() => import("./index-CS4BcVp6.js"), [], import.meta.url).then((t) => ({
     default: t.PageScene
   })));
-  W5t = x.lazy(() => sa(() => import("./index-CStyZWqW.js").then(async (m) => {
+  W5t = x.lazy(() => sa(() => import("./index-Bhrsmd_p.js").then(async (m) => {
     await m.__tla;
     return m;
   }), [], import.meta.url).then((t) => ({
     default: t.PageVideoEditor
   })));
-  z5t = x.lazy(() => sa(() => import("./index-DB7KuhiF.js"), [], import.meta.url).then((t) => ({
+  z5t = x.lazy(() => sa(() => import("./index-COe-hXCU.js"), [], import.meta.url).then((t) => ({
     default: t.PageMoodboard
   })));
   V5t = ({ sceneToken: t }) => {
@@ -163771,7 +163771,7 @@ For more info see: https://github.com/konvajs/react-konva/issues/194
         return (async () => {
           try {
             const { getCurrentWebviewWindow: d } = await sa(async () => {
-              const { getCurrentWebviewWindow: m } = await import("./webviewWindow-BjtWQIhx.js");
+              const { getCurrentWebviewWindow: m } = await import("./webviewWindow-BtJn_ucN.js");
               return {
                 getCurrentWebviewWindow: m
               };

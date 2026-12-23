@@ -1,8 +1,8 @@
-import { G as be, I as Ne, r as c, C as r, j as t, A as pe, a as v, T as E, P as _, D as Q, S as ge, b as g, H as Ee, c as De, z as Be, v as W, u as p, d as Ge, e as Ke, f as qe, g as _e, M as q, h as Oe, i as Ue, Q as ze, k as We, l as fe, m as He, n as Qe, o as Je, t as Ve, p as $e, q as Ze, R as Xe, s as Ye, w as et, x as H, y as tt, B as ot, E as st, F as nt, J as at, K as rt, L as lt, N as it, O as xe, U as ct, V as ut, W as dt, X as mt, Y as pt, Z as gt, _ as ft, $ as xt, a0 as ht, a1 as bt, a2 as yt } from "./index-Ba2zo_9B.js";
-import { u as Ct } from "./useAutoGrowEditorHeight-BbCnfxDW.js";
-import { u as wt, a as It, D as Rt, b as jt } from "./DesktopGenerationGallery-B8QyEw9N.js";
-import { u as At } from "./useDesktopGenerationFeed-UGs4jFvY.js";
-import "./CreateEmptyState-BxS252q_.js";
+import { G as be, I as Ne, r as c, C as r, j as t, A as pe, a as v, T as E, P as _, D as Q, S as ge, b as g, H as Ee, c as De, z as Be, v as W, u as p, d as Ge, e as Ke, f as qe, g as _e, M as q, h as Oe, i as Ue, Q as ze, k as We, l as fe, m as He, n as Qe, o as Je, t as Ve, p as $e, q as Ze, R as Xe, s as Ye, w as et, x as H, y as tt, B as ot, E as st, F as nt, J as at, K as rt, L as lt, N as it, O as xe, U as ct, V as ut, W as dt, X as mt, Y as pt, Z as gt, _ as ft, $ as xt, a0 as ht, a1 as bt, a2 as yt } from "./index-DG-KWF1K.js";
+import { u as Ct } from "./useAutoGrowEditorHeight-C1p10A_M.js";
+import { u as wt, a as It, D as Rt, b as jt } from "./DesktopGenerationGallery-A9Q2vlwA.js";
+import { u as At } from "./useDesktopGenerationFeed-Bxy9-hNZ.js";
+import "./CreateEmptyState-B6hZ53q9.js";
 function vt(a, y) {
   return !a || y !== be.Midjourney || !["midjourney", "midjourney_7", "midjourney_7_niji", "midjourney_8"].includes(a.tauriId) ? a : new Ne({ ...a, providers: a.getProviders(), defaultGenerationCount: 4, maxGenerationCount: 4, predefinedGenerationCounts: [4], canUseImagePrompt: false, canEditImages: false, maxImagePromptCount: 0, canChangeResolution: false, resolutions: [], qualityOptions: [], defaultResolution: void 0, defaultQuality: void 0 });
 }
