@@ -1285,3 +1285,18 @@ body:has(#tab-more[aria-expanded="true"]) .tab.active:not(#tab-more){background:
 /* v111: cards must never blank on desktop — no content-visibility skipping (19 cards only) */
 .card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 img{content-visibility:visible!important}
+
+/* brand-m-v113: header/footer M never clipped to 'ASON' on mobile.
+   The M image (384x244) had height:.92em;width:auto plus the global
+   img{max-width:100%}: inside the mobile grid's auto brand column
+   that percentage resolves against an indefinite width and the flex
+   item collapses to zero width, leaving only 'ASON'. Give the M an
+   explicit em width at its real aspect ratio, flex:none, and exempt
+   it (and the hero M) from max-width so it always renders. */
+.brand-word{flex:none;white-space:nowrap}
+.brand-m{width:1.45em;height:.92em;flex:none;max-width:none;object-fit:contain}
+.orbital-m{width:1.42em;height:.90em;flex:none;max-width:none;object-fit:contain}
+@media(max-width:760px){
+  .brand{min-width:0;overflow:visible}
+  .brand-m{width:1.45em;height:.92em}
+}
