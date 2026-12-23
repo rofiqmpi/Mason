@@ -1170,8 +1170,8 @@ body:has(#tab-more[aria-expanded="true"]) .tab.active:not(#tab-more){background:
    minimized so search gets the freed width. */
 .topbar-actions #settings-btn{border-right:0!important}
 @media(max-width:760px){
-  .topbar{padding-right:calc(2px + var(--sar))}
-  .topbar-actions{margin-right:-2px}
+  .topbar{padding-right:calc(14px + var(--sar))}
+  .topbar-actions{margin-right:0}
   .toolbar{gap:4px;padding-left:6px;padding-right:6px}
   .toolbar .filter-btn{padding:0 3px;font-size:10px;letter-spacing:0}
   .toolbar .toolbar-tools .search-box{padding:0 7px;gap:5px}
@@ -1209,3 +1209,75 @@ body:has(#tab-more[aria-expanded="true"]) .tab.active:not(#tab-more){background:
   .cards.list-view .btn.dl-main .dl-size{display:none}
   .cards.list-view .progress-wrap{width:104px}
 }
+
+
+/* card-footer-v104: balanced footer — version meta sits just inside
+   the card padding (not flush to the far left), GET is a generous
+   button on the right; harmonious gap, tidy card height.
+   List rows keep the same balance — nothing omitted. */
+.card{contain-intrinsic-size:auto 150px}
+.card-actions{justify-content:space-between;align-items:center;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.card-meta{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;gap:2px;min-width:0;flex:1;padding-right:2px}
+.card-meta .meta-ver{font-size:14px;font-weight:700;color:var(--app-accent,var(--accent));white-space:nowrap}
+.card-meta .meta-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-actions .dl-wrap{flex:none;width:clamp(162px,56%,212px)}
+.card-actions .btn.dl-main{flex:1;width:100%;min-height:46px;padding:11px 18px;font-size:15px}
+.card-actions .btn-primary:not(.dl-main){flex:none;width:clamp(162px,56%,212px);padding:11px 18px;min-height:46px}
+@media(max-width:780px){.card{padding:16px}.card-actions{margin-top:12px;gap:12px}.card-actions .dl-wrap{width:clamp(150px,54%,192px)}}
+/* list: same balance — version meta left of a generous GET */
+.cards.list-view .card-actions{flex:none;width:auto;gap:14px;margin:0;padding-top:0;border-top:0}
+.cards.list-view .card-meta{flex:none;text-align:right;padding-left:0}
+.cards.list-view .card-meta .meta-ver{font-size:13px}
+.cards.list-view .card-meta .meta-sub{font-size:11.5px}
+.cards.list-view .card-actions .dl-wrap{width:164px}
+.cards.list-view .card-actions .btn.dl-main{min-height:44px}
+.cards.list-view .card-actions .btn-primary:not(.dl-main){width:164px;padding:10px 16px;min-height:44px}
+@media(max-width:760px){
+  .cards.list-view .card-actions{gap:10px}
+  .cards.list-view .card-actions .dl-wrap{width:112px}
+  .cards.list-view .card-actions .btn-primary:not(.dl-main){width:112px}
+  .cards.list-view .card-meta .meta-sub{max-width:84px}
+}
+
+/* card-footer-v105: left-aligned three lines (version / size / By Mason), GET right larger */
+.card-meta{align-items:flex-start;text-align:left;flex:0 1 auto;padding-right:0;gap:1px;line-height:1.35}
+.card-meta .meta-size{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap}
+.card-meta .meta-size:empty{display:none}
+.card-actions .dl-wrap{width:clamp(170px,58%,224px)}
+.card-actions .btn-primary:not(.dl-main){width:clamp(170px,58%,224px)}
+.cards.list-view .card-meta{align-items:flex-start;text-align:left}
+.cards.list-view .card-meta .meta-size{font-size:11.5px}
+@media(max-width:760px){.cards.list-view .card-meta .meta-sub{max-width:none}.cards.list-view .card-actions .dl-wrap{width:118px}}
+
+/* card-footer-v106: three meta lines center-aligned in their column */
+.card-meta{align-items:center;text-align:center}
+.cards.list-view .card-meta{align-items:center;text-align:center}
+
+/* card-footer-v108: meta block centered in space between card left edge and GET */
+.card-actions{gap:0}
+.card-actions .card-meta{flex:1 1 auto;align-items:center;text-align:center}
+.cards.list-view .card-actions{gap:0}
+.cards.list-view .card-meta{flex:1 1 auto;align-items:center;text-align:center}
+
+/* get-height-v109: compact GET, vertically centered, no row overlap */
+.card-actions{align-items:center}
+.card-actions .dl-wrap{align-items:center}
+.card-actions .btn.dl-main{height:46px;min-height:46px;max-height:46px;padding-top:0;padding-bottom:0}
+.card-actions .btn-primary:not(.dl-main){height:46px;min-height:46px;max-height:46px;padding-top:0;padding-bottom:0}
+.cards.list-view .card{align-items:center}
+.cards.list-view .card-actions{align-items:center}
+.cards.list-view .card-actions .dl-wrap{align-items:center}
+.cards.list-view .card-actions .btn.dl-main{height:40px;min-height:40px;max-height:40px;padding:0 12px}
+.cards.list-view .card-actions .btn-primary:not(.dl-main){height:40px;min-height:40px;max-height:40px;padding:0 12px}
+.cards.list-view .card-actions{gap:12px}
+.cards.list-view .card-meta{min-width:64px}
+
+/* stacking-v110: bottom nav+strip above scrolling cards/GET, below dropdowns */
+.bottom-nav{z-index:2400!important}
+.footer.status-bar{z-index:2390!important}
+.bottom-more-menu{z-index:2450!important}
+.card{position:relative;z-index:1}
+.card:has(.menu:not([hidden])),.card:has(.dl-menu.open),.card:has(.dl-wrap:hover),.card:has(.dl-wrap:focus-within){z-index:2}
+.dl-wrap{z-index:auto}
+.dl-menu{z-index:2500!important}
+.card .menu{z-index:2500!important}
