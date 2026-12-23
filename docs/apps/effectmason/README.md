@@ -1,7 +1,7 @@
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png" width="128" height="128" alt="EffectMason icon: an engraved unicorn on a pink tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.effect.png" width="128" height="128" alt="EffectMason icon: an engraved unicorn on a pink tile">
 </p>
 
 <h1 align="center">EffectMason</h1>
