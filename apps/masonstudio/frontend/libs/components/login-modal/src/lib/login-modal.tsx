@@ -79,7 +79,7 @@ export function LoginModal({
       }
     }).catch((error) => {
       if (!active || generation !== authGeneration.current) return;
-      setErrorMessage(isDesktopLoginError(error) ? error.message : "Unable to check your account. Please sign in again.");
+      setErrorMessage(isDesktopLoginError(error) ? error.message : "");
       useLoginModalStore.getState().openModal();
     });
     return () => { active = false; };
@@ -248,7 +248,7 @@ export function LoginModal({
                         <div className="w-full">
                           <div className="mb-8 text-left">
                             <img
-                              src="/resources/logo/artcraft-icon.png"
+                              src="./mason-studio-icon.png"
                               alt="Mason Studio"
                               className="pointer-events-none mb-8 h-8 w-auto select-none"
                               draggable={false}
@@ -265,7 +265,7 @@ export function LoginModal({
                             </h1>
                             <p className="text-sm leading-relaxed text-white/60">
                               {isSignUp
-                                ? "Sign up to start creating with ArtCraft"
+                                ? "Sign up to start creating with Mason Studio"
                                 : "Log in to your creative workspace."}
                             </p>
                           </div>
