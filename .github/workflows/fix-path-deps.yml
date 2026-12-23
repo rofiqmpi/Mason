@@ -1,0 +1,54 @@
+name: Fix internal path dependency versions to 1.0.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update path dependency version requirements
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          def pkg_version(p):
+              try: t=p.read_text(errors='ignore')
+              except Exception: return None
+              m=re.search(r'\[package\][^\[]*?^version\s*=\s*"([^"]+)"',t,re.M|re.S)
+              if m: return m.group(1)
+              if re.search(r'version\.workspace\s*=\s*true',t):
+                  for par in p.parents:
+                      w=par/'Cargo.toml'
+                      if w.exists() and w!=p:
+                          wt=w.read_text(errors='ignore')
+                          m=re.search(r'\[workspace\.package\][^\[]*?^version\s*=\s*"([^"]+)"',wt,re.M|re.S)
+                          if m: return m.group(1)
+              return None
+          changed=0
+          for p in pathlib.Path('.').rglob('Cargo.toml'):
+              if 'vendor' in p.parts or '.git' in p.parts: continue
+              lines=p.read_text(errors='ignore').splitlines(True); out=[]; i=0; dirty=False
+              while i<len(lines):
+                  line=lines[i]
+                  if 'path' in line and 'version' in line and '=' in line:
+                      m=re.search(r'path\s*=\s*"([^"]+)"',line)
+                      if m:
+                          target=(p.parent/m.group(1)/'Cargo.toml')
+                          if pkg_version(target)=='1.0.0':
+                              new=re.sub(r'(version\s*=\s*")[^"]+(")',r'\g<1>1.0.0\g<2>',line)
+                              if new!=line: dirty=True; print(p,line.strip(),'->',new.strip())
+                              line=new
+                  out.append(line); i+=1
+              if dirty:
+                  p.write_text(''.join(out)); changed+=1
+          print('files changed',changed)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'rebrand: internal path dependency versions 1.0.0'
+          git pull --rebase origin main || true
+          git push
