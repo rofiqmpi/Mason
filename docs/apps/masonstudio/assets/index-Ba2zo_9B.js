@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./webviewWindow-kVWfLlOZ.js","./window-LdNDC_2S.js","./TextToImage-CVNFeOmt.js","./useAutoGrowEditorHeight-B3HCTSDS.js","./DesktopGenerationGallery-BJRyWMK1.js","./CreateEmptyState-CdvvRFuA.js","./useDesktopGenerationFeed-D7YCzVfb.js","./ImageToVideo-D4ye0EMT.js","./CreateAudio-c0Y14sGE.js","./index-C9bccSwc.js","./VideoTransportControls-D-nH_1Ey.js","./index-BkQ4x7AV.js","./index-C_YpWcws.js","./ImageTo3DExperience-BeDr_tgN.js","./index-e2Dvd7lL.js","./index-CHyYUwmf.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./webviewWindow-BjtWQIhx.js","./window-DLETA2Hi.js","./TextToImage-CdO7-JIT.js","./useAutoGrowEditorHeight-BbCnfxDW.js","./DesktopGenerationGallery-B8QyEw9N.js","./CreateEmptyState-BxS252q_.js","./useDesktopGenerationFeed-UGs4jFvY.js","./ImageToVideo-B1lwRZfJ.js","./CreateAudio-DsiJP7lC.js","./index-Bn17awGP.js","./VideoTransportControls-wfKOwApW.js","./index-DE0Ns4Kc.js","./index-C0sj0NwS.js","./ImageTo3DExperience-SSqBdfw-.js","./index-5TZF4AQn.js","./index-CZ7wiJA6.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -24733,8 +24733,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/${e.do
     };
   }
   const yb = {
-    DEFAULT: "/resources/gifs/artcraft-logo-load.gif",
-    VIDEO: "/resources/gifs/artcraft-logo-load.gif"
+    DEFAULT: "./mason-studio-icon.png",
+    VIDEO: "./mason-studio-icon.png"
   };
   function FVe(t) {
     switch (t) {
@@ -26139,7 +26139,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${e.do
   window.FetchProxy = Ob;
   async function l2() {
     const { getCurrentWindow: t } = await sa(async () => {
-      const { getCurrentWindow: e } = await import("./window-LdNDC_2S.js").then((n) => n.w);
+      const { getCurrentWindow: e } = await import("./window-DLETA2Hi.js").then((n) => n.w);
       return {
         getCurrentWindow: e
       };
@@ -75171,13 +75171,13 @@ void main() {
   $e = ((t) => (t.Auto = "auto", t.Square = "square", t.WideFiveByFour = "wide_five_by_four", t.WideFourByThree = "wide_four_by_three", t.WideThreeByTwo = "wide_three_by_two", t.WideSixteenByNine = "wide_sixteen_by_nine", t.WideTwentyOneByNine = "wide_twenty_one_by_nine", t.TallFourByFive = "tall_four_by_five", t.TallThreeByFour = "tall_three_by_four", t.TallTwoByThree = "tall_two_by_three", t.TallNineBySixteen = "tall_nine_by_sixteen", t.TallNineByTwentyOne = "tall_nine_by_twenty_one", t.Wide = "wide", t.Tall = "tall", t.Auto2k = "auto_2k", t.Auto3k = "auto_3k", t.Auto4k = "auto_4k", t.SquareHd = "square_hd", t))($e || {});
   pa = ((t) => (t.HalfK = "half_k", t.FourEightyP = "four_eighty_p", t.SevenTwentyP = "seven_twenty_p", t.OneK = "one_k", t.TenEightyP = "ten_eighty_p", t.TwoK = "two_k", t.ThreeK = "three_k", t.FourK = "four_k", t))(pa || {});
   Lr = ((t) => (t.Auto = "auto", t.Max = "max", t.XHigh = "xhigh", t.High = "high", t.Medium = "medium", t.Low = "low", t))(Lr || {});
-  mt = ((t) => (t.BlackForestLabs = "BlackForestLabs", t.Bytedance = "Bytedance", t.Google = "Google", t.Hailuo = "Hailuo", t.Kling = "Kling", t.Midjourney = "Midjourney", t.OpenAi = "OpenAi", t.Runway = "Runway", t.Stability = "Stability", t.Tencent = "Tencent", t.Recraft = "Recraft", t.Krea = "Krea", t.Fal = "Fal", t.Replicate = "Replicate", t.TensorArt = "TensorArt", t.OpenArt = "OpenArt", t.Higgsfield = "Higgsfield", t.Alibaba = "Alibaba", t.Vidu = "Vidu", t.ArtCraft = "ArtCraft", t.Grok = "Grok", t.WorldLabs = "WorldLabs", t.Beeble = "Beeble", t.Suno = "Suno", t))(mt || {});
+  mt = ((t) => (t.BlackForestLabs = "BlackForestLabs", t.Bytedance = "Bytedance", t.Google = "Google", t.Hailuo = "Hailuo", t.Kling = "Kling", t.Midjourney = "Midjourney", t.OpenAi = "OpenAi", t.Runway = "Runway", t.Stability = "Stability", t.Tencent = "Tencent", t.Recraft = "Recraft", t.Krea = "Krea", t.Fal = "Fal", t.Replicate = "Replicate", t.TensorArt = "TensorArt", t.OpenArt = "OpenArt", t.Higgsfield = "Higgsfield", t.Alibaba = "Alibaba", t.Vidu = "Vidu", t.ArtCraft = "Mason Studio", t.Grok = "Grok", t.WorldLabs = "WorldLabs", t.Beeble = "Beeble", t.Suno = "Suno", t))(mt || {});
   const Krt = (t) => {
     switch (t) {
       case "alibaba":
         return "Alibaba";
       case "artcraft":
-        return "ArtCraft";
+        return "Mason Studio";
       case "beeble":
         return "Beeble";
       case "black_forest_labs":
@@ -77291,7 +77291,7 @@ void main() {
     return n[r] || t;
   };
   F1e = (t) => ({
-    artcraft: "ArtCraft",
+    artcraft: "Mason Studio",
     fal: "FAL",
     grok: "Grok",
     midjourney: "Midjourney",
@@ -80766,7 +80766,7 @@ to {
         g = s || "Link Your OpenAI Sora Account";
         break;
       case "artcraftLogin":
-        g = s || "Login to ArtCraft";
+        g = s || "Login to Mason Studio";
         break;
       default:
         g = s || "Action Required";
@@ -80781,7 +80781,7 @@ to {
       case "artcraftLogin":
         b = a || p.jsx("p", {
           className: "text-sm text-white/70",
-          children: "Please log in or sign up to ArtCraft to proceed. This will allow you to save your work and access all features."
+          children: "Please log in or sign up to Mason Studio to proceed. This will allow you to save your work and access all features."
         }), y = l || "Login / Sign Up", A = f || Xy, v = m || "";
         break;
       default:
@@ -91786,7 +91786,7 @@ to {
   }, Rwe = (t) => {
     switch (t) {
       case wn.Artcraft:
-        return "ArtCraft";
+        return "Mason Studio";
       case wn.Fal:
         return "FAL";
       case wn.Grok:
@@ -92105,7 +92105,7 @@ date: 2026-01-16
 
 Welcome to the official **ArtCraft Blog**. This is where we'll be posting about:
 
-- **New Features**: Be the first to know about the latest tools and capabilities added to ArtCraft.
+- **New Features**: Be the first to know about the latest tools and capabilities added to Mason Studio.
 - **Tutorials**: Learn how to get the most out of our AI generation and editing suite.
 - **Community Showcases**: Highlighting amazing work created by our users.
 - **Development Updates**: Insights into what we are building next.
@@ -92144,7 +92144,7 @@ Stories need locations. They're a first class citizen in storytelling.
 
 # Location and Blocking
 
-We're all filmmakers at ArtCraft. The old school, photons-on-glass kind.
+We're all filmmakers at Mason Studio. The old school, photons-on-glass kind.
 
 One of the biggest problems we've had over the past few years with AI video is giving our characters room to occupy. 
 Setting them up on set, precisely controlling what's on screen, and maintaining consistency with their location. 
@@ -92347,9 +92347,9 @@ such as Midjourney, Google, Sora, Grok, WorldLabs, and more - or you can bring y
 Over the coming weeks, we'll be adding FAL, Replicate, and Google Gemini. Local GPU support and RunPod support 
 is also coming soon (subscribe to stay updated, or better yet, [join our Discord](https://discord.gg/artcraft)).
 
-If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about ArtCraft.
+If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about Mason Studio.
 
-If you're a creative, please enjoy ArtCraft. We built it for ourselves and for you. Please join the community and let us know if there's any way we can help. 
+If you're a creative, please enjoy Mason Studio. We built it for ourselves and for you. Please join the community and let us know if there's any way we can help. 
 
 &mdash; Brandon Thomas
 
@@ -92992,7 +92992,7 @@ If you're a creative, please enjoy ArtCraft. We built it for ourselves and for y
         included: true
       },
       {
-        text: "Limited access to ArtCraft tools",
+        text: "Limited access to Mason Studio tools",
         included: true
       },
       {
@@ -100057,7 +100057,7 @@ If you're a creative, please enjoy ArtCraft. We built it for ourselves and for y
       return (async () => {
         try {
           const { getCurrentWebviewWindow: I } = await sa(async () => {
-            const { getCurrentWebviewWindow: k } = await import("./webviewWindow-kVWfLlOZ.js");
+            const { getCurrentWebviewWindow: k } = await import("./webviewWindow-BjtWQIhx.js");
             return {
               getCurrentWebviewWindow: k
             };
@@ -103744,7 +103744,7 @@ If you're a creative, please enjoy ArtCraft. We built it for ourselves and for y
   });
   bSe.displayName = "ModalDragHandle";
   const yse = {
-    artcraft: "ArtCraft",
+    artcraft: "Mason Studio",
     fal: "FAL",
     grok: "Grok",
     midjourney: "Midjourney",
@@ -112896,7 +112896,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                       className: "flex h-10 items-center justify-between gap-2.5",
                       children: p.jsx("h2", {
                         className: "font-display text-lg tracking-tight text-white",
-                        children: "ArtCraft Presets"
+                        children: "Mason Studio Presets"
                       })
                     }),
                     p.jsx("hr", {
@@ -113116,7 +113116,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                             onOpenChange: h,
                             items: [
                               {
-                                label: "ArtCraft Presets (B)",
+                                label: "Mason Studio Presets (B)",
                                 selected: false,
                                 icon: p.jsx(Fs, {
                                   className: "h-4 w-4"
@@ -138811,7 +138811,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
           children: [
             "Please set up ",
             e,
-            " on their website to use it with ArtCraft."
+            " on their website to use it with Mason Studio."
           ]
         })
       ]
@@ -138847,15 +138847,15 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
         return "Runway";
       case Nn.Artcraft:
       default:
-        return "Artcraft";
+        return "Mason Studio";
     }
   }
   function w_t({ isVideoPage: t = false }) {
     const e = t ? "Video Generation is Resource Intensive" : "Subscribe for Credits to Generate", n = t ? `Creating high-quality videos requires significant computing power. 
-       To generate more, you can subscribe to ArtCraft or buy ArtCraft credits. 
+       To generate more, you can subscribe to Mason Studio or buy ArtCraft credits. 
        You can also add 3rd party providers and use your existing services.
-       Your support helps us keep building and improving ArtCraft! 
-       We're building the image and video tool that you can own forever.` : `To generate more, subscribe to ArtCraft or buy credits. 
+       Your support helps us keep building and improving Mason Studio! 
+       We're building the image and video tool that you can own forever.` : `To generate more, subscribe to Mason Studio or buy credits. 
        You can also add 3rd party providers and use your existing services.
        Your support helps fund open source development and keeps ArtCraft improving! 
        We're building the creative tool that you can own forever.`;
@@ -138917,14 +138917,14 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
     r_t(async (d) => {
       d.provider === Nn.Sora || d.provider === Nn.WorldLabs || (console.log("Show provider login modal event received from Tauri:", d), r(d.provider), e(true));
     });
-    const s = __t(n), i = `Set up ${s}`, a = `Add your ${s} account to ArtCraft!`;
+    const s = __t(n), i = `Set up ${s}`, a = `Add your ${s} account to Mason Studio!`;
     let o;
     switch (n) {
       case Nn.Grok:
-        o = `You can add your ${s} account to ArtCraft by simply logging in. Use can then use it directly within Artcraft. You can add all of your AI accounts to Artcraft to use them all in one place and build the ultimate AI art tool.`;
+        o = `You can add your ${s} account to Mason Studio by simply logging in. Use can then use it directly within Mason Studio. You can add all of your AI accounts to Mason Studio to use them all in one place and build the ultimate AI art tool.`;
         break;
       default:
-        o = `You can add your ${s} account to ArtCraft by simply logging in. Use your credits and account directly within Artcraft. You can add all of your AI accounts to Artcraft to use them all in one place and build the ultimate AI art tool.`;
+        o = `You can add your ${s} account to Mason Studio by simply logging in. Use your credits and account directly within Mason Studio. You can add all of your AI accounts to Mason Studio to use them all in one place and build the ultimate AI art tool.`;
         break;
     }
     const l = `Set up ${s}`, c = async () => {
@@ -139016,7 +139016,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
         return "Runway";
       case Nn.Artcraft:
       default:
-        return "Artcraft";
+        return "Mason Studio";
     }
   }
   const I_t = ({ menuItems: t, activeMenu: e, onMenuChange: n, className: r, disabled: s, disabledMessage: i }) => {
@@ -139217,7 +139217,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
   }, ile = "{model}_{date}", T_t = [
     {
       value: "artcraft_convention",
-      label: "ArtCraft convention"
+      label: "Mason Studio convention"
     },
     {
       value: "custom",
@@ -139413,7 +139413,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
             }),
             p.jsx("p", {
               className: "text-xs opacity-70",
-              children: "The ArtCraft convention is {model}_{date}.{ext}, with a batch number when a generation produces several files."
+              children: "The Mason Studio convention is {model}_{date}.{ext}, with a batch number when a generation produces several files."
             }),
             p.jsx("div", {
               className: "max-w-xs",
@@ -141281,7 +141281,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
                                     children: [
                                       p.jsx("img", {
                                         src: "/resources/logo/artcraft-icon.png",
-                                        alt: "ArtCraft",
+                                        alt: "Mason Studio",
                                         className: "pointer-events-none mb-8 h-8 w-auto select-none",
                                         draggable: false
                                       }),
@@ -141333,7 +141333,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
                               children: [
                                 "\xA9 ",
                                 (/* @__PURE__ */ new Date()).getFullYear(),
-                                " ArtCraft. All rights reserved."
+                                " Mason Studio. All rights reserved."
                               ]
                             })
                           ]
@@ -141580,7 +141580,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
             className: "space-y-1",
             children: [
               p.jsx(Gr, {
-                children: "Artcraft Version"
+                children: "Mason Studio Version"
               }),
               p.jsx("div", {
                 role: "presentation",
@@ -141598,7 +141598,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
             className: "space-y-1",
             children: [
               p.jsx(Gr, {
-                children: "Artcraft Host"
+                children: "Mason Studio Host"
               }),
               p.jsx("div", {
                 className: "break-all text-sm font-medium",
@@ -141667,7 +141667,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
             className: "space-y-1",
             children: [
               p.jsx(Gr, {
-                children: "Artcraft Data Directory"
+                children: "Mason Studio Data Directory"
               }),
               p.jsx("div", {
                 className: "break-all text-sm font-medium",
@@ -141732,7 +141732,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
   }, hle = {
     [Ah.ArtCraft]: {
       id: Ah.ArtCraft,
-      name: "ArtCraft"
+      name: "Mason Studio"
     },
     [Ah.Fal]: {
       id: Ah.Fal,
@@ -141909,11 +141909,11 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
           className: "flex flex-col gap-0.5 pt-3 text-base-fg",
           children: [
             p.jsx(Gr, {
-              children: "Support ArtCraft"
+              children: "Support Mason Studio"
             }),
             p.jsx("p", {
               className: "text-xs opacity-70",
-              children: "You do not have to purchase anything from us to use ArtCraft, but you can support ArtCraft development by subscribing or buying credits."
+              children: "You do not have to purchase anything from us to use Mason Studio, but you can support ArtCraft development by subscribing or buying credits."
             })
           ]
         }),
@@ -141927,7 +141927,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
               className: "space-y-2",
               children: [
                 p.jsx(Gr, {
-                  children: "Current ArtCraft Plan"
+                  children: "Current Mason Studio Plan"
                 }),
                 p.jsxs("div", {
                   className: "flex items-center justify-between gap-3",
@@ -162632,14 +162632,14 @@ For more info see: https://github.com/konvajs/react-konva/issues/194
           ];
         default:
           return [
-            "ArtCraft"
+            "Mason Studio"
           ];
       }
-    })(), { toggleModal: F } = uB(), { toggleModal: D } = dB(), [V, j] = x.useState("/resources/logo/artcraft-logo-color-white.svg");
+    })(), { toggleModal: F } = uB(), { toggleModal: D } = dB(), [V, j] = x.useState("./mason-studio-icon.png");
     return x.useEffect(() => {
       const H = () => {
         const ne = document.documentElement.classList.contains("theme-light");
-        j(ne ? "/resources/logo/artcraft-logo-color-black.svg" : "/resources/logo/artcraft-logo-color-white.svg");
+        j("./mason-studio-icon.png");
       };
       H();
       const Q = new MutationObserver((O) => {
@@ -163531,46 +163531,46 @@ For more info see: https://github.com/konvajs/react-konva/issues/194
       adapter: t
     });
   };
-  I5t = x.lazy(() => sa(() => import("./TextToImage-CVNFeOmt.js"), __vite__mapDeps([2,3,4,5,6]), import.meta.url));
-  E5t = x.lazy(() => sa(() => import("./ImageToVideo-D4ye0EMT.js"), __vite__mapDeps([7,6,4,5]), import.meta.url));
-  T5t = x.lazy(() => sa(() => import("./CreateAudio-c0Y14sGE.js"), __vite__mapDeps([8,3,4,5]), import.meta.url));
-  k5t = x.lazy(() => sa(() => import("./index-C9bccSwc.js"), __vite__mapDeps([9,10]), import.meta.url).then((t) => ({
+  I5t = x.lazy(() => sa(() => import("./TextToImage-CdO7-JIT.js"), __vite__mapDeps([2,3,4,5,6]), import.meta.url));
+  E5t = x.lazy(() => sa(() => import("./ImageToVideo-B1lwRZfJ.js"), __vite__mapDeps([7,6,4,5]), import.meta.url));
+  T5t = x.lazy(() => sa(() => import("./CreateAudio-DsiJP7lC.js"), __vite__mapDeps([8,3,4,5]), import.meta.url));
+  k5t = x.lazy(() => sa(() => import("./index-Bn17awGP.js"), __vite__mapDeps([9,10]), import.meta.url).then((t) => ({
     default: t.VideoFrameExtractor
   })));
-  R5t = x.lazy(() => sa(() => import("./index-BkQ4x7AV.js"), __vite__mapDeps([11,10]), import.meta.url).then((t) => ({
+  R5t = x.lazy(() => sa(() => import("./index-DE0Ns4Kc.js"), __vite__mapDeps([11,10]), import.meta.url).then((t) => ({
     default: t.VideoWatermarkRemover
   })));
-  M5t = x.lazy(() => sa(() => import("./index-DHiw9SxM.js"), [], import.meta.url).then((t) => ({
+  M5t = x.lazy(() => sa(() => import("./index-CIqkQy7V.js"), [], import.meta.url).then((t) => ({
     default: t.ImageWatermarkRemover
   })));
-  N5t = x.lazy(() => sa(() => import("./index-C_YpWcws.js"), __vite__mapDeps([12,13,5]), import.meta.url).then((t) => ({
+  N5t = x.lazy(() => sa(() => import("./index-C0sj0NwS.js"), __vite__mapDeps([12,13,5]), import.meta.url).then((t) => ({
     default: t.ImageTo3DObject
   })));
-  L5t = x.lazy(() => sa(() => import("./index-e2Dvd7lL.js"), __vite__mapDeps([14,13,5]), import.meta.url).then((t) => ({
+  L5t = x.lazy(() => sa(() => import("./index-5TZF4AQn.js"), __vite__mapDeps([14,13,5]), import.meta.url).then((t) => ({
     default: t.ImageTo3DWorld
   })));
-  G5t = x.lazy(() => sa(() => import("./index-DVq5Oq7g.js"), [], import.meta.url).then((t) => ({
+  G5t = x.lazy(() => sa(() => import("./index-UgN-O3Lg.js"), [], import.meta.url).then((t) => ({
     default: t.RemoveBackground
   })));
-  P5t = x.lazy(() => sa(() => import("./index-DLxrd3kQ.js"), [], import.meta.url).then((t) => ({
+  P5t = x.lazy(() => sa(() => import("./index-CHVCOzSN.js"), [], import.meta.url).then((t) => ({
     default: t.Angles
   })));
-  B5t = x.lazy(() => sa(() => import("./index-BR_12AVK.js"), [], import.meta.url).then((t) => ({
+  B5t = x.lazy(() => sa(() => import("./index-BQrKlBmD.js"), [], import.meta.url).then((t) => ({
     default: t.Storyboard
   })));
-  F5t = x.lazy(() => sa(() => import("./index-CHyYUwmf.js"), __vite__mapDeps([15,5]), import.meta.url).then((t) => ({
+  F5t = x.lazy(() => sa(() => import("./index-CZ7wiJA6.js"), __vite__mapDeps([15,5]), import.meta.url).then((t) => ({
     default: t.PageBackgroundChange
   })));
-  X5t = x.lazy(() => sa(() => import("./index-D6pwmbKk.js"), [], import.meta.url).then((t) => ({
+  X5t = x.lazy(() => sa(() => import("./index-CG0NFduo.js"), [], import.meta.url).then((t) => ({
     default: t.PageScene
   })));
-  W5t = x.lazy(() => sa(() => import("./index-1EHHaJ3k.js").then(async (m) => {
+  W5t = x.lazy(() => sa(() => import("./index-CStyZWqW.js").then(async (m) => {
     await m.__tla;
     return m;
   }), [], import.meta.url).then((t) => ({
     default: t.PageVideoEditor
   })));
-  z5t = x.lazy(() => sa(() => import("./index-C43-Bp2m.js"), [], import.meta.url).then((t) => ({
+  z5t = x.lazy(() => sa(() => import("./index-DB7KuhiF.js"), [], import.meta.url).then((t) => ({
     default: t.PageMoodboard
   })));
   V5t = ({ sceneToken: t }) => {
@@ -163771,7 +163771,7 @@ For more info see: https://github.com/konvajs/react-konva/issues/194
         return (async () => {
           try {
             const { getCurrentWebviewWindow: d } = await sa(async () => {
-              const { getCurrentWebviewWindow: m } = await import("./webviewWindow-kVWfLlOZ.js");
+              const { getCurrentWebviewWindow: m } = await import("./webviewWindow-BjtWQIhx.js");
               return {
                 getCurrentWebviewWindow: m
               };
