@@ -1061,3 +1061,32 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
   .topbar-actions{align-items:stretch}
   .topbar-actions .icon-btn{height:52px}
 }
+
+/* window-controls-corner-v90 (launcher only): minimize/maximize/close
+   at the extreme right corner, full header height, clearly separated
+   from Settings/header icons by a gap + divider — never blended. */
+@media(min-width:761px){
+  .topbar{padding-right:0}
+  .window-controls{display:flex;align-self:stretch;flex:none;height:100%;
+    margin:0 0 0 22px;padding:0;border-left:1px solid #d8d8d2}
+  html[data-theme="dark"] .window-controls{border-left-color:var(--border)}
+  .win-btn{width:52px;height:100%;flex:none}
+}
+
+/* window-gap + single-active-v90: clear gap on every side of the
+   window-button group (never touching Settings border), balanced
+   right/top/bottom padding; touch hover must not stick on the
+   previously tapped nav button (only current screen highlighted). */
+@media(min-width:761px){
+  .window-controls{margin-left:24px;padding-right:8px;align-items:center;border-left:0}
+  .win-btn{width:48px;height:48px}
+}
+@media(hover:none),(pointer:coarse){
+  .tab:hover:not(.active){background:transparent!important;color:#6b6b66!important;border-color:transparent!important}
+  .bottom-nav-btn:hover:not(.active),.bottom-nav-btn:focus:not(.active){background:transparent!important;color:var(--muted)!important;border-color:transparent!important;box-shadow:none!important}
+  .tab.active:hover,.bottom-nav-btn.active:hover{background:#111!important;color:#fff!important}
+}
+
+/* single-active-v90: nav highlight switches instantly, never two
+   buttons half-highlighted during a background transition. */
+.tab,.bottom-nav-btn{transition:none!important}
