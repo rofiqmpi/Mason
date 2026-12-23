@@ -1090,3 +1090,7 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 /* single-active-v90: nav highlight switches instantly, never two
    buttons half-highlighted during a background transition. */
 .tab,.bottom-nav-btn{transition:none!important}
+
+/* websites-v91: WEBSITES category in MORE, Visit button */
+.tab-menu-item{display:flex;align-items:center;gap:10px}
+.card-actions .btn{display:inline-flex;align-items:center;gap:8px}

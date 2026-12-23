@@ -7,12 +7,12 @@ const STRINGS = {
     tagline: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন",
     heroTagline: "শক্তিশালী Mason টুল, একটাই জায়গায়।", heroSub: "একটাই জায়গা থেকে সব Mason অ্যাপ install, update আর uninstall করুন — Windows, macOS, Linux, Android আর iOS-এর জন্য।", exploreApps: "অ্যাপগুলো দেখুন",
     refresh: "আবার check করুন",
-    search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
-    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabLauncher: "লঞ্চার", tabSupport: "সাপোর্ট", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
+    search: "অ্যাপ, গেম খুঁজুন", searchGames: "গেম খুঁজুন", searchFonts: "ফন্ট খুঁজুন", searchWebsites: "ওয়েবসাইট খুঁজুন", searchLauncher: "Launcher খুঁজুন",
+    tabApps: "অ্যাপস", tabGames: "গেমস", tabFonts: "ফন্ট", tabWebsites: "ওয়েবসাইট", visit: "ওয়েবসাইটে যান", tabLauncher: "লঞ্চার", tabSupport: "সাপোর্ট", download: "ডাউনলোড", downloadLauncher: "লঞ্চার ডাউনলোড করুন", settings: "সেটিংস", back: "ফিরে যান", theme: "থিম", language: "ভাষা", notifications: "নোটিফিকেশন",
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
-    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "কমিউনিটি" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "কমিউনিটি" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "কমিউনিটি" }, launcherFilters: { all: "সব লঞ্চার", mason: "Mason", community: "কমিউনিটি" }, more: "আরো",
+    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "কমিউনিটি" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "কমিউনিটি" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "কমিউনিটি" }, websiteFilters: { all: "সব ওয়েবসাইট", mason: "Mason", community: "কমিউনিটি" }, launcherFilters: { all: "সব লঞ্চার", mason: "Mason", community: "কমিউনিটি" }, more: "আরো",
     mobileFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
     install: "ইনস্টল", open: "খুলুন", update: "আপডেট", uninstall: "আনইনস্টল",
@@ -36,7 +36,7 @@ const STRINGS = {
     yes: "হ্যাঁ, করুন", no: "না",
     uninstalled: (name) => `${name} uninstall হয়েছে ✓`,
     rolledBack: (name, v) => `${name} v${v}-এ ফিরে গেছে ✓`,
-    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।", emptyGames: "এই platform-এর জন্য এখনো কোনো গেম নেই।", emptyMobile: "এখনো কোনো মোবাইল অ্যাপ নেই।",
+    empty: "এই তালিকায় কোনো অ্যাপ নেই।", emptyFonts: "এখনো কোনো ফন্ট নেই।", emptyWebsites: "এখনো কোনো ওয়েবসাইট নেই।", emptyGames: "এই platform-এর জন্য এখনো কোনো গেম নেই।", emptyMobile: "এখনো কোনো মোবাইল অ্যাপ নেই।",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "এইমাত্র Mason API ও GitHub দিয়ে check করা হয়েছে",
     checkedMinutes: (n) => `${n} মিনিট আগে Mason API ও GitHub দিয়ে check করা হয়েছে`,
@@ -48,12 +48,12 @@ const STRINGS = {
     tagline: "Install, update and uninstall every Mason app from one place",
     heroTagline: "Capable Mason tools, one launcher.", heroSub: "Install, update and uninstall every Mason app from one place — for Windows, macOS, Linux, Android and iOS.", exploreApps: "Explore Mason Apps",
     refresh: "Check again",
-    search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchLauncher: "Search launcher",
-    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "FONTS", tabStudio: "STUDIO", tabLauncher: "HOME", tabSupport: "SUPPORT", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
+    search: "Search apps, games", searchGames: "Search games", searchFonts: "Search fonts", searchWebsites: "Search websites", searchLauncher: "Search launcher",
+    tabApps: "MASON APPS", tabGames: "GAMES", tabFonts: "FONTS", tabWebsites: "WEBSITES", visit: "Visit Website", tabStudio: "STUDIO", tabLauncher: "HOME", tabSupport: "SUPPORT", download: "Download", downloadLauncher: "Download Launcher", settings: "Settings", back: "Back", theme: "Theme", language: "Language", notifications: "Notifications",
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "MORE",
+    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, websiteFilters: { all: "All Websites", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "MORE",
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
@@ -77,7 +77,7 @@ const STRINGS = {
     yes: "Yes", no: "Cancel",
     uninstalled: (name) => `${name} uninstalled ✓`,
     rolledBack: (name, v) => `${name} rolled back to v${v} ✓`,
-    empty: "No apps in this list.", emptyFonts: "No fonts yet.", emptyGames: "No games for this platform yet.", emptyMobile: "No mobile apps yet.",
+    empty: "No apps in this list.", emptyFonts: "No fonts yet.", emptyWebsites: "No websites yet.", emptyGames: "No games for this platform yet.", emptyMobile: "No mobile apps yet.",
     footer: (version) => `Mason Launcher v${version}`,
     checkedJustNow: "Checked just now using Mason API and GitHub",
     checkedMinutes: (n) => `Checked ${n} minute${n === 1 ? "" : "s"} ago using Mason API and GitHub`,
@@ -107,7 +107,7 @@ const deviceParam = new URLSearchParams(location.search).get("device");
 const isMobileDevice = deviceParam === "mobile" ||
   (deviceParam !== "desktop" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 document.documentElement.classList.toggle("is-mobile", isMobileDevice);
-let section = ["apps", "games", "fonts", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
+let section = ["apps", "games", "fonts", "websites", "launcher", "mobile", "desktop", "support", "studio", "detail"].includes(sectionParam) ? sectionParam
   : (isMobileDevice ? "mobile" : "apps"); /* launcher opens on Mason Apps */
 let detailApp = null;
 function openDetail(app){ if(app.id==="masonstudio"){section="studio";}else{detailApp=app;section="detail";} render(); window.scrollTo(0,0); }
@@ -121,6 +121,7 @@ const NAV_ICONS = {
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   games: '<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l.9 4.7A2.5 2.5 0 0 0 5.5 17c.6 0 1.2-.3 1.6-.8L8.6 14h6.8l1.5 2.2c.4.5 1 .8 1.6.8a2.5 2.5 0 0 0 2.5-1.7l.9-4.7A4.7 4.7 0 0 0 17.3 5z"/>',
   fonts: '<path d="M5 20 12 4l7 16M8 14h8"/>',
+  websites: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15.3 15.3 0 0 1 0 18M12 3a15.3 15.3 0 0 0 0 18"/>',
 };
 const navIcon = (key) => '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (NAV_ICONS[key] || "") + '</svg>';
 const PLATFORMS = [["all","All platforms"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"],["ios","iOS"],["web","Web"],["freebsd","FreeBSD"]];
@@ -151,6 +152,23 @@ const DEFAULT_GAMES = [{
   installedVersion: null, previousVersion: null, updateAvailable: false,
   sizeBytes: 6983516, platforms: ["android", "web"],
 }];
+const WEBSITES = [
+  { id: "mason-website", name: "Mason Website", isWebsite: true, url: "https://rofiqmpi.github.io/Mason/",
+    icon: (window.MASON_LOGOS || {}).mason, source: "mason", status: "available", platforms: ["web"],
+    descriptionBn: "Mason-এর অফিসিয়াল ওয়েবসাইট — সব অ্যাপ, Studio আর launcher download এক জায়গায়",
+    descriptionEn: "The official Mason website — every app, Studio and launcher downloads in one place",
+    latestVersion: null, installedVersion: null, previousVersion: null, updateAvailable: false, sizeBytes: null },
+  { id: "hostel-website", name: "Shilpacharya Zainul Abedin Hostel", isWebsite: true, url: "https://rofiqmpi.github.io/ShilpacharyaZainulAbedinHostel/",
+    icon: "assets/icons/hostel.png", source: "mason", status: "available", platforms: ["web"],
+    descriptionBn: "শিল্পাচার্য্য জয়নুল আবেদীন ছাত্রাবাসের ওয়েবসাইট — নোটিশ, ছবি, ভিডিও আর তথ্য",
+    descriptionEn: "Website of Shilpacharya Zainul Abedin Hostel — notices, photos, videos and information",
+    latestVersion: null, installedVersion: null, previousVersion: null, updateAvailable: false, sizeBytes: null },
+  { id: "penfight-web", name: "PenFight Web", isWebsite: true, url: "https://rofiqmpi.github.io/PenFight/",
+    icon: (window.MASON_LOGOS || {}).penfight, source: "mason", status: "available", platforms: ["web"],
+    descriptionBn: "কলম যুদ্ধ — browser-এই PenFight খেলুন, install ছাড়াই",
+    descriptionEn: "Play PenFight right in your browser — no install needed",
+    latestVersion: null, installedVersion: null, previousVersion: null, updateAvailable: false, sizeBytes: null },
+];
 let state = null;
 const checkedParam = Number(new URLSearchParams(location.search).get("checked"));
 let lastCheckedAt = Date.now() - (checkedParam > 0 ? checkedParam * 60000 : 0);
@@ -219,7 +237,7 @@ const categories = () =>
     ? state.categories : DEFAULT_CATEGORIES;
 const extraCategories = () =>
   categories().filter((c) => c && c.id && c.header !== true &&
-    !["home","apps","games","fonts","studio","support","launcher","mobile","desktop","detail"].includes(String(c.id).toLowerCase()) &&
+    !["home","apps","games","fonts","websites","studio","support","launcher","mobile","desktop","detail"].includes(String(c.id).toLowerCase()) &&
     String(c.label || "").trim().toLowerCase() !== "support");
 const isExtraCategory = (id) => extraCategories().some((c) => c.id === id);
 function renderMoreMenu() {
@@ -229,12 +247,13 @@ function renderMoreMenu() {
   const items = [
     { id: "games", label: s.tabGames || "GAMES" },
     { id: "fonts", label: s.tabFonts || "FONTS" },
+    { id: "websites", label: s.tabWebsites || "WEBSITES" },
     ...extraCategories().map((c) => ({ id: c.id, label: c.label || c.id })),
   ];
   for (const c of items) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab tab-menu-item"; b.setAttribute("role", "tab");
-    b.textContent = c.label;
+    b.innerHTML = navIcon(c.id) + '<span class="nav-label"></span>'; b.querySelector(".nav-label").textContent = c.label;
     b.classList.toggle("active", section === c.id);
     b.addEventListener("click", () => {
       section = c.id; menu.hidden = true;
@@ -249,11 +268,12 @@ const currentItems = () => {
   if (!state) return [];
   if ($("search").value.trim()) {
     const seen = new Set(); const all = [];
-    for (const a of [...state.apps, ...platformGames(), ...launcherItems()]) if (!seen.has(a.id)) { seen.add(a.id); all.push(a); }
+    for (const a of [...state.apps, ...platformGames(), ...WEBSITES, ...launcherItems()]) if (!seen.has(a.id)) { seen.add(a.id); all.push(a); }
     return all;
   }
   if (section === "games") return platformGames();
   if (section === "fonts") return state.fonts || [];
+  if (section === "websites") return WEBSITES;
   if (isExtraCategory(section)) return (state.categoryItems && state.categoryItems[section]) || [];
   if (section === "launcher") return launcherItems();
   // Mobile first screen is Apps only; games live in the Games category.
@@ -488,8 +508,9 @@ function renderCard(app) {
   byRow.append(by, ver);
   text.append(h2, desc, byRow);
   img.style.cursor = "pointer"; h2.style.cursor = "pointer";
-  img.addEventListener("click", () => openDetail(app));
-  h2.addEventListener("click", () => openDetail(app));
+  const openSite = () => { if (invoke) runAction(() => invoke("open_url", { url: app.url })); else window.open(app.url, "_blank", "noopener"); };
+  img.addEventListener("click", () => app.isWebsite ? openSite() : openDetail(app));
+  h2.addEventListener("click", () => app.isWebsite ? openSite() : openDetail(app));
   main.append(img, tile, text);
   card.append(main);
 
@@ -508,15 +529,16 @@ function renderCard(app) {
     if (onClick) b.addEventListener("click", () => { menu.hidden = true; onClick(); });
     menu.append(b);
   };
-  menuItem(lang === "bn" ? "বিস্তারিত" : "Details", () => openDetail(app));
-  menuItem(s.download, () => {
+  if (app.isWebsite) menuItem(s.visit || "Visit Website", openSite);
+  else menuItem(lang === "bn" ? "বিস্তারিত" : "Details", () => openDetail(app));
+  if (!app.isWebsite) menuItem(s.download, () => {
     const url = app.downloadUrl || (app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
       : "https://github.com/rofiqmpi/Mason/releases");
     if (invoke) runAction(() => invoke("open_url", { url }));
     else window.open(url, "_blank", "noopener");
   });
-  menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
+  if (!app.isWebsite) menuItem(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", () => {
     const url = webUrlFor(app.id);
     if (invoke) runAction(() => invoke("open_url", { url }));
     else window.open(url, "_blank", "noopener");
@@ -575,7 +597,12 @@ function renderCard(app) {
     size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
     actions.append(size);
   }
-  if (app.downloadUrl && app.installedVersion && !app.updateAvailable) {
+  if (app.isWebsite) {
+    const vb = button(s.visit || "Visit Website", "btn-primary", openSite);
+    vb.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg><span></span>';
+    vb.querySelector("span").textContent = s.visit || "Visit Website";
+    actions.append(vb);
+  } else if (app.downloadUrl && app.installedVersion && !app.updateAvailable) {
     // Own launcher card: already installed, no Download button.
     actions.append(button(s.filters.installed, "btn-primary", null, true));
   } else if (app.downloadUrl) {
@@ -624,6 +651,7 @@ async function startInstall(app, command) {
 
 const categoryFilters = (s) => section === "games" ? s.gameFilters
   : section === "fonts" ? s.fontFilters
+  : section === "websites" ? (s.websiteFilters || s.sourceFilters)
   : section === "launcher" ? s.launcherFilters : s.sourceFilters;
 
 /* support-v57: own Support screen (FAQ, install/update help, requirements, contact) */
@@ -779,6 +807,7 @@ function render() {
 const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-close"); if(st)st.textContent=s.theme||"Theme"; if(sl)sl.textContent=s.language||"Language"; if(sc)sc.textContent=s.close; const spt=$("settings-title"),npt=$("notifications-title"); if(spt)spt.textContent=s.settings||"Settings"; if(npt)npt.textContent=s.notifications||"Notifications";
   $("search").placeholder = section === "games" ? s.searchGames
     : section === "fonts" ? s.searchFonts
+    : section === "websites" ? (s.searchWebsites || s.search)
     : section === "launcher" ? s.searchLauncher
     : section === "mobile" ? s.searchMobile
     : section === "desktop" ? s.searchDesktop : s.search;
@@ -791,7 +820,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   /* Mobile bottom bar: exactly HOME / MASON APPS / MORE. */
   $("bottom-home").classList.toggle("active", section === "launcher");
   $("bottom-apps").classList.toggle("active", ["apps","mobile","desktop","detail"].includes(section));
-  $("bottom-more").classList.toggle("active", ["studio","support","games","fonts"].includes(section) || isExtraCategory(section));
+  $("bottom-more").classList.toggle("active", ["studio","support","games","fonts","websites"].includes(section) || isExtraCategory(section));
 
   const filtersEl = $("filters");
   filtersEl.innerHTML = "";
@@ -805,7 +834,7 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
   }
   const moreBtn = $("tab-more");
   renderMoreMenu();
-  if (moreBtn) { const _inMore = ["games","fonts"].includes(section) || isExtraCategory(section); moreBtn.innerHTML = navIcon("more") + '<span class="nav-label"></span>'; moreBtn.querySelector(".nav-label").textContent = s.more; moreBtn.classList.toggle("active", _inMore); }
+  if (moreBtn) { const _inMore = ["games","fonts","websites"].includes(section) || isExtraCategory(section); moreBtn.innerHTML = navIcon("more") + '<span class="nav-label"></span>'; moreBtn.querySelector(".nav-label").textContent = s.more; moreBtn.classList.toggle("active", _inMore); }
   const platformBtn = $("platform-btn");
   if (platformBtn) {
     const _platLabel = (PLATFORMS.find(([k]) => k === platformFilter) || PLATFORMS[0])[1];
@@ -970,7 +999,8 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
     .filter(appMatches);
   for (const app of visible) cardsEl.append(renderCard(app));
   $("empty-line").hidden = visible.length > 0;
-  $("empty-line").textContent = section === "fonts" ? s.emptyFonts
+  $("empty-line").textContent = section === "websites" ? (s.emptyWebsites || s.empty)
+    : section === "fonts" ? s.emptyFonts
     : section === "games" ? s.emptyGames
     : section === "mobile" ? s.emptyMobile : s.empty;
 
