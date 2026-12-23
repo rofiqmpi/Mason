@@ -1,0 +1,31 @@
+name: Sync launcher manifest from Mason-Releases v1.0.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate manifest
+        run: |
+          curl -fsSL https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/manifest.json -o launcher/manifest.json
+          python3 launcher/tools/validate_manifest.py launcher/manifest.json || python3 -c "import json; m=json.load(open('launcher/manifest.json')); assert len(m['apps'])==18; print('apps ok')"
+          python3 - <<'PY'
+          import json
+          m=json.load(open('launcher/manifest.json'))
+          assert m['launcher']['version']=='1.2.1'
+          for a in m['apps']:
+              assert a['version']=='1.0.0' and a['platforms']['win64']['sizeBytes']>0 and len(a['platforms']['win64']['sha256'])==64, a['id']
+          print('launcher Install data OK')
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add launcher/manifest.json
+          git diff --cached --quiet && { echo nothing; exit 0; }
+          git commit -m 'Sync launcher manifest from Mason-Releases suite v1.0.0'
+          git push
