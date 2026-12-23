@@ -34,7 +34,12 @@ mkdir -p "$WORK/$NAME"
 cp -R "$SITE/." "$WORK/$NAME/"
 # index.html carries <base href="/"> for the hosted site; under the
 # Pages sub-path that would break asset URLs, so make it relative.
-sed -i.sed 's|<base href="/" />|<base href="./" />|' "$WORK/$NAME/index.html"
+# Vite --base=./ rewrites bundle assets, but hand-written root-absolute
+# URLs in app/index.html (icons: /artcraft-icon.svg, /favicon.ico) and
+# the <base href="/"> survive the build; relativize them all so the
+# site works under the Pages sub-path.
+sed -E -i.sed -e 's|<base href="/" />|<base href="./" />|' \
+  -e 's#(src|href)="/([^/"])#\1="./\2#g' "$WORK/$NAME/index.html"
 rm -f "$WORK/$NAME/index.html.sed"
 if grep -Eq '(src|href)="/[^/"]' "$WORK/$NAME/index.html"; then
   echo "error: index.html has root-absolute URLs; it would break under a sub-path" >&2
