@@ -21,7 +21,7 @@ jobs:
           import json, os, re
           from pathlib import Path
           MAINT='Mason <rofiqmpi@users.noreply.github.com>'
-          apps=json.loads(Path('.github/apps.json').read_text())
+          apps=json.loads(Path('.github/apps.json').read_text())['apps']
           def short(aid):
               s=aid
               if s.startswith('mason'): s=s[5:]
@@ -99,7 +99,7 @@ jobs:
                       if nf!=f and not (p.parent/nf).exists():
                           p.rename(p.parent/nf); changed+=1; print('renamed',p,'->',nf)
               print(aid,app_id,'1.0.0 old',oldver)
-          Path('.github/apps.json').write_text(json.dumps(apps,indent=2)+'\n')
+          Path('.github/apps.json').write_text(json.dumps({'apps':apps},indent=2)+'\n')
           # Launcher: mason.app.launcher everywhere, 1.2.0 -> 1.2.1, manifest URL
           for rootname in ('launcher','launcher-egui'):
               root=Path(rootname)
