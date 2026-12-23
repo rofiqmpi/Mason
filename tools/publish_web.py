@@ -14,9 +14,13 @@ LICENSE-MIT / NOTICE files are always kept.
 
 A .wasm over the file limit (FilmMason 145 MB, EffectMason 107 MB) is
 gzipped and cut into parts next to where it was, listed in
-<name>.parts.txt, and a small fetch shim injected into index.html
+<name>.parts.txt, and a small shim injected first into index.html
 reassembles and inflates it in the browser, so the app's own loader
-(fetch / wasm-bindgen init) sees the original .wasm response unchanged.
+(fetch of a string/URL/Request, XHR, wasm-bindgen init,
+compileStreaming/instantiateStreaming) sees the original .wasm
+response unchanged. Preloads of the split file are dropped, service
+worker precache lists are rewritten to the parts, and worker entry
+points get the same shim, since none of those go through page fetch.
 """
 import gzip
 import html as html_mod
@@ -34,37 +38,331 @@ MAX_FILE_BYTES = 95 * 1024 * 1024  # stay under GitHub's 100 MB file limit
 PART_BYTES = 24 * 1024 * 1024
 STRIP = {"HOSTING.md", "_headers", ".htaccess"}
 
-SHIM = """<script>
-// Mason: oversized .wasm shipped as gzip parts (see tools/publish_web.py).
+# The shim is a classic (non-module, non-async) script placed as the first
+# thing in <head> (right after <meta charset>, which must stay within the
+# first 1024 bytes), so it is installed before any loader script, module
+# import, or preload in the page can run. It must cope with every way the
+# apps' loaders ask for the .wasm:
+#   FilmMason:   init({ module_or_path: new URL("filmcraft_web_bg.wasm?v=…",
+#                location.href) }) -- wasm-bindgen then does fetch(URL).
+#   EffectMason: WebAssembly.compileStreaming(fetch(new URL(
+#                "effectcraft_web_bg.wasm", location.href))), with an
+#                arrayBuffer() refetch as fallback; its worker.js likewise
+#                falls back to init({ module_or_path: new URL(…) }).
+# A URL object has no `.url` property (that is Request), so reading
+# `input.url` for anything non-string silently matched nothing and the
+# browser fetched the deleted .wasm itself -> HTTP 404. String, URL and
+# Request inputs, relative paths and ?v= cache-busters are all handled,
+# as is XMLHttpRequest (some loaders fetch wasm with progress via XHR).
+# The reassembled bytes are materialised once (briefly cached, so a
+# streaming-compile fallback refetch does not re-download the parts) and
+# handed out as a fresh 200 application/wasm Response per fetch, so
+# response.ok / .clone() / .arrayBuffer() all behave like the real file.
+SHIM_JS = """// Mason: oversized .wasm shipped as gzip parts (see tools/publish_web.py).
 (() => {
+  const root = globalThis;
+  if (root.__masonSplitWasm) return;
+  root.__masonSplitWasm = true;
   const split = %s;
-  const origFetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
-    const url = new URL(typeof input === "string" ? input : input.url, location.href);
-    const rel = split.find((p) => url.pathname.endsWith("/" + p) || url.pathname.endsWith(p));
-    if (!rel) return origFetch(input, init);
-    const path = url.origin + url.pathname;
-    const base = path.slice(0, path.length - rel.length);
-    const dir = rel.slice(0, rel.lastIndexOf("/") + 1);
-    const list = await (await origFetch(base + rel + ".parts.txt")).text();
-    const names = list.trim().split(/\\s+/).filter(Boolean);
-    const chunks = [];
-    for (const name of names) chunks.push(await (await origFetch(base + dir + name)).arrayBuffer());
-    const gz = new Blob(chunks);
-    const stream = gz.stream().pipeThrough(new DecompressionStream("gzip"));
-    return new Response(stream, { headers: { "Content-Type": "application/wasm" } });
+  const origFetch = root.fetch.bind(root);
+  const cache = new Map();
+  const match = (raw) => {
+    let url;
+    try { url = new URL(raw, location.href); } catch { return null; }
+    let pathname = url.pathname;
+    try { pathname = decodeURIComponent(pathname); } catch { /* keep raw */ }
+    const rels = split.slice().sort((a, b) => b.length - a.length);
+    for (const rel of rels) {
+      if (pathname === "/" + rel || pathname.endsWith("/" + rel)) {
+        return { url, rel, pathname };
+      }
+    }
+    return null;
   };
+  const inputUrl = (input) => {
+    if (typeof input === "string") return input;
+    if (typeof URL !== "undefined" && input instanceof URL) return input.href;
+    if (input && typeof input.url === "string") return input.url;
+    return String(input);
+  };
+  const sibling = (found, name) => {
+    const u = new URL(found.url.href);
+    u.search = "";
+    u.hash = "";
+    const dir = found.rel.slice(0, found.rel.lastIndexOf("/") + 1);
+    const base = found.pathname.slice(0, found.pathname.length - found.rel.length);
+    u.pathname = base + dir + name;
+    return u.href;
+  };
+  const loadBytes = (found, signal) => {
+    const key = found.url.origin + found.pathname;
+    let pending = cache.get(key);
+    if (!pending) {
+      pending = (async () => {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("Mason split wasm: this browser has no DecompressionStream, " +
+            "so " + found.rel + " cannot be reassembled");
+        }
+        const manifestUrl = sibling(found, found.rel.split("/").pop() + ".parts.txt");
+        const listRes = await origFetch(manifestUrl, { signal, credentials: "same-origin" });
+        if (!listRes.ok) {
+          throw new Error("Mason split wasm: " + manifestUrl + ": HTTP " + listRes.status);
+        }
+        const names = (await listRes.text()).trim().split(/\\s+/).filter(Boolean);
+        if (!names.length) throw new Error("Mason split wasm: empty " + manifestUrl);
+        for (const name of names) {
+          if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes("..")) {
+            throw new Error("Mason split wasm: bad part name " + JSON.stringify(name));
+          }
+        }
+        const chunks = await Promise.all(names.map(async (name) => {
+          const partUrl = sibling(found, name);
+          const res = await origFetch(partUrl, { signal, credentials: "same-origin" });
+          if (!res.ok) throw new Error("Mason split wasm: " + partUrl + ": HTTP " + res.status);
+          return res.arrayBuffer();
+        }));
+        const stream = new Blob(chunks).stream()
+          .pipeThrough(new DecompressionStream("gzip"));
+        return new Response(stream).arrayBuffer();
+      })();
+      cache.set(key, pending);
+      pending.then(
+        () => {
+          const timer = setTimeout(() => {
+            if (cache.get(key) === pending) cache.delete(key);
+          }, 60000);
+          if (timer && typeof timer.unref === "function") timer.unref();
+        },
+        () => cache.delete(key));
+    }
+    return pending;
+  };
+  const makeResponse = (bytes, url) => {
+    const res = new Response(bytes, {
+      status: 200,
+      statusText: "OK",
+      headers: {
+        "Content-Type": "application/wasm",
+        "Content-Length": String(bytes.byteLength),
+      },
+    });
+    try { Object.defineProperty(res, "url", { value: url.href }); } catch { /* synthetic */ }
+    return res;
+  };
+  root.fetch = async (input, init) => {
+    const method = String((init && init.method) ||
+      (input && input.method) || "GET").toUpperCase();
+    const found = (method === "GET" || method === "HEAD")
+      ? match(inputUrl(input)) : null;
+    if (!found) return origFetch(input, init);
+    if (method === "HEAD") return makeResponse(new ArrayBuffer(0), found.url);
+    const signal = (init && init.signal) || (input && input.signal) || undefined;
+    return makeResponse(await loadBytes(found, signal), found.url);
+  };
+  if (typeof XMLHttpRequest !== "undefined") {
+    const proto = XMLHttpRequest.prototype;
+    const origOpen = proto.open;
+    const origSend = proto.send;
+    const origAbort = proto.abort;
+    const origSetHeader = proto.setRequestHeader;
+    const origGetHeader = proto.getResponseHeader;
+    const origGetAllHeaders = proto.getAllResponseHeaders;
+    const origOverrideMime = proto.overrideMimeType;
+    const states = new WeakMap();
+    const setProps = (xhr, props) => {
+      for (const k of Object.keys(props)) {
+        try {
+          Object.defineProperty(xhr, k,
+            { value: props[k], writable: true, configurable: true });
+        } catch { /* read-only in some engines; events still fire */ }
+      }
+    };
+    const dispatch = (xhr, type, loaded, total) => {
+      let ev;
+      try {
+        ev = new ProgressEvent(type,
+          { lengthComputable: total > 0, loaded: loaded || 0, total: total || 0 });
+      } catch { ev = new Event(type); }
+      xhr.dispatchEvent(ev);
+    };
+    proto.open = function (method, url, async, user, password) {
+      const found = String(method).toUpperCase() === "GET"
+        ? match(String(url)) : null;
+      if (!found) {
+        states.delete(this);
+        return origOpen.call(this, method, url, async, user, password);
+      }
+      states.set(this, {
+        found, async: async !== false, aborted: false, sent: false, headers: {},
+      });
+      setProps(this, {
+        readyState: 1, status: 0, statusText: "",
+        response: null, responseText: "", responseURL: found.url.href,
+      });
+      dispatch(this, "readystatechange", 0, 0);
+    };
+    proto.send = function (body) {
+      const st = states.get(this);
+      if (!st) return origSend.call(this, body);
+      if (!st.async) {
+        throw new Error("Mason split wasm: synchronous XHR cannot reassemble " +
+          st.found.rel + "; use async XHR or fetch");
+      }
+      st.sent = true;
+      loadBytes(st.found, undefined).then((bytes) => {
+        if (st.aborted) return;
+        st.headers = {
+          "content-type": "application/wasm",
+          "content-length": String(bytes.byteLength),
+        };
+        const type = this.responseType || "";
+        let response;
+        if (type === "arraybuffer") response = bytes.slice(0);
+        else if (type === "blob") response = new Blob([bytes], { type: "application/wasm" });
+        else if (type === "json" || type === "document") response = null;
+        else response = new TextDecoder().decode(bytes);
+        setProps(this, {
+          readyState: 4, status: 200, statusText: "OK", response,
+          responseText: (type === "" || type === "text") ? response : "",
+          responseXML: null, responseURL: st.found.url.href,
+        });
+        dispatch(this, "readystatechange", bytes.byteLength, bytes.byteLength);
+        dispatch(this, "load", bytes.byteLength, bytes.byteLength);
+        dispatch(this, "loadend", bytes.byteLength, bytes.byteLength);
+      }, () => {
+        if (st.aborted) return;
+        setProps(this, { readyState: 4, status: 0, statusText: "" });
+        dispatch(this, "readystatechange", 0, 0);
+        dispatch(this, "error", 0, 0);
+        dispatch(this, "loadend", 0, 0);
+      });
+    };
+    proto.abort = function () {
+      const st = states.get(this);
+      if (!st) return origAbort.call(this);
+      st.aborted = true;
+      if (st.sent) {
+        setProps(this, { readyState: 4, status: 0, statusText: "" });
+        dispatch(this, "readystatechange", 0, 0);
+        dispatch(this, "abort", 0, 0);
+        dispatch(this, "loadend", 0, 0);
+      }
+    };
+    proto.setRequestHeader = function (name, value) {
+      if (!states.has(this)) return origSetHeader.call(this, name, value);
+    };
+    proto.overrideMimeType = function (mime) {
+      if (!states.has(this)) return origOverrideMime.call(this, mime);
+    };
+    proto.getResponseHeader = function (name) {
+      const st = states.get(this);
+      if (!st) return origGetHeader.call(this, name);
+      const v = st.headers[String(name).toLowerCase()];
+      return v === undefined ? null : v;
+    };
+    proto.getAllResponseHeaders = function () {
+      const st = states.get(this);
+      if (!st) return origGetAllHeaders.call(this);
+      return Object.keys(st.headers)
+        .map((k) => k + ": " + st.headers[k]).join("\\r\\n") +
+        (Object.keys(st.headers).length ? "\\r\\n" : "");
+    };
+  }
 })();
-</script>
 """
+
+
+def _shim_js(done: list[str]) -> str:
+    return SHIM_JS % json.dumps(done)
+
+
+def _strip_old_shim(html: str) -> str:
+    html = re.sub(r"<script[^>]*data-mason-split-wasm[^>]*>.*?</script>\s*",
+                  "", html, flags=re.S | re.I)
+    return re.sub(r"<script>\s*// Mason: oversized \.wasm.*?</script>\s*",
+                  "", html, flags=re.S | re.I)
+
+
+def _strip_wasm_preloads(html: str, done: list[str]) -> str:
+    """Drop <link rel=preload/prefetch> of a split .wasm: the browser would
+    fetch the deleted file itself, bypassing the fetch shim (-> 404)."""
+    def drop(m: re.Match) -> str:
+        tag = m.group(0)
+        rel = re.search(r'rel\s*=\s*"([^"]*)"', tag, re.I)
+        href = re.search(r'href\s*=\s*"([^"]*)"', tag, re.I)
+        if not rel or not href:
+            return tag
+        if not {"preload", "prefetch"} & set(rel.group(1).lower().split()):
+            return tag
+        path = href.group(1).split("?")[0].split("#")[0]
+        return "" if any(path == p or path.endswith("/" + p) for p in done) else tag
+    return re.sub(r"<link\b[^>]*>", drop, html, flags=re.I)
+
+
+def _inject_shim_html(html: str, done: list[str]) -> str:
+    """Shim first in <head> (after <meta charset>), before any loader."""
+    html = _strip_wasm_preloads(_strip_old_shim(html), done)
+    shim = ('<script data-mason-split-wasm="1">\n' + _shim_js(done) +
+            "</script>\n")
+    charset = re.search(r"<meta\b[^>]*\bcharset\b[^>]*>", html, re.I)
+    if charset and charset.end() < 1024:
+        return html[:charset.end()] + "\n" + shim + html[charset.end():]
+    for pat in (r"<head\b[^>]*>", r"<html\b[^>]*>"):
+        m = re.search(pat, html, re.I)
+        if m:
+            return html[:m.end()] + "\n" + shim + html[m.end():]
+    return shim + html
+
+
+def _patch_service_workers(site: Path, parts: dict[str, list[str]]) -> None:
+    """A service worker precaching the deleted .wasm (EffectMason's sw.js
+    lists every dist file) would 404 on install; precache the parts."""
+    for name in ("sw.js", "service-worker.js", "service_worker.js"):
+        for f in sorted(site.rglob(name)):
+            text = f.read_text(encoding="utf-8")
+            patched = text
+            for rel, names in parts.items():
+                directory = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
+                entries = [rel.rsplit("/", 1)[-1] + ".parts.txt", *names]
+                for prefix in ("./", "/", ""):
+                    replacement = ", ".join(
+                        json.dumps(prefix + directory + e) for e in entries)
+                    patched = re.sub(
+                        r'"' + re.escape(prefix + rel) + r'(?:\?[^"]*)?"',
+                        lambda _m, r=replacement: r, patched)
+                    patched = re.sub(
+                        r"'" + re.escape(prefix + rel) + r"(?:\?[^']*)?'",
+                        lambda _m, r=replacement.replace('"', "'"): r, patched)
+            if patched != text:
+                f.write_text(patched, encoding="utf-8")
+                print(f"{f.relative_to(site).as_posix()}: precache split wasm parts")
+
+
+def _inject_shim_workers(site: Path, done: list[str]) -> None:
+    """Worker entry points fetch outside the page, so the page shim cannot
+    help them (EffectMason worker.js falls back to fetching the .wasm)."""
+    basenames = [rel.rsplit("/", 1)[-1] for rel in done]
+    for f in sorted(site.rglob("*.js")):
+        if f.name in ("sw.js", "service-worker.js", "service_worker.js"):
+            continue
+        if "worker" not in f.name.lower():
+            continue
+        text = f.read_text(encoding="utf-8")
+        if "__masonSplitWasm" in text or not any(b in text for b in basenames):
+            continue
+        f.write_text(_shim_js(done) + text, encoding="utf-8")
+        print(f"{f.relative_to(site).as_posix()}: split-wasm shim prepended")
 
 
 def split_big_wasm(site: Path) -> list[str]:
     """Gzip+split every .wasm over the repo file limit; return site-relative paths."""
-    done = []
-    for f in sorted(site.rglob("*.wasm")):
-        if not f.is_file() or f.stat().st_size <= MAX_FILE_BYTES:
-            continue
+    big = [f for f in sorted(site.rglob("*.wasm"))
+           if f.is_file() and f.stat().st_size > MAX_FILE_BYTES]
+    if big and not (site / "index.html").exists():
+        raise SystemExit("error: oversized .wasm but no index.html to shim")
+    done: list[str] = []
+    parts: dict[str, list[str]] = {}
+    for f in big:
         data = gzip.compress(f.read_bytes(), compresslevel=9, mtime=0)
         names = []
         for i in range(0, len(data), PART_BYTES):
@@ -77,17 +375,18 @@ def split_big_wasm(site: Path) -> list[str]:
               f"{len(data) / 1e6:.0f} MB gzip in {len(names)} part(s)")
         f.unlink()
         done.append(rel)
+        parts[rel] = names
     if done:
-        index = site / "index.html"
-        html = index.read_text(encoding="utf-8")
-        shim = SHIM % json.dumps(done)
-        if "</head>" in html:
-            html = html.replace("</head>", shim + "</head>", 1)
-        else:
-            html = shim + html
-        index.write_text(html, encoding="utf-8")
+        basenames = [rel.rsplit("/", 1)[-1] for rel in done]
+        for page in sorted(site.rglob("*.html")):
+            html = page.read_text(encoding="utf-8")
+            if page != site / "index.html" and not any(
+                    b in html for b in basenames):
+                continue
+            page.write_text(_inject_shim_html(html, done), encoding="utf-8")
+        _patch_service_workers(site, parts)
+        _inject_shim_workers(site, done)
     return done
-
 
 SPLASH = """<style id="mason-splash-style">
 #mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#111318;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
@@ -117,14 +416,28 @@ SPLASH = """<style id="mason-splash-style">
 </div></div>
 <script>
 (() => {
-  document.querySelectorAll('[id$="_loading"]').forEach(e => e.style.display = "none");
+  // The app's own loading element stays in the DOM under the splash (the splash
+  // covers it): the app removes it when it starts and writes its startup error
+  // into it when it cannot, so hiding it would turn every failure into a silent
+  // black screen once the splash dismisses.
+  const loadingEl = () => document.querySelector('[id$="_loading"]');
+  const hadLoading = !!loadingEl();
   const fill = document.getElementById("mason-splash-fill");
   const pct = document.getElementById("mason-splash-pct");
   let p = 8;
   const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading\u2026 " + Math.round(p) + "%"; }, 180);
   const ready = () => {
+    // Canvas apps remove their loading element once the renderer starts; that
+    // (not the canvas size, which defaults to 300x150 before any wasm runs) is
+    // the ready signal. A loading element carrying a startup error also ends
+    // the splash, so the error itself becomes visible.
+    const loading = loadingEl();
+    if (hadLoading) {
+      if (!loading) return true;
+      return /failed|crashed|couldn/i.test(loading.textContent || "");
+    }
     const c = document.querySelector("canvas");
-    if (c && c.width > 10 && c.height > 10) return true;
+    if (c && c.width > 300 && c.height > 150) return true;
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
