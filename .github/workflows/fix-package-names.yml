@@ -1,0 +1,35 @@
+name: Fix package filenames to Mason branding
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename craft package basenames to Mason names
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          apps=json.load(open('.github/apps.json'))['apps']
+          for a in apps:
+              name=a['name']; d=pathlib.Path(a.get('dir') or f"apps/{a['id']}")
+              if not d.exists(): d=pathlib.Path('apps')/a['id']
+              for p in d.rglob('package.sh'):
+                  t=p.read_text(errors='ignore'); o=t
+                  t=re.sub(r'(\$DIST/)[a-z]+craft(-cli)?-', r'\g<1>'+name+r'\g<2>-', t)
+                  t=re.sub(r'(BASENAME=")[a-z]+craft-', r'\g<1>'+name+'-', t)
+                  t=re.sub(r'(BASENAME=")mason\.app\.[a-z]+-', r'\g<1>'+name+'-', t)
+                  t=re.sub(r'(BASENAME=")figcraft-', r'\g<1>'+name+'-', t)
+                  if t!=o:
+                      p.write_text(t); print('fixed',p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'rebrand: Mason-branded package filenames in packaging scripts'
+          git pull --rebase origin main || true
+          git push
