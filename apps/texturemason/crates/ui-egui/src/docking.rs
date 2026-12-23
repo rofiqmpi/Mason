@@ -687,6 +687,11 @@ pub fn show(app: &mut TextureCraftApp, ui: &mut Ui, chrome_hidden: bool) {
     // One request per pass: the raise is taken here, so a second pass raises nothing
     let raise = app.ui.dock.raise.take();
 
+    // Hosted panels inherit the panel fill from egui visuals, whose default is the light theme's
+    // near-white: point it at the theme's panel surface so right/bottom panels stay dark.
+    let panel_fill = craft::ui::style::rgba_color(craft::ui::runtime::env::Env::of(ui).tokens.color.surface.panel);
+    ui.visuals_mut().panel_fill = panel_fill;
+    ui.visuals_mut().window_fill = panel_fill;
     // Keep drag targets on the dock so a floating title bar only moves its window. A pointer that opens a flyout keeps
     // the key focus where it was; the keyboard opening one moves it in
     let config = DockConfig::default().new_dock_zones(false).title_bar_docks(false).tab_close_buttons(true).flyout_pointer_keeps_focus(true);
