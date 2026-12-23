@@ -1107,3 +1107,36 @@ html[data-theme="dark"] .orbit-icon.is-hovered{box-shadow:0 0 0 12px rgba(238,24
 }
 .dl-menu.open{opacity:1;visibility:visible;transform:none}
 .card:has(.dl-menu.open){content-visibility:visible;position:relative;z-index:60}
+
+/* fixed-header + no-scrollbar + all-apps-v94: header stays fixed
+   (sticky) at the top on mobile+desktop, website+launcher; content
+   scrolls below it, bottom bar stays fixed. Scrollbar/indicator is
+   never visible anywhere (scrolling still works). Download menu
+   platforms that are not this device are clearly disabled. */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.topbar{position:sticky!important;top:0;z-index:1000}
+.dl-menu-item.is-disabled{opacity:.42;cursor:not-allowed}
+.dl-menu-item.is-disabled:hover{background:transparent!important;color:var(--text)!important}
+.dl-menu-item.is-disabled:hover small{color:var(--muted)!important}
+.platform-wrap[hidden],.lock-box[hidden]{display:none!important}
+
+/* launcher-no-launch-app-v95 (launcher only): LAUNCH APP belongs to
+   the website only — never inside the launcher app, any platform.
+   Android/iOS header = brand + icons only (no tabs, no window
+   buttons, no Launch App). Desktop keeps window buttons corner. */
+.launch-app{display:none!important}
+html.is-mobile .window-controls,html.is-mobile .tabs{display:none!important}
+@media(max-width:760px){.window-controls,.tabs{display:none!important}}
+
+/* smart-toolbar-v96: Android/iOS header fixed always; Apps toolbar
+   sticky flush below header, slides up under it on scroll down and
+   floats back on the slightest scroll up (app.js). No layout jump:
+   transform only, sticky space is kept. Desktop unchanged. */
+@media(max-width:760px){
+  .topbar{position:sticky!important;top:0;z-index:1000}
+  .toolbar{position:sticky;top:var(--header-h,64px);z-index:900;background:var(--bg);
+    transition:transform .28s ease;will-change:transform;
+    padding-bottom:10px;box-shadow:0 1px 0 var(--border)}
+  .toolbar.toolbar-hidden{transform:translateY(calc(-100% - 16px));pointer-events:none}
+}
