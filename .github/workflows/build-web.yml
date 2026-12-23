@@ -197,7 +197,7 @@ jobs:
             fi
             echo "Push rejected (attempt $attempt of 5); rebasing onto origin/$BRANCH"
             git fetch origin "$BRANCH"
-            if ! git rebase "origin/$BRANCH"; then
+          if ! git rebase --autostash "origin/$BRANCH"; then
               git rebase --abort
               echo "::error::Rebase onto origin/$BRANCH conflicted"
               exit 1
