@@ -12,7 +12,7 @@ const STRINGS = {
     searchMobile: "মোবাইল অ্যাপ খুঁজুন", searchDesktop: "ডেস্কটপ অ্যাপ খুঁজুন",
     mobile: "মোবাইল", desktop: "ডেস্কটপ",
     byMason: "<b>Mason</b>-এর তৈরি", availableVersion: "পাওয়া যাচ্ছে এমন সংস্করণ", currentVersion: "বর্তমান সংস্করণ",
-    sourceFilters: { all: "সব অ্যাপ", mason: "Mason", community: "কমিউনিটি" }, gameFilters: { all: "সব গেম", mason: "Mason", community: "কমিউনিটি" }, fontFilters: { all: "সব ফন্ট", mason: "Mason", community: "কমিউনিটি" }, websiteFilters: { all: "সব ওয়েবসাইট", mason: "Mason", community: "কমিউনিটি" }, launcherFilters: { all: "সব লঞ্চার", mason: "Mason", community: "কমিউনিটি" }, more: "আরো",
+    sourceFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" }, gameFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" }, fontFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" }, websiteFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" }, launcherFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" }, more: "আরো",
     mobileFilters: { all: "সব", mason: "Mason", community: "কমিউনিটি" },
     filters: { all: "সব অ্যাপ", installed: "Install করা", updates: "Update আছে", notInstalled: "Install করা নেই" },
     install: "ইনস্টল", open: "খুলুন", update: "আপডেট", uninstall: "আনইনস্টল",
@@ -53,7 +53,7 @@ const STRINGS = {
     searchMobile: "Search mobile apps", searchDesktop: "Search desktop apps",
     mobile: "Mobile", desktop: "Desktop",
     byMason: "By <b>Mason</b>", availableVersion: "Available Version", currentVersion: "Current Version",
-    sourceFilters: { all: "All Apps", mason: "Mason", community: "Community" }, gameFilters: { all: "All Games", mason: "Mason", community: "Community" }, fontFilters: { all: "All Fonts", mason: "Mason", community: "Community" }, websiteFilters: { all: "All Websites", mason: "Mason", community: "Community" }, launcherFilters: { all: "All Launchers", mason: "Mason", community: "Community" }, more: "MORE",
+    sourceFilters: { all: "All", mason: "Mason", community: "Community" }, gameFilters: { all: "All", mason: "Mason", community: "Community" }, fontFilters: { all: "All", mason: "Mason", community: "Community" }, websiteFilters: { all: "All", mason: "Mason", community: "Community" }, launcherFilters: { all: "All", mason: "Mason", community: "Community" }, more: "MORE",
     mobileFilters: { all: "All", mason: "Mason", community: "Community" },
     filters: { all: "All apps", installed: "Installed", updates: "Updates", notInstalled: "Not installed" },
     install: "Install", open: "Open", update: "Update", uninstall: "Uninstall",
@@ -382,16 +382,16 @@ function platformsFor(appId) {
   if (appId === "masonstudio") return [["web","Web"],["windows","Windows"],["macos","macOS"],["linux","Linux"],["android","Android"]];
   return [["windows","Windows"],["macos","macOS"],["linux","Linux"],["freebsd","FreeBSD"],["web","Web"]];
 }
-function appDownloadItems(ownUrl, appId) {
+function appDownloadItems(ownUrl, appId, sizeBytes) {
   const rel = "https://github.com/rofiqmpi/Mason/releases";
   // Every platform is downloadable: own system installs in-app,
   // other platforms open the download URL in the default browser.
   return platformsFor(appId)
     .map(([k, label]) => [k, label,
       k === "web" && appId ? webUrlFor(appId) : k === ownPlatform() && ownUrl ? ownUrl : rel,
-      true]);
+      true, k === ownPlatform() ? sizeBytes : (appId === "masonstudio" ? ({windows:145641639,macos:148180511,linux:676003302,web:31555799})[k] : null)]);
 }
-function attachDownloadMenu(btn, items) {
+function attachDownloadMenu(btn, items, onOwn) {
   if (!btn) return btn;
   let wrap = btn.parentElement && btn.parentElement.classList.contains("dl-wrap")
     ? btn.parentElement : null;
@@ -409,17 +409,19 @@ function attachDownloadMenu(btn, items) {
     wrap.append(menu);
   }
   menu.innerHTML = "";
-  for (const [key, label, url, enabled = true] of items) {
+  for (const [key, label, url, enabled = true, sizeBytes] of items) {
     const a = document.createElement("a");
     a.className = "dl-menu-item" + (key === ownPlatform() ? " is-own" : "") + (enabled ? "" : " is-disabled");
     if (enabled) { a.href = url; a.rel = "noopener"; }
     else { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; }
-    a.innerHTML = "<span></span><small></small>";
-    a.querySelector("span").textContent = label;
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg><span class="dl-row-label"></span>' + (sizeBytes ? '<span class="dl-row-size"></span>' : "") + "<small></small>";
+    a.querySelector(".dl-row-label").textContent = label;
+    if (sizeBytes) a.querySelector(".dl-row-size").textContent = formatMB(sizeBytes) + " MB";
     a.querySelector("small").textContent = key === ownPlatform() ? "Your device" : key === "web" ? "Use on Web" : "Opens browser";
     a.addEventListener("click", (e) => {
       if (!enabled) { e.preventDefault(); e.stopPropagation(); return; }
-      e.preventDefault(); openExternal(url);
+      e.preventDefault();
+      if (key === ownPlatform() && onOwn) onOwn(); else openExternal(url);
     });
     menu.append(a);
   }
@@ -429,7 +431,7 @@ function attachDownloadMenu(btn, items) {
   if (!wrap.dataset.dlBound) {
     wrap.dataset.dlBound = "1";
     let timer = null;
-    const open = () => {
+    const open = () => { wrap._openMenu = open;
       if (timer) { clearTimeout(timer); timer = null; }
       document.querySelectorAll(".dl-menu.open").forEach((m) => { if (m !== menu) m.classList.remove("open"); });
       menu.classList.add("open");
@@ -510,6 +512,31 @@ function nameHtml(name) {
   return esc.replace(/Mason$/, '<span class="accent">Mason</span>');
 }
 
+
+const DL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+/* Uniform card main button: EVERY app card shows the same Download
+   button (icon + size inside, same width/style) on every device.
+   Hover/tap opens the platform dropdown: own system installs in-app
+   (launcher) or downloads (website); other systems and Web open in
+   the default browser. No full-width Use on Web variant. */
+function uniformDownload(app, ownBuild, ownUrl) {
+  const s = t();
+  const actOwn = () => {
+    if (invoke && !app.isLauncher && !app.isWebsite && ownBuild)
+      runAction(() => startInstall(app, app.installedVersion ? "update_app" : "install_app"));
+    else if (ownUrl) openExternal(ownUrl);
+  };
+  const btn = button("", "btn-primary dl-main", (e) => {
+    if (ownBuild) actOwn();
+    else { const w = e.currentTarget.closest(".dl-wrap"); if (w && w._openMenu) w._openMenu(); }
+  });
+  btn.innerHTML = DL_ICON + "<span></span>" + (app.sizeBytes ? '<span class="dl-size"></span>' : "");
+  btn.querySelector("span").textContent = "GET";
+  if (app.sizeBytes) btn.querySelector(".dl-size").textContent = formatMB(app.sizeBytes) + " MB";
+  const items = app.isLauncher ? launcherDownloadItems() : appDownloadItems(ownUrl, app.id, app.sizeBytes);
+  return attachDownloadMenu(btn, items, ownBuild ? actOwn : null);
+}
+
 function renderCard(app) {
   const s = t();
   const card = document.createElement("article");
@@ -587,7 +614,7 @@ function renderCard(app) {
   };
   if (app.isWebsite) menuItem(s.visit || "Visit Website", openSite);
   else menuItem(lang === "bn" ? "বিস্তারিত" : "Details", () => openDetail(app));
-  if (!app.isWebsite && ownBuild) menuItem(s.download, () => {
+  if (!app.isWebsite) menuItem(s.download, () => {
     const url = app.downloadUrl || (app.id === "penfight"
       ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
       : "https://github.com/rofiqmpi/Mason/releases");
@@ -597,6 +624,8 @@ function renderCard(app) {
     const url = webUrlFor(app.id);
     openExternal(url);
   });
+  if (!app.isLauncher && app.installedVersion) menuItem(s.open, () =>
+      runAction(() => invoke("open_app", { appId: app.id })), isBusy || previewOnly);
   if (!desktopOnly && !app.isLauncher && app.installedVersion && app.previousVersion) {
     menuItem(s.rollback(app.previousVersion), () =>
       runAction(async () => {
@@ -645,47 +674,16 @@ function renderCard(app) {
 
   const actions = document.createElement("div");
   actions.className = "card-actions";
-  if (app.sizeBytes && !app.installedVersion) {
-    const size = document.createElement("span");
-    size.className = "size-label";
-    size.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> ${formatMB(app.sizeBytes)} MB`;
-    actions.append(size);
-  }
   if (app.isWebsite) {
     const vb = button(s.visit || "Visit Website", "btn-primary", openSite);
     vb.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg><span></span>';
     vb.querySelector("span").textContent = s.visit || "Visit Website";
     actions.append(vb);
-  } else if (app.downloadUrl && app.installedVersion && !app.updateAvailable) {
-    // Own launcher card: already installed, no Download button.
-    actions.append(button(s.filters.installed, "btn-primary", null, true));
-  } else if (app.downloadUrl) {
-    actions.append(attachDownloadMenu(button(app.updateAvailable ? s.update : s.download, "btn-primary", () => {
-      openExternal(url);
-    }), app.isLauncher ? launcherDownloadItems() : appDownloadItems(app.downloadUrl, app.id)));
-  } else if (desktopOnly) {
-    if (_plats.includes("web")) {
-      const wb = button(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web", "btn-primary", () => {
-        const url = webUrlFor(app.id);
-        openExternal(url);
-      });
-      actions.append(attachDownloadMenu(wb, appDownloadItems(null, app.id)));
-    } else {
-      actions.append(button(lang === "bn" ? "এই ডিভাইসের জন্য নয়" : "Not for this device", "btn-primary", null, true));
-    }
-  } else if (app.status !== "available") {
-    actions.append(button(s.comingSoon, "btn-primary", null, true));
-  } else if (!app.installedVersion) {
-    const url = app.id === "penfight"
-      ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
-      : "https://github.com/rofiqmpi/Mason/releases";
-    actions.append(attachDownloadMenu(button(s.download, "btn-primary", () => window.open(url, "_blank", "noopener")), appDownloadItems(url, app.id)));
-  } else if (app.updateAvailable) {
-    actions.append(button(s.update, "btn-primary", () =>
-      runAction(() => startInstall(app, "update_app")), isBusy || previewOnly));
   } else {
-    actions.append(button(s.open, "btn-primary", () =>
-      runAction(() => invoke("open_app", { appId: app.id })), isBusy || previewOnly));
+    const ownUrl = app.downloadUrl || (app.id === "penfight"
+      ? "https://rofiqmpi.github.io/PenFight/PenFight-latest-release.apk"
+      : "https://github.com/rofiqmpi/Mason/releases");
+    actions.append(uniformDownload(app, ownBuild, ownUrl));
   }
   if (isBusy) {
     actions.append(button(s.cancel, "", () =>
@@ -860,6 +858,21 @@ function renderSupport() {
   page.append(kicker, h, lead, grid, cols);
 }
 
+
+/* MORE sheet/menu open: MORE alone is active; closing returns the
+   highlight to the current screen. Desktop tab More same rule. */
+function syncMoreActive() {
+  const sheet = $("bottom-more-menu");
+  const open = !!(sheet && !sheet.hidden);
+  const inMore = ["studio","support","games","fonts","websites"].includes(section) || isExtraCategory(section);
+  $("bottom-more").classList.toggle("active", open || inMore);
+  $("bottom-home").classList.toggle("active", !open && section === "launcher");
+  $("bottom-apps").classList.toggle("active", !open && ["apps","mobile","desktop","detail"].includes(section));
+  const tm = $("tab-more"), menu = $("tab-menu");
+  if (tm) tm.classList.toggle("active", !!((menu && !menu.hidden) || inMore));
+}
+document.addEventListener("click", () => setTimeout(syncMoreActive, 0));
+
 function render() {
   syncSiteFooter();
   { const _q = $("search").value.trim();
@@ -890,7 +903,9 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
      same as launcher; only the current screen is highlighted. */
   $("bottom-home").classList.toggle("active", section === "launcher");
   $("bottom-apps").classList.toggle("active", ["apps","mobile","desktop","detail"].includes(section));
-  $("bottom-more").classList.toggle("active", ["studio","support","games","fonts","websites"].includes(section) || isExtraCategory(section));
+  { const _sheet = $("bottom-more-menu"); const _open = !!(_sheet && !_sheet.hidden);
+    $("bottom-more").classList.toggle("active", _open || ["studio","support","games","fonts","websites"].includes(section) || isExtraCategory(section));
+    if (_open) { $("bottom-home").classList.remove("active"); $("bottom-apps").classList.remove("active"); } }
   $("bottom-home-label").textContent = "HOME";
   $("bottom-apps-label").textContent = s.tabApps || "MASON APPS";
   $("bottom-more-label").textContent = s.more || "MORE";
@@ -978,15 +993,25 @@ const st=$("settings-theme-label"), sl=$("settings-lang-label"), sc=$("settings-
       const _dlLabel = (label) => { dl.innerHTML = _dlIcon + "<span></span>" + (_dlSize ? '<span class="dl-size"></span>' : "");
         dl.querySelector("span").textContent = label;
         if (_dlSize) dl.querySelector(".dl-size").textContent = formatMB(_dlSize) + " MB"; };
-      _dlLabel(s.downloadLauncher);
-      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download Studio"); }
-      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("Download"); }
-      /* Download/install only for own system: on a device with no
-         build of this app, the main button is Use on Web instead. */
-      if (compactMode && !platformsFor(studioMode ? "masonstudio" : detailApp.id).some(([k]) => k === ownPlatform())) {
-        dl.href = webUrlFor(studioMode ? "masonstudio" : detailApp.id);
-        _dlLabel(lang === "bn" ? "ওয়েবে ব্যবহার করুন" : "Use on Web");
-      } attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, studioMode ? "masonstudio" : detailApp.id) : launcherDownloadItems()); { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
+      _dlLabel("GET");
+      if (studioMode) { dl.href = "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("GET"); }
+      if (detailMode) { dl.href = detailApp.downloadUrl || "https://github.com/rofiqmpi/Mason/releases"; _dlLabel("GET"); }
+      /* Main button is always Download (same as cards); the platform
+         dropdown decides: own system installs in-app/downloads,
+         other systems and Web open in the default browser. The
+         secondary button stays Use on Web on detail/Studio. */
+      { const _id = studioMode ? "masonstudio" : detailApp.id;
+        const _own = !compactMode || platformsFor(_id).some(([k]) => k === ownPlatform());
+        const _actOwn = () => {
+          if (invoke && compactMode && _own) {
+            const a = studioMode ? (state.apps || []).find(x => x.id === "masonstudio") : detailApp;
+            if (a) { runAction(() => startInstall(a, a.installedVersion ? "update_app" : "install_app")); return; }
+          }
+          openExternal(dl.href);
+        };
+        dl.onclick = (e) => { e.preventDefault(); if (_own) _actOwn();
+          else { const w = dl.closest(".dl-wrap"); if (w && w._openMenu) w._openMenu(); } };
+        attachDownloadMenu(dl, compactMode ? appDownloadItems(dl.href, _id, compactMode && !studioMode ? detailApp.sizeBytes : null) : launcherDownloadItems(), _own ? _actOwn : null); } { const _lb = $("lineup-download"); if (_lb) attachDownloadMenu(_lb, launcherDownloadItems()); }
 
       const nav = $("hero-platforms");
       nav.innerHTML = "";
@@ -1385,14 +1410,21 @@ $("settings-lang").addEventListener("click", (e) => {
 hoverDropdown($("settings-lang"), () => openLangMenu($("settings-lang")), () => $("lang-menu"));
 $("refresh-btn").addEventListener("click", () => { const b=$("refresh-btn"); b.classList.remove("spinning"); void b.offsetWidth; b.classList.add("spinning"); setTimeout(()=>b.classList.remove("spinning"),750); loadState(true); });
 $("search").addEventListener("input", render);
-$("grid-btn").addEventListener("click", () => {
+const applyViewMode = (list) => {
   const cards = $("cards");
-  const list = cards.classList.toggle("list-view");
+  cards.classList.toggle("list-view", list);
   // Icon matches the current view: list icon in list view, grid icon in grid view.
   $("grid-btn").innerHTML = list
     ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
     : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
   $("grid-btn").setAttribute("aria-label", list ? "List view" : "Grid view");
+  $("grid-btn").setAttribute("aria-pressed", list ? "true" : "false");
+};
+applyViewMode(localStorage.getItem("mason-view") === "list");
+$("grid-btn").addEventListener("click", () => {
+  const list = !$("cards").classList.contains("list-view");
+  localStorage.setItem("mason-view", list ? "list" : "grid");
+  applyViewMode(list);
 });
 function openNotifications(force) {
   const s = t();
@@ -1448,7 +1480,7 @@ const _goStudio = $("go-studio"); if (_goStudio) _goStudio.addEventListener("cli
 $("bottom-home").addEventListener("click", () => { section = "launcher"; closeBottomMore(); render(); window.scrollTo(0, 0); });
 $("bottom-apps").addEventListener("click", () => { section = isMobileDevice ? "mobile" : "apps"; closeBottomMore(); render(); window.scrollTo(0, 0); });
 function closeBottomMore() { const m = $("bottom-more-menu"); if (m) m.hidden = true; const b = $("bottom-more"); if (b) b.setAttribute("aria-expanded", "false"); }
-$("bottom-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("bottom-more-menu"); m.hidden = !m.hidden; $("bottom-more").setAttribute("aria-expanded", String(!m.hidden)); });
+$("bottom-more").addEventListener("click", (e) => { e.stopPropagation(); const m = $("bottom-more-menu"); m.hidden = !m.hidden; $("bottom-more").setAttribute("aria-expanded", String(!m.hidden)); syncMoreActive(); });
 document.querySelectorAll("[data-more-section]").forEach((b) => b.addEventListener("click", () => { section = b.dataset.moreSection; closeBottomMore(); render(); window.scrollTo(0, 0); }));
 document.addEventListener("click", (e) => { const m = $("bottom-more-menu"); if (m && !m.hidden && !e.target.closest("#bottom-more-menu,#bottom-more")) closeBottomMore(); });
 document.addEventListener("click", () => {
