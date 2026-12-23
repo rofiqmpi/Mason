@@ -392,6 +392,48 @@ pub struct MasonApp {
     progress_tx: std::sync::mpsc::Sender<Progress>,
 }
 
+/// Dropdown row icons drawn as vectors (glyphs like 🌐/⟳/⬇ are tofu
+/// in egui's bundled font on Android).
+fn draw_row_icon(painter: &egui::Painter, c: Pos2, icon: &str, col: Color32) {
+    let st = Stroke::new(1.7_f32, col);
+    match icon {
+        "🌐" => draw_header_icon(painter, c + Vec2::new(3.0, 0.0), HeaderIcon::Globe, col),
+        "☀" => draw_header_icon(painter, c, HeaderIcon::Sun, col),
+        "☾" => draw_header_icon(painter, c, HeaderIcon::Moon, col),
+        "⬇" => draw_download_icon(painter, c, 9.0, col),
+        "⟳" => {
+            let n = 24;
+            let pts: Vec<Pos2> = (0..=n).map(|i| {
+                let a = -0.6 + 5.2 * i as f32 / n as f32;
+                c + Vec2::new(8.0 * a.cos(), 8.0 * a.sin())
+            }).collect();
+            for w in pts.windows(2) { painter.line_segment([w[0], w[1]], st); }
+            painter.line_segment([c + Vec2::new(8.0, -8.0), c + Vec2::new(8.0, -2.0)], st);
+            painter.line_segment([c + Vec2::new(8.0, -8.0), c + Vec2::new(2.5, -8.0)], st);
+        }
+        "✓" => {
+            painter.line_segment([c + Vec2::new(-7.0, 0.0), c + Vec2::new(-2.0, 5.0)], st);
+            painter.line_segment([c + Vec2::new(-2.0, 5.0), c + Vec2::new(7.0, -5.0)], st);
+        }
+        "▦" => {
+            for dx in [-7.5_f32, 1.5] { for dy in [-7.5_f32, 1.5] {
+                painter.rect_stroke(Rect::from_min_size(c + Vec2::new(dx, dy), Vec2::splat(6.0)), Rounding::ZERO, st);
+            } }
+        }
+        "ⓘ" => {
+            painter.circle_stroke(c, 8.5, st);
+            painter.circle_filled(c + Vec2::new(0.0, -3.5), 1.4, col);
+            painter.line_segment([c + Vec2::new(0.0, -0.5), c + Vec2::new(0.0, 5.0)], st);
+        }
+        "🗑" => {
+            painter.line_segment([c + Vec2::new(-7.0, -5.0), c + Vec2::new(7.0, -5.0)], st);
+            painter.line_segment([c + Vec2::new(-3.0, -8.0), c + Vec2::new(3.0, -8.0)], st);
+            painter.rect_stroke(Rect::from_min_max(c + Vec2::new(-5.5, -5.0), c + Vec2::new(5.5, 8.0)), Rounding::ZERO, st);
+        }
+        _ => { painter.circle_stroke(c, 6.0, st); }
+    }
+}
+
 fn circ_badge(painter: &egui::Painter, c: Pos2) {
     painter.circle_filled(c, 21.0, Color32::from_black_alpha(105));
 }
@@ -415,6 +457,24 @@ fn hover_ring(painter: &egui::Painter, rect: Rect, radius: f32, dark: bool) {
 impl MasonApp {
     fn is_mobile(ctx: &egui::Context) -> bool {
         ctx.screen_rect().width() < 700.0
+    }
+    /// Android status-bar inset (points). The native window draws under
+    /// the status bar, so the header reserves this solid-colour space
+    /// itself; content never sits under the clock/battery.
+    fn safe_top() -> f32 {
+        if let Ok(v) = std::env::var("MASON_SAFE_TOP") {
+            return v.parse().unwrap_or(0.0);
+        }
+        #[cfg(target_os = "android")]
+        { 30.0 }
+        #[cfg(not(target_os = "android"))]
+        { 0.0 }
+    }
+    fn safe_bottom() -> f32 {
+        #[cfg(target_os = "android")]
+        { 14.0 }
+        #[cfg(not(target_os = "android"))]
+        { 0.0 }
     }
 
     pub fn new() -> Self {
@@ -626,11 +686,16 @@ impl MasonApp {
         let mobile = Self::is_mobile(ctx);
         let topbar_bg = if self.dark { p.surface } else { Color32::from_rgb(0xf4, 0xf4, 0xef) };
         let topbar_border = if self.dark { p.border } else { Color32::from_rgb(0xd8, 0xd8, 0xd2) };
+        let safe_top = Self::safe_top();
         egui::TopBottomPanel::top("header")
-            .exact_height(64.0)
+            .exact_height(64.0 + safe_top)
             .frame(egui::Frame::none().fill(topbar_bg).stroke(Stroke::new(1.0_f32, topbar_border)))
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::ZERO;
+                if safe_top > 0.0 {
+                    // Solid status-bar strip (same colour as header).
+                    ui.add_space(safe_top);
+                }
                 ui.horizontal(|ui| {
                     // Brand: M image + ASON, padding 0 18px, border-right.
                     let brand_w = if mobile { 14.0 + 21.0 + 4.0 + 62.0 + 12.0 } else { 18.0 + 21.0 + 4.0 + 62.0 + 18.0 };
@@ -821,25 +886,27 @@ impl MasonApp {
         let s = self.s();
         let bg = if self.dark { p.surface } else { Color32::from_rgb(0xf4, 0xf4, 0xef) };
         let border = if self.dark { p.border } else { Color32::from_rgb(0xd8, 0xd8, 0xd2) };
+        let safe_bottom = Self::safe_bottom();
         egui::TopBottomPanel::bottom("bottom-nav")
-            .exact_height(64.0)
+            .exact_height(64.0 + safe_bottom)
             .frame(egui::Frame::none().fill(bg).stroke(Stroke::new(1.0_f32, border)))
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::ZERO;
-                let w = ui.available_width() / 5.0;
+                let w = ui.available_width() / 3.0;
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing = Vec2::ZERO;
-                    let items: [(Option<Tab>, &str); 5] = [
+                    // Exactly 3 items (user choice): HOME, MASON APPS,
+                    // MORE. Studio/Support/Games/Fonts/future live in
+                    // the MORE dropdown above this bar.
+                    let items: [(Option<Tab>, &str); 3] = [
                         (Some(Tab::Home), s.home),
                         (Some(Tab::Apps), s.apps),
-                        (Some(Tab::Studio), s.studio),
-                        (Some(Tab::Support), s.support),
                         (None, s.more),
                     ];
                     for (tab, label) in items {
                         let active = match tab {
                             Some(tb) => self.tab == tb && self.detail.is_none(),
-                            None => matches!(self.tab, Tab::Games | Tab::Fonts)
+                            None => matches!(self.tab, Tab::Studio | Tab::Support | Tab::Games | Tab::Fonts)
                                 || self.dropdown == Dropdown::More,
                         };
                         let (rect, resp) =
@@ -856,11 +923,22 @@ impl MasonApp {
                         } else {
                             p.muted
                         };
+                        // Shrink label to its cell: never clipped.
+                        let mut fs = 12.0_f32;
+                        while fs > 8.0 {
+                            let tw = ui.painter().layout_no_wrap(
+                                label.to_string(),
+                                FontId::proportional(fs),
+                                col,
+                            ).size().x;
+                            if tw <= rect.width() - 6.0 { break; }
+                            fs -= 0.5;
+                        }
                         ui.painter().text(
                             rect.center(),
                             Align2::CENTER_CENTER,
                             label,
-                            FontId::proportional(11.0),
+                            FontId::proportional(fs),
                             col,
                         );
                         if resp.clicked() {
@@ -906,7 +984,8 @@ impl MasonApp {
     /// One dropdown row: boxed icon + label + small description + arrow,
     /// hover dark. Returns true when clicked.
     fn dropdown_row(&self, ui: &mut egui::Ui, p: Palette, icon: &str, label: &str, desc: &str, selected: bool) -> bool {
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(308.0, 52.0), Sense::click());
+        let row_w = ui.available_width().clamp(200.0, 308.0);
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(row_w, 52.0), Sense::click());
         let hover = resp.hovered();
         if hover || selected {
             ui.painter().rect_filled(rect, Rounding::ZERO, p.dark_btn);
@@ -919,23 +998,34 @@ impl MasonApp {
         };
         let icon_box = Rect::from_min_size(rect.min + Vec2::new(12.0, 10.0), Vec2::splat(32.0));
         ui.painter().rect(icon_box, Rounding::ZERO, p.muted_surface, Stroke::new(1.0_f32, p.border));
-        ui.painter().text(icon_box.center(), Align2::CENTER_CENTER, icon, FontId::proportional(15.0), fg);
+        draw_row_icon(ui.painter(), icon_box.center(), icon, fg);
         // Clear padding: label sits centred when there is no description
         // (e.g. MORE menu), never squeezed against the top edge.
         let label_y = if desc.is_empty() { rect.center().y } else { rect.min.y + 17.0 };
         let label_align = if desc.is_empty() { Align2::LEFT_CENTER } else { Align2::LEFT_CENTER };
         ui.painter().text(Pos2::new(rect.min.x + 58.0, label_y), label_align, label, FontId::proportional(14.5), fg);
         if !desc.is_empty() {
-            ui.painter().text(rect.min + Vec2::new(58.0, 31.0), Align2::LEFT_TOP, desc, FontId::proportional(11.5), fg_muted);
+            let max_w = rect.width() - 58.0 - 34.0;
+            let mut d = desc.to_string();
+            while d.chars().count() > 4 && ui.painter().layout_no_wrap(d.clone(), FontId::proportional(11.5), fg_muted).size().x > max_w {
+                d.pop();
+            }
+            if d.len() < desc.len() { d.push('…'); }
+            ui.painter().text(rect.min + Vec2::new(58.0, 31.0), Align2::LEFT_TOP, d, FontId::proportional(11.5), fg_muted);
         }
         let arrow_x = rect.max.x - if hover { 18.0 } else { 24.0 };
-        ui.painter().text(Pos2::new(arrow_x, rect.center().y), Align2::CENTER_CENTER, "→", FontId::proportional(15.0), fg);
+        let ac = Pos2::new(arrow_x, rect.center().y);
+        let ast = Stroke::new(1.8_f32, fg);
+        ui.painter().line_segment([ac + Vec2::new(-6.0, 0.0), ac + Vec2::new(6.0, 0.0)], ast);
+        ui.painter().line_segment([ac + Vec2::new(1.0, -5.0), ac + Vec2::new(6.0, 0.0)], ast);
+        ui.painter().line_segment([ac + Vec2::new(1.0, 5.0), ac + Vec2::new(6.0, 0.0)], ast);
         resp.clicked()
     }
 
     /// Clean menu row: plain label with clear padding, no icon box, no arrow.
     fn dropdown_row_clean(&self, ui: &mut egui::Ui, p: Palette, label: &str, selected: bool) -> bool {
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(308.0, 52.0), Sense::click());
+        let row_w = ui.available_width().clamp(200.0, 308.0);
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(row_w, 52.0), Sense::click());
         let hover = resp.hovered();
         if hover || selected {
             ui.painter().rect_filled(rect, Rounding::ZERO, Color32::from_rgb(0x11, 0x11, 0x11));
@@ -957,33 +1047,59 @@ impl MasonApp {
         // Header dropdowns hang flush under the header, right-aligned,
         // 320px max, square corners. Platform/card menus sit under filters.
         let mobile = Self::is_mobile(ctx);
-        let (x, y) = match &self.dropdown {
+        let header_bottom = 64.0 + Self::safe_top();
+        let nav_top = screen.height() - 64.0 - Self::safe_bottom();
+        // Attached flush to its button: top edge = button bottom edge
+        // (header dropdowns), bottom edge = bottom-nav top edge (MORE),
+        // side edge aligned with the button / screen edge, no gap.
+        // Mobile header/MORE menus are full-width sheets flush under
+        // the header / above the bottom bar.
+        let (x, y, dd_w) = match &self.dropdown {
             Dropdown::Platform => {
-                if mobile { (screen.width() - 328.0, 196.0) } else { (300.0, 190.0) }
+                let w = 320.0_f32.min(screen.width() - 16.0);
+                (screen.width() - w - 8.0, if mobile { header_bottom + 118.0 } else { 190.0 }, w)
             }
-            Dropdown::Card(_) => (screen.width() - 350.0, 220.0),
+            Dropdown::Card(_) => {
+                let w = 320.0_f32.min(screen.width() - 16.0);
+                (screen.width() - w - 8.0, if mobile { header_bottom + 210.0 } else { 220.0 }, w)
+            }
             Dropdown::More => {
                 if mobile {
-                    (screen.width() - 328.0, screen.height() - 64.0 - 118.0)
+                    (0.0, nav_top - 232.0, screen.width())
                 } else {
-                    (451.0, 64.0)
+                    (451.0, 64.0, 320.0)
                 }
             }
-            _ => (screen.width() - 366.0, 64.0),
+            Dropdown::Language | Dropdown::Notifications | Dropdown::Theme | Dropdown::Settings => {
+                if mobile {
+                    (0.0, header_bottom, screen.width())
+                } else {
+                    // Right edge aligned with the button's right edge
+                    // (window controls occupy the last 156px).
+                    let btn_right = screen.width() - match &self.dropdown {
+                        Dropdown::Settings => 156.0,
+                        Dropdown::Theme => 208.0,
+                        Dropdown::Notifications => 260.0,
+                        _ => 312.0,
+                    };
+                    (btn_right - 320.0, 64.0, 320.0)
+                }
+            }
+            Dropdown::None => (0.0, 0.0, 320.0),
         };
-        let x = x.clamp(8.0, (screen.width() - 328.0).max(8.0));
+        let x = x.clamp(0.0, (screen.width() - dd_w).max(0.0));
         let mut close = false;
-        egui::Area::new(egui::Id::new("mason-dropdown"))
+        let area_resp = egui::Area::new(egui::Id::new("mason-dropdown"))
             .fixed_pos(Pos2::new(x, y))
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 egui::Frame::none()
                     .fill(p.surface)
                     .stroke(Stroke::new(1.0_f32, p.border))
-                    .inner_margin(egui::Margin::same(6.0))
+                    .inner_margin(egui::Margin::same(if mobile { 0.0 } else { 6.0 }))
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing = Vec2::ZERO;
-                        ui.set_width(308.0);
+                        ui.set_width(dd_w - if mobile { 0.0 } else { 12.0 });
                         match self.dropdown.clone() {
                             Dropdown::Theme => {
                                 for (i, mode) in
@@ -1008,12 +1124,16 @@ impl MasonApp {
                                 }
                             }
                             Dropdown::Language => {
-                                for (i, lang) in i18n::LANGUAGES.iter().enumerate() {
-                                    if self.dropdown_row(ui, p, "🌐", lang.name, lang.code, i == self.lang) {
-                                        self.lang = i;
-                                        close = true;
+                                let max_h = (screen.height() - header_bottom - 64.0 - Self::safe_bottom() - 12.0).max(200.0);
+                                egui::ScrollArea::vertical().max_height(max_h).show(ui, |ui| {
+                                    ui.spacing_mut().item_spacing = Vec2::ZERO;
+                                    for (i, lang) in i18n::LANGUAGES.iter().enumerate() {
+                                        if self.dropdown_row(ui, p, "🌐", lang.name, lang.code, i == self.lang) {
+                                            self.lang = i;
+                                            close = true;
+                                        }
                                     }
-                                }
+                                });
                             }
                             Dropdown::Settings => {
                                 if self.dropdown_row(ui, p, "🌐", s.language, i18n::LANGUAGES[self.lang].name, false) {
@@ -1084,6 +1204,18 @@ impl MasonApp {
                                 }
                             }
                             Dropdown::More => {
+                                if mobile {
+                                    if self.dropdown_row_clean(ui, p, s.studio, self.tab == Tab::Studio) {
+                                        self.tab = Tab::Studio;
+                                        self.detail = None;
+                                        close = true;
+                                    }
+                                    if self.dropdown_row_clean(ui, p, s.support, self.tab == Tab::Support) {
+                                        self.tab = Tab::Support;
+                                        self.detail = None;
+                                        close = true;
+                                    }
+                                }
                                 if self.dropdown_row_clean(ui, p, s.games, self.tab == Tab::Games) {
                                     self.tab = Tab::Games;
                                     self.detail = None;
@@ -1170,10 +1302,17 @@ impl MasonApp {
                 }
             }
         }
-        // Click-away closes (but not on the frame it was opened by a button).
-        if ctx.input(|i| i.pointer.any_click()) && self.frames > 5 {
-            // egui Areas consume their own clicks; a click elsewhere is a
-            // click on the central panel — handled by tab/card handlers.
+        // Outside tap/click closes any open dropdown. Taps on the
+        // header / bottom-nav buttons are left to those buttons
+        // (toggle, or opening another dropdown replaces this one —
+        // single Dropdown enum). Selecting an item already closes.
+        let menu_rect = area_resp.response.rect;
+        if self.frames > 5 && ctx.input(|i| i.pointer.button_pressed(egui::PointerButton::Primary)) {
+            if let Some(pos) = ctx.input(|i| i.pointer.interact_pos()) {
+                if outside_click_closes(pos, menu_rect, header_bottom, nav_top, mobile) {
+                    self.dropdown = Dropdown::None;
+                }
+            }
         }
     }
 
@@ -1728,11 +1867,97 @@ impl MasonApp {
         });
     }
 
+    /// Sections below the hero (website parity): 01 Mason Apps lineup
+    /// 7-7-4, 02 Mason Studio. Reachable by scrolling on mobile.
+    fn home_sections(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette) {
+        let mobile = ui.available_width() < 700.0;
+        let margin = if mobile { 20.0 } else { 60.0 };
+        ui.add_space(36.0);
+        ui.horizontal(|ui| {
+            ui.add_space(margin);
+            ui.label(RichText::new("01 — Mason Apps").size(13.0).color(p.muted));
+        });
+        ui.horizontal(|ui| {
+            ui.add_space(margin);
+            ui.label(RichText::new("Eighteen apps. One Mason.").size(if mobile { 26.0 } else { 38.0 }).strong().color(p.text));
+        });
+        ui.add_space(20.0);
+        let apps = self.apps();
+        let avail = ui.available_width() - margin * 2.0;
+        let cell = avail / 7.0;
+        let icon_s = (cell - 14.0).clamp(34.0, 84.0);
+        for (r, row) in [&apps[0..7], &apps[7..14], &apps[14..18]].iter().enumerate() {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                let row_w = cell * row.len() as f32;
+                ui.add_space(margin + ((avail - row_w) / 2.0).max(0.0));
+                for entry in row.iter() {
+                    let (rect, resp) = ui.allocate_exact_size(Vec2::new(cell, icon_s + 26.0), Sense::click());
+                    if let Some(t) = self.tex(ctx, &entry.id) {
+                        let ir = Rect::from_center_size(
+                            Pos2::new(rect.center().x, rect.min.y + icon_s / 2.0),
+                            Vec2::splat(icon_s),
+                        );
+                        ui.painter().image(t, ir, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+                    }
+                    let short = entry.name.replace("Mason", "").trim().to_string();
+                    let name = if short.is_empty() { entry.name.clone() } else { short };
+                    ui.painter().text(
+                        Pos2::new(rect.center().x, rect.min.y + icon_s + 12.0),
+                        Align2::CENTER_CENTER, name,
+                        FontId::proportional(if mobile { 10.0 } else { 12.0 }), p.muted,
+                    );
+                    if resp.clicked() {
+                        self.detail = Some(entry.clone());
+                    }
+                }
+                let _ = r;
+            });
+            ui.add_space(14.0);
+        }
+        ui.add_space(26.0);
+        ui.horizontal(|ui| {
+            ui.add_space(margin);
+            ui.label(RichText::new("02 — Mason Studio").size(13.0).color(p.muted));
+        });
+        ui.horizontal(|ui| {
+            ui.add_space(margin);
+            if let Some(t) = self.tex(ctx, "masonstudio") {
+                ui.image((t, Vec2::splat(if mobile { 56.0 } else { 72.0 })));
+                ui.add_space(16.0);
+            }
+            ui.vertical(|ui| {
+                ui.label(RichText::new("Mason Studio").size(if mobile { 24.0 } else { 32.0 }).strong().color(p.text));
+                ui.label(RichText::new("Stage in 2D and 3D, then generate with AI").size(14.0).color(p.muted));
+            });
+        });
+        ui.add_space(16.0);
+        ui.horizontal(|ui| {
+            ui.add_space(margin);
+            let btn = egui::Button::new(RichText::new("Go to Studio").size(15.0).color(Color32::WHITE))
+                .fill(Color32::from_rgb(0x0a, 0x0a, 0x0a))
+                .min_size(Vec2::new(if mobile { avail.min(340.0) } else { 220.0 }, 50.0));
+            if ui.add(btn).clicked() {
+                self.tab = Tab::Studio;
+            }
+        });
+        ui.add_space(48.0);
+    }
+
     /// Orbital hero: 6 spiral arms, travelling thick segments, icons orbiting
     /// outside a centre keep-out — same spec as the website/launcher orbital.
     fn orbital(&mut self, ctx: &egui::Context, ui: &mut egui::Ui, p: Palette, studio: bool) {
         let s = self.s();
-        let rect = ui.available_rect_before_wrap();
+        let hero_h = ui.available_height().max(480.0);
+        let (rect, _) = ui.allocate_exact_size(
+            Vec2::new(ui.available_width(), hero_h),
+            Sense::hover(),
+        );
+        let mobile = rect.width() < 700.0;
+        // Scale desktop hero geometry to the actual width: on a phone
+        // the fixed 260px buttons / 58px title / 300px+ orbit radii
+        // were clipped on both sides.
+        let scale = (rect.width() / 1100.0).clamp(0.34, 1.0);
         let painter = ui.painter().clone();
         painter.rect_filled(rect, Rounding::ZERO, if self.dark { p.surface } else { Color32::from_rgb(0xf4, 0xf4, 0xef) });
         let centre = rect.center();
@@ -1772,11 +1997,13 @@ impl MasonApp {
                 }
             }
         }
-        let keep = if studio { Vec2::new(400.0, 205.0) } else { Vec2::new(540.0, 230.0) };
-        let n = if studio { 18 } else { 14 };
+        let keep = if mobile {
+            if studio { Vec2::new(155.0, 205.0) } else { Vec2::new(150.0, 175.0) }
+        } else if studio { Vec2::new(400.0, 205.0) } else { Vec2::new(540.0, 230.0) };
+        let n = if studio { 18 } else if mobile { 18 } else { 14 };
         for i in 0..n {
             let band = (i % 4) as f32;
-            let radius = if studio { 255.0 + band * 118.0 } else { 300.0 + band * 130.0 };
+            let radius = (if studio { 255.0 + band * 118.0 } else { 300.0 + band * 130.0 }) * scale.max(0.52);
             let speed = 0.055 - band * 0.008;
             let offset = if studio {
                 self.studio_offset.get(&i).copied().unwrap_or(0.0)
@@ -1804,7 +2031,7 @@ impl MasonApp {
                 // poster frame until hovered, then frames play at 8fps;
                 // mouse leaving stops and resets. Hovered tile stays put.
                 let tile_idx = i % studio_tiles::TILE_SPRITES_B64.len();
-                let size = Vec2::new(144.0, 108.0);
+                let size = Vec2::new(144.0, 108.0) * scale.max(0.62);
                 let pointer = ctx.input(|inp| inp.pointer.hover_pos());
                 let force_hover = std::env::var("MASON_STUDIO_HOVER").is_ok() && tile_idx == 3
                     && (self.studio_frozen.is_empty() || self.studio_frozen.contains_key(&i));
@@ -1876,7 +2103,7 @@ impl MasonApp {
                 let pointer = ctx.input(|inp| inp.pointer.hover_pos());
                 let frozen = self.orbit_frozen.get(&i).copied();
                 let draw_pos = frozen.map(|(off, _)| centre + off).unwrap_or(pos);
-                let icon = Rect::from_center_size(draw_pos, Vec2::splat(76.0));
+                let icon = Rect::from_center_size(draw_pos, Vec2::splat(if mobile { 54.0 } else { 76.0 }));
                 let force_hover = std::env::var("MASON_ORBIT_HOVER").is_ok()
                     && (frozen.is_some()
                         || (self.orbit_frozen.is_empty()
@@ -1909,21 +2136,27 @@ impl MasonApp {
         // Centre block pixel-matched to the website hero: title is the
         // cut-out M image (.90em, bigger than cap height) + "ASON",
         // i.e. the full MASON wordmark; tagline + sub below.
-        let title_size = (rect.width() * 0.072).clamp(58.0, 122.0);
+        let title_size = (rect.width() * 0.072).clamp(if mobile { 40.0 } else { 58.0 }, 122.0);
         if studio {
             if let Some(tex) = self.tex(ctx, "masonstudio") {
-                let r = Rect::from_center_size(centre + Vec2::new(0.0, -170.0), Vec2::splat(112.0));
+                let logo_s = if mobile { 84.0 } else { 112.0 };
+                let r = Rect::from_center_size(centre + Vec2::new(0.0, if mobile { -150.0 } else { -170.0 }), Vec2::splat(logo_s));
                 painter.image(tex, r, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
             }
-            painter.text(centre + Vec2::new(0.0, -86.0), Align2::CENTER_CENTER, "Mason Studio", FontId::proportional(58.0), p.text);
-            painter.text(centre + Vec2::new(0.0, -38.0), Align2::CENTER_CENTER, "Stage in 2D and 3D, then generate with AI", FontId::proportional(21.0), p.muted);
+            painter.text(centre + Vec2::new(0.0, if mobile { -78.0 } else { -86.0 }), Align2::CENTER_CENTER, "Mason Studio", FontId::proportional(if mobile { 40.0 } else { 58.0 }), p.text);
+            if mobile {
+                painter.text(centre + Vec2::new(0.0, -40.0), Align2::CENTER_CENTER, "Stage in 2D and 3D,", FontId::proportional(17.0), p.muted);
+                painter.text(centre + Vec2::new(0.0, -16.0), Align2::CENTER_CENTER, "then generate with AI", FontId::proportional(17.0), p.muted);
+            } else {
+                painter.text(centre + Vec2::new(0.0, -38.0), Align2::CENTER_CENTER, "Stage in 2D and 3D, then generate with AI", FontId::proportional(21.0), p.muted);
+            }
         } else {
             // M image + ASON centred as one wordmark.
             let m_h = title_size * 0.90;
             let ason_w = title_size * 2.55;
             let total_w = m_h + title_size * 0.03 + ason_w;
             let x0 = centre.x - total_w / 2.0;
-            let title_y = centre.y - 150.0;
+            let title_y = centre.y + if mobile { -128.0 } else { -150.0 };
             if let Some(tex) = self.tex(ctx, "mason-m") {
                 let r = Rect::from_min_size(Pos2::new(x0, title_y - m_h / 2.0), Vec2::splat(m_h));
                 painter.image(tex, r, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
@@ -1935,18 +2168,25 @@ impl MasonApp {
                 FontId::proportional(title_size),
                 p.text,
             );
+            if mobile {
+                painter.text(centre + Vec2::new(0.0, -66.0), Align2::CENTER_CENTER,
+                    "Install, update and uninstall", FontId::proportional(19.0), p.text);
+                painter.text(centre + Vec2::new(0.0, -40.0), Align2::CENTER_CENTER,
+                    "every Mason app from one place", FontId::proportional(19.0), p.text);
+            } else {
+                painter.text(
+                    centre + Vec2::new(0.0, -62.0),
+                    Align2::CENTER_CENTER,
+                    "Install, update and uninstall every Mason app from one place",
+                    FontId::proportional((rect.width() * 0.0235).clamp(24.0, 44.0)),
+                    p.text,
+                );
+            }
             painter.text(
-                centre + Vec2::new(0.0, -62.0),
-                Align2::CENTER_CENTER,
-                "Install, update and uninstall every Mason app from one place",
-                FontId::proportional((rect.width() * 0.0235).clamp(24.0, 44.0)),
-                p.text,
-            );
-            painter.text(
-                centre + Vec2::new(0.0, -18.0),
+                centre + Vec2::new(0.0, if mobile { -8.0 } else { -18.0 }),
                 Align2::CENTER_CENTER,
                 "Eighteen apps. One Mason.",
-                FontId::proportional(21.0),
+                FontId::proportional(if mobile { 16.0 } else { 21.0 }),
                 p.muted,
             );
         }
@@ -1956,13 +2196,20 @@ impl MasonApp {
             (format!("{} Launcher", s.download), s.apps.to_string())
         };
         for (i, label) in [b1, b2].iter().enumerate() {
-            let btn = Rect::from_center_size(centre + Vec2::new(if i == 0 { -140.0 } else { 140.0 }, 48.0), Vec2::new(260.0, 58.0));
+            let btn = if mobile {
+                Rect::from_center_size(
+                    centre + Vec2::new(0.0, if i == 0 { 42.0 } else { 110.0 }),
+                    Vec2::new((rect.width() - 48.0).min(340.0), 54.0),
+                )
+            } else {
+                Rect::from_center_size(centre + Vec2::new(if i == 0 { -140.0 } else { 140.0 }, 48.0), Vec2::new(260.0, 58.0))
+            };
             if i == 0 {
                 painter.rect(btn, Rounding::ZERO, Color32::from_rgb(0x0a, 0x0a, 0x0a), Stroke::NONE);
                 let fg = if self.dark { Color32::BLACK } else { Color32::WHITE };
                 if studio {
                     // Studio button: download icon only, no size.
-                    draw_download_icon(&painter, Pos2::new(btn.center().x - 78.0, btn.center().y), 9.0, fg);
+                    draw_download_icon(&painter, Pos2::new(btn.center().x - 88.0, btn.center().y), 9.0, fg);
                     painter.text(btn.center() + Vec2::new(14.0, 0.0), Align2::CENTER_CENTER, label, FontId::proportional(16.0), fg);
                 } else {
                     painter.text(btn.center(), Align2::CENTER_CENTER, label, FontId::proportional(16.0), fg);
@@ -1984,13 +2231,20 @@ impl MasonApp {
                 }
             }
         }
-        painter.text(
-            centre + Vec2::new(0.0, 108.0),
-            Align2::CENTER_CENTER,
-            "MACOS · WINDOWS · LINUX    NO SUBSCRIPTION REQUIRED",
-            FontId::monospace(12.0),
-            p.muted,
-        );
+        if mobile {
+            painter.text(centre + Vec2::new(0.0, 162.0), Align2::CENTER_CENTER,
+                "MACOS · WINDOWS · LINUX", FontId::monospace(11.5), p.muted);
+            painter.text(centre + Vec2::new(0.0, 184.0), Align2::CENTER_CENTER,
+                "NO SUBSCRIPTION REQUIRED", FontId::monospace(11.5), p.muted);
+        } else {
+            painter.text(
+                centre + Vec2::new(0.0, 108.0),
+                Align2::CENTER_CENTER,
+                "MACOS · WINDOWS · LINUX    NO SUBSCRIPTION REQUIRED",
+                FontId::monospace(12.0),
+                p.muted,
+            );
+        }
         ctx.request_repaint();
     }
 }
@@ -2046,8 +2300,18 @@ impl eframe::App for MasonApp {
                     return;
                 }
                 match self.tab {
-                    Tab::Home => self.orbital(ctx, ui, p, false),
-                    Tab::Studio => self.orbital(ctx, ui, p, true),
+                    Tab::Home => {
+                        egui::ScrollArea::vertical().show(ui, |ui| {
+                            self.orbital(ctx, ui, p, false);
+                            self.home_sections(ctx, ui, p);
+                        });
+                    }
+                    Tab::Studio => {
+                        egui::ScrollArea::vertical().show(ui, |ui| {
+                            self.orbital(ctx, ui, p, true);
+                            self.home_sections(ctx, ui, p);
+                        });
+                    }
                     Tab::Apps => {
                         let apps = self.apps();
                         self.store(ctx, ui, p, &apps, s.apps)
@@ -2095,6 +2359,15 @@ impl eframe::App for MasonApp {
 /// Add system fonts for Bengali / Devanagari / Arabic / CJK so all
 /// 15 languages render (egui's bundled fonts cover Latin/Cyrillic only).
 fn load_system_fonts(ctx: &egui::Context) {
+    // Embedded coverage fonts: Android system font paths/names differ
+    // per device and egui's bundled font is Latin/Cyrillic only, which
+    // made Bengali/Hindi/Urdu/Arabic/CJK language names tofu boxes.
+    let embedded: [(&str, &[u8]); 4] = [
+        ("noto-bengali", include_bytes!("../assets/fonts/NotoSansBengali-Regular.ttf")),
+        ("noto-devanagari", include_bytes!("../assets/fonts/NotoSansDevanagari-Regular.ttf")),
+        ("noto-arabic", include_bytes!("../assets/fonts/NotoSansArabic-Regular.ttf")),
+        ("noto-cjk", include_bytes!("../assets/fonts/NotoSansCJK-subset.ttf")),
+    ];
     let candidates = [
         "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
         "/usr/share/fonts/truetype/noto/NotoSerifBengali-Regular.ttf",
@@ -2110,6 +2383,13 @@ fn load_system_fonts(ctx: &egui::Context) {
     ];
     let mut fonts = egui::FontDefinitions::default();
     let mut added = Vec::new();
+    for (name, bytes) in embedded {
+        fonts.font_data.insert(
+            name.to_string(),
+            egui::FontData::from_static(bytes).into(),
+        );
+        added.push(name.to_string());
+    }
     for (i, path) in candidates.iter().enumerate() {
         if let Ok(bytes) = std::fs::read(path) {
             let name = format!("sysfont{i}");
@@ -2154,4 +2434,36 @@ pub fn run() -> eframe::Result<()> {
             Ok(Box::new(MasonApp::new()))
         }),
     )
+}
+
+/// True when a tap at `pos` should close the open dropdown: outside
+/// the menu, and not on the header/bottom-nav buttons themselves.
+fn outside_click_closes(pos: Pos2, menu: Rect, header_bottom: f32, nav_top: f32, mobile: bool) -> bool {
+    if menu.contains(pos) {
+        return false;
+    }
+    if pos.y < header_bottom {
+        return false; // header buttons toggle/switch dropdowns
+    }
+    if mobile && pos.y >= nav_top {
+        return false; // bottom-nav buttons toggle/switch
+    }
+    true
+}
+
+#[cfg(test)]
+mod dropdown_tests {
+    use super::*;
+    #[test]
+    fn outside_tap_closes_dropdown() {
+        let menu = Rect::from_min_size(Pos2::new(0.0, 94.0), Vec2::new(360.0, 220.0));
+        // tap below menu -> close
+        assert!(outside_click_closes(Pos2::new(180.0, 500.0), menu, 94.0, 736.0, true));
+        // tap inside menu -> stay
+        assert!(!outside_click_closes(Pos2::new(180.0, 150.0), menu, 94.0, 736.0, true));
+        // tap on header button -> button handles toggle/switch
+        assert!(!outside_click_closes(Pos2::new(330.0, 60.0), menu, 94.0, 736.0, true));
+        // tap on bottom nav -> nav handles toggle/switch
+        assert!(!outside_click_closes(Pos2::new(300.0, 760.0), menu, 94.0, 736.0, true));
+    }
 }
