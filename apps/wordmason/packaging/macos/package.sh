@@ -58,7 +58,7 @@ echo "==> WordMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli "${args[@]}")
 fi
 
 rm -rf "$WORK"
@@ -68,7 +68,7 @@ case "$ARCH" in
   aarch64)   want_archs="arm64" ;;
   x86_64)    want_archs="x86_64" ;;
 esac
-for bin in wordmason wordcraft-cli; do
+for bin in wordcraft wordcraft-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   if [[ "${#inputs[@]}" -eq 1 ]]; then
@@ -130,7 +130,7 @@ notarize() {
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/wordmason" "$APP/Contents/MacOS/WordMason"
+cp "$WORK/bin/wordcraft" "$APP/Contents/MacOS/WordMason"
 # The CLI rides in the bundle too: Mason Launcher offers WordMason to AI agents only when it
 # finds `wordcraft-cli` beside the app's executable, and `wordcraft-cli mcp` opens the app from
 # there (`open -a`). The CLI zip below still ships it on its own.
