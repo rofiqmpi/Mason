@@ -7,21 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect and patch packaging
+      - name: Patch packaging doc dirs
         run: |
           set +e
-          for a in wordmason deckmason masonstudio; do echo "== $a env"; cat apps/$a/packaging/env.sh; echo "== $a nfpm"; cat apps/$a/packaging/linux/nfpm.yaml 2>/dev/null | fold -w 140; done
-          echo '== linux workflow packaging step'; grep -n -A8 -B8 'package.sh' .github/workflows/build-linux.yml | fold -w 140
-          echo '== macos workflow head'; head -n 80 .github/workflows/build-macos.yml | fold -w 140
-          python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh')
-          t=p.read_text()
-          if 'cd "$(dirname' not in t:
-              t=t.replace('set -euo pipefail','set -euo pipefail\ncd "$(dirname "$0")/../.."',1)
-              p.write_text(t); print('patched studio cwd')
-          PY
+          grep -RIn 'doc/' apps/wordmason/packaging apps/deckmason/packaging | fold -w 140
+          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml | head
           head -5 apps/masonstudio/packaging/linux/package.sh
+          python3 - <<'PY'
+          import pathlib, re
+          for app,old in [('wordmason','wordcraft'),('deckmason','deckcraft')]:
+              for p in pathlib.Path(f'apps/{app}/packaging').rglob('*'):
+                  if p.is_file():
+                      t=p.read_text(errors='ignore'); o=t
+                      t=t.replace(old,app).replace(old.capitalize(),app.capitalize())
+                      if t!=o: p.write_text(t); print('patched',p)
+          for p in pathlib.Path('apps/masonanything').rglob('Cargo.toml'):
+              t=p.read_text(errors='ignore')
+              if 'mason.app.anything' in t: p.write_text(t.replace('mason.app.anything','masonanything')); print('patched',p)
+          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); t=p.read_text()
+          if 'cd "$(dirname' not in t:
+              p.write_text(t.replace('set -euo pipefail','set -euo pipefail\ncd "$(dirname "$0")/../.."',1)); print('patched studio')
+          PY
+          grep -RIn 'doc/' apps/wordmason/packaging apps/deckmason/packaging | fold -w 140
       - name: Commit
         run: |
           git checkout -- LICENSE-MIT NOTICE 2>/dev/null || true
@@ -29,5 +36,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: Mason Studio linux packaging cwd'
+          git diff --cached --quiet || git commit -m 'fix: linux packaging doc dirs for Word and Deck'
           git push
