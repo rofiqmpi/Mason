@@ -1,4 +1,4 @@
-# Build with: trunk build --release   (from apps/mason.app.anything-web)
+# Build with: trunk build --release   (from apps/masonanything-web)
 [build]
 target = "index.html"
 dist = "../../dist/web"

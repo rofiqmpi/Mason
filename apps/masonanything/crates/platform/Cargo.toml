@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-platform"
+name = "masonanything-platform"
 description = "Native platform services for MasonAnything: owned processes, capture, sandbox, engine store"
 version.workspace = true
 edition.workspace = true
@@ -17,7 +17,7 @@ dbg_macro = "warn"
 todo = "warn"
 
 [dependencies]
-mason.app.anything-evidence = { workspace = true }
+masonanything-evidence = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

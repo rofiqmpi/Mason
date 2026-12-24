@@ -155,7 +155,7 @@ fn run(io: &mut Io<'_>, cli: &Cli, a: &RebuildArgs) -> Result<bool, ToolError> {
             if agent && a.generate_assets {
                 errln!(
                     io,
-                    "mason.app.anything-cli: --generate-assets is ignored: a coding agent started by MasonAnything is running this command, and only the person can turn on generated assets. The project starts with them off."
+                    "masonanything-cli: --generate-assets is ignored: a coding agent started by MasonAnything is running this command, and only the person can turn on generated assets. The project starts with them off."
                 );
             }
             let generate_assets = a.generate_assets && !agent;

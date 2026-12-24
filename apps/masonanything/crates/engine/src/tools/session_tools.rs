@@ -272,7 +272,7 @@ fn core_session_show(ctx: &mut Ctx<'_>, _params: Value) -> Result<ToolOutput, To
         "evidence_not_loaded": s.unloaded_evidence(),
         "unknowns": s.unknowns().count(),
         "project": s.project.as_ref().map(|p| json!({"name": p.meta.name, "path": p.root, "purpose": p.meta.purpose})),
-        "server": {"name": "mason.app.anything", "version": env!("CARGO_PKG_VERSION")},
+        "server": {"name": "masonanything", "version": env!("CARGO_PKG_VERSION")},
         "host": craft_anything_evidence::host_triple(),
     })))
 }
@@ -354,7 +354,7 @@ fn core_evidence_show(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, To
     })))
 }
 
-pub const BUNDLE_FORMAT: &str = "mason.app.anything-evidence-bundle";
+pub const BUNDLE_FORMAT: &str = "masonanything-evidence-bundle";
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

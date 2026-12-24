@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-engines"
+name = "masonanything-engines"
 description = "Adapters for optional external engines (Ghidra, adb, Chromium, Frida, JADX…) used by MasonAnything"
 version.workspace = true
 edition.workspace = true
@@ -10,9 +10,9 @@ publish = false
 workspace = true
 
 [dependencies]
-mason.app.anything-evidence = { workspace = true }
-mason.app.anything-platform = { workspace = true }
-mason.app.anything-formats = { workspace = true }
+masonanything-evidence = { workspace = true }
+masonanything-platform = { workspace = true }
+masonanything-formats = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
@@ -40,4 +40,4 @@ wasm-plugins = ["dep:wasmtime"]
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tempfile = "3"
-mason.app.anything-testkit = { workspace = true }
+masonanything-testkit = { workspace = true }

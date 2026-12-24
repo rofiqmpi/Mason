@@ -6,14 +6,14 @@ use serde_json::json;
 #[test]
 fn removing_the_last_member_of_plain_json_leaves_no_trailing_comma() {
     for original in [
-        "{\n  \"mcpServers\": {\n    \"other\": {\"command\": \"o\"},\n    \"mason.app.anything\": {\"command\": \"c\"}\n  }\n}\n",
-        "{\r\n  \"mcpServers\": {\r\n    \"other\": {\"command\": \"o\"},\r\n    \"mason.app.anything\": {\"command\": \"c\"}\r\n  }\r\n}\r\n",
+        "{\n  \"mcpServers\": {\n    \"other\": {\"command\": \"o\"},\n    \"masonanything\": {\"command\": \"c\"}\n  }\n}\n",
+        "{\r\n  \"mcpServers\": {\r\n    \"other\": {\"command\": \"o\"},\r\n    \"masonanything\": {\"command\": \"c\"}\r\n  }\r\n}\r\n",
         // Our name twice at the end (an older copy left behind): both go.
-        "{\n  \"mcpServers\": {\n    \"other\": 1,\n    \"mason.app.anything\": 2,\n    \"mason.app.anything\": 3\n  }\n}\n",
+        "{\n  \"mcpServers\": {\n    \"other\": 1,\n    \"masonanything\": 2,\n    \"masonanything\": 3\n  }\n}\n",
     ] {
-        let edited = parse(original, false).unwrap().remove(&["mcpServers", "mason.app.anything"]).unwrap();
+        let edited = parse(original, false).unwrap().remove(&["mcpServers", "masonanything"]).unwrap();
         let strict = parse(&edited, true).unwrap_or_else(|e| panic!("{original:?} became {edited:?}: {e}"));
-        assert_eq!(strict.get(&["mcpServers", "mason.app.anything"]), None);
+        assert_eq!(strict.get(&["mcpServers", "masonanything"]), None);
         assert!(strict.get(&["mcpServers", "other"]).is_some());
     }
     for strict in [false, true] {
@@ -28,8 +28,8 @@ fn removing_the_last_member_of_plain_json_leaves_no_trailing_comma() {
 fn trailing_comma_style_is_kept_both_ways() {
     let original = "{\n  \"servers\": {\n    \"other\": {\"command\": \"o\"}, // keep me\n  },\n}\n";
     let doc = parse(original, false).unwrap();
-    let added = doc.set(&["servers", "mason.app.anything"], &json!({"command": "c"})).unwrap();
+    let added = doc.set(&["servers", "masonanything"], &json!({"command": "c"})).unwrap();
     assert!(added.contains("\"command\": \"c\"\n    },\n  },"), "{added}");
-    let removed = parse(&added, false).unwrap().remove(&["servers", "mason.app.anything"]).unwrap();
+    let removed = parse(&added, false).unwrap().remove(&["servers", "masonanything"]).unwrap();
     assert_eq!(removed, original);
 }

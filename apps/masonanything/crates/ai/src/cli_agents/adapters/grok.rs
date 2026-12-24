@@ -315,7 +315,7 @@ mod tests {
     /// when the person's own config would approve every tool. That config is not modified.
     /// Not part of the default suite.
     #[test]
-    #[ignore = "live Grok Build session; needs grok signed in and mason.app.anything-cli built"]
+    #[ignore = "live Grok Build session; needs grok signed in and masonanything-cli built"]
     #[cfg(unix)]
     fn a_live_build_connects_tools_and_answers_one_permission() {
         use std::os::unix::fs::PermissionsExt;
@@ -373,7 +373,7 @@ mod tests {
         spec.builder = Some(super::super::Builder { investigation: Some(root.clone()), inbox: root.join("inbox") });
         let mut conv = super::super::builder_conversation(spec, approver);
         conv.send(
-            "Do exactly these two things in this folder, then stop. First call the mason.app.anything MCP tool core_session_show and no other MCP server. Then run this shell command and no other command: mkdir grok-live-marker",
+            "Do exactly these two things in this folder, then stop. First call the masonanything MCP tool core_session_show and no other MCP server. Then run this shell command and no other command: mkdir grok-live-marker",
         );
 
         let started = std::time::Instant::now();
@@ -388,7 +388,7 @@ mod tests {
                     crate::AgentEvent::ToolStarted { tool, input, .. } => {
                         let blob = format!("{tool} {input}");
                         let lower = blob.to_ascii_lowercase();
-                        if lower.contains("session_show") || lower.contains("mason.app.anything") || lower.contains("craft_anything") {
+                        if lower.contains("session_show") || lower.contains("masonanything") || lower.contains("craft_anything") {
                             saw_server = true;
                         }
                         let mut note = blob.chars().take(160).collect::<String>();
@@ -415,7 +415,7 @@ mod tests {
         let asked = permissions.lock().unwrap().clone();
         assert!(done, "the turn did not finish; tools={tools:?} permissions={asked:?} notes={notes:?} errors={errors:?}");
         assert!(!asked.is_empty(), "no permission was answered; tools={tools:?} notes={notes:?} errors={errors:?}");
-        assert!(saw_server, "mason.app.anything's tools did not run; tools={tools:?} permissions={asked:?} notes={notes:?} errors={errors:?}");
+        assert!(saw_server, "masonanything's tools did not run; tools={tools:?} permissions={asked:?} notes={notes:?} errors={errors:?}");
     }
 
     #[cfg(unix)]

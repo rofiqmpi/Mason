@@ -1,14 +1,14 @@
-//! Writes mason.app.anything-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
-//! PowerShell) and man pages ([`clap_mangen`]: `mason.app.anything-cli.1` and one per subcommand, such as
-//! `mason.app.anything-cli-setup.1`) into a directory. The Linux and FreeBSD packages ship the bash, zsh
+//! Writes masonanything-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
+//! PowerShell) and man pages ([`clap_mangen`]: `masonanything-cli.1` and one per subcommand, such as
+//! `masonanything-cli-setup.1`) into a directory. The Linux and FreeBSD packages ship the bash, zsh
 //! and fish completions and the man pages (`packaging/linux/package.sh`,
 //! `packaging/freebsd/package.sh`):
 //!
 //! ```sh
-//! cargo run -p mason.app.anything-cli --example man-and-completions -- <out-dir>
+//! cargo run -p masonanything-cli --example man-and-completions -- <out-dir>
 //! ```
 //!
-//! Tools are not subcommands in the clap definition (`mason.app.anything-cli commands` lists them), so
+//! Tools are not subcommands in the clap definition (`masonanything-cli commands` lists them), so
 //! the pages and completions cover the built-in commands and the global options.
 
 use std::path::Path;
@@ -43,9 +43,9 @@ pub(crate) fn generate(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let mut cmd = craft_anything_cli::command();
     for &shell in Shell::value_variants() {
-        clap_complete::generate_to(shell, &mut cmd, "mason.app.anything-cli", dir)?;
+        clap_complete::generate_to(shell, &mut cmd, "masonanything-cli", dir)?;
     }
     // A fresh command: `clap_complete::generate_to` built `cmd`, adding the `help` subcommand,
-    // which `clap_mangen` would otherwise give pages of its own (`mason.app.anything-cli-help-setup.1`).
+    // which `clap_mangen` would otherwise give pages of its own (`masonanything-cli-help-setup.1`).
     clap_mangen::generate_to(craft_anything_cli::command(), dir)
 }

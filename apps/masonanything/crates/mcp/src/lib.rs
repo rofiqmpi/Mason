@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 
 /// Protocol versions we speak, newest first.
 pub const PROTOCOL_VERSIONS: &[&str] = craft_mcp_server::SUPPORTED_VERSIONS;
-pub const SERVER_NAME: &str = "mason.app.anything";
+pub const SERVER_NAME: &str = "masonanything";
 /// Default response budget (bytes of one JSON-RPC response line).
 pub const DEFAULT_MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
 /// Smallest budget accepted from the environment.
@@ -153,7 +153,7 @@ pub fn startup_notice(opts: &ServerOptions) -> Option<String> {
         return None;
     }
     Some(
-        "mason.app.anything mcp: --allow-run is set: tools that run code or change this computer are allowed without asking. Remove --allow-run to restore the approval step."
+        "masonanything mcp: --allow-run is set: tools that run code or change this computer are allowed without asking. Remove --allow-run to restore the approval step."
             .to_string(),
     )
 }

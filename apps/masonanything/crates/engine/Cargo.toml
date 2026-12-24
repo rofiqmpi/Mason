@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-engine"
+name = "masonanything-engine"
 description = "MasonAnything engine: session, projects, the tool registry every surface dispatches through, settings and jobs"
 version.workspace = true
 edition.workspace = true
@@ -10,13 +10,13 @@ publish = false
 workspace = true
 
 [dependencies]
-mason.app.anything-evidence = { workspace = true }
-mason.app.anything-formats = { workspace = true }
-mason.app.anything-disasm = { workspace = true }
-mason.app.anything-js = { workspace = true }
-mason.app.anything-analysis = { workspace = true }
-mason.app.anything-platform = { workspace = true }
-mason.app.anything-engines = { workspace = true }
+masonanything-evidence = { workspace = true }
+masonanything-formats = { workspace = true }
+masonanything-disasm = { workspace = true }
+masonanything-js = { workspace = true }
+masonanything-analysis = { workspace = true }
+masonanything-platform = { workspace = true }
+masonanything-engines = { workspace = true }
 craft-sniff = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -41,11 +41,11 @@ craft-image-codecs = { workspace = true }
 
 [features]
 # WASM component plugins (R1.8): compiles wasmtime, so off by default.
-wasm-plugins = ["mason.app.anything-engines/wasm-plugins"]
+wasm-plugins = ["masonanything-engines/wasm-plugins"]
 
 [dev-dependencies]
 sha1 = "0.10"
 # Encodes the JPEG, WebP and GIF fixtures the picture-decoding tests read back.
 image = { version = "0.25", default-features = false, features = ["jpeg", "webp", "gif"] }
-mason.app.anything-testkit = { workspace = true }
+masonanything-testkit = { workspace = true }
 tempfile = "3"

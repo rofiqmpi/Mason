@@ -1,6 +1,6 @@
 //! Render the real Settings modal in both modes. Locale changes stay in one test (the catalog is global).
 //! Optional evidence: CRAFT_SETTINGS_SHOTS=target/settings-after cargo test -p
-//! mason.app.anything-ui-egui --test responsive_settings -- --nocapture
+//! masonanything-ui-egui --test responsive_settings -- --nocapture
 
 use craft_anything_engine::Mode;
 use craft_anything_ui_egui::detect_tabs::DetectTab;

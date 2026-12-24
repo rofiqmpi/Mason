@@ -504,7 +504,7 @@ fn opening_a_site_with_a_saved_sign_in_starts_from_a_copy() {
 
 // ---------------------------------------------------------------------------------------------
 // Live tests: a real Chromium-based browser, a desktop for the window (`xvfb-run -a` works) and a
-// local test site. Run one at a time: `cargo test -p mason.app.anything-engine --lib site_sign_in::
+// local test site. Run one at a time: `cargo test -p masonanything-engine --lib site_sign_in::
 // -- --ignored --test-threads=1`. `CRAFT_ANYTHING_TEST_CHROMIUM` points at a browser the usual
 // search doesn't find.
 

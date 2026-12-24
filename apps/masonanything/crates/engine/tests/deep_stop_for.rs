@@ -22,7 +22,7 @@ fn waiting_ghidra(d: &Path, bytes: &[u8]) -> Settings {
     settings.engines.ghidra.install_dir = Some(launcher);
     settings.engines.ghidra.startup_timeout_secs = Some(40);
     let sha = craft_anything_evidence::sha256_hex(bytes);
-    let digest = craft_anything_evidence::sha256_hex(b"mason.app.anything-ghidra-fast-profile-v2|lang=");
+    let digest = craft_anything_evidence::sha256_hex(b"masonanything-ghidra-fast-profile-v2|lang=");
     let cache = ghidra::project_cache_dir(&store, &sha, &digest);
     std::fs::create_dir_all(cache.parent().unwrap()).unwrap();
     std::fs::write(cache.with_extension("analysing"), "").unwrap();

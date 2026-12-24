@@ -2549,7 +2549,7 @@ pub fn builder_backend(cfg: &crate::AiConfig, named: Option<&str>) -> Result<cra
     if let Some(n) = named {
         let Some(entry) = cfg.get(n) else {
             return Err(
-                ToolError::invalid(format!("No AI backend named {n:?}")).with_remediation("See `mason.app.anything-cli ai list`, or add one in Settings → AI.")
+                ToolError::invalid(format!("No AI backend named {n:?}")).with_remediation("See `masonanything-cli ai list`, or add one in Settings → AI.")
             );
         };
         if !entry.config.enabled {

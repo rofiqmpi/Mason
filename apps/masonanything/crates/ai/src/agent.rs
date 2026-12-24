@@ -349,7 +349,7 @@ fn write_failure_log(dir: &std::path::Path, backend: &str, e: &ToolError) -> Opt
     let report = crate::failure_log::Report {
         what: format!("{backend}: a model turn stopped"),
         command: "the model request: no program ran".into(),
-        check: format!("mason.app.anything-cli ai test {backend:?}"),
+        check: format!("masonanything-cli ai test {backend:?}"),
         diagnosis: e.remediation.clone(),
         error: Some(logged_error(e)),
         ..Default::default()

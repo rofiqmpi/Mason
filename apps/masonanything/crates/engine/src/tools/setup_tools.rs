@@ -728,9 +728,9 @@ mod tests {
         let program = std::env::current_exe().unwrap().display().to_string();
         assert!(call("plugins_add", json!({"id": "docs", "command": program})).unwrap_err().message.contains("already"));
         // #2153: a program that isn't on this computer is refused, and nothing is saved.
-        let missing = call("plugins_add", json!({"id": "docs", "command": "mason.app.anything-no-such-plugin-server", "replace": true})).unwrap_err();
+        let missing = call("plugins_add", json!({"id": "docs", "command": "masonanything-no-such-plugin-server", "replace": true})).unwrap_err();
         assert!(missing.message.contains("isn't on this computer"), "{missing:?}");
-        assert!(!std::fs::read_to_string(&config).unwrap().contains("mason.app.anything-no-such-plugin-server"));
+        assert!(!std::fs::read_to_string(&config).unwrap().contains("masonanything-no-such-plugin-server"));
         assert!(call("plugins_add", json!({"id": "docs", "command": program, "replace": true})).is_ok());
         assert!(call("plugins_add", json!({"id": "Bad-Id", "command": "x"})).is_err());
         assert!(call("plugins_add", json!({"id": "both", "command": "x", "url": "https://a.example.com"})).is_err());
@@ -750,7 +750,7 @@ mod tests {
         let e = Engine::new(s);
         let call =
             |p: Value| e.call("plugins_test", p, CallOptions::new(Caller::Cli).with_consent(crate::Consent::Granted)).map(|o| o.to_json()["result"].clone());
-        let missing = call(json!({"id": "docs", "command": "mason.app.anything-no-such-plugin-server"})).unwrap_err();
+        let missing = call(json!({"id": "docs", "command": "masonanything-no-such-plugin-server"})).unwrap_err();
         assert_eq!(missing.code, ErrorCode::NotFound, "{missing:?}");
         assert!(call(json!({"id": "words", "wasm": "/plugins/words.wasm"})).unwrap_err().message.contains("Only an MCP server"));
         #[cfg(unix)]

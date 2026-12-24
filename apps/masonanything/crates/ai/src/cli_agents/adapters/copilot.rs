@@ -231,10 +231,10 @@ mod tests {
         for access in [Access::Analyse, Access::Build, Access::CleanRoomBuild] {
             let args = Copilot.acp_options(&BackendOptions::default(), access);
             let tools = args.iter().find_map(|arg| arg.strip_prefix("--available-tools=")).unwrap();
-            assert!(tools.split(',').all(|tool| tool.starts_with("mason.app.anything-")));
-            assert!(tools.split(',').any(|tool| tool == "mason.app.anything-build_file_write"));
-            assert!(tools.split(',').any(|tool| tool == "mason.app.anything-enable_toolset"));
-            assert!(args.contains(&"--allow-tool=mason.app.anything".to_string()));
+            assert!(tools.split(',').all(|tool| tool.starts_with("masonanything-")));
+            assert!(tools.split(',').any(|tool| tool == "masonanything-build_file_write"));
+            assert!(tools.split(',').any(|tool| tool == "masonanything-enable_toolset"));
+            assert!(args.contains(&"--allow-tool=masonanything".to_string()));
             assert!(args.contains(&"--no-custom-instructions".to_string()));
         }
     }

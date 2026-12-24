@@ -100,7 +100,7 @@ impl McpClient {
         let started = client
             .request(
                 "initialize",
-                json!({"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "mason.app.anything", "version": env!("CARGO_PKG_VERSION")}}),
+                json!({"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "masonanything", "version": env!("CARGO_PKG_VERSION")}}),
                 timeout,
                 &|| false,
             )
@@ -722,7 +722,7 @@ mod tests {
 
     #[test]
     fn a_missing_server_is_a_clear_error() {
-        let cmd = ServerCommand { command: "mason.app.anything-no-such-server".into(), args: vec![], env: BTreeMap::new(), cwd: None };
+        let cmd = ServerCommand { command: "masonanything-no-such-server".into(), args: vec![], env: BTreeMap::new(), cwd: None };
         let err = McpClient::start("demo", &cmd, Duration::from_secs(5)).err().unwrap();
         assert!(err.remediation.unwrap_or_default().contains("plugins.mcp"));
     }

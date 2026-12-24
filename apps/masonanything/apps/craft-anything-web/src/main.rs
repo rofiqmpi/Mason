@@ -23,5 +23,5 @@ fn main() {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() {
-    eprintln!("mason.app.anything-web only runs in the browser: build it with `trunk build --release` in apps/mason.app.anything-web");
+    eprintln!("masonanything-web only runs in the browser: build it with `trunk build --release` in apps/masonanything-web");
 }

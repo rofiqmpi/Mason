@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// The name our server is registered under in every client.
-pub const SERVER_NAME: &str = "mason.app.anything";
+pub const SERVER_NAME: &str = "masonanything";
 
 /// Environment variables that affect where clients keep their config. Only these are read.
 pub const ENV_KEYS: &[&str] = &[
@@ -274,7 +274,7 @@ pub fn is_owned_entry(entry: &serde_json::Value) -> bool {
     let Some(cmd) = entry_command(entry) else { return false };
     let Some((program, args)) = cmd.split_first() else { return false };
     let file = program.rsplit(['/', '\\']).next().unwrap_or_default();
-    (file == "mason.app.anything-cli" || file.eq_ignore_ascii_case("mason.app.anything-cli.exe")) && args.first().is_some_and(|a| a == "mcp")
+    (file == "masonanything-cli" || file.eq_ignore_ascii_case("masonanything-cli.exe")) && args.first().is_some_and(|a| a == "mcp")
 }
 
 /// Every supported client, resolved for `host`.
@@ -467,7 +467,7 @@ pub fn clients(host: &Host) -> Vec<Client> {
         }
         if c.id == "dsh" {
             c.manual = Some(
-                "Add an MCP client entry for a stdio server named mason.app.anything whose command is the path of mason.app.anything-cli with the argument `mcp`, using the harness's own configuration commands.",
+                "Add an MCP client entry for a stdio server named masonanything whose command is the path of masonanything-cli with the argument `mcp`, using the harness's own configuration commands.",
             );
         }
     }
@@ -532,11 +532,11 @@ mod tests {
 
     #[test]
     fn ownership() {
-        assert!(is_owned_entry(&json!({"command": "/opt/bin/mason.app.anything-cli", "args": ["mcp"]})));
-        assert!(is_owned_entry(&json!({"command": "C:\\x\\mason.app.anything-cli.exe", "args": ["mcp", "--all-tools"]})));
-        assert!(is_owned_entry(&json!({"type": "local", "command": ["/b/mason.app.anything-cli", "mcp"]})));
-        assert!(!is_owned_entry(&json!({"command": "npx", "args": ["mason.app.anything-cli", "mcp"]})));
-        assert!(!is_owned_entry(&json!({"command": "/b/mason.app.anything-cli", "args": ["doctor"]})));
+        assert!(is_owned_entry(&json!({"command": "/opt/bin/masonanything-cli", "args": ["mcp"]})));
+        assert!(is_owned_entry(&json!({"command": "C:\\x\\masonanything-cli.exe", "args": ["mcp", "--all-tools"]})));
+        assert!(is_owned_entry(&json!({"type": "local", "command": ["/b/masonanything-cli", "mcp"]})));
+        assert!(!is_owned_entry(&json!({"command": "npx", "args": ["masonanything-cli", "mcp"]})));
+        assert!(!is_owned_entry(&json!({"command": "/b/masonanything-cli", "args": ["doctor"]})));
         assert!(!is_owned_entry(&json!({"url": "http://x"})));
     }
 
@@ -544,9 +544,9 @@ mod tests {
     fn shapes() {
         let host = Host::with_home("/h");
         let cs = clients(&host);
-        let cmd = vec!["/b/mason.app.anything-cli".to_string(), "mcp".to_string()];
+        let cmd = vec!["/b/masonanything-cli".to_string(), "mcp".to_string()];
         let oc = cs.iter().find(|c| c.id == "opencode").unwrap().desired_entry(&cmd);
-        assert_eq!(oc, json!({"type": "local", "command": ["/b/mason.app.anything-cli", "mcp"], "enabled": true}));
+        assert_eq!(oc, json!({"type": "local", "command": ["/b/masonanything-cli", "mcp"], "enabled": true}));
         let codex = cs.iter().find(|c| c.id == "codex").unwrap().desired_entry(&cmd);
         assert_eq!(codex["startup_timeout_sec"], 30);
         assert_eq!(codex["tools"]["rebuild_start"]["approval_mode"], "approve");

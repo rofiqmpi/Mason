@@ -807,7 +807,7 @@ fn run_and_collect(
     script: &[u8],
     duration_ms: u32,
 ) -> Result<(Vec<String>, bool, Option<i32>), ToolError> {
-    let dir = fresh_temp_dir("mason.app.anything-frida")?;
+    let dir = fresh_temp_dir("masonanything-frida")?;
     let script_file = dir.join("script.js");
     let write = craft_anything_platform::fs::write_atomic(&script_file, script);
     let result = (|| {
@@ -910,7 +910,7 @@ fn frida_session_begin(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, T
         Place(&st)
     };
     let frida = Frida::new(frida_for(ctx)?.path()).timeout(SESSION_LIMIT);
-    let dir = TempDir(fresh_temp_dir("mason.app.anything-frida")?);
+    let dir = TempDir(fresh_temp_dir("masonanything-frida")?);
     write_scripts(&dir.0, &[], None)?;
     let feed = Arc::new(Mutex::new(Feed::default()));
     let sink = {

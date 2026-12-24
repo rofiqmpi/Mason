@@ -1413,7 +1413,7 @@ mod typed_retries {
             "claude-code",
             concat!(
                 "#!/bin/sh\ncat >/dev/null\nprintf 'attempt\\n' >> attempts\n",
-                "printf '%s\\n' '{\"type\":\"system\",\"subtype\":\"init\",\"session_id\":\"cannot-build\",\"mcp_servers\":[{\"name\":\"mason.app.anything\",\"status\":\"failed\"}]}'\n",
+                "printf '%s\\n' '{\"type\":\"system\",\"subtype\":\"init\",\"session_id\":\"cannot-build\",\"mcp_servers\":[{\"name\":\"masonanything\",\"status\":\"failed\"}]}'\n",
                 "sleep 5\nprintf 'unreachable' > continued-without-tools\n"
             ),
         );
@@ -2520,7 +2520,7 @@ mod picking_up_a_build {
             }
         };
         assert!(!finished.0, "{finished:?}");
-        assert!(finished.1.contains("mason.app.anything-cli"), "{finished:?}");
+        assert!(finished.1.contains("masonanything-cli"), "{finished:?}");
         assert_eq!(prompts_given(&b), 0, "the agent was asked anyway");
         assert!(!studied(&feed::load(&Workspace::open(&ws.root).unwrap())), "it studied first");
     }
@@ -4812,7 +4812,7 @@ struct Decompiles {
 
 impl Conversation for Decompiles {
     fn send(&mut self, _text: &str) {
-        let tool = format!("mcp__mason.app.anything__{}", craft_anything_engine::tools::native_function::PSEUDOCODE_TOOL);
+        let tool = format!("mcp__masonanything__{}", craft_anything_engine::tools::native_function::PSEUDOCODE_TOOL);
         self.events = vec![
             AgentEvent::ToolStarted { call_id: "1".into(), tool, input: json!({"function": "entry"}) },
             AgentEvent::TextDelta { text: "Read it.".into() },
@@ -5133,7 +5133,7 @@ fn deep_mode_hands_the_builder_every_tool_and_clean_room_none_that_look_inside()
     let d = tempfile::tempdir().unwrap();
     let web = Workspace::create(d.path(), "Site", "Clone it", TargetRef::Website { url: "https://example.com".into() }).unwrap();
     let b = brief(&web, "website", true, false, None, false, None);
-    assert!(b.contains("every mason.app.anything tool is yours") && b.contains("capture/how-it-works.md"), "{b}");
+    assert!(b.contains("every masonanything tool is yours") && b.contains("capture/how-it-works.md"), "{b}");
     assert!(b.contains("web_listeners_list") && b.contains("web_coverage_measure") && b.contains("js_sources_restore"), "{b}");
     assert!(b.contains("never paste the original's code into app/") && !b.contains("enable_toolset with"), "{b}");
     let clean = brief(&web, "website", false, false, None, false, None);
@@ -5895,7 +5895,7 @@ fn waiting_for_another_analysis(d: &Path, limit_secs: u64) -> (Worker, std::sync
 
     // Another process is already analysing this program: a fresh lock beside its project.
     let sha = craft_anything_evidence::sha256_hex(&std::fs::read(&program).unwrap());
-    let digest = craft_anything_evidence::sha256_hex(b"mason.app.anything-ghidra-fast-profile-v2|lang=");
+    let digest = craft_anything_evidence::sha256_hex(b"masonanything-ghidra-fast-profile-v2|lang=");
     let project = craft_anything_engines::ghidra::project_cache_dir(&store, &sha, &digest);
     std::fs::create_dir_all(project.parent().unwrap()).unwrap();
     std::fs::write(project.with_extension("analysing"), "").unwrap();
@@ -6201,7 +6201,7 @@ fn build_detach_and_api_chat_keep_build_investigations_isolated() {
     );
 
     // 3. An explicit non-detached API chat (`detach_workspace_investigation: false`, as used by
-    //    `mason.app.anything-cli --project <B>/investigation.cany chat`) keeps B attached and writes
+    //    `masonanything-cli --project <B>/investigation.cany chat`) keeps B attached and writes
     //    its journal entry into B.
     let project_b = Project::open(&ws_b.investigation_dir()).or_else(|_| Project::create(&ws_b.investigation_dir(), "ProjectB", Purpose::default())).unwrap();
     app.session().open_project(project_b).unwrap();

@@ -305,7 +305,7 @@ mod tests {
     const EXE: Option<&str> = Some("ZCode.exe");
 
     fn mcp() -> McpCommand {
-        McpCommand { command: "mason.app.anything-cli".into(), args: vec!["mcp".into()], notes: None }
+        McpCommand { command: "masonanything-cli".into(), args: vec!["mcp".into()], notes: None }
     }
 
     fn args_of(options: &BackendOptions, access: Access, prompt: &str) -> Vec<String> {

@@ -273,7 +273,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -284,7 +284,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -1368,351 +1368,6 @@ source = "git+https://github.com/storytold/craft-libs?rev=763a806e44bc8f215d7fdd
 dependencies = [
  "serde",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mason.app.anything"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-ai",
- "mason.app.anything-engine",
- "mason.app.anything-platform",
- "mason.app.anything-setup",
- "mason.app.anything-ui-egui",
- "craft-nightly",
- "eframe",
- "log",
- "rfd",
- "tempfile",
- "winresource",
-]
-
-[[package]]
-name = "mason.app.anything-ai"
-version = "1.0.0"
-dependencies = [
- "base64 0.22.1",
- "mason.app.anything-engine",
- "mason.app.anything-engines",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "mason.app.anything-platform",
- "mason.app.anything-testkit",
- "dirs 6.0.0",
- "icu_locale_core",
- "keyring",
- "log",
- "rcgen",
- "regex",
- "rustls",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "toml 0.9.12+spec-1.1.0",
- "ureq",
- "yaml-rust2",
-]
-
-[[package]]
-name = "mason.app.anything-analysis"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-disasm",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "mason.app.anything-js",
- "mason.app.anything-testkit",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "mason.app.anything-cli"
-version = "1.0.0"
-dependencies = [
- "clap",
- "clap_complete",
- "clap_mangen",
- "mason.app.anything-ai",
- "mason.app.anything-engine",
- "mason.app.anything-engines",
- "mason.app.anything-evidence",
- "mason.app.anything-mcp",
- "mason.app.anything-platform",
- "mason.app.anything-setup",
- "ctrlc",
- "log",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "winresource",
-]
-
-[[package]]
-name = "mason.app.anything-disasm"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-formats",
- "mason.app.anything-testkit",
- "iced-x86",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "wasmparser 0.261.0",
- "yaxpeax-arch",
- "yaxpeax-arm",
-]
-
-[[package]]
-name = "mason.app.anything-engine"
-version = "1.0.0"
-dependencies = [
- "base64 0.22.1",
- "bitflags 2.13.2",
- "mason.app.anything-analysis",
- "mason.app.anything-disasm",
- "mason.app.anything-engines",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "mason.app.anything-js",
- "mason.app.anything-platform",
- "mason.app.anything-testkit",
- "craft-image-codecs",
- "craft-sniff",
- "dirs 6.0.0",
- "hex",
- "image",
- "log",
- "png 0.17.16",
- "regex",
- "schemars",
- "serde",
- "serde_json",
- "serde_path_to_error",
- "sha1 0.10.7",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "toml 0.9.12+spec-1.1.0",
-]
-
-[[package]]
-name = "mason.app.anything-engines"
-version = "1.0.0"
-dependencies = [
- "base64 0.22.1",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "mason.app.anything-platform",
- "mason.app.anything-testkit",
- "hex",
- "log",
- "rcgen",
- "rustls",
- "serde",
- "serde_json",
- "sha1 0.10.7",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "toml 0.9.12+spec-1.1.0",
- "ureq",
- "wasmtime",
- "winreg 0.55.0",
-]
-
-[[package]]
-name = "mason.app.anything-evidence"
-version = "1.0.0"
-dependencies = [
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mason.app.anything-formats"
-version = "1.0.0"
-dependencies = [
- "bzip2-rs",
- "craft-android-res",
- "mason.app.anything-testkit",
- "craft-dds",
- "craft-dex",
- "craft-elf",
- "craft-evm",
- "craft-har",
- "craft-java-class",
- "craft-jsonc",
- "craft-macho",
- "craft-mime",
- "craft-pcap",
- "craft-pe",
- "craft-pkcs7",
- "craft-plist",
- "craft-sourcemap",
- "craft-sqlite",
- "craft-tar",
- "craft-wasm",
- "craft-zip",
- "lzma-rs",
- "miniz_oxide 0.8.9",
- "object 0.36.7",
- "p256 0.13.2",
- "p384 0.13.1",
- "rsa 0.9.10",
- "rustc-demangle",
- "ruzstd",
- "semver",
- "serde",
- "serde_json",
- "sha1 0.10.7",
- "sha2 0.10.9",
- "texture2ddecoder",
- "thiserror 2.0.21",
- "wasmparser 0.261.0",
- "wasmprinter 0.261.0",
-]
-
-[[package]]
-name = "mason.app.anything-js"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-formats",
- "mason.app.anything-testkit",
- "hex",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_codegen",
- "oxc_parser",
- "oxc_semantic",
- "oxc_span",
- "oxc_syntax",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mason.app.anything-mcp"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-engine",
- "mason.app.anything-evidence",
- "mason.app.anything-platform",
- "craft-jsonrpc",
- "craft-mcp-server",
- "log",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "mason.app.anything-platform"
-version = "1.0.0"
-dependencies = [
- "base64 0.22.1",
- "mason.app.anything-evidence",
- "hex",
- "log",
- "nix 0.31.3",
- "objc2-app-kit 0.3.2",
- "objc2-core-graphics",
- "portable-pty",
- "process-wrap",
- "reflink-copy",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "vt100",
- "windows",
- "x11rb",
- "xcap",
-]
-
-[[package]]
-name = "mason.app.anything-setup"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-engine",
- "mason.app.anything-engines",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "mason.app.anything-platform",
- "log",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "toml 0.9.12+spec-1.1.0",
- "toml_edit",
- "yaml-rust2",
-]
-
-[[package]]
-name = "mason.app.anything-testkit"
-version = "1.0.0"
-dependencies = [
- "miniz_oxide 0.8.9",
- "p256 0.13.2",
- "rand 0.8.8",
- "rsa 0.9.10",
- "serde_json",
- "sha1 0.10.7",
- "sha2 0.10.9",
- "tempfile",
-]
-
-[[package]]
-name = "mason.app.anything-ui-egui"
-version = "1.0.0"
-dependencies = [
- "arboard",
- "mason.app.anything-ai",
- "mason.app.anything-engine",
- "mason.app.anything-engines",
- "mason.app.anything-platform",
- "mason.app.anything-setup",
- "mason.app.anything-testkit",
- "craft-ui",
- "craft-update",
- "eframe",
- "egui",
- "egui_extras",
- "egui_kittest",
- "log",
- "muda",
- "pollster 0.4.0",
- "rfd",
- "serde",
- "serde_json",
- "sys-locale",
- "tempfile",
-]
-
-[[package]]
-name = "mason.app.anything-web"
-version = "1.0.0"
-dependencies = [
- "mason.app.anything-analysis",
- "mason.app.anything-evidence",
- "mason.app.anything-formats",
- "eframe",
- "egui",
- "log",
- "rfd",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
 ]
 
 [[package]]
@@ -2957,7 +2612,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -3237,7 +2892,7 @@ dependencies = [
 
 [[package]]
 name = "egui-wgpu"
-version = "1.0.0"
+version = "0.37.0"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3512,7 +3167,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -5179,6 +4834,351 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
+name = "masonanything"
+version = "1.0.0"
+dependencies = [
+ "craft-nightly",
+ "eframe",
+ "log",
+ "masonanything-ai",
+ "masonanything-engine",
+ "masonanything-platform",
+ "masonanything-setup",
+ "masonanything-ui-egui",
+ "rfd",
+ "tempfile",
+ "winresource",
+]
+
+[[package]]
+name = "masonanything-ai"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "icu_locale_core",
+ "keyring",
+ "log",
+ "masonanything-engine",
+ "masonanything-engines",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "masonanything-platform",
+ "masonanything-testkit",
+ "rcgen",
+ "regex",
+ "rustls",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+ "ureq",
+ "yaml-rust2",
+]
+
+[[package]]
+name = "masonanything-analysis"
+version = "1.0.0"
+dependencies = [
+ "masonanything-disasm",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "masonanything-js",
+ "masonanything-testkit",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "masonanything-cli"
+version = "1.0.0"
+dependencies = [
+ "clap",
+ "clap_complete",
+ "clap_mangen",
+ "ctrlc",
+ "log",
+ "masonanything-ai",
+ "masonanything-engine",
+ "masonanything-engines",
+ "masonanything-evidence",
+ "masonanything-mcp",
+ "masonanything-platform",
+ "masonanything-setup",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "winresource",
+]
+
+[[package]]
+name = "masonanything-disasm"
+version = "1.0.0"
+dependencies = [
+ "iced-x86",
+ "masonanything-formats",
+ "masonanything-testkit",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "wasmparser 0.261.0",
+ "yaxpeax-arch",
+ "yaxpeax-arm",
+]
+
+[[package]]
+name = "masonanything-engine"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "bitflags 2.13.2",
+ "craft-image-codecs",
+ "craft-sniff",
+ "dirs 6.0.0",
+ "hex",
+ "image",
+ "log",
+ "masonanything-analysis",
+ "masonanything-disasm",
+ "masonanything-engines",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "masonanything-js",
+ "masonanything-platform",
+ "masonanything-testkit",
+ "png 0.17.16",
+ "regex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
+name = "masonanything-engines"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "log",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "masonanything-platform",
+ "masonanything-testkit",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 0.9.12+spec-1.1.0",
+ "ureq",
+ "wasmtime",
+ "winreg 0.55.0",
+]
+
+[[package]]
+name = "masonanything-evidence"
+version = "1.0.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "masonanything-formats"
+version = "1.0.0"
+dependencies = [
+ "bzip2-rs",
+ "craft-android-res",
+ "craft-dds",
+ "craft-dex",
+ "craft-elf",
+ "craft-evm",
+ "craft-har",
+ "craft-java-class",
+ "craft-jsonc",
+ "craft-macho",
+ "craft-mime",
+ "craft-pcap",
+ "craft-pe",
+ "craft-pkcs7",
+ "craft-plist",
+ "craft-sourcemap",
+ "craft-sqlite",
+ "craft-tar",
+ "craft-wasm",
+ "craft-zip",
+ "lzma-rs",
+ "masonanything-testkit",
+ "miniz_oxide 0.8.9",
+ "object 0.36.7",
+ "p256 0.13.2",
+ "p384 0.13.1",
+ "rsa 0.9.10",
+ "rustc-demangle",
+ "ruzstd",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "texture2ddecoder",
+ "thiserror 2.0.21",
+ "wasmparser 0.261.0",
+ "wasmprinter 0.261.0",
+]
+
+[[package]]
+name = "masonanything-js"
+version = "1.0.0"
+dependencies = [
+ "hex",
+ "masonanything-formats",
+ "masonanything-testkit",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_parser",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "masonanything-mcp"
+version = "1.0.0"
+dependencies = [
+ "craft-jsonrpc",
+ "craft-mcp-server",
+ "log",
+ "masonanything-engine",
+ "masonanything-evidence",
+ "masonanything-platform",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "masonanything-platform"
+version = "1.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "log",
+ "masonanything-evidence",
+ "nix 0.31.3",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-graphics",
+ "portable-pty",
+ "process-wrap",
+ "reflink-copy",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "vt100",
+ "windows",
+ "x11rb",
+ "xcap",
+]
+
+[[package]]
+name = "masonanything-setup"
+version = "1.0.0"
+dependencies = [
+ "log",
+ "masonanything-engine",
+ "masonanything-engines",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "masonanything-platform",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+ "toml_edit",
+ "yaml-rust2",
+]
+
+[[package]]
+name = "masonanything-testkit"
+version = "1.0.0"
+dependencies = [
+ "miniz_oxide 0.8.9",
+ "p256 0.13.2",
+ "rand 0.8.8",
+ "rsa 0.9.10",
+ "serde_json",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "tempfile",
+]
+
+[[package]]
+name = "masonanything-ui-egui"
+version = "1.0.0"
+dependencies = [
+ "arboard",
+ "craft-ui",
+ "craft-update",
+ "eframe",
+ "egui",
+ "egui_extras",
+ "egui_kittest",
+ "log",
+ "masonanything-ai",
+ "masonanything-engine",
+ "masonanything-engines",
+ "masonanything-platform",
+ "masonanything-setup",
+ "masonanything-testkit",
+ "muda",
+ "pollster 0.4.0",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tempfile",
+]
+
+[[package]]
+name = "masonanything-web"
+version = "1.0.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "log",
+ "masonanything-analysis",
+ "masonanything-evidence",
+ "masonanything-formats",
+ "rfd",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5274,7 +5274,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "png 0.18.1",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -6161,7 +6161,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -7289,7 +7289,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -7582,7 +7582,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -7639,7 +7639,7 @@ dependencies = [
  "security-framework 3.7.0",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -8372,7 +8372,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -8721,7 +8721,7 @@ checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
 dependencies = [
  "memoffset",
  "tempfile",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -9665,7 +9665,7 @@ dependencies = [
 
 [[package]]
 name = "wgpu-hal"
-version = "1.0.0"
+version = "30.0.1"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -9771,7 +9771,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -10406,7 +10406,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "1.0.0"
 dependencies = [
- "mason.app.anything-engine",
+ "masonanything-engine",
  "proc-macro2",
  "quote",
  "serde_json",

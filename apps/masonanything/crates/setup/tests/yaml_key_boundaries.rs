@@ -7,20 +7,20 @@ use serde_json::json;
 #[test]
 fn standard_block_mapping_edits_preserve_comments() {
     let input = "# top\nmcp_servers:\n  # existing\n  other:\n    command: keep\n";
-    let entry = json!({"command": "mason.app.anything-cli", "args": ["mcp"]});
-    let updated = yaml::set(input, "mcp_servers", "mason.app.anything", &entry).unwrap();
+    let entry = json!({"command": "masonanything-cli", "args": ["mcp"]});
+    let updated = yaml::set(input, "mcp_servers", "masonanything", &entry).unwrap();
     assert!(updated.contains("# top") && updated.contains("# existing"));
     let parsed = yaml::parse(&updated).unwrap();
     assert_eq!(parsed["mcp_servers"]["other"]["command"], "keep");
-    assert_eq!(parsed["mcp_servers"]["mason.app.anything"]["command"], "mason.app.anything-cli");
+    assert_eq!(parsed["mcp_servers"]["masonanything"]["command"], "masonanything-cli");
 }
 
 /// Top-level and child keys with spaces or tabs before `:` must update in place instead of duplicating blocks.
 #[test]
 fn spaced_colons_on_table_and_child_keys_edit_in_place() {
-    let input = "model: fast\nmcp_servers :\n  other:\n    command: keep\n  mason.app.anything :\n    command: old\n";
+    let input = "model: fast\nmcp_servers :\n  other:\n    command: keep\n  masonanything :\n    command: old\n";
     let entry = json!({"command": "new-cli", "enabled": true});
-    let updated = yaml::set(input, "mcp_servers", "mason.app.anything", &entry).unwrap();
+    let updated = yaml::set(input, "mcp_servers", "masonanything", &entry).unwrap();
     assert_eq!(
         updated.lines().filter(|l| l.trim_start().starts_with("mcp_servers")).count(),
         1,
@@ -28,11 +28,11 @@ fn spaced_colons_on_table_and_child_keys_edit_in_place() {
     );
     let parsed = yaml::parse(&updated).unwrap();
     assert_eq!(parsed["mcp_servers"]["other"]["command"], "keep");
-    assert_eq!(parsed["mcp_servers"]["mason.app.anything"]["command"], "new-cli");
+    assert_eq!(parsed["mcp_servers"]["masonanything"]["command"], "new-cli");
 
-    let removed = yaml::remove(input, "mcp_servers", "mason.app.anything").expect("spaced key should be removable");
+    let removed = yaml::remove(input, "mcp_servers", "masonanything").expect("spaced key should be removable");
     let after = yaml::parse(&removed).unwrap();
-    assert!(after["mcp_servers"].get("mason.app.anything").is_none());
+    assert!(after["mcp_servers"].get("masonanything").is_none());
     assert_eq!(after["mcp_servers"]["other"]["command"], "keep");
 }
 
@@ -41,29 +41,29 @@ fn spaced_colons_on_table_and_child_keys_edit_in_place() {
 fn quoted_table_headers_with_empty_flow_mappings_expand_in_place() {
     for header in ["\"mcp_servers\" : {} # empty", "mcp_servers\t: {} # tabbed", "'mcp_servers' : ~"] {
         let input = format!("model: fast\n{header}\n");
-        let entry = json!({"command": "mason.app.anything-cli"});
-        let updated = yaml::set(&input, "mcp_servers", "mason.app.anything", &entry).unwrap();
+        let entry = json!({"command": "masonanything-cli"});
+        let updated = yaml::set(&input, "mcp_servers", "masonanything", &entry).unwrap();
         let parsed = yaml::parse(&updated).unwrap();
-        assert_eq!(parsed["mcp_servers"]["mason.app.anything"]["command"], "mason.app.anything-cli", "header: {header}\n{updated}");
+        assert_eq!(parsed["mcp_servers"]["masonanything"]["command"], "masonanything-cli", "header: {header}\n{updated}");
         assert_eq!(parsed["mcp_servers"].as_object().unwrap().len(), 1);
     }
 }
 
-/// Unquoted sibling keys containing embedded colons (`mason.app.anything:dev:`) must not be mistaken for `mason.app.anything:`.
+/// Unquoted sibling keys containing embedded colons (`masonanything:dev:`) must not be mistaken for `masonanything:`.
 #[test]
 fn embedded_colon_in_plain_sibling_key_is_not_clobbered_or_removed() {
-    let input = "mcp_servers:\n  mason.app.anything:dev:\n    command: custom-dev\n";
+    let input = "mcp_servers:\n  masonanything:dev:\n    command: custom-dev\n";
     assert_eq!(
-        yaml::parse(input).unwrap()["mcp_servers"]["mason.app.anything:dev"]["command"],
+        yaml::parse(input).unwrap()["mcp_servers"]["masonanything:dev"]["command"],
         "custom-dev",
-        "YAML plain scalar rules treat `mason.app.anything:dev` as a single mapping key"
+        "YAML plain scalar rules treat `masonanything:dev` as a single mapping key"
     );
 
-    assert!(yaml::remove(input, "mcp_servers", "mason.app.anything").is_none(), "removing `mason.app.anything` must leave `mason.app.anything:dev` untouched");
+    assert!(yaml::remove(input, "mcp_servers", "masonanything").is_none(), "removing `masonanything` must leave `masonanything:dev` untouched");
 
     let entry = json!({"command": "prod-cli"});
-    let updated = yaml::set(input, "mcp_servers", "mason.app.anything", &entry).unwrap();
+    let updated = yaml::set(input, "mcp_servers", "masonanything", &entry).unwrap();
     let parsed = yaml::parse(&updated).unwrap();
-    assert_eq!(parsed["mcp_servers"]["mason.app.anything:dev"]["command"], "custom-dev", "{updated}");
-    assert_eq!(parsed["mcp_servers"]["mason.app.anything"]["command"], "prod-cli", "{updated}");
+    assert_eq!(parsed["mcp_servers"]["masonanything:dev"]["command"], "custom-dev", "{updated}");
+    assert_eq!(parsed["mcp_servers"]["masonanything"]["command"], "prod-cli", "{updated}");
 }

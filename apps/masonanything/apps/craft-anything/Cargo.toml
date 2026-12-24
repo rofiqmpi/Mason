@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything"
+name = "masonanything"
 description = "MasonAnything: find out how any software works, then craft your own"
 version.workspace = true
 edition.workspace = true
@@ -11,11 +11,11 @@ build = "build.rs"
 workspace = true
 
 [dependencies]
-mason.app.anything-engine = { workspace = true }
-mason.app.anything-platform = { workspace = true }
-mason.app.anything-ai = { workspace = true }
-mason.app.anything-setup = { workspace = true }
-mason.app.anything-ui-egui = { workspace = true }
+masonanything-engine = { workspace = true }
+masonanything-platform = { workspace = true }
+masonanything-ai = { workspace = true }
+masonanything-setup = { workspace = true }
+masonanything-ui-egui = { workspace = true }
 craft-nightly = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "persistence"] }
 log = { workspace = true }
@@ -24,10 +24,10 @@ log = { workspace = true }
 rfd = { workspace = true }
 
 [features]
-wasm-plugins = ["mason.app.anything-engine/wasm-plugins"]
+wasm-plugins = ["masonanything-engine/wasm-plugins"]
 
 [build-dependencies]
-# Icon + VERSIONINFO for mason.app.anything.exe; build.rs only uses it when targeting Windows.
+# Icon + VERSIONINFO for masonanything.exe; build.rs only uses it when targeting Windows.
 winresource = "0.1"
 
 [dev-dependencies]

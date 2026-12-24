@@ -536,17 +536,17 @@ mod tests {
     #[test]
     fn insert_keeps_comments_and_reparses() {
         let d = parse(FIXTURE, false).unwrap();
-        let new = d.set(&["mcpServers", "mason.app.anything"], &json!({"command": "/x/mason.app.anything-cli", "args": ["mcp"]})).unwrap();
+        let new = d.set(&["mcpServers", "masonanything"], &json!({"command": "/x/masonanything-cli", "args": ["mcp"]})).unwrap();
         assert!(new.contains("// keep me") && new.contains("/* theme */") && new.contains("// user settings"));
         let d2 = parse(&new, false).unwrap();
-        assert_eq!(d2.get(&["mcpServers", "mason.app.anything", "args"]), Some(json!(["mcp"])));
+        assert_eq!(d2.get(&["mcpServers", "masonanything", "args"]), Some(json!(["mcp"])));
         assert_eq!(d2.get(&["mcpServers", "other", "command"]), Some(json!("x")));
         // replace in place
-        let new2 = d2.set(&["mcpServers", "mason.app.anything"], &json!({"command": "y"})).unwrap();
+        let new2 = d2.set(&["mcpServers", "masonanything"], &json!({"command": "y"})).unwrap();
         let d3 = parse(&new2, false).unwrap();
-        assert_eq!(d3.get(&["mcpServers", "mason.app.anything"]), Some(json!({"command": "y"})));
+        assert_eq!(d3.get(&["mcpServers", "masonanything"]), Some(json!({"command": "y"})));
         // remove restores the original exactly
-        assert_eq!(d3.remove(&["mcpServers", "mason.app.anything"]).unwrap(), FIXTURE);
+        assert_eq!(d3.remove(&["mcpServers", "masonanything"]).unwrap(), FIXTURE);
     }
 
     #[test]

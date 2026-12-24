@@ -2496,7 +2496,7 @@ dependencies = [
 
 [[package]]
 name = "egui-phosphor"
-version = "1.0.0"
+version = "0.14.0"
 dependencies = [
  "egui",
 ]

@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-mcp"
+name = "masonanything-mcp"
 description = "The MasonAnything MCP server"
 version.workspace = true
 edition.workspace = true
@@ -10,9 +10,9 @@ publish = false
 workspace = true
 
 [dependencies]
-mason.app.anything-evidence = { workspace = true }
-mason.app.anything-engine = { workspace = true }
-mason.app.anything-platform = { workspace = true }
+masonanything-evidence = { workspace = true }
+masonanything-engine = { workspace = true }
+masonanything-platform = { workspace = true }
 craft-jsonrpc = { workspace = true }
 craft-mcp-server = { workspace = true }
 serde = { workspace = true }

@@ -25,7 +25,7 @@ use std::time::Duration;
 /// The analysis settings hash for the default Deep profile. Part of the project cache key, so a
 /// different pinned language re-analyses rather than reusing the auto-detected project.
 fn settings_hash(language_id: Option<&str>) -> String {
-    let seed = format!("mason.app.anything-ghidra-fast-profile-v2|lang={}", language_id.unwrap_or(""));
+    let seed = format!("masonanything-ghidra-fast-profile-v2|lang={}", language_id.unwrap_or(""));
     craft_anything_evidence::sha256_hex(seed.as_bytes())
 }
 

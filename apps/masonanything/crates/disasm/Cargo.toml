@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-disasm"
+name = "masonanything-disasm"
 description = "MasonAnything's own native engine: decoding, functions, control flow, references, pseudo-C"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ publish = false
 workspace = true
 
 [dependencies]
-mason.app.anything-formats = { workspace = true }
+masonanything-formats = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -20,4 +20,4 @@ yaxpeax-arch = { workspace = true }
 wasmparser = { workspace = true }
 
 [dev-dependencies]
-mason.app.anything-testkit = { workspace = true }
+masonanything-testkit = { workspace = true }

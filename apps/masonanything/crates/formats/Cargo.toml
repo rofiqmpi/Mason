@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-formats"
+name = "masonanything-formats"
 description = "Pure, standalone file-format parsers for MasonAnything (no workspace dependencies)"
 version.workspace = true
 edition.workspace = true
@@ -52,4 +52,4 @@ texture2ddecoder = "0.1.2"
 [dev-dependencies]
 wasmparser = { workspace = true }
 wasmprinter = { workspace = true }
-mason.app.anything-testkit = { workspace = true }
+masonanything-testkit = { workspace = true }

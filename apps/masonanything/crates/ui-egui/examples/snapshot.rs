@@ -1,7 +1,7 @@
 //! Render the Craft Anything UI offscreen (no window) and save PNGs of the main screens.
 //!
 //! ```sh
-//! cargo run -p mason.app.anything-ui-egui --example snapshot -- --out-dir target/snapshots [--scale 2] [--light] [--only NAME] [--width 1440] [--height 900] [--lang fr]
+//! cargo run -p masonanything-ui-egui --example snapshot -- --out-dir target/snapshots [--scale 2] [--light] [--only NAME] [--width 1440] [--height 900] [--lang fr]
 //! ```
 //!
 //! The README's pictures: `simple-home` → make.png and `project-game` → project-game.png (both
@@ -486,7 +486,7 @@ fn main() {
         a.builder = Some("Claude Code".into());
         a.extractor = Some("Kimi K3.1 Pro (OpenRouter)".into());
         if error {
-            a.toast("Couldn't save C:/Users/me/AppData/Roaming/mason.app.anything/config.toml: access is denied.", true);
+            a.toast("Couldn't save C:/Users/me/AppData/Roaming/masonanything/config.toml: access is denied.", true);
         }
         a
     };

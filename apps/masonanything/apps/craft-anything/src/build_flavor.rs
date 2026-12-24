@@ -4,7 +4,7 @@ use craft_nightly::AppProfileSpec;
 pub use craft_nightly::BuildFlavor;
 use std::path::PathBuf;
 
-pub const APP_ID: &str = "mason.app.anything";
+pub const APP_ID: &str = "masonanything";
 
 pub const COMPILED: BuildFlavor = if cfg!(craft_anything_nightly_v1) { BuildFlavor::NightlyV1 } else { BuildFlavor::Stable };
 
@@ -12,9 +12,9 @@ pub fn profile_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
         display_name: "MasonAnything",
-        stable_dir_names: &["mason.app.anything"],
-        stable_package_id: "mason.app.anything",
-        nightly_package_id: "mason.app.anything",
+        stable_dir_names: &["masonanything"],
+        stable_package_id: "masonanything",
+        nightly_package_id: "masonanything",
         profile_root_env: None,
         forbidden_env_vars: &["CRAFT_ANYTHING_CONFIG_DIR"],
         portable_markers: &["portable.txt"],
@@ -40,11 +40,11 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
 
     #[cfg(target_os = "linux")]
     {
-        let mut roots: Vec<PathBuf> = ["/usr/bin/mason.app.anything.png", "/usr/local/bin/mason.app.anything.png", "/opt/mason.app.anything.png"].map(PathBuf::from).into();
+        let mut roots: Vec<PathBuf> = ["/usr/bin/masonanything.png", "/usr/local/bin/masonanything.png", "/opt/masonanything.png"].map(PathBuf::from).into();
         if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
             let path = PathBuf::from(home);
             if path.is_absolute() {
-                roots.push(path.join(".var/app/mason.app.anything.png"));
+                roots.push(path.join(".var/app/masonanything.png"));
             }
         }
         roots
@@ -57,8 +57,8 @@ fn extra_forbidden_roots() -> Vec<PathBuf> {
             let path = PathBuf::from(home);
             if path.is_absolute() {
                 let library = path.join("Library");
-                roots.push(library.join("Preferences/mason.app.anything.png"));
-                roots.push(library.join("Saved Application State/mason.app.anything.png"));
+                roots.push(library.join("Preferences/masonanything.png"));
+                roots.push(library.join("Saved Application State/masonanything.png"));
                 roots.push(path.join("Applications/MasonAnything.app"));
             }
         }
@@ -93,7 +93,7 @@ mod tests {
     }
 
     fn absolute() -> &'static str {
-        if cfg!(windows) { r"C:\NightlyData\profiles\mason.app.anything" } else { "/nightly-data/profiles/mason.app.anything.png" }
+        if cfg!(windows) { r"C:\NightlyData\profiles\masonanything" } else { "/nightly-data/profiles/masonanything.png" }
     }
 
     #[test]
@@ -175,10 +175,10 @@ mod tests {
     #[test]
     fn profile_spec_preserves_craft_anything_fences() {
         let spec = profile_spec();
-        assert_eq!(nightly_flatpak_id(spec.app_id), "mason.app.anything");
+        assert_eq!(nightly_flatpak_id(spec.app_id), "masonanything");
         assert!(spec.forbidden_env_vars.contains(&"CRAFT_ANYTHING_CONFIG_DIR"));
         assert!(spec.portable_markers.contains(&"portable.txt"));
-        assert!(spec.stable_dir_names.contains(&"mason.app.anything"));
+        assert!(spec.stable_dir_names.contains(&"masonanything"));
 
         let tmp = tempfile::tempdir().unwrap();
         let root = std::fs::canonicalize(tmp.path()).unwrap();

@@ -7,7 +7,7 @@ fn crlf(s: &str) -> String {
 }
 
 fn cli() -> [String; 2] {
-    ["/b/mason.app.anything-cli".to_string(), "mcp".to_string()]
+    ["/b/masonanything-cli".to_string(), "mcp".to_string()]
 }
 
 /// A TOML config saved with Windows line endings keeps them when setup adds our entry, and

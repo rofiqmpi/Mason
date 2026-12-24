@@ -32,8 +32,8 @@ fn registration(home: &Path, cli: &Path, path_dir: &Path) -> Check {
     serde_json::from_str(line).unwrap()
 }
 
-/// A registration may name the CLI by its bare name, as `claude mcp add -s user mason.app.anything --
-/// mason.app.anything-cli mcp` writes it. The app finds it on PATH, and so does doctor now instead of
+/// A registration may name the CLI by its bare name, as `claude mcp add -s user masonanything --
+/// masonanything-cli mcp` writes it. The app finds it on PATH, and so does doctor now instead of
 /// calling it missing. With nothing on PATH it is still missing, even when doctor runs in the
 /// CLI's own folder.
 #[test]
@@ -52,16 +52,16 @@ fn a_registration_by_bare_name_is_looked_up_on_path() {
     let empty = home.join("empty");
     std::fs::create_dir_all(&bin).unwrap();
     std::fs::create_dir_all(&empty).unwrap();
-    let cli = bin.join(if cfg!(windows) { "mason.app.anything-cli.exe" } else { "mason.app.anything-cli" });
+    let cli = bin.join(if cfg!(windows) { "masonanything-cli.exe" } else { "masonanything-cli" });
     std::fs::write(&cli, "").unwrap();
     // A file by the bare name itself, which a check of the current folder would take.
-    std::fs::write(bin.join("mason.app.anything-cli"), "").unwrap();
+    std::fs::write(bin.join("masonanything-cli"), "").unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
         std::fs::set_permissions(&cli, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
-    std::fs::write(home.join(".claude.json"), r#"{"mcpServers": {"mason.app.anything": {"command": "mason.app.anything-cli", "args": ["mcp"]}}}"#).unwrap();
+    std::fs::write(home.join(".claude.json"), r#"{"mcpServers": {"masonanything": {"command": "masonanything-cli", "args": ["mcp"]}}}"#).unwrap();
 
     let on_path = registration(home, &cli, &bin);
     assert_ne!(on_path.status, CheckStatus::Fail, "{on_path:?}");

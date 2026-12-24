@@ -385,7 +385,7 @@ checksum = "7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50"
 
 [[package]]
 name = "artcraft"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "artcraft_api_defs",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "artcraft_api_defs"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "artcraft_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "artcraft_api_defs",
@@ -491,14 +491,14 @@ dependencies = [
 
 [[package]]
 name = "artcraft_client_identity"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "url",
 ]
 
 [[package]]
 name = "artcraft_native"
-version = "1.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "arboard",
@@ -538,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "artcraft_router"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "artcraft_api_defs",
@@ -1095,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "browser_emulation"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "wreq",
  "wreq-util",
@@ -1178,7 +1178,7 @@ dependencies = [
 
 [[package]]
 name = "build_metadata"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "build-info",
  "build-info-build",
@@ -1520,11 +1520,11 @@ dependencies = [
 
 [[package]]
 name = "cloudflare_errors"
-version = "1.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "cloudflare_mitigation"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "once_cell",
  "wreq",
@@ -1613,7 +1613,7 @@ dependencies = [
 
 [[package]]
 name = "cookie_store"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "errors",
  "serde",
@@ -1641,7 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "cookie_store_wrapper"
-version = "1.0.0"
+version = "0.0.2"
 dependencies = [
  "chrono",
  "cookie_store 0.21.1",
@@ -2685,7 +2685,7 @@ dependencies = [
 
 [[package]]
 name = "enums"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "log",
  "regex",
@@ -2808,7 +2808,7 @@ checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
 name = "errors"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
 ]
@@ -2883,7 +2883,7 @@ checksum = "af9673d8203fcb076b19dfd17e38b3d4ae9f44959416ea532ce72415a6020365"
 
 [[package]]
 name = "fal_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "errors",
@@ -2949,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "file_to_base64_url"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2960,7 +2960,7 @@ dependencies = [
 
 [[package]]
 name = "filesys"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "errors",
  "log",
@@ -3662,7 +3662,7 @@ dependencies = [
 
 [[package]]
 name = "gmicloud_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "errors",
  "log",
@@ -3688,7 +3688,7 @@ dependencies = [
 
 [[package]]
 name = "grok_api_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -3704,7 +3704,7 @@ dependencies = [
 
 [[package]]
 name = "grok_consumer_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4053,7 +4053,7 @@ dependencies = [
 
 [[package]]
 name = "http_headers"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "errors",
 ]
@@ -4380,7 +4380,7 @@ dependencies = [
 
 [[package]]
 name = "images"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "craft-image-codecs",
@@ -4714,7 +4714,7 @@ dependencies = [
 
 [[package]]
 name = "jwt_light"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4749,7 +4749,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "kinovi_web_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "chrono",
  "cloudflare_errors",
@@ -5135,7 +5135,7 @@ dependencies = [
 
 [[package]]
 name = "memory_store"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "errors",
@@ -5143,7 +5143,7 @@ dependencies = [
 
 [[package]]
 name = "midjourney_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -5188,7 +5188,7 @@ dependencies = [
 
 [[package]]
 name = "mimetypes"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "craft-sniff",
@@ -5981,7 +5981,7 @@ dependencies = [
 
 [[package]]
 name = "openai_sora_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6504,7 +6504,7 @@ dependencies = [
 
 [[package]]
 name = "primitives"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "assertor",
  "test_utils",
@@ -8266,7 +8266,7 @@ dependencies = [
 
 [[package]]
 name = "sqlite_tasks"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -9155,7 +9155,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-http"
-version = "1.0.0"
+version = "2.4.3"
 dependencies = [
  "artcraft_client_identity",
  "bytes",
@@ -9385,7 +9385,7 @@ dependencies = [
 
 [[package]]
 name = "test_data"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "errors",
@@ -9393,7 +9393,7 @@ dependencies = [
 
 [[package]]
 name = "test_utils"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "errors",
 ]
@@ -9559,7 +9559,7 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "tokens"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "once_cell",
  "rand 0.8.5",
@@ -10184,7 +10184,7 @@ checksum = "6c560d19163937c53680c515b82a9311c5a796691c67890b8ad579423123e194"
 
 [[package]]
 name = "url_utils"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "url",
 ]
@@ -10318,7 +10318,7 @@ dependencies = [
 
 [[package]]
 name = "uuid_utils"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "uuid 1.22.0",
 ]
@@ -10770,7 +10770,7 @@ dependencies = [
 
 [[package]]
 name = "web_base64"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "base64 0.22.1",
 ]
@@ -11810,7 +11810,7 @@ dependencies = [
 
 [[package]]
 name = "worldlabs_api_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11830,7 +11830,7 @@ dependencies = [
 
 [[package]]
 name = "worldlabs_consumer_client"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

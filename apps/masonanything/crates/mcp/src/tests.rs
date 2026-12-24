@@ -139,7 +139,7 @@ fn initialize_negotiates_version() {
     ]);
     let r = response(&out, 1);
     assert_eq!(r["result"]["protocolVersion"], "2025-03-26");
-    assert_eq!(r["result"]["serverInfo"]["name"], "mason.app.anything");
+    assert_eq!(r["result"]["serverInfo"]["name"], "masonanything");
     assert_eq!(r["result"]["capabilities"]["tools"]["listChanged"], true);
     assert_eq!(response(&out, 2)["result"]["protocolVersion"], PROTOCOL_VERSIONS[0]);
     assert_eq!(response(&out, 3)["result"], json!({}));
@@ -175,7 +175,7 @@ fn tool_call_success_and_error_shapes() {
     ]);
     let ok = response(&out, 1);
     assert_eq!(ok["result"]["isError"], false);
-    assert_eq!(ok["result"]["structuredContent"]["result"]["server"]["name"], "mason.app.anything");
+    assert_eq!(ok["result"]["structuredContent"]["result"]["server"]["name"], "masonanything");
     let text: Value = serde_json::from_str(ok["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(text, ok["result"]["structuredContent"]);
     let err = response(&out, 2);
@@ -511,7 +511,7 @@ fn restricted_mode_refuses_calling_turned_off_tools() {
             req(5, "tools/call", json!({"name": "plugins_add", "arguments": {}})),
             req(6, "tools/call", json!({"name": "engines_install", "arguments": {}})),
             req(7, "tools/call", json!({"name": "adb_device_show", "arguments": {}})),
-            req(8, "tools/call", json!({"name": "mcp__mason.app.anything__web_site_open", "arguments": {}})),
+            req(8, "tools/call", json!({"name": "mcp__masonanything__web_site_open", "arguments": {}})),
             req(9, "tools/call", json!({"name": "web-site-open", "arguments": {}})),
         ],
     );
@@ -583,7 +583,7 @@ fn restricted_web_opens_never_use_a_saved_sign_in() {
 
     let input: String = [
         req(1, "tools/call", json!({"name": "web_site_open", "arguments": {"url": "https://example.com", "signed_in": true}})),
-        req(2, "tools/call", json!({"name": "mcp__mason.app.anything__web_site_open", "arguments": {"url": "https://example.com", "signed_in": "yes"}})),
+        req(2, "tools/call", json!({"name": "mcp__masonanything__web_site_open", "arguments": {"url": "https://example.com", "signed_in": "yes"}})),
     ]
     .iter()
     .map(|l| format!("{l}\n"))

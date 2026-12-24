@@ -1,5 +1,5 @@
 [package]
-name = "mason.app.anything-ui-egui"
+name = "masonanything-ui-egui"
 description = "The MasonAnything egui interface: Beginner and Experienced modes"
 version.workspace = true
 edition.workspace = true
@@ -12,11 +12,11 @@ build = "build.rs"
 workspace = true
 
 [dependencies]
-mason.app.anything-engine = { workspace = true }
-mason.app.anything-engines = { workspace = true }
-mason.app.anything-ai = { workspace = true }
-mason.app.anything-setup = { workspace = true }
-mason.app.anything-platform = { workspace = true }
+masonanything-engine = { workspace = true }
+masonanything-engines = { workspace = true }
+masonanything-ai = { workspace = true }
+masonanything-setup = { workspace = true }
+masonanything-platform = { workspace = true }
 craft-ui = { workspace = true }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 # SVG icons (Lucide) rasterised at the exact on-screen size with resvg (pure Rust).
@@ -44,7 +44,7 @@ sys-locale = "0.3.2"
 muda = { version = "0.21.2", default-features = false }
 
 [dev-dependencies]
-mason.app.anything-testkit = { workspace = true }
+masonanything-testkit = { workspace = true }
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot", "eframe"] }
 tempfile = "3"
 

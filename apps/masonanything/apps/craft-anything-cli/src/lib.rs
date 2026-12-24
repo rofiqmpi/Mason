@@ -1,4 +1,4 @@
-//! `mason.app.anything-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
+//! `masonanything-cli`: every tool as a subcommand, the MCP server, setup, doctor and headless chat.
 //!
 //! Exit codes: 0 success, 1 the operation failed (a structured error is printed), 2 usage error,
 //! 130 interrupted.
@@ -64,12 +64,12 @@ impl Default for Interrupt {
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "mason.app.anything-cli",
+    name = "masonanything-cli",
     version,
     propagate_version = true,
     about = "MasonAnything on the command line: every tool, the MCP server, setup and doctor."
 )]
-#[command(after_help = "Every tool is also a subcommand: `mason.app.anything-cli commands` lists them, `mason.app.anything-cli <tool> --help` shows its options.\n\
+#[command(after_help = "Every tool is also a subcommand: `masonanything-cli commands` lists them, `masonanything-cli <tool> --help` shows its options.\n\
 When a tool has its own --format option (core-target-open, ...), --format after the tool name goes to the tool; pick the output with --output-format (or --format before the tool name). `report` has no format option of its own: use `report --html` for HTML.\n\
 `--json` before a tool name, or bare after it, means `--format json`; `--json '{..}'`, `--json=@file.json` or `--json -` after a tool name gives the tool's parameters. Each option may be given once (list options repeat), a value that starts with - is written `--option=-value`, and `--` ends the options.")]
 pub struct Cli {
@@ -170,7 +170,7 @@ pub enum Command {
     /// added while it works (printed as the hook's JSON; nothing when none wait).
     #[command(hide = true)]
     BuilderNotes { dir: PathBuf },
-    /// Run a tool by name: `mason.app.anything-cli <tool> [path] [--key value] [--json '{..}' | @file.json | -]`.
+    /// Run a tool by name: `masonanything-cli <tool> [path] [--key value] [--json '{..}' | @file.json | -]`.
     #[command(external_subcommand)]
     Tool(Vec<String>),
 }
@@ -334,7 +334,7 @@ pub struct Context {
     /// The machine `setup`, `doctor` and `uninstall` configure; `None`: [`Host::current`].
     pub host: Option<craft_anything_setup::Host>,
     /// The program and arguments `setup` registers with each client; `None`: this computer's
-    /// `mason.app.anything-cli mcp` ([`craft_anything_setup::default_command`]).
+    /// `masonanything-cli mcp` ([`craft_anything_setup::default_command`]).
     pub mcp_command: Option<Vec<String>>,
     /// What standard input holds, for the commands that read answers or a key from it; `None`:
     /// the real standard input.
@@ -504,7 +504,7 @@ fn allow_run_for(io: &mut Io<'_>, caller: Caller, asked: bool) -> bool {
     if asked && caller == Caller::Agent {
         errln!(
             io,
-            "mason.app.anything-cli: --allow-run is ignored: a coding agent started by MasonAnything is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
+            "masonanything-cli: --allow-run is ignored: a coding agent started by MasonAnything is running this command, and only the person can allow tools that run code or change this computer. Ask the person to approve it in the app, or to run the command themselves."
         );
         return false;
     }
@@ -518,7 +518,7 @@ fn deep_refusal_notice(io: &mut Io<'_>, asked: Option<bool>) {
     if craft_anything_engine::cli_run_mode(agent_env.as_deref(), asked).deep_refused {
         errln!(
             io,
-            "mason.app.anything-cli: --deep is ignored: a coding agent started by MasonAnything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
+            "masonanything-cli: --deep is ignored: a coding agent started by MasonAnything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
         );
     }
 }
@@ -684,7 +684,7 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
             let engine = match make_engine_in(&cli.context, cli.project.as_deref(), cli.deep_for_run()) {
                 Ok(e) => e,
                 Err(e) => {
-                    errln!(io, "mason.app.anything mcp: {}", e.message);
+                    errln!(io, "masonanything mcp: {}", e.message);
                     return 1;
                 }
             };
@@ -704,7 +704,7 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
                 .map_err(|error| ToolError::invalid(format!("Invalid shared target: {error}")))
                 .and_then(|targets| engine.session().restore_targets(&targets));
             if let Err(error) = restored {
-                errln!(io, "mason.app.anything mcp: {}", error.message);
+                errln!(io, "masonanything mcp: {}", error.message);
                 return 1;
             }
             opts.all_tools |= *all_tools;
@@ -715,7 +715,7 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
             match craft_anything_mcp::serve_stdio(engine, opts) {
                 Ok(()) => 0,
                 Err(e) => {
-                    errln!(io, "mason.app.anything mcp: {e}");
+                    errln!(io, "masonanything mcp: {e}");
                     1
                 }
             }
@@ -896,7 +896,7 @@ fn report(io: &mut Io<'_>, cli: &Cli, path: Option<&str>, format: &str, out_file
     }
 }
 
-/// Runs `mason.app.anything-cli <tool> [options] [arguments]`. The global flags written after the tool's name are
+/// Runs `masonanything-cli <tool> [options] [arguments]`. The global flags written after the tool's name are
 /// read first, so the engine is built with them; tool_args then checks every word against the tool's schema
 /// (and takes `--project`, and a bare `--json`, itself) before anything runs.
 fn tool(io: &mut Io<'_>, cli: &Cli, args: &[String], f: Format) -> i32 {
@@ -958,7 +958,7 @@ fn tool(io: &mut Io<'_>, cli: &Cli, args: &[String], f: Format) -> i32 {
         Err(e) => return usage(io, e),
     };
     if inv.version {
-        io.line(&format!("mason.app.anything-cli {} {}", spec.cli_name(), env!("CARGO_PKG_VERSION")));
+        io.line(&format!("masonanything-cli {} {}", spec.cli_name(), env!("CARGO_PKG_VERSION")));
         return 0;
     }
     if inv.help {

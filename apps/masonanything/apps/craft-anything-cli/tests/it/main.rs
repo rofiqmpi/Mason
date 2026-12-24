@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
 fn cli(config: &Path) -> Command {
-    let mut c = Command::new(env!("CARGO_BIN_EXE_mason.app.anything-cli"));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_masonanything-cli"));
     c.env("CRAFT_ANYTHING_CONFIG_DIR", config).env_remove("CRAFT_ANYTHING_LOG");
     c
 }
@@ -192,7 +192,7 @@ fn the_command_is_consistent_and_every_shell_gets_completions() {
     craft_anything_cli::command().debug_assert();
     for &shell in clap_complete::Shell::value_variants() {
         let mut out = Vec::new();
-        clap_complete::generate(shell, &mut craft_anything_cli::command(), "mason.app.anything-cli", &mut out);
+        clap_complete::generate(shell, &mut craft_anything_cli::command(), "masonanything-cli", &mut out);
         assert!(!out.is_empty(), "{shell}");
     }
 }
@@ -205,16 +205,16 @@ fn the_example_writes_the_files_the_packages_install() {
     example::generate(dir.path()).unwrap();
     let mut written: Vec<String> = std::fs::read_dir(dir.path()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     written.sort();
-    for completion in ["mason.app.anything-cli.bash", "_mason.app.anything-cli", "mason.app.anything-cli.fish", "mason.app.anything-cli.elv", "_mason.app.anything-cli.ps1"] {
+    for completion in ["masonanything-cli.bash", "_masonanything-cli", "masonanything-cli.fish", "masonanything-cli.elv", "_masonanything-cli.ps1"] {
         assert!(written.iter().any(|w| w == completion), "{completion} in {written:?}");
     }
     let pages: Vec<&String> = written.iter().filter(|w| w.ends_with(".1")).collect();
     assert!(!pages.iter().any(|p| p.contains("-help")), "{pages:?}");
     for sub in craft_anything_cli::command().get_subcommands().filter(|s| s.get_name() != "help" && !s.is_hide_set()) {
-        let page = format!("mason.app.anything-cli-{}.1", sub.get_name());
+        let page = format!("masonanything-cli-{}.1", sub.get_name());
         assert!(written.contains(&page), "{page} in {written:?}");
     }
-    assert!(written.iter().any(|w| w == "mason.app.anything-cli.1"));
+    assert!(written.iter().any(|w| w == "masonanything-cli.1"));
 }
 
 /// The FreeBSD package (staged from stubs in a dry run) installs the bash, zsh and fish
@@ -235,10 +235,10 @@ fn the_freebsd_package_installs_completions_and_man_pages() {
     assert!(out.status.success(), "{}{}", text(&out.stdout), text(&out.stderr));
     let listing = text(&out.stdout);
     for path in [
-        "share/bash-completion/completions/mason.app.anything-cli",
-        "share/zsh/site-functions/_mason.app.anything-cli",
-        "share/fish/vendor_completions.d/mason.app.anything-cli.fish",
-        "share/man/man1/mason.app.anything-cli.1",
+        "share/bash-completion/completions/masonanything-cli",
+        "share/zsh/site-functions/_masonanything-cli",
+        "share/fish/vendor_completions.d/masonanything-cli.fish",
+        "share/man/man1/masonanything-cli.1",
     ] {
         assert!(listing.contains(path), "{path} missing from the package:\n{listing}");
     }

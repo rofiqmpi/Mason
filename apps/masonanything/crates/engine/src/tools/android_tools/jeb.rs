@@ -465,7 +465,7 @@ impl Client {
     fn initialize(&mut self) -> Result<Value, ToolError> {
         let r = self.request(
             "initialize",
-            json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "mason.app.anything", "version": env!("CARGO_PKG_VERSION")}}),
+            json!({"protocolVersion": PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "masonanything", "version": env!("CARGO_PKG_VERSION")}}),
         )?;
         self.post(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}), None)?;
         Ok(r)

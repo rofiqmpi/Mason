@@ -139,7 +139,7 @@ impl Viewer {
                         }
                         ui.add_space(20.0);
                         ui.vertical_centered(|ui| {
-                            ui.hyperlink_to("Get the desktop app", "https://github.com/storytold/mason.app.anything/releases/latest");
+                            ui.hyperlink_to("Get the desktop app", "https://github.com/storytold/masonanything/releases/latest");
                         });
                     });
                     ui.add_space(32.0);

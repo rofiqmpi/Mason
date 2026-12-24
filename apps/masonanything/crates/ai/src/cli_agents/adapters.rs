@@ -412,7 +412,7 @@ impl AgentAdapter for Plain {
 }
 
 /// Claude Code settings with one PostToolUse hook, run after every tool call: our CLI hands over
-/// the notes waiting in `dir` (`mason.app.anything-cli builder-notes <dir>`). Paths use forward
+/// the notes waiting in `dir` (`masonanything-cli builder-notes <dir>`). Paths use forward
 /// slashes and quotes so the hook's shell reads them the same on every platform.
 pub fn notes_hook_settings(cli: &str, dir: &std::path::Path) -> String {
     let fwd = |s: &str| s.replace('\\', "/");
@@ -889,7 +889,7 @@ pub fn flatpak_claude_dir() -> Option<std::path::PathBuf> {
 }
 
 pub fn flatpak_claude_dir_in(flatpak: bool, chosen: bool, data: Option<std::path::PathBuf>) -> Option<std::path::PathBuf> {
-    (flatpak && !chosen).then_some(data?.join("mason.app.anything").join("claude"))
+    (flatpak && !chosen).then_some(data?.join("masonanything").join("claude"))
 }
 
 /// Claude Code's name for the folder a session ran in: the path with everything but letters and
@@ -1309,7 +1309,7 @@ pub(crate) fn codex_tool_text(item: &Value, tool: &str, ours: bool) -> String {
         // in the person's own Codex settings, and setup changes nothing for it (#1867).
         if craft_anything_engine::AGENT_APP_PREAPPROVED_TOOLS.contains(&tool) {
             return format!(
-                "Codex blocked {tool}: it can't ask for approval here. Fix: run `mason.app.anything-cli setup --client codex --yes`, then retry. See docs/codex.md."
+                "Codex blocked {tool}: it can't ask for approval here. Fix: run `masonanything-cli setup --client codex --yes`, then retry. See docs/codex.md."
             );
         }
         return format!(
@@ -1409,9 +1409,9 @@ fn ssh_run(host: &str, line: &str, timeout: std::time::Duration, stop: Option<&C
 /// `command -v` only promises a nonzero status for a missing program: 127 is the shell's own "not
 /// found", which [`crate::ssh::diagnose`] turns into how to install it or put it on the PATH.
 /// It prints where the helper is, which [`remote_cli_path`] reads.
-pub(super) const REMOTE_CHECK_LINE: &str = "command -v mason.app.anything-cli || exit 127";
+pub(super) const REMOTE_CHECK_LINE: &str = "command -v masonanything-cli || exit 127";
 
-/// Where `mason.app.anything-cli` is on `host`, as an absolute path. Claude Code starts the tool server
+/// Where `masonanything-cli` is on `host`, as an absolute path. Claude Code starts the tool server
 /// with its own PATH, not the one ssh gave this check: by bare name the server failed on a host
 /// where the check passed ("server status: failed"), and by absolute path it connected. None: the
 /// host didn't say, so the bare name stays and the build's own error explains.
@@ -1483,10 +1483,10 @@ mod remote_path_tests {
 
     #[test]
     fn only_an_absolute_path_is_taken_as_the_helper_location() {
-        assert_eq!(absolute_path_line("/home/a/.cargo/bin/mason.app.anything-cli\n").as_deref(), Some("/home/a/.cargo/bin/mason.app.anything-cli"));
-        assert_eq!(absolute_path_line("\n  /opt/ca/mason.app.anything-cli  \n").as_deref(), Some("/opt/ca/mason.app.anything-cli"));
-        assert_eq!(absolute_path_line("mason.app.anything-cli"), None);
-        assert_eq!(absolute_path_line("alias mason.app.anything-cli='x'"), None);
+        assert_eq!(absolute_path_line("/home/a/.cargo/bin/masonanything-cli\n").as_deref(), Some("/home/a/.cargo/bin/masonanything-cli"));
+        assert_eq!(absolute_path_line("\n  /opt/ca/masonanything-cli  \n").as_deref(), Some("/opt/ca/masonanything-cli"));
+        assert_eq!(absolute_path_line("masonanything-cli"), None);
+        assert_eq!(absolute_path_line("alias masonanything-cli='x'"), None);
         assert_eq!(absolute_path_line(""), None);
     }
 }
@@ -1503,7 +1503,7 @@ fn remote_check(host: &str, stop: Option<&CancelToken>) -> Result<(), ToolError>
 
 /// Map the remote failure onto the fix, reusing the ssh failure wording other remote runs use.
 pub(super) fn remote_failure(host: &str, out: &craft_anything_platform::Output) -> ToolError {
-    if let Some(failure) = crate::ssh::diagnose(host, "mason.app.anything-cli", crate::ssh::is_git_server(host), out.code, out.stderr_end_text().as_str()) {
+    if let Some(failure) = crate::ssh::diagnose(host, "masonanything-cli", crate::ssh::is_git_server(host), out.code, out.stderr_end_text().as_str()) {
         return ToolError::new(ErrorCode::EngineMissing, format!("Craft Anything can't set up its tools on {host}: {}.", failure.what))
             .with_remediation(failure.fix);
     }
@@ -1514,7 +1514,7 @@ pub(super) fn remote_failure(host: &str, out: &craft_anything_platform::Output) 
     let exit = out.code.map_or_else(|| "it was stopped".to_string(), |code| format!("exit {code}"));
     ToolError::new(ErrorCode::EngineMissing, format!("Craft Anything couldn't set up its tools on {host}: ssh didn't come back as expected ({exit})."))
         .with_remediation(if snippet.is_empty() {
-            "Check that mason.app.anything-cli is on the PATH this ssh session uses, and that the host lets you run programs over ssh.".to_string()
+            "Check that masonanything-cli is on the PATH this ssh session uses, and that the host lets you run programs over ssh.".to_string()
         } else {
             format!("ssh said: {snippet}")
         })

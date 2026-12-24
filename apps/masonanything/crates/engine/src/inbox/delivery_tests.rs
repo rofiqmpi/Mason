@@ -818,7 +818,7 @@ fn an_unreadable_wait_retires_its_question_without_changing_evidence() {
 #[test]
 fn unreadable_malformed_and_newer_receipts_are_left_unchanged() {
     for content in
-        [None, Some(b"not json".to_vec()), Some(br#"{"format":"mason.app.anything-inbox-delivery","version":2,"new_payload":{"state":"future"}}"#.to_vec())]
+        [None, Some(b"not json".to_vec()), Some(br#"{"format":"masonanything-inbox-delivery","version":2,"new_payload":{"state":"future"}}"#.to_vec())]
     {
         let (_dir, _ws, inbox) = workspace();
         let id = question(&inbox, "Keep it?");
@@ -895,7 +895,7 @@ fn invalid_receipts_fail_without_polling_a_real_wait() {
         let receipt_path = inbox.path(&id, "delivery").unwrap();
         match kind {
             ReceiptFault::Malformed => std::fs::write(&receipt_path, b"not a delivery record").unwrap(),
-            ReceiptFault::Newer => std::fs::write(&receipt_path, br#"{"format":"mason.app.anything-inbox-delivery","version":2}"#).unwrap(),
+            ReceiptFault::Newer => std::fs::write(&receipt_path, br#"{"format":"masonanything-inbox-delivery","version":2}"#).unwrap(),
             ReceiptFault::Oversized => std::fs::write(&receipt_path, vec![b' '; 4097]).unwrap(),
             ReceiptFault::Nonregular => {
                 std::fs::remove_file(&receipt_path).unwrap();

@@ -414,11 +414,11 @@ impl Spend {
         let cli = BUILD_BUDGET_TOOL.replace('_', "-");
         let raise = |to: Option<f64>| match to {
             Some(to) => format!(
-                "To raise the limit: mason.app.anything-cli {cli} --project \"{}\" --budget-usd {to}, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
+                "To raise the limit: masonanything-cli {cli} --project \"{}\" --budget-usd {to}, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
                 project.display()
             ),
             None => format!(
-                "The limit can't be raised further. To remove it: mason.app.anything-cli {cli} --project \"{}\" --no-limit, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
+                "The limit can't be raised further. To remove it: masonanything-cli {cli} --project \"{}\" --no-limit, then press Try again. Builds on a subscription or a model on your own computer don't count against it.",
                 project.display()
             ),
         };

@@ -211,7 +211,7 @@ pub enum Caller {
 }
 
 /// Set in the environment of every coding agent Craft Anything starts, and inherited by what it
-/// runs, so a `mason.app.anything-cli` a builder starts calls tools as [`Caller::Agent`], not as the
+/// runs, so a `masonanything-cli` a builder starts calls tools as [`Caller::Agent`], not as the
 /// person (it can't loosen a project's approvals that way).
 pub const AGENT_ENV: &str = "CRAFT_ANYTHING_AGENT";
 
@@ -221,7 +221,7 @@ pub fn agent_env_value(deep: bool) -> &'static str {
     if deep { "deep" } else { "clean-room" }
 }
 
-/// The mode a `mason.app.anything-cli` run takes, and whether a `--deep` it was given was set aside.
+/// The mode a `masonanything-cli` run takes, and whether a `--deep` it was given was set aside.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CliRunMode {
     /// `Session::deep_for_run`: None follows the saved settings.

@@ -1521,10 +1521,10 @@ mod launch_tests {
 
     #[test]
     fn a_missing_program_is_a_tool_error_with_remediation() {
-        let e = Launch::new("mason.app.anything-no-such-program-xyz").remediation("Install it.").start().unwrap_err();
+        let e = Launch::new("masonanything-no-such-program-xyz").remediation("Install it.").start().unwrap_err();
         assert_eq!(e.code, ErrorCode::EngineMissing);
         assert_eq!(e.remediation.as_deref(), Some("Install it."));
-        assert!(e.message.contains("mason.app.anything-no-such-program-xyz"), "{}", e.message);
+        assert!(e.message.contains("masonanything-no-such-program-xyz"), "{}", e.message);
     }
 
     #[test]
@@ -1989,7 +1989,7 @@ mod error_tests {
         assert!(remediation.contains("moved") && remediation.contains("Settings → AI"), "{remediation}");
         assert_eq!(err.details.as_ref().and_then(|d| d["reason"].as_str()), Some("path_missing"));
 
-        let err = Process::new("mason.app.anything-no-such-program").run().unwrap_err();
+        let err = Process::new("masonanything-no-such-program").run().unwrap_err();
         assert!(err.message.contains("isn't on your PATH"), "{}", err.message);
         assert_eq!(err.details.as_ref().and_then(|d| d["reason"].as_str()), Some("not_found"));
     }
@@ -2043,7 +2043,7 @@ mod tests {
         assert!(err.remediation.unwrap_or_default().contains("Node.js"));
         assert_eq!(err.details.as_ref().and_then(|d| d["reason"].as_str()), Some("found_but_not_started"));
 
-        let err = Process::new("mason.app.anything-no-such-program").run().unwrap_err();
+        let err = Process::new("masonanything-no-such-program").run().unwrap_err();
         assert_eq!(err.code, ErrorCode::EngineMissing);
         assert!(err.message.contains("isn't installed or isn't on your PATH"), "{}", err.message);
         assert_eq!(err.details.as_ref().and_then(|d| d["reason"].as_str()), Some("not_found"));

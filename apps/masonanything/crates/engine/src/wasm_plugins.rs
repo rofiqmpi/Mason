@@ -1,5 +1,5 @@
 //! WASM component plugins (R1.8 phase 2): each `[[plugins.wasm]]` entry is a component exporting
-//! `mason.app.anything:plugin/tools` (see `crates/engines/wit/plugin.wit`), whose tools become
+//! `masonanything:plugin/tools` (see `crates/engines/wit/plugin.wit`), whose tools become
 //! Craft Anything tools in a toolset of their own.
 //!
 //! ```toml
@@ -147,7 +147,7 @@ mod imp {
             let loaded = WasmPlugin::load(&p.path).and_then(|w| {
                 let (has_tools, has_checks) = w.exports()?;
                 if !has_tools && !has_checks {
-                    return Err(ToolError::invalid("it exports neither mason.app.anything:plugin/tools nor mason.app.anything:plugin/checks"));
+                    return Err(ToolError::invalid("it exports neither masonanything:plugin/tools nor masonanything:plugin/checks"));
                 }
                 let tools = if has_tools { w.describe()? } else { Vec::new() };
                 let found = if has_checks { w.describe_checks()? } else { Vec::new() };

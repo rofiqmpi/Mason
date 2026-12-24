@@ -5,17 +5,17 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 /// Folder name under each skills directory.
-pub const SKILL_DIR: &str = "mason.app.anything";
+pub const SKILL_DIR: &str = "masonanything";
 /// Bumped whenever the skill text changes.
 pub const SKILL_VERSION: &str = "2";
 /// How an installed SKILL.md identifies itself as ours.
-pub const SKILL_PREFIX: &str = "---\nname: mason.app.anything\n";
-const REFERENCE_MARKER: &str = "<!-- mason.app.anything skill reference -->";
+pub const SKILL_PREFIX: &str = "---\nname: masonanything\n";
+const REFERENCE_MARKER: &str = "<!-- masonanything skill reference -->";
 
 pub const SKILL_MD: &str = include_str!("skill.md");
 pub const RECOVERY_MD: &str = include_str!("skill_recovery.md");
 
-/// The managed files, relative to `<skills dir>/mason.app.anything/`.
+/// The managed files, relative to `<skills dir>/masonanything/`.
 pub fn files() -> [(&'static str, &'static str); 2] {
     [("SKILL.md", SKILL_MD), ("references/recovery.md", RECOVERY_MD)]
 }
@@ -56,7 +56,7 @@ pub struct SkillFileAction {
 
 pub fn backup_path(p: &Path) -> PathBuf {
     let mut s = p.as_os_str().to_os_string();
-    s.push(".mason.app.anything.backup");
+    s.push(".masonanything.backup");
     PathBuf::from(s)
 }
 
@@ -113,7 +113,7 @@ fn rollback(done: &[(PathBuf, Option<Vec<u8>>)]) {
             None => std::fs::remove_file(path).map_err(|e| e.to_string()),
         };
         if let Err(e) = r {
-            log::warn!("could not roll back {}: {e}; restore it from its .mason.app.anything.backup copy", path.display());
+            log::warn!("could not roll back {}: {e}; restore it from its .masonanything.backup copy", path.display());
         }
     }
 }
