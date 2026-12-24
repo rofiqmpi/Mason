@@ -86,7 +86,7 @@ rm -rf "$WORK"
 # FreeBSD's install(1) has no -D: create the directories first.
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" "$STAGE/share/mime/packages" "$STAGE/share/metainfo" \
   "$STAGE/share/icons" "$STAGE/share/doc/wordmason"
-install -m 755 "$BIN/wordmason" "$BIN/wordmason-cli" "$STAGE/bin/"
+install -m 755 "$BIN/wordcraft" "$BIN/wordcraft-cli" "$STAGE/bin/"
 strip "$STAGE/bin/wordmason" "$STAGE/bin/wordmason-cli" 2>/dev/null || true
 # wordmason-cli's man pages and shell completions, from its clap definition, written by the example built above (a
 # --skip-build run needs it built too). Under /usr/local, man pages go in man/ and the completions in the directories

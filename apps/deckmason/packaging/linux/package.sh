@@ -78,8 +78,8 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/deckmason" "$STAGE/usr/bin/deckmason"
-install -Dm755 "$BIN/deckmason-cli" "$STAGE/usr/bin/deckmason-cli"
+install -Dm755 "$BIN/deckcraft" "$STAGE/usr/bin/deckmason"
+install -Dm755 "$BIN/deckcraft-cli" "$STAGE/usr/bin/deckmason-cli"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckmason" "$STAGE/usr/bin/deckmason-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then

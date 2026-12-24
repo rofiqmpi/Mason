@@ -80,8 +80,8 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/wordmason" "$STAGE/usr/bin/wordmason"
-install -Dm755 "$BIN/wordmason-cli" "$STAGE/usr/bin/wordmason-cli"
+install -Dm755 "$BIN/wordcraft" "$STAGE/usr/bin/wordmason"
+install -Dm755 "$BIN/wordcraft-cli" "$STAGE/usr/bin/wordmason-cli"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wordmason" "$STAGE/usr/bin/wordmason-cli" 2>/dev/null || true
 # wordmason-cli's man pages and shell completions, from its clap definition, written by the example built above (a
 # --skip-build run needs it built too). zsh reads site-functions on Fedora and openSUSE; the deb also links the
