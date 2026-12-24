@@ -128,10 +128,10 @@ ICNS="$WORK/mason.app.anything.icns"
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable keeps the machine name (CFBundleExecutable); the bundle carries the display name.
-cp "$WORK/bin/mason.app.anything.png" "$APP/Contents/MacOS/mason.app.anything.png"
+cp "$WORK/bin/masonanything" "$APP/Contents/MacOS/mason.app.anything"
 # The CLI goes beside it: the app starts it as the MCP server its coding agents use, and finds it
 # next to its own executable (`self_cli_path`). Without it every Claude Code build fails (#91).
-if [[ "$HAS_CLI" = 1 ]]; then cp "$WORK/bin/mason.app.anything-cli" "$APP/Contents/MacOS/mason.app.anything-cli"; fi
+if [[ "$HAS_CLI" = 1 ]]; then cp "$WORK/bin/masonanything-cli" "$APP/Contents/MacOS/mason.app.anything-cli"; fi
 cp "$ICNS" "$APP/Contents/Resources/mason.app.anything.icns"
 # Licences of the embedded fonts (assets/fonts, OFL-1.1).
 mkdir -p "$APP/Contents/Resources/Licenses"
@@ -148,7 +148,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 if [[ "$HAS_CLI" = 1 ]]; then
   sign --options runtime --identifier mason.app.anything "$APP/Contents/MacOS/mason.app.anything-cli"
 fi
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/mason.app.anything.png"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/mason.app.anything"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
@@ -239,7 +239,7 @@ if [[ "$HAS_CLI" = 1 ]]; then
   echo "==> building $CLI_ZIP"
   CLI_DIR="$WORK/mason.app.anything-cli-$VERSION-macos-$ARCH"
   mkdir -p "$CLI_DIR"
-  cp "$WORK/bin/mason.app.anything-cli" "$CLI_DIR/"
+  cp "$WORK/bin/masonanything-cli" "$CLI_DIR/mason.app.anything-cli"
   copy_docs "$CLI_DIR"
   # Same Developer ID and hardened runtime as the app, with an explicit reverse-DNS identifier
   # (codesign would otherwise use the bare file name).
@@ -250,12 +250,12 @@ if [[ "$HAS_CLI" = 1 ]]; then
   # notarytool accepts a zip of the bare binary. A bare Mach-O can't carry a stapled ticket, so
   # Gatekeeper looks the notarization up online when a quarantined copy first runs.
   if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
-  smoke_version "$WORK/bin/mason.app.anything-cli"
+  smoke_version "$WORK/bin/masonanything-cli"
 else
   warn "apps/mason.app.anything-cli is not in this workspace: no CLI zip"
   rm -f "$CLI_ZIP"
 fi
 
-smoke_version "$WORK/bin/mason.app.anything.png"
+smoke_version "$WORK/bin/masonanything"
 echo "==> done (check the artifacts as shipped with packaging/macos/verify.sh --arch $ARCH)"
 ls -lh "$DIST"/mason.app.anything*-"$VERSION"-macos-"$ARCH".*
