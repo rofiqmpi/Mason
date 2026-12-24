@@ -1,0 +1,14 @@
+name: Diag2
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          echo ==WORD_PACKAGE==; grep -n 'cli-docs\|wordcraft\|wordmason\|BINS\|BIN\|cargo' apps/wordmason/packaging/linux/package.sh; echo ==WORD_ENV==; cat apps/wordmason/packaging/env.sh apps/wordmason/packaging/linux/env.sh 2>/dev/null; ls apps/wordmason/apps; grep -rn '^name' apps/wordmason/apps/*/Cargo.toml
+          echo ==DECK==; grep -n 'mime\|BINS\|deck' apps/deckmason/packaging/linux/package.sh apps/deckmason/packaging/linux/nfpm.yaml apps/deckmason/packaging/env.sh 2>/dev/null; ls apps/deckmason/apps; grep -rn '^name' apps/deckmason/apps/*/Cargo.toml
+          echo ==ANY==; grep -rn 'APP_ICON\|include_bytes.*app-icon\|BINS\|mason.app.anything\|masonanything' apps/masonanything/crates/ui-egui/src/lib.rs apps/masonanything/packaging/env.sh apps/masonanything/packaging/linux/package.sh 2>/dev/null; ls apps/masonanything/apps; grep -rn '^name' apps/masonanything/apps/*/Cargo.toml
+          echo ==STUDIO==; head -40 apps/masonstudio/packaging/linux/package.sh; grep -n 'formats\|DIST\|bundle\|artcraft' apps/masonstudio/packaging/linux/package.sh | head -40
+          echo ==LINUX_WF==; grep -n -B2 -A8 'package.sh' .github/workflows/build-linux.yml
