@@ -9,9 +9,9 @@
 #   CRAFT_ANYTHING_BUILD_DATE   UTC build date, YYYY-MM-DD
 #   CARGO_TARGET_DIR      cargo's target dir (default: $ROOT/target)
 # Sets (not exported):
-#   BINS                  the binaries to build and ship: mason.app.anything, plus mason.app.anything-cli when the
-#                         workspace has apps/mason.app.anything-cli
-#   HAS_CLI               1 when mason.app.anything-cli is part of the build, else 0
+#   BINS                  the binaries to build and ship: mason.app.anything, plus masonanything-cli when the
+#                         workspace has apps/craft-anything-cli
+#   HAS_CLI               1 when masonanything-cli is part of the build, else 0
 #   CARGO_PKGS            `-p <bin>` arguments for cargo build
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -44,10 +44,10 @@ export CRAFT_ANYTHING_BUILD_SHA
 export CRAFT_ANYTHING_BUILD_DATE="${CRAFT_ANYTHING_BUILD_DATE:-$(date -u +%Y-%m-%d)}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
-# The headless CLI ships next to the app once apps/mason.app.anything-cli exists.
+# The headless CLI ships next to the app once apps/craft-anything-cli exists.
 BINS=(masonanything)
 HAS_CLI=0
-if [ -f "$ROOT/apps/mason.app.anything-cli/Cargo.toml" ]; then
+if [ -f "$ROOT/apps/craft-anything-cli/Cargo.toml" ]; then
   BINS+=(masonanything-cli)
   HAS_CLI=1
 fi
@@ -58,7 +58,7 @@ unset _bin
 # The binary used for a `--version` smoke test: the CLI when shipped, else the app (which answers
 # --version before opening a window).
 smoke_bin() {
-  if [ "$HAS_CLI" = 1 ]; then echo mason.app.anything-cli; else echo mason.app.anything; fi
+  if [ "$HAS_CLI" = 1 ]; then echo masonanything-cli; else echo masonanything; fi
 }
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).

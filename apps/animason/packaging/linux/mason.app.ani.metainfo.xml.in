@@ -27,7 +27,7 @@
   <launchable type="desktop-id">mason.app.ani.desktop</launchable>
   <icon type="stock">mason.app.ani</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where release CI validates): no vcs-browser. -->
-  <url type="homepage">https://github.com/rofiqmpi
+  <url type="homepage">https://github.com/rofiqmpi</url>
   <url type="bugtracker">https://github.com/storytold/AniMason/issues</url>
   <url type="help">https://github.com/storytold/AniMason</url>
   <categories>

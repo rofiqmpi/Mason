@@ -24,10 +24,10 @@
   <launchable type="desktop-id">mason.app.grid.desktop</launchable>
   <icon type="stock">mason.app.grid</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://github.com/rofiqmpi
+  <url type="homepage">https://github.com/rofiqmpi</url>
   <url type="bugtracker">https://github.com/storytold/gridcraft/issues</url>
   <url type="help">https://github.com/storytold/gridcraft</url>
-  <url type="contact">https://github.com/rofiqmpi
+  <url type="contact">https://github.com/rofiqmpi</url>
   <categories>
     <category>Office</category>
     <category>Spreadsheet</category>

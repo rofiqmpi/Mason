@@ -83,8 +83,8 @@ contents:
   # in by package.sh (a Nightly renames them), which also drops the mime entry when none is staged.
   - src: ${STAGE}/usr/share/applications/${NFPM_DESK_ID}.desktop
     dst: /usr/share/applications/${NFPM_DESK_ID}.desktop
-  - src: ${STAGE}/usr/share/mime/packages/mason.app.deck
-    dst: /usr/share/mime/packages/mason.app.deck
+  - src: ${STAGE}/usr/share/mime/packages/mason.app.deck.xml
+    dst: /usr/share/mime/packages/mason.app.deck.xml
   - src: ${STAGE}/usr/share/metainfo/${NFPM_DESK_ID}.metainfo.xml
     dst: /usr/share/metainfo/${NFPM_DESK_ID}.metainfo.xml
   - src: ${STAGE}/usr/share/icons/hicolor/
