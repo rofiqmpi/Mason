@@ -67,9 +67,9 @@ echo "==> DeckMason $VERSION for Linux $ARCH ($FORMATS, channel=${DECKCRAFT_BUIL
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckmason-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckmason-cli)
+    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli)
   fi
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"

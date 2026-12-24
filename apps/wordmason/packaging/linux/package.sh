@@ -64,14 +64,14 @@ echo "==> WordMason $VERSION for Linux $ARCH ($FORMATS, channel=${WORDCRAFT_BUIL
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordmason-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordmason-cli)
+    (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli)
   fi
   # The man-and-completions example writes wordmason-cli's man pages and shell completions below. It is built in its own
   # cargo run: built with the binaries, its dev-dependencies' features would be unified into them. It runs on the build
   # host, so a cross build still builds it for the host.
-  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p wordmason-cli --example man-and-completions)
+  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p wordcraft-cli --example man-and-completions)
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
 HOST_BIN="$CARGO_TARGET_DIR/release"
@@ -88,7 +88,7 @@ install -Dm755 "$BIN/wordmason-cli" "$STAGE/usr/bin/wordmason-cli"
 # completion into Debian's vendor-completions (nfpm.yaml).
 CLI_DOCS="$HOST_BIN/examples/man-and-completions"
 if [[ ! -x "$CLI_DOCS" ]]; then
-  echo "error: $CLI_DOCS is not built (cargo build --release -p wordmason-cli --example man-and-completions)" >&2
+  echo "error: $CLI_DOCS is not built (cargo build --release -p wordcraft-cli --example man-and-completions)" >&2
   exit 1
 fi
 "$CLI_DOCS" "$WORK/cli-docs"

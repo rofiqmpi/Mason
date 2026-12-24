@@ -203,8 +203,8 @@
       "extraPackages": [],
       "id": "masonanything",
       "name": "MasonAnything",
-      "package": "craft-anything",
-      "upstream": "craft-anything",
+      "package": "masonanything",
+      "upstream": "masonanything",
       "appId": "mason.app.anything",
       "version": "1.0.0"
     },
