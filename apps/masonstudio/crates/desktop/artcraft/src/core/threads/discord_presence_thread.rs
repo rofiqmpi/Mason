@@ -1,5 +1,5 @@
 use anyhow::anyhow;
-use discord_rich_presence::{DiscordIpc, SupportIpcClient};
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 use errors::AnyhowResult;
 use log::{debug, info};
 use rand::random_range;
@@ -14,13 +14,13 @@ const DISCORD_LINK_SPIN: &str = "https://getartcraft.com/discord-status-icons/li
 
 pub async fn discord_presence_thread() -> ! {
   loop {
-    let client = SupportIpcClient::new(DISCORD_APP_ID);
+    let client = DiscordIpcClient::new(DISCORD_APP_ID);
     let _err = discord_main_loop(client).await;
     tokio::time::sleep(std::time::Duration::from_millis(10_000)).await;
   }
 }
 
-async fn discord_main_loop(mut client: SupportIpcClient) -> AnyhowResult<()> {
+async fn discord_main_loop(mut client: DiscordIpcClient) -> AnyhowResult<()> {
   info!("(Re)-connecting Support IPC client...");
 
   client.connect()
