@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Normalize Tauri packages and derive the suite's bin/share tarball from its Debian package.
-cd "$(dirname "$0")/../.."
+if [ -d "$(dirname "$0")" ]; then cd "$(dirname "$0")/../.."; fi
 set -euo pipefail
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -d "$(dirname "${BASH_SOURCE[0]}")" ]; then script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; else script_dir="$PWD/packaging/linux"; fi
 arch="${1:?architecture required}"
 target="${2:?Rust target required}"
 version="$(jq -r .version crates/desktop/artcraft/tauri.conf.json)"

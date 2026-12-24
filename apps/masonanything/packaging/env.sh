@@ -45,10 +45,10 @@ export CRAFT_ANYTHING_BUILD_DATE="${CRAFT_ANYTHING_BUILD_DATE:-$(date -u +%Y-%m-
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
 # The headless CLI ships next to the app once apps/mason.app.anything-cli exists.
-BINS=(mason.app.anything)
+BINS=(masonanything)
 HAS_CLI=0
 if [ -f "$ROOT/apps/mason.app.anything-cli/Cargo.toml" ]; then
-  BINS+=(mason.app.anything-cli)
+  BINS+=(masonanything-cli)
   HAS_CLI=1
 fi
 CARGO_PKGS=()
