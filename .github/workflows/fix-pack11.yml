@@ -25,13 +25,12 @@ jobs:
               else: print('already/absent',p,a)
           sub('apps/masonanything/crates/ui-egui/src/lib.rs','apps/masonanything.png','apps/mason.app.anything.png')
           sub('apps/masonanything/crates/ui-egui/src/lib.rs','app-icon/masonanything.svg','app-icon/craft-anything.svg')
-          sub('apps/masonanything/packaging/linux/package.sh','cli-docs/mason.app.anything-cli','cli-docs/masonanything-cli')
-          sub('apps/masonanything/packaging/linux/package.sh','cli-docs/_mason.app.anything-cli','cli-docs/_masonanything-cli')
+          sub('apps/masonanything/packaging/linux/package.sh','mason.app.anything-cli','masonanything-cli')
           sub('apps/masonanything/packaging/env.sh','apps/mason.app.anything-cli','apps/craft-anything-cli')
           sub('apps/masonanything/packaging/env.sh','mason.app.anything-cli','masonanything-cli')
           sub('apps/masonanything/packaging/env.sh','echo mason.app.anything','echo masonanything')
           for f in ['apps/masonanything/packaging/env.sh','apps/masonanything/packaging/linux/package.sh']:
-              p=pathlib.Path(f); t=p.read_text(); t2=re.sub(r'((?:NFPM_BIN|SMOKE|usr/bin/)[^\n]*?)mason\.app\.anything(?![-\w])',r'\1masonanything',t); print(f,'bin',t!=t2); p.write_text(t2)
+              p=pathlib.Path(f); t=p.read_text(); t2=re.sub(r'((?:NFPM|SMOKE|usr/bin/)[^\n]*?)mason\.app\.anything(?![-\w])',r'\1masonanything',t); print(f,'bin',t!=t2); p.write_text(t2)
           p=pathlib.Path('apps/deckmason/packaging/linux/nfpm.yaml'); t=p.read_text()
           t=re.sub(r'(mime/packages/mason\.app\.deck)(?![.\w])',r'\1.xml',t); p.write_text(t)
           for f in glob.glob('apps/*/packaging/linux/*.metainfo.xml.in'):
