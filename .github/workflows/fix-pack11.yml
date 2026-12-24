@@ -28,8 +28,8 @@ jobs:
           sub('apps/masonanything/packaging/linux/package.sh','cli-docs/mason.app.anything-cli','cli-docs/masonanything-cli')
           sub('apps/masonanything/packaging/linux/package.sh','cli-docs/_mason.app.anything-cli','cli-docs/_masonanything-cli')
           sub('apps/masonanything/packaging/env.sh','mason.app.anything-cli','masonanything-cli')
-          sub('apps/deckmason/packaging/linux/nfpm.yaml','mime/packages/mason.app.deck\n','mime/packages/mason.app.deck.xml\n')
-          sub('apps/deckmason/packaging/linux/nfpm.yaml','mime/packages/mason.app.deck"','mime/packages/mason.app.deck.xml"')
+          for f in ['apps/masonanything/packaging/env.sh','apps/masonanything/packaging/linux/package.sh']:
+              p=pathlib.Path(f); t=p.read_text(); t2=re.sub(r'(NFPM_BIN[^\n]*?)mason\.app\.anything(?![-\w])',r'\1masonanything',t); print(f,'nfpm_bin',t!=t2); p.write_text(t2)
           p=pathlib.Path('apps/deckmason/packaging/linux/nfpm.yaml'); t=p.read_text()
           t=re.sub(r'(mime/packages/mason\.app\.deck)(?![.\w])',r'\1.xml',t); p.write_text(t)
           for f in glob.glob('apps/*/packaging/linux/*.metainfo.xml.in'):
