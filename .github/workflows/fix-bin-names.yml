@@ -1,0 +1,50 @@
+name: Align packaging binary names with Cargo bins
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix binary references in packaging scripts
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          apps=json.load(open('.github/apps.json'))['apps']
+          for a in apps:
+              d=pathlib.Path(a.get('dir') or f"apps/{a['id']}")
+              if not d.exists(): d=pathlib.Path('apps')/a['id']
+              bins=set()
+              for ct in d.rglob('Cargo.toml'):
+                  if 'vendor' in ct.parts: continue
+                  t=ct.read_text(errors='ignore')
+                  for m in re.finditer(r'\[\[bin\]\][^\[]*?name\s*=\s*"([^"]+)"',t,re.S): bins.add(m.group(1))
+                  if 'src/main.rs' in [str(p.relative_to(ct.parent)) for p in ct.parent.rglob('main.rs') if p.parent.name=='src']:
+                      m=re.search(r'\[package\][^\[]*?name\s*=\s*"([^"]+)"',t,re.S)
+                      if m: bins.add(m.group(1))
+              print(a['id'],'bins',sorted(bins))
+              short=a['appId'].split('.')[-1]
+              candidates=[short+'craft','figcraft' if short=='ui' else short+'craft']
+              for p in list(d.rglob('package.sh'))+list(d.rglob('*.ps1')):
+                  t=p.read_text(errors='ignore'); o=t
+                  for cand in set(candidates):
+                      if cand in bins and a['id'] not in bins:
+                          t=t.replace('$BIN/'+a['id']+'-cli','$BIN/'+cand+'-cli')
+                          t=t.replace('$BIN/'+a['id'],'$BIN/'+cand)
+                          t=t.replace('target/release/'+a['id']+'-cli','target/release/'+cand+'-cli')
+                          t=t.replace('target/release/'+a['id'],'target/release/'+cand)
+                          t=t.replace('target\\release\\'+a['id']+'-cli.exe','target\\release\\'+cand+'-cli.exe')
+                          t=t.replace('target\\release\\'+a['id']+'.exe','target\\release\\'+cand+'.exe')
+                  if t!=o:
+                      p.write_text(t); print('fixed',p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'rebrand: align packaging binary names with Cargo bins'
+          git pull --rebase origin main || true
+          git push
