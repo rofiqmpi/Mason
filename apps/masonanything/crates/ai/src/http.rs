@@ -2,8 +2,8 @@
 
 use crate::model::{Delta, Stop, TurnResult};
 use crate::requests::{Call, Count, Reported};
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::retry;
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::retry;
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Read};
 use std::time::{Duration, Instant};
@@ -17,7 +17,7 @@ pub fn agent(connect: Duration, first_byte: Duration, body: Duration) -> ureq::A
     ureq::Agent::config_builder()
         .http_status_as_error(false)
         .user_agent(USER_AGENT)
-        .tls_config(craft_anything_engines::tls_config())
+        .tls_config(masonanything_engines::tls_config())
         .timeout_connect(Some(connect))
         .timeout_recv_response(Some(first_byte))
         .timeout_recv_body(Some(body))

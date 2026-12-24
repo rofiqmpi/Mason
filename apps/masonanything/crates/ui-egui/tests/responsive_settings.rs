@@ -2,11 +2,11 @@
 //! Optional evidence: CRAFT_SETTINGS_SHOTS=target/settings-after cargo test -p
 //! masonanything-ui-egui --test responsive_settings -- --nocapture
 
-use craft_anything_engine::Mode;
-use craft_anything_ui_egui::detect_tabs::DetectTab;
-use craft_anything_ui_egui::model_pick::{Ask, Poll};
-use craft_anything_ui_egui::state::SettingsTab;
-use craft_anything_ui_egui::{CraftApp, demo, i18n, settings_ui, theme};
+use masonanything_engine::Mode;
+use masonanything_ui_egui::detect_tabs::DetectTab;
+use masonanything_ui_egui::model_pick::{Ask, Poll};
+use masonanything_ui_egui::state::SettingsTab;
+use masonanything_ui_egui::{CraftApp, demo, i18n, settings_ui, theme};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
@@ -296,7 +296,7 @@ fn server_model_choices_fit(mode: Mode, failures: &mut Vec<String>) {
             let form = &mut h.state_mut().server_form;
             form.address = "http://127.0.0.1:11434/v1".into();
             // Seed a completed listing for this form without sending a request.
-            let ask = Ask { kind: craft_anything_ai::providers::services()[0].kind, base_url: Some(form.address.clone()), key: String::new() };
+            let ask = Ask { kind: masonanything_ai::providers::services()[0].kind, base_url: Some(form.address.clone()), key: String::new() };
             assert!(matches!(form.choice.step(0.0, Some(ask.clone())), Poll::Wait(_)));
             assert_eq!(form.choice.step(1.0, Some(ask.clone())), Poll::Fire(ask));
             form.choice.apply(Ok(vec![long.clone(), "small-model".into()]));
@@ -385,7 +385,7 @@ fn translated_key_rows_fit(mode: Mode, failures: &mut Vec<String>) {
                     ui.set_width(width);
                     let bounds = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(width, 480.0));
                     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("key-row-bounds"), bounds));
-                    craft_anything_ui_egui::engine_ui::assets_settings(app, ui);
+                    masonanything_ui_egui::engine_ui::assets_settings(app, ui);
                 },
                 app,
             );
@@ -612,7 +612,7 @@ fn navigation_and_editing(mode: Mode) {
     let dir = tempfile::tempdir().unwrap();
     let config = dir.path().join("config.toml");
     h.state().settings.clone().save_to(&config).unwrap();
-    assert_eq!(craft_anything_engine::Settings::load_from(&config).theme, "studio-light");
+    assert_eq!(masonanything_engine::Settings::load_from(&config).theme, "studio-light");
     assert_eq!(h.get_by_label("Close").rect(), close, "content scrolling leaves Close in place");
     screenshot(&mut h, "en-small-2x-scrolled-theme");
     h.get_by_label("General").focus();
@@ -704,9 +704,9 @@ fn configured_model_choices_fit(mode: Mode, failures: &mut Vec<String>) {
     h.state()
         .hub
         .add_backend(
-            craft_anything_ai::BackendConfig {
+            masonanything_ai::BackendConfig {
                 name: "Box".into(),
-                kind: craft_anything_ai::BackendKind::OpenaiCompatible,
+                kind: masonanything_ai::BackendKind::OpenaiCompatible,
                 model: long.clone(),
                 base_url: Some("http://127.0.0.1:11434/v1".into()),
                 ssh_host: None,

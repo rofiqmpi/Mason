@@ -130,9 +130,9 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             if !embedded {
                 Button::command("help.discord")
                     .variant(Variant::GHOST)
-                    .label("Discord")
+                    .label("Support")
                     .icon(IconId::new("messages-square"))
-                    .tooltip(tl!("Join the Mason Discord"))
+                    .tooltip(tl!("Join the Mason Support"))
                     .show(ui);
             }
             IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);

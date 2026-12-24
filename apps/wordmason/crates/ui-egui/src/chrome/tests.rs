@@ -517,7 +517,7 @@ fn the_asian_box_names_the_face_cjk_text_gets_even_for_a_font_latin_text_uses() 
     assert_eq!(a.east_asian_font_box_warning(gone, "JetBrains Mono"), want);
 }
 
-/// The whole app at `width` × 700 with the interface at `percent`, Discord shown, a selection over a document with
+/// The whole app at `width` × 700 with the interface at `percent`, Support shown, a selection over a document with
 /// Track Changes on, past the frames the fonts need.
 fn narrow_harness(width: f32, percent: u16) -> egui_kittest::Harness<'static, WordApp> {
     let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Several words here")), crate::Services::default());
@@ -958,7 +958,7 @@ fn ribbon_and_chrome_buttons_have_responsive_hover_lighting_and_contrast() {
     }
 }
 
-/// #7311: the title bar's Discord community button keeps its solid accent fill and contrasting
+/// #7311: the title bar's Support community button keeps its solid accent fill and contrasting
 /// `on_strong` icon/label in both wide (pill with label) and narrow (compact icon-only) windows,
 /// across Light and Dark themes, and still dispatches `ui.discord` when clicked.
 #[test]
@@ -977,13 +977,13 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             let mut h = crate::test_harness::builder().with_size(egui::vec2(width, 700.0)).build_ui_state(app_frame, a);
             crate::test_harness::frames(&mut h, 10);
 
-            let node = h.get_by_role_and_label(Role::Button, "Discord");
+            let node = h.get_by_role_and_label(Role::Button, "Support");
             let rect = node.rect();
-            assert!(rect.is_positive(), "{theme} {width}: Discord button must be laid out");
+            assert!(rect.is_positive(), "{theme} {width}: Support button must be laid out");
             if expect_compact {
-                assert!(rect.width() <= rect.height() + 4.0, "{theme} {width}: expected compact icon-only Discord button, got {rect:?}");
+                assert!(rect.width() <= rect.height() + 4.0, "{theme} {width}: expected compact icon-only Support button, got {rect:?}");
             } else {
-                assert!(rect.width() > rect.height() + 10.0, "{theme} {width}: expected full labelled Discord pill, got {rect:?}");
+                assert!(rect.width() > rect.height() + 10.0, "{theme} {width}: expected full labelled Support pill, got {rect:?}");
             }
 
             let env = craft::ui::runtime::env::Env::of_root(&h.ctx);
@@ -1005,13 +1005,13 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
                 }
                 _ => None,
             });
-            let bg = bg.unwrap_or_else(|| panic!("{theme} {width}: expected a filled background rect for Discord button {rect:?}"));
-            assert_eq!(bg.fill, accent_strong, "{theme} {width}: Discord button fill should be accent.strong");
+            let bg = bg.unwrap_or_else(|| panic!("{theme} {width}: expected a filled background rect for Support button {rect:?}"));
+            assert_eq!(bg.fill, accent_strong, "{theme} {width}: Support button fill should be accent.strong");
             if !expect_compact {
                 let min_pill_radius = (rect.height() / 2.0 - 1.5).floor().max(0.0) as u8;
                 assert!(
                     bg.corner_radius.nw >= min_pill_radius,
-                    "{theme} {width}: wide Discord button should have pill corners (>= {min_pill_radius}), got {:?}",
+                    "{theme} {width}: wide Support button should have pill corners (>= {min_pill_radius}), got {:?}",
                     bg.corner_radius
                 );
             }
@@ -1025,19 +1025,19 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             });
             assert!(
                 icon_tinted_on_strong,
-                "{theme} {width}: Discord icon inside {rect:?} must paint in text.on_strong ({on_strong:?}), not accent ink"
+                "{theme} {width}: Support icon inside {rect:?} must paint in text.on_strong ({on_strong:?}), not accent ink"
             );
 
             if !expect_compact {
                 let has_label = shapes.iter().any(|s| match s {
-                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "Discord",
+                    egui::Shape::Text(t) => rect.expand(1.5).contains_rect(s.visual_bounding_rect()) && t.galley.text() == "Support",
                     _ => false,
                 });
-                assert!(has_label, "{theme} {width}: wide Discord pill must paint its \"Discord\" label");
+                assert!(has_label, "{theme} {width}: wide Support pill must paint its \"Discord\" label");
             }
 
             // Clicking the button dispatches `ui.discord` and opens the community URL.
-            h.get_by_role_and_label(Role::Button, "Discord").click();
+            h.get_by_role_and_label(Role::Button, "Support").click();
             let mut opened = None;
             for _ in 0..4 {
                 crate::test_harness::step(&mut h);
@@ -1049,16 +1049,16 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             }
             assert_eq!(
                 opened.as_deref(),
-                Some("https://discord.gg/artcraft"),
-                "{theme} {width}: clicking the Discord button should open the community URL"
+                Some("https://github.com/rofiqmpi/Mason/issues"),
+                "{theme} {width}: clicking the Support button should open the community URL"
             );
         }
     }
 }
 
-/// #7445: the title bar's Discord community button uses the dedicated single-ink `discordPill` icon
+/// #7445: the title bar's Support community button uses the dedicated single-ink `discordPill` icon
 /// with `on_strong` contrast over the solid accent pill, while the ribbon's Review › Help › Community
-/// Discord button retains the branded `discord` icon with `class="accent"` ink.
+/// Support button retains the branded `discord` icon with `class="accent"` ink.
 #[test]
 fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
     use egui::accesskit::Role;
@@ -1085,9 +1085,9 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
         collect_shapes(&h.output().shapes, &mut shapes);
 
         // 1. Title-bar button uses discordPill icon (single-ink text.on_strong).
-        let title_bar_node = h.get_by_role_and_label(Role::Button, "Discord");
+        let title_bar_node = h.get_by_role_and_label(Role::Button, "Support");
         let title_bar_rect = title_bar_node.rect();
-        assert!(title_bar_rect.is_positive(), "{theme}: Title-bar Discord button must be laid out");
+        assert!(title_bar_rect.is_positive(), "{theme}: Title-bar Support button must be laid out");
 
         let title_bar_icon_on_strong = shapes.iter().any(|s| match s {
             egui::Shape::Mesh(mesh) => {
@@ -1096,15 +1096,15 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
             }
             _ => false,
         });
-        assert!(title_bar_icon_on_strong, "{theme}: Title-bar Discord icon inside {title_bar_rect:?} must paint in text.on_strong ({on_strong:?})");
+        assert!(title_bar_icon_on_strong, "{theme}: Title-bar Support icon inside {title_bar_rect:?} must paint in text.on_strong ({on_strong:?})");
 
-        // 2. Ribbon Help › Community Discord button uses discord icon with class="accent".
+        // 2. Ribbon Help › Community Support button uses discord icon with class="accent".
         let ribbon_node = h
             .query_all_by_role(Role::Button)
-            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Discord")) && n.rect() != title_bar_rect)
-            .expect("Ribbon Community Discord button");
+            .find(|n| n.accesskit_node().label().is_some_and(|l| l.contains("Support")) && n.rect() != title_bar_rect)
+            .expect("Ribbon Community Support button");
         let ribbon_rect = ribbon_node.rect();
-        assert!(ribbon_rect.is_positive(), "{theme}: Ribbon Community Discord button must be laid out");
+        assert!(ribbon_rect.is_positive(), "{theme}: Ribbon Community Support button must be laid out");
 
         let ribbon_icon_accent = shapes.iter().any(|s| match s {
             egui::Shape::Mesh(mesh) => {
@@ -1113,7 +1113,7 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
             }
             _ => false,
         });
-        assert!(ribbon_icon_accent, "{theme}: Ribbon Community Discord icon inside {ribbon_rect:?} must paint in accent.solid ({accent_solid:?})");
+        assert!(ribbon_icon_accent, "{theme}: Ribbon Community Support icon inside {ribbon_rect:?} must paint in accent.solid ({accent_solid:?})");
     }
 }
 

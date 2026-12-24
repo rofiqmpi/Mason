@@ -1,5 +1,5 @@
 //! Help › About DesignCraft: tabs About · Contributors · Models. About is the splash with the
-//! ArtCraft mark, version, and community links (Discord first and largest), plus the other ArtCraft
+//! ArtCraft mark, version, and community links (Support first and largest), plus the other ArtCraft
 //! apps; Contributors and Models are the compiled-in credits (`crate::credits`).
 
 use designcraft_engine::links;
@@ -10,7 +10,7 @@ use crate::DesignApp;
 
 /// Mason brand teal (DesignMason tile colour).
 pub const BRAND: Color32 = Color32::from_rgb(0x0d, 0x94, 0x88);
-/// Discord's brand colour, used for the "Join our Discord" buttons (colour only; no Discord artwork).
+/// Support's brand colour, used for the "Get support on GitHub" buttons (colour only; no Support artwork).
 pub const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xf2);
 
 /// The Mason "M" mark outline (viewBox -10 -19.42 136.34 136.34).
@@ -59,7 +59,7 @@ pub fn paint_mark_in(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, c
     painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
 }
 
-/// A speech-bubble glyph (drawn in code) for Discord buttons.
+/// A speech-bubble glyph (drawn in code) for Support buttons.
 pub fn paint_chat_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32) {
     let body = Rect::from_center_size(c - vec2(0.0, s * 0.06), vec2(s, s * 0.72));
     p.rect_filled(body, s * 0.24, color);
@@ -98,7 +98,7 @@ mod framework {
     use craft_ui_widgets::style::{TypeRole, Variant};
     use craft_ui_widgets::text::SelectableText;
 
-    /// The speech bubble of the Discord buttons.
+    /// The speech bubble of the Support buttons.
     #[derive(craft_ui::contract::MemoProps)]
     struct Chat;
 
@@ -115,7 +115,7 @@ mod framework {
         }
     }
 
-    /// The Join our Discord button: the accent button with the speech bubble before its label; whether it was clicked.
+    /// The Get support on GitHub button: the accent button with the speech bubble before its label; whether it was clicked.
     pub fn discord_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
         let face = Chat;
         Button::new(label)
@@ -204,10 +204,10 @@ mod framework {
         }
         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
         Text::new(tr("Part of the Mason suite of open creative tools.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
-        if discord_button(ui, tr("Join the Mason Discord"), "about_discord") {
+        if discord_button(ui, tr("Join the Mason Support"), "about_discord") {
             *open = Some("discord");
         }
-        Text::new(tr("discord.gg/artcraft — help, feedback and show-and-tell"))
+        Text::new(tr("https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell"))
             .role(TypeRole::Caption)
             .shade(Shade::Muted)
             .sizing(Sizing::FillWidth)
@@ -234,7 +234,7 @@ mod framework {
     }
 }
 
-/// The Join our Discord button as a framework component (see [`framework::discord_button`]).
+/// The Get support on GitHub button as a framework component (see [`framework::discord_button`]).
 pub fn discord_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
     framework::discord_button(ui, label, salt)
 }

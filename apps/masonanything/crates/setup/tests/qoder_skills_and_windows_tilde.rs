@@ -1,7 +1,7 @@
 //! Regressions for `QODER_CONFIG_DIR` skill-directory overrides and Windows `~\` tilde-prefix
-//! path expansion in `craft_anything_setup::clients`.
+//! path expansion in `masonanything_setup::clients`.
 
-use craft_anything_setup::{CheckStatus, DoctorRequest, Host, Os, PlanRequest, apply, clients, doctor, plan, uninstall};
+use masonanything_setup::{CheckStatus, DoctorRequest, Host, Os, PlanRequest, apply, clients, doctor, plan, uninstall};
 use std::collections::BTreeMap;
 use std::path::Path;
 

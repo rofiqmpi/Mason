@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 
 > [!NOTE]
 > **Mason is a community of artists from all walks of life.** Digital, generative, music,
-> games &mdash; if you make things, you're one of us. **[Come say hi on Discord](https://github.com/rofiqmpi).**
+> games &mdash; if you make things, you're one of us. **[Come say hi on GitHub](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#features">Features</a> ·
@@ -48,7 +48,7 @@
   <a href="#get-started">Get started</a> ·
   <a href="#downloads">Downloads</a> ·
   <a href="#the-crafting-apps">Mason apps</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -293,7 +293,7 @@ photocraft
 Maintainers: [`docs/releasing.md`](docs/releasing.md) explains how releases are built, signed and published.
 
 > [!IMPORTANT]
-> **Status:** PhotoMason is in early alpha, and we want to be straight about where it stands: much of Photoshop's feature surface exists in some form, but **it is not yet a Photoshop replacement for daily professional work**. The biggest gaps are AI/generative features, depth in typography and pro workflows, and plug-in compatibility; all 68 tools of the Photoshop toolbox PhotoMason is measured against are present (the Art History Brush is still partial). Every Photoshop menu item is wired to a command ([`docs/parity-checklist.md`](docs/parity-checklist.md)), but that measures wiring, not behaviour. The honest, dimension-by-dimension picture and where we're going next are in the [roadmap](ROADMAP.md) and [parity assessment](docs/target-app-parity.md). Expect rough edges, and please file issues (include your OS, document size, layer count and a screenshot). You can also tell us what broke on [Discord](https://github.com/rofiqmpi).
+> **Status:** PhotoMason is in early alpha, and we want to be straight about where it stands: much of Photoshop's feature surface exists in some form, but **it is not yet a Photoshop replacement for daily professional work**. The biggest gaps are AI/generative features, depth in typography and pro workflows, and plug-in compatibility; all 68 tools of the Photoshop toolbox PhotoMason is measured against are present (the Art History Brush is still partial). Every Photoshop menu item is wired to a command ([`docs/parity-checklist.md`](docs/parity-checklist.md)), but that measures wiring, not behaviour. The honest, dimension-by-dimension picture and where we're going next are in the [roadmap](ROADMAP.md) and [parity assessment](docs/target-app-parity.md). Expect rough edges, and please file issues (include your OS, document size, layer count and a screenshot). You can also tell us what broke on [Support](https://github.com/rofiqmpi).
 
 ## Community packages
 
@@ -388,20 +388,20 @@ The Mason apps share the same conventions: clean-room and pure Rust, native on m
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
 
 <p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, shoot, draw, cut film,
+  Our Support is where artists of every kind hang out: people who paint, shoot, draw, cut film,
   set type, and people still figuring out what they like to make. Share what you're working on,
   ask for help, tell us what's broken, or tell us what you wish these tools could do.
   Whatever your medium and however long you've been at it, you're welcome here.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

@@ -169,7 +169,7 @@
 	Insert Frame Hold Segment	插入定格畫面片段
 	Install Motion Graphics Template…	安裝動畫圖形範本…
 	Interpret Footage…	解讀素材…
-	Join the ArtCraft Discord…	加入 ArtCraft Discord…
+	Join the Mason Support…	加入 Mason Support…
 	Keyboard Shortcuts…	鍵盤快速鍵…
 	Label	標籤
 	Labels…	標籤…
@@ -359,7 +359,7 @@
 	Master volume: use the Audio Track Mixer	主音量：請使用音訊軌道混音器
 	Search	搜尋
 	Quick Export	快速匯出
-	Join the ArtCraft Discord (discord.gg/artcraft)	加入 ArtCraft Discord (discord.gg/artcraft)
+	Join the Mason Support (https://github.com/rofiqmpi/Mason/issues)	加入 Mason Support (https://github.com/rofiqmpi/Mason/issues)
 	Cancel	取消
 	OK	確定
 	Interpret Footage	解讀素材
@@ -399,7 +399,7 @@
 	All Empty Tracks	所有空白軌道
 	Version {version}	版本 {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	以純 Rust 獨立實作的非線性影片剪輯軟體，ArtCraft 家族的一員。
-	Join the ArtCraft Discord	加入 ArtCraft Discord
+	Join the Mason Support	加入 Mason Support
 	Source code on GitHub	GitHub 上的原始碼
 	Report an issue	回報問題
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0。字型：Inter、Noto Serif 與 JetBrains Mono（SIL OFL 1.1）。
@@ -440,7 +440,7 @@
 	Bars and Tone	色彩條與測試音
 	SMPTE HD bars with 1 kHz reference tone	SMPTE HD 色彩條與 1 kHz 參考音
 	Community	社群
-	Join us on Discord	在 Discord 上加入我們
+	Join us on GitHub	在 Support 上加入我們
 	OMF Export Settings	OMF 匯出設定
 	AAF Export Settings	AAF 匯出設定
 	OMF Title:	OMF 標題：

@@ -25,7 +25,7 @@ pub(crate) fn dispatch(command: Command, io: &mut Io) -> Result<(), CliError> {
         Command::Thumbnail(a) => thumbnail(&a),
         Command::Links => {
             use designcraft_engine::links::{APP_PAGE, DISCORD, GITHUB, ISSUES, WEBSITE};
-            outln!(io, "Discord   {DISCORD}\nWebsite   {WEBSITE}\nApp page  {APP_PAGE}\nGitHub    {GITHUB}\nIssues    {ISSUES}");
+            outln!(io, "Support   {DISCORD}\nWebsite   {WEBSITE}\nApp page  {APP_PAGE}\nGitHub    {GITHUB}\nIssues    {ISSUES}");
             Ok(())
         }
     }

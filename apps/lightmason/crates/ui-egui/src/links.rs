@@ -1,9 +1,9 @@
-//! Community and project links (Help menu, About dialog, top-bar Discord button).
+//! Community and project links (Help menu, About dialog, top-bar Support button).
 
 /// The app's id in ArtCraft URLs.
 pub const APP: &str = "lightcraft";
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
+/// The ArtCraft community Support.
+pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
 /// The ArtCraft website.
 pub const WEBSITE: &str = "https://getartcraft.com";
 /// This app's page on the ArtCraft website.
@@ -17,7 +17,7 @@ pub const HELP: &str = "https://github.com/storytold/lightcraft/tree/main/docs";
 
 pub const LINKS: &[(&str, &str, &str)] = &[
     ("app.help", "LightMason Help", HELP),
-    ("app.discord", "Join the Mason Discord…", DISCORD),
+    ("app.discord", "Join the Mason Support…", DISCORD),
     ("app.website", "LightMason Website", APP_PAGE),
     ("app.github", "LightMason on GitHub", GITHUB),
     ("app.artcraft", "Mason Website", WEBSITE),

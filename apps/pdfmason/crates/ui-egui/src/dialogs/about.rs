@@ -34,7 +34,7 @@ fn info(version: Option<&str>) -> AboutInfo {
             .iter()
             .enumerate()
             .map(|(i, l)| {
-                let label = if i == 0 { tl!("Join our Discord") } else { tl!(l.label) };
+                let label = if i == 0 { tl!("Get support on GitHub") } else { tl!(l.label) };
                 AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
             })
             .chain(std::iter::once(copy)),

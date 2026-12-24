@@ -34,4 +34,4 @@ This log names the files LightMason draws, with their folders. Look through it b
 
 ## Still stuck?
 
-Ask in [Discord](https://github.com/rofiqmpi).
+Ask in [Support](https://github.com/rofiqmpi).

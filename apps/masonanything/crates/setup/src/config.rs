@@ -2,7 +2,7 @@
 
 use crate::clients::{Client, Format, SERVER_NAME, Shape, is_owned_entry};
 use crate::yaml;
-use craft_anything_formats::jsonc;
+use masonanything_formats::jsonc;
 use serde_json::Value;
 
 /// Parse the whole config to JSON-like data. An empty file is `{}` unless the client forbids it.

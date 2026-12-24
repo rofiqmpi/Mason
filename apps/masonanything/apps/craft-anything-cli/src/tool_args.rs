@@ -1,7 +1,7 @@
 //! Turn `masonanything-cli <tool> [path] [--json '{..}' | @file.json] [--key value…]` into tool params,
 //! using the tool's JSON schema to type each flag.
 
-use craft_anything_engine::{Requires, ToolSpec};
+use masonanything_engine::{Requires, ToolSpec};
 use serde_json::{Map, Value, json};
 
 /// A parsed tool invocation.
@@ -491,7 +491,7 @@ pub fn help(spec: &ToolSpec, schema: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_anything_engine::Registry;
+    use masonanything_engine::Registry;
 
     // The tests use built-in tools, whose schema is their own type's.
     fn parse(spec: &ToolSpec, args: &[String]) -> Result<ToolInvocation, ToolArgsError> {

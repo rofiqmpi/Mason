@@ -154,7 +154,7 @@ pub const CATALOG: &[Item] = &[
     it("Help", "Documentation", "ui.help.docs", None),
     it("Help", "Shortcuts List", "ui.help.shortcuts", None),
     sep("Help"),
-    it("Help", "Discord", "ui.help.discord", None),
+    it("Help", "Support", "ui.help.discord", None),
     it("Help", "Report a Bug", "ui.help.bug", None),
     it("Help", "Show Log", "ui.help.showLog", None),
     it("Help", "Export Log", "ui.help.exportLog", None),
@@ -424,7 +424,7 @@ pub fn invoke(app: &mut TextureCraftApp, ctx: &egui::Context, id: &str) {
         "ui.about" => crate::windows::open_about(app, ctx),
         #[cfg(not(target_arch = "wasm32"))]
         "ui.help.checkForUpdates" => crate::updates_ui::request_check(app, ctx),
-        "ui.help.discord" => ctx.open_url(egui::OpenUrl::new_tab("https://discord.gg/artcraft")),
+        "ui.help.discord" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/rofiqmpi/Mason/issues")),
         "ui.help.website" => ctx.open_url(egui::OpenUrl::new_tab("https://getartcraft.com/apps/texturecraft")),
         "ui.help.docs" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/storytold/texturecraft#readme")),
         "ui.help.releaseNotes" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/storytold/texturecraft/releases")),

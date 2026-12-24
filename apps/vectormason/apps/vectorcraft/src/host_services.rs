@@ -810,9 +810,9 @@ fn link_command(url: &str) -> Result<std::process::Command, String> {
 #[cfg(all(test, not(any(target_os = "macos", windows))))]
 #[test]
 fn xdg_open_gets_the_link_alone_and_never_an_option() {
-    let c = link_command("https://discord.gg/artcraft").unwrap();
+    let c = link_command("https://github.com/rofiqmpi/Mason/issues").unwrap();
     assert_eq!(c.get_program(), "xdg-open");
-    assert_eq!(c.get_args().collect::<Vec<_>>(), ["https://discord.gg/artcraft"], "xdg-open refuses a `--` before the URL");
+    assert_eq!(c.get_args().collect::<Vec<_>>(), ["https://github.com/rofiqmpi/Mason/issues"], "xdg-open refuses a `--` before the URL");
     assert!(link_command("--help").is_err(), "xdg-open would read it as an option");
 }
 

@@ -24,10 +24,10 @@
 use crate::registry::{RuntimeTool, custom_toolset};
 use crate::session::Session;
 use crate::tool::{Ctx, Effects, Requires, ToolOutput};
-use craft_anything_engines::mcp_client::{McpClient, RemoteTool, Server, ServerCommand, ServerUrl, content_text, url_allowed};
-use craft_anything_evidence::{Authority, Confidence, Environment, ErrorCode, EvidenceBuilder, Subject, ToolError};
-use craft_anything_platform::sync::Mutex;
-use craft_anything_platform::which;
+use masonanything_engines::mcp_client::{McpClient, RemoteTool, Server, ServerCommand, ServerUrl, content_text, url_allowed};
+use masonanything_evidence::{Authority, Confidence, Environment, ErrorCode, EvidenceBuilder, Subject, ToolError};
+use masonanything_platform::sync::Mutex;
+use masonanything_platform::which;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
@@ -306,7 +306,7 @@ fn logged(p: &McpPlugin, config: &std::path::Path, e: ToolError) -> ToolError {
         return e;
     }
     // An argument can carry a key where no flag names it (`https://…/mcp?token=…`).
-    let command = crate::journal::scrubbed_line(&craft_anything_platform::process::printable_command(std::ffi::OsStr::new(&cmd.command), &cmd.args));
+    let command = crate::journal::scrubbed_line(&masonanything_platform::process::printable_command(std::ffi::OsStr::new(&cmd.command), &cmd.args));
     let detail = |k: &str| e.details.as_ref().and_then(|d| d.get(k)).cloned();
     let report = crate::failure_log::Report {
         what: format!("The {} plugin (an MCP server) didn't start", p.display_name()),
@@ -360,7 +360,7 @@ fn call_plugin(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput, ToolError
         clean_room: ctx.session.clean_room(),
         engine: format!("plugin:{}", plugin.id),
         engine_version: None,
-        host: craft_anything_evidence::host_triple(),
+        host: masonanything_evidence::host_triple(),
         language_id: None,
     };
     let e = EvidenceBuilder::new(ctx.tool, Subject { kind: "plugin".into(), sha256: None, name: Some(plugin.display_name().to_string()) }, env)

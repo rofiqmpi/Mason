@@ -2556,13 +2556,13 @@ pub(super) const TABLE: &[(&str, [&str; 5])] = &[
         ["Interface Color Theme", "Thème de couleur de l'interface", "Interface Color Theme", "Interface Color Theme", "界面颜色主题"],
     ),
     (
-        "Join the Mason Discord…",
+        "Join the Mason Support…",
         [
-            "Join the Mason Discord…",
-            "Rejoindre le Discord d'Mason…",
-            "Join the Mason Discord…",
-            "Join the Mason Discord…",
-            "加入 Mason Discord…",
+            "Join the Mason Support…",
+            "Rejoindre le Support d'Mason…",
+            "Join the Mason Support…",
+            "Join the Mason Support…",
+            "加入 Mason Support…",
         ],
     ),
     ("Last Object Below", ["Last Object Below", "Dernier objet en dessous", "Last Object Below", "Last Object Below", "下方最后一个对象"]),
@@ -3581,13 +3581,13 @@ pub(super) const TABLE: &[(&str, [&str; 5])] = &[
         ],
     ),
     (
-        "discord.gg/artcraft — help, feedback and show-and-tell",
+        "https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell",
         [
-            "discord.gg/artcraft — help, feedback and show-and-tell",
-            "discord.gg/artcraft : aide, retours et présentation de vos créations",
-            "discord.gg/artcraft — help, feedback and show-and-tell",
-            "discord.gg/artcraft — help, feedback and show-and-tell",
-            "discord.gg/artcraft — 帮助、反馈和展示",
+            "https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell",
+            "https://github.com/rofiqmpi/Mason/issues : aide, retours et présentation de vos créations",
+            "https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell",
+            "https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell",
+            "https://github.com/rofiqmpi/Mason/issues — 帮助、反馈和展示",
         ],
     ),
     (
@@ -4553,7 +4553,7 @@ pub(super) const TABLE: &[(&str, [&str; 5])] = &[
         "Include Stroke Weight",
         ["Include Stroke Weight", "Inclure l'épaisseur du contour", "Include Stroke Weight", "Include Stroke Weight", "包含描边粗细"],
     ),
-    ("Join our Discord", ["Join our Discord", "Rejoindre notre Discord", "Join our Discord", "Join our Discord", "加入我们的 Discord 社区"]),
+    ("Get support on GitHub", ["Get support on GitHub", "Rejoindre notre Support", "Get support on GitHub", "Get support on GitHub", "加入我们的 Support 社区"]),
     ("Keep Violations", ["Keep Violations", "Infractions d'enchaînement", "Keep Violations", "Keep Violations", "保持选项违规"]),
     (
         "Overprint [Black] Swatch at 100%",

@@ -8,7 +8,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: native }));
 vi.mock("@storyteller/api", () => { throw new Error("Authentication UI must not import API clients"); });
 vi.mock("@storyteller/tauri-utils", () => ({ FetchProxy: forbiddenFetch }));
 vi.mock("@headlessui/react", () => ({ Transition: ({ show, children }: any) => show ? children : null, TransitionChild: ({ children }: any) => children }));
-vi.mock("@storyteller/icons", () => ({ DynamicIcon: () => null, DiscordIcon: () => null }));
+vi.mock("@storyteller/icons", () => ({ DynamicIcon: () => null, SupportIcon: () => null }));
 vi.mock("@storyteller/ui-button", () => ({ Button: ({ children, variant, icon, iconFlip, ...props }: any) => <button {...props}>{children}</button> }));
 vi.mock("@storyteller/ui-input", () => ({ Input: ({ inputClassName, ...props }: any) => <input {...props} /> }));
 vi.mock("qrcode.react", () => ({ QRCodeSVG: () => <svg role="img" aria-label="Login QR" /> }));

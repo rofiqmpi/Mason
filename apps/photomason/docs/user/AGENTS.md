@@ -7,7 +7,7 @@ Renaming a file breaks links, so add the old path to `redirect_from` when you re
 
 ## Who reads this
 
-Artists using PhotoMason, Discord mods answering them, and AI assistants looking things up for
+Artists using PhotoMason, Support mods answering them, and AI assistants looking things up for
 either. Write for an artist, not a developer.
 
 ## Page rules
@@ -21,7 +21,7 @@ either. Write for an artist, not a developer.
 - Call the product "PhotoMason", as the app, its downloads and github.com/rofiqmpi do.
 - Name UI labels exactly as the app shows them, in **bold**. Menu paths read `File › Open…`.
 - Troubleshooting pages: `## Symptoms`, `## Fix`, `## Why this happens` (optional),
-  `## Still stuck?` (link the issue tracker or Discord).
+  `## Still stuck?` (link the issue tracker or Support).
 
 ## Frontmatter
 

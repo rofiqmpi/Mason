@@ -15,9 +15,9 @@ mod setup_cmd;
 mod tool_args;
 
 use clap::{Parser, Subcommand};
-use craft_anything_engine::project::{Project, Purpose};
-use craft_anything_engine::{CallOptions, Caller, CancelToken, Consent, Engine, Requires, Session, Settings, ToolOutput};
-use craft_anything_evidence::ToolError;
+use masonanything_engine::project::{Project, Purpose};
+use masonanything_engine::{CallOptions, Caller, CancelToken, Consent, Engine, Requires, Session, Settings, ToolOutput};
+use masonanything_evidence::ToolError;
 use error::UsageError;
 pub use io::Io;
 use output::Format;
@@ -332,16 +332,16 @@ pub struct Context {
     /// The settings folder (config.toml, ai-keys.toml, logs); `None`: `settings::config_dir()`.
     pub config_dir: Option<std::path::PathBuf>,
     /// The machine `setup`, `doctor` and `uninstall` configure; `None`: [`Host::current`].
-    pub host: Option<craft_anything_setup::Host>,
+    pub host: Option<masonanything_setup::Host>,
     /// The program and arguments `setup` registers with each client; `None`: this computer's
-    /// `masonanything-cli mcp` ([`craft_anything_setup::default_command`]).
+    /// `masonanything-cli mcp` ([`masonanything_setup::default_command`]).
     pub mcp_command: Option<Vec<String>>,
     /// What standard input holds, for the commands that read answers or a key from it; `None`:
     /// the real standard input.
     pub stdin: Option<Stdin>,
     /// What a search of this computer for AIs (keys, local servers, coding-agent apps) finds; `None`:
     /// search. A test gives a fixed answer, so what it checks does not depend on what is installed.
-    pub detected: Option<craft_anything_ai::detect::Detection>,
+    pub detected: Option<masonanything_ai::detect::Detection>,
     /// Ctrl-C for this run: the process's own by default, which the binary signals. A host that
     /// runs several commands gives each its own, so one's interrupt does not end the next.
     pub interrupt: Interrupt,
@@ -358,11 +358,11 @@ pub struct Context {
 
 /// A fixed standard input, read once from the front.
 #[derive(Debug, Clone, Default)]
-pub struct Stdin(Arc<craft_anything_platform::sync::Mutex<std::io::Cursor<Vec<u8>>>>);
+pub struct Stdin(Arc<masonanything_platform::sync::Mutex<std::io::Cursor<Vec<u8>>>>);
 
 impl Stdin {
     pub fn new(text: &str) -> Self {
-        Self(Arc::new(craft_anything_platform::sync::Mutex::new(std::io::Cursor::new(text.as_bytes().to_vec()))))
+        Self(Arc::new(masonanything_platform::sync::Mutex::new(std::io::Cursor::new(text.as_bytes().to_vec()))))
     }
 }
 
@@ -400,37 +400,37 @@ impl Context {
 
     /// The settings folder this run uses.
     pub fn config_dir(&self) -> std::path::PathBuf {
-        self.config_dir.clone().unwrap_or_else(craft_anything_engine::settings::config_dir)
+        self.config_dir.clone().unwrap_or_else(masonanything_engine::settings::config_dir)
     }
 
     /// The machine setup works on.
-    pub fn host(&self) -> craft_anything_setup::Host {
-        self.host.clone().unwrap_or_else(craft_anything_setup::Host::current)
+    pub fn host(&self) -> masonanything_setup::Host {
+        self.host.clone().unwrap_or_else(masonanything_setup::Host::current)
     }
 
     /// What `setup` registers.
     pub fn mcp_command(&self) -> Result<Vec<String>, ToolError> {
         match &self.mcp_command {
             Some(command) => Ok(command.clone()),
-            None => craft_anything_setup::default_command(),
+            None => masonanything_setup::default_command(),
         }
     }
 
     /// The API keys: the system store, or a file in the settings folder when one was given.
-    pub fn key_store(&self) -> craft_anything_ai::KeyStore {
+    pub fn key_store(&self) -> masonanything_ai::KeyStore {
         match &self.config_dir {
-            Some(dir) => craft_anything_ai::KeyStore::file_only(dir.join("ai-keys.toml")),
-            None => craft_anything_ai::KeyStore::system(),
+            Some(dir) => masonanything_ai::KeyStore::file_only(dir.join("ai-keys.toml")),
+            None => masonanything_ai::KeyStore::system(),
         }
     }
 
     /// What there is to add, and what a search could not answer: the fixed answer if one was
     /// given, else a search of this computer; either way without what `hub` already has set up.
-    pub fn detect_report(&self, hub: &craft_anything_ai::AiHub) -> craft_anything_ai::detect::Detection {
+    pub fn detect_report(&self, hub: &masonanything_ai::AiHub) -> masonanything_ai::detect::Detection {
         match &self.detected {
             Some(fixed) => {
                 let mut report = fixed.clone();
-                report.found = craft_anything_ai::leave_out_set_up(report.found, &hub.backends());
+                report.found = masonanything_ai::leave_out_set_up(report.found, &hub.backends());
                 report
             }
             None => hub.detect_report(),
@@ -438,10 +438,10 @@ impl Context {
     }
 
     /// An AI hub over `engine`, with this run's settings file and keys.
-    pub fn hub(&self, engine: Arc<Engine>) -> craft_anything_ai::AiHub {
+    pub fn hub(&self, engine: Arc<Engine>) -> masonanything_ai::AiHub {
         match &self.config_dir {
-            Some(dir) => craft_anything_ai::AiHub::with_stores(engine, dir.join("config.toml"), self.key_store()),
-            None => craft_anything_ai::AiHub::new(engine),
+            Some(dir) => masonanything_ai::AiHub::with_stores(engine, dir.join("config.toml"), self.key_store()),
+            None => masonanything_ai::AiHub::new(engine),
         }
     }
 }
@@ -453,7 +453,7 @@ pub fn make_engine(project: Option<&Path>, deep_for_run: Option<bool>) -> Result
 
 /// [`make_engine`] over `context`'s settings folder.
 pub fn make_engine_in(context: &Context, project: Option<&Path>, deep_for_run: Option<bool>) -> Result<Arc<Engine>, ToolError> {
-    craft_anything_platform::sync::start_watchdog(context.config_dir().join("logs"));
+    masonanything_platform::sync::start_watchdog(context.config_dir().join("logs"));
     let mut session = match &context.config_dir {
         // Folders the settings don't name stay inside it too, like `Session::isolated`: nothing a
         // run makes lands in the person's own projects or engine folders.
@@ -466,14 +466,14 @@ pub fn make_engine_in(context: &Context, project: Option<&Path>, deep_for_run: O
         None => Session::new(Settings::load()),
     };
     // A coding agent the app started runs in the mode its run was started in (see `deep_refusal_notice`).
-    let agent_env = std::env::var_os(craft_anything_engine::AGENT_ENV);
-    session.deep_for_run = craft_anything_engine::cli_run_mode(agent_env.as_deref(), deep_for_run).deep_for_run;
+    let agent_env = std::env::var_os(masonanything_engine::AGENT_ENV);
+    session.deep_for_run = masonanything_engine::cli_run_mode(agent_env.as_deref(), deep_for_run).deep_for_run;
     if let Some(dir) = project {
         session.open_project(open_or_create_project(dir)?)?;
     }
-    let plugins = craft_anything_engine::plugins::install(&mut session);
-    let mut layer_tools = craft_anything_ai::tools();
-    layer_tools.extend(craft_anything_setup::tools::specs());
+    let plugins = masonanything_engine::plugins::install(&mut session);
+    let mut layer_tools = masonanything_ai::tools();
+    layer_tools.extend(masonanything_setup::tools::specs());
     Ok(Engine::shared_with(session, layer_tools, plugins))
 }
 
@@ -494,7 +494,7 @@ pub fn call_options(cli: &Cli, cancel: &CancelToken) -> CallOptions<'static> {
 /// The person, unless a coding agent Craft Anything started is running this CLI (it then calls
 /// tools as an agent, which can't loosen a project's approvals).
 fn caller() -> Caller {
-    if std::env::var_os(craft_anything_engine::AGENT_ENV).is_some() { Caller::Agent } else { Caller::Cli }
+    if std::env::var_os(masonanything_engine::AGENT_ENV).is_some() { Caller::Agent } else { Caller::Cli }
 }
 
 /// Whether `--allow-run`, when `asked` for, holds for `caller`. It is the person's OK for tools that
@@ -514,8 +514,8 @@ fn allow_run_for(io: &mut Io<'_>, caller: Caller, asked: bool) -> bool {
 /// Tells a coding agent Craft Anything started, on stderr, that `--deep` is ignored: its run stays in
 /// Clean room. Said once per command by the caller that parsed the `--deep`.
 fn deep_refusal_notice(io: &mut Io<'_>, asked: Option<bool>) {
-    let agent_env = std::env::var_os(craft_anything_engine::AGENT_ENV);
-    if craft_anything_engine::cli_run_mode(agent_env.as_deref(), asked).deep_refused {
+    let agent_env = std::env::var_os(masonanything_engine::AGENT_ENV);
+    if masonanything_engine::cli_run_mode(agent_env.as_deref(), asked).deep_refused {
         errln!(
             io,
             "masonanything-cli: --deep is ignored: a coding agent started by MasonAnything is running this command in a Clean room run, so it stays in Clean room. The person can start a Deep run in the app."
@@ -667,7 +667,7 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
     match &cli.command {
         // Runs after every tool call of a builder: no engine, nothing but the hook's JSON on stdout.
         Command::BuilderNotes { dir } => {
-            use craft_anything_ai::rebuild::notes;
+            use masonanything_ai::rebuild::notes;
             // The notes are claimed before this writes: a payload that does not reach the hook is a
             // failed run, a closed pipe included, so the hook never reports success for lost notes.
             match notes::hook_output(&notes::claim(dir)) {
@@ -689,17 +689,17 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
                 }
             };
             if let Some(dir) = inbox {
-                engine.session().ext.insert(Arc::new(craft_anything_engine::inbox::InboxDir(dir.clone())));
+                engine.session().ext.insert(Arc::new(masonanything_engine::inbox::InboxDir(dir.clone())));
                 // A builder can generate game assets with the person's keys (one per asset
                 // provider), read here from the keychain so none appears on a command line or in
                 // a log.
-                let providers = engine.session().ext.get::<craft_anything_engines::assets::AssetProviders>().map(|p| p.as_ref().clone()).unwrap_or_default();
-                let keys = craft_anything_ai::keys::asset_keys(&cli.context.key_store(), &providers);
+                let providers = engine.session().ext.get::<masonanything_engines::assets::AssetProviders>().map(|p| p.as_ref().clone()).unwrap_or_default();
+                let keys = masonanything_ai::keys::asset_keys(&cli.context.key_store(), &providers);
                 engine.session().ext.insert(Arc::new(keys));
             }
-            let mut opts = craft_anything_mcp::ServerOptions::from_env();
+            let mut opts = masonanything_mcp::ServerOptions::from_env();
             // Share target metadata without reading original files in Clean room.
-            let targets: Result<Vec<craft_anything_engine::target::TargetContext>, _> = targets.iter().map(|target| serde_json::from_str(target)).collect();
+            let targets: Result<Vec<masonanything_engine::target::TargetContext>, _> = targets.iter().map(|target| serde_json::from_str(target)).collect();
             let restored = targets
                 .map_err(|error| ToolError::invalid(format!("Invalid shared target: {error}")))
                 .and_then(|targets| engine.session().restore_targets(&targets));
@@ -712,7 +712,7 @@ fn dispatch(io: &mut Io<'_>, cli: Cli) -> i32 {
             opts.allow_web |= *allow_web;
             opts.allow_capture |= *allow_capture;
             opts.allow_run = cli.allow_run;
-            match craft_anything_mcp::serve_stdio(engine, opts) {
+            match masonanything_mcp::serve_stdio(engine, opts) {
                 Ok(()) => 0,
                 Err(e) => {
                     errln!(io, "masonanything mcp: {e}");
@@ -783,7 +783,7 @@ fn capabilities(io: &mut Io<'_>, cli: &Cli, f: Format) -> i32 {
                     let a = engine.availability(s, &session);
                     // Before anything is open a target tool is still offered (needs_target says what
                     // it waits for), but not one the mode refuses (#249).
-                    let refused = session.clean_room() && !craft_anything_engine::clean_room::allows(s.id);
+                    let refused = session.clean_room() && !masonanything_engine::clean_room::allows(s.id);
                     let waived = s.requires == Requires::Target && !refused;
                     json!({"tool": s.id, "available": a.available || waived, "needs_target": s.requires == Requires::Target, "reason": if waived { None } else { a.reason }})
                 })
@@ -791,7 +791,7 @@ fn capabilities(io: &mut Io<'_>, cli: &Cli, f: Format) -> i32 {
             json!({"id": t.id(), "title": t.title(), "tools": tools})
         })
         .collect();
-    let engines: Vec<Value> = craft_anything_engines::ENGINES
+    let engines: Vec<Value> = masonanything_engines::ENGINES
         .iter()
         .map(|e| {
             let found = session.settings.engine_path(e.id);
@@ -805,7 +805,7 @@ fn capabilities(io: &mut Io<'_>, cli: &Cli, f: Format) -> i32 {
             "tools": engine.registry().len(),
             "toolsets": toolsets,
             "engines": engines,
-            "host": craft_anything_evidence::host_triple(),
+            "host": masonanything_evidence::host_triple(),
         }),
         f,
     );

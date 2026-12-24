@@ -3,9 +3,9 @@
 //! MI commands, `-interpreter-exec console` for any console command, while results come back as
 //! structured records. The engine's GDB tools keep sessions by id and turn results into evidence.
 
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::sync::Mutex;
-use craft_anything_platform::{Process, RunningProcess, StdinMode};
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::sync::Mutex;
+use masonanything_platform::{Process, RunningProcess, StdinMode};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::VecDeque;

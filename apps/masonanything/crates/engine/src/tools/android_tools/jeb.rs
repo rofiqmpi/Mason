@@ -5,7 +5,7 @@
 
 use crate::tool::{CancelToken, Ctx, Effects, Requires, ToolOutput, ToolSpec, Toolset, parse_params, schema_of};
 use crate::tools::native_common::spec;
-use craft_anything_evidence::{
+use masonanything_evidence::{
     Authority, Confidence, Coverage, Environment, ErrorCode, EvidenceBuilder, Limitation, Location, Subject, ToolError, host_triple,
 };
 use schemars::JsonSchema;
@@ -676,7 +676,7 @@ fn android_jeb_decompile(ctx: &mut Ctx<'_>, params: Value) -> Result<ToolOutput,
 mod tests {
     use super::*;
     use crate::{CallOptions, Caller, Engine};
-    use craft_anything_platform::sync::Mutex;
+    use masonanything_platform::sync::Mutex;
     use std::io::BufRead;
     use std::net::TcpListener;
     use std::sync::Arc;
@@ -792,7 +792,7 @@ mod tests {
         let err = call(&e, "android_jeb_decompile", json!({"item_address": "Lbad;", "item_kind": "method"})).unwrap_err();
         assert_eq!(err.code, ErrorCode::ProgramFailed);
         assert!(err.message.contains("no such item"));
-        let f = craft_anything_testkit::temp_file("x.apk", b"PK\x05\x06");
+        let f = masonanything_testkit::temp_file("x.apk", b"PK\x05\x06");
         let o = call(&e, "android_jeb_open", json!({"path": f})).unwrap();
         assert_eq!(o["result"]["payload"]["opened"], true);
         assert_eq!(o["subject"]["sha256"].as_str().unwrap().len(), 64);
@@ -865,7 +865,7 @@ mod tests {
         let msgs = sse_messages(b"data: {\"id\":1,\"result\":2}\n\ndata: junk\n\n");
         assert_eq!(matching(msgs, 1).unwrap()["result"], 2);
         for seed in 0..50 {
-            let n = craft_anything_testkit::noise(seed, 300);
+            let n = masonanything_testkit::noise(seed, 300);
             let _ = dechunk(&n);
             let _ = sse_messages(&n);
             let _ = parse_endpoint(&String::from_utf8_lossy(&n));

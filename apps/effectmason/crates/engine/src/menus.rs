@@ -1336,7 +1336,7 @@ Help
   Enable Logging | help.enableLogging
   Reveal Logging File | help.revealLogFile
   ---
-  Join the ArtCraft Discord... | help.discord
+  Join the Mason Support... | help.discord
   Provide Feedback... | help.reportIssue
   ---
   ArtCraft Website | help.website

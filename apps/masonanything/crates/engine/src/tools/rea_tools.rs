@@ -7,8 +7,8 @@ use super::external_disasm_tools::{locate, run};
 use super::native_common::{params_json, spec};
 use super::static_input::builder;
 use crate::tool::{Ctx, Effects, Requires, ToolOutput, ToolSpec, Toolset, parse_params, schema_of};
-use craft_anything_engines::rea;
-use craft_anything_evidence::{Authority, Confidence, Coverage, Limitation, Subject, ToolError};
+use masonanything_engines::rea;
+use masonanything_evidence::{Authority, Confidence, Coverage, Limitation, Subject, ToolError};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -76,11 +76,11 @@ fn js_rea_analyze(ctx: &mut Ctx<'_>, params: serde_json::Value) -> Result<ToolOu
     let out = run(ctx, &exe, &args, "rea")?;
     let report = rea::parse_report(&out.stdout_text());
     let Some(report) = report else {
-        return Err(craft_anything_platform::process::nonzero_error("rea", &out)
+        return Err(masonanything_platform::process::nonzero_error("rea", &out)
             .with_remediation("REA did not print a JSON report; check its version (verified against rea-agents 7.2.0)."));
     };
     if !out.success {
-        return Err(craft_anything_platform::process::nonzero_error("rea", &out));
+        return Err(masonanything_platform::process::nonzero_error("rea", &out));
     }
     let (status, examined, total) = rea::coverage(&report).unwrap_or_else(|| ("unknown".to_string(), 0, 0));
     let mut lims: Vec<Limitation> = rea::limitations(&report)
@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn bad_paths_are_refused_before_running() {
         let mut s = crate::testing::session();
-        let stand_in = craft_anything_testkit::temp_file("rea.exe", b"");
+        let stand_in = masonanything_testkit::temp_file("rea.exe", b"");
         s.settings.engines.tools.rea = Some(stand_in);
         let e = Engine::new(s);
         for bad in [json!({"path": "relative/app"}), json!({"path": "/no/such/rea-target-xyz"})] {

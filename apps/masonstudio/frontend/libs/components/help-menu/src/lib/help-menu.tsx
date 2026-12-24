@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRightIcon, BookIcon, ChevronLeftIcon, CircleHelpIcon, NewspaperIcon, RefreshCwIcon } from "lucide-react";
-import { DiscordIcon, GithubIcon, YoutubeIcon } from "@storyteller/icons";
+import { SupportIcon, GithubIcon, YoutubeIcon } from "@storyteller/icons";
 import { OpenUrl } from "@storyteller/tauri-api";
 import { Modal } from "@storyteller/ui-modal";
 import { defaultTutorials, TutorialItem } from "./tutorials.js";
@@ -197,7 +197,7 @@ export function HelpMenuButton({
       action: "news",
     },
     {
-      label: "Discord",
+      label: "Support",
       selected: false,
       icon: <DiscordIcon  className="text-base" />,
       action: "discord",
@@ -228,7 +228,7 @@ export function HelpMenuButton({
         handleOpenNews();
         break;
       case "discord":
-        OpenUrl("https://discord.com/invite/75svZP2Vje");
+        OpenUrl("https://github.com/rofiqmpi/Mason/issues");
         break;
       case "github":
         OpenUrl("https://github.com/storytold/artcraft");

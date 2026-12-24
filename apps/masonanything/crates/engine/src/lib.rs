@@ -42,15 +42,15 @@ pub mod versioned;
 pub mod wasm_plugins;
 pub mod workspace;
 
-pub use craft_anything_evidence as evidence;
+pub use masonanything_evidence as evidence;
 pub use registry::Registry;
 pub use session::Session;
 pub use settings::{Mode, Settings};
 pub use target::{Target, TargetKind};
 pub use tool::{AGENT_ENV, Caller, CancelToken, CliRunMode, Ctx, Effects, Progress, Requires, ToolOutput, ToolSpec, Toolset, agent_env_value, cli_run_mode};
 
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::sync::{Mutex, MutexGuard};
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::sync::{Mutex, MutexGuard};
 use serde_json::Value;
 use std::sync::PoisonError;
 
@@ -121,7 +121,7 @@ pub struct Engine {
     /// Sign-in evidence that couldn't reach the ledger because Stop came while another tool held
     /// the session, with the project root it belongs to. Taken in whenever the session is next
     /// locked (see [`Engine::settle`]). Locked only briefly, and never while waiting for the session.
-    pending: Mutex<Vec<(Option<std::path::PathBuf>, craft_anything_evidence::Evidence)>>,
+    pending: Mutex<Vec<(Option<std::path::PathBuf>, masonanything_evidence::Evidence)>>,
     /// The project root the session showed the last time it was locked. Read when the session is busy
     /// (see [`Engine::shown_project_root`]).
     shown_root: Mutex<Option<std::path::PathBuf>>,
@@ -330,7 +330,7 @@ impl Engine {
                     });
                     let names = names.collect::<Vec<_>>().join(" or ");
                     Availability::no(
-                        format!("This needs {names} and is not available on this host ({}).", craft_anything_evidence::host_triple()),
+                        format!("This needs {names} and is not available on this host ({}).", masonanything_evidence::host_triple()),
                         format!("Run it on {names}."),
                     )
                 }
@@ -384,8 +384,8 @@ impl Engine {
                 self.settle(&mut g);
                 g
             }
-            Err(craft_anything_platform::sync::GaveUp::Stopped) => return Err(ToolError::cancelled()),
-            Err(craft_anything_platform::sync::GaveUp::Stuck(why)) => {
+            Err(masonanything_platform::sync::GaveUp::Stopped) => return Err(ToolError::cancelled()),
+            Err(masonanything_platform::sync::GaveUp::Stuck(why)) => {
                 return Err(ToolError::new(ErrorCode::TimedOut, format!("{} couldn't start because another part of the app is stuck.", spec.title))
                     .with_remediation("Restart the app; your work is kept.")
                     .with_details(serde_json::json!({"lock": why})));
@@ -853,7 +853,7 @@ mod tests {
         let e = Engine::new(crate::testing::session());
         for spec in e.registry().all() {
             if let Requires::Engine(id) = spec.requires {
-                assert!(craft_anything_engines::engine(id).is_some(), "{} needs unknown engine {id:?}", spec.id);
+                assert!(masonanything_engines::engine(id).is_some(), "{} needs unknown engine {id:?}", spec.id);
             }
         }
     }

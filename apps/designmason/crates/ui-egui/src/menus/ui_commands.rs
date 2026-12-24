@@ -516,7 +516,7 @@ pub const UI_COMMANDS: &[(&str, &str, Option<&str>, &str)] = &[
         "{on?: bool, at?: [x, y] (points from the canvas's top-left)} — the Contextual Task Bar stays where it is (or at `at`) instead of following the selection; with neither, toggles",
     ),
     ("window.taskBarReset", "Reset Bar Position", None, "{} — the Contextual Task Bar follows the selection again, under it"),
-    ("help.discord", "Join the Mason Discord…", None, "{} — opens https://discord.gg/artcraft in the browser"),
+    ("help.discord", "Join the Mason Support…", None, "{} — opens https://github.com/rofiqmpi/Mason/issues in the browser"),
     ("help.appPage", "DesignMason Website…", None, "{} — opens https://getartcraft.com/apps/designcraft"),
     ("help.github", "DesignMason on GitHub…", None, "{} — opens https://github.com/storytold/designcraft"),
     ("help.issues", "Report an Issue…", None, "{} — opens the GitHub issue tracker"),

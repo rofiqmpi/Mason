@@ -1,7 +1,7 @@
 //! Plugins end to end: Craft Anything's own MCP server (`masonanything-cli mcp`) configured as a
 //! plugin, refreshed, listed and called through the CLI. Everything stays in temp folders.
 
-use craft_anything_platform::process::{Output, Process};
+use masonanything_platform::process::{Output, Process};
 use serde_json::Value;
 use std::time::Duration;
 

@@ -62,7 +62,7 @@ fn a_popover_tile_click_sets_the_fill() {
 }
 
 /// The Properties panel has the Control bar's Fill and Stroke chips, with nothing selected too,
-/// where they set up the next object drawn (Discord feedback).
+/// where they set up the next object drawn (Support feedback).
 #[test]
 fn the_properties_panel_has_the_control_bars_fill_and_stroke() {
     let mut panel = Panel::new(app(), panels::properties::show);

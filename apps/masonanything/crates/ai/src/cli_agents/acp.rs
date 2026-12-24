@@ -5,14 +5,14 @@
 //! `session/request_permission` becomes [`AgentEvent::ConsentNeeded`].
 //!
 //! [`AcpCore`] is the protocol alone (lines in, lines and events out) so it's tested without a
-//! process; [`AcpConversation`] runs it against the agent through `craft_anything_platform`.
+//! process; [`AcpConversation`] runs it against the agent through `masonanything_platform`.
 
 use super::{McpCommand, display_for};
 use crate::model::Stop;
 use crate::{AgentEvent, Conversation, FailureKind, TurnFailure};
-use craft_anything_engine::tools::interaction_tools::CommandShell;
-use craft_anything_platform::sync::Mutex;
-use craft_anything_platform::{RunningProcess, StdinMode};
+use masonanything_engine::tools::interaction_tools::CommandShell;
+use masonanything_platform::sync::Mutex;
+use masonanything_platform::{RunningProcess, StdinMode};
 use serde_json::{Value, json};
 use std::collections::{HashMap, VecDeque};
 use std::io::Write;
@@ -741,9 +741,9 @@ pub struct AcpConversation {
     /// Suppress MCP attachment and refuse permission requests; startup flags restrict native tools.
     question: bool,
     /// Report invalid backend settings through the conversation before starting a child process.
-    validation_error: Option<craft_anything_evidence::ToolError>,
+    validation_error: Option<masonanything_evidence::ToolError>,
     /// An access mode this agent cannot hold. Cleared for model-list discovery, which sends no prompt.
-    access_error: Option<craft_anything_evidence::ToolError>,
+    access_error: Option<masonanything_evidence::ToolError>,
     /// Copied onto the core when the process starts, and applied before the session is ready.
     session_config: Vec<(String, String)>,
     /// The backend's stored key and its `authMethods` id, for an agent that asks the host to
@@ -757,17 +757,17 @@ impl AcpConversation {
     /// Open a session and read its model catalogue without sending a prompt. Waits for metadata
     /// until `timeout`, carrying startup errors back to the caller; dropping this temporary
     /// conversation stops its process. Blocking: call off the UI thread.
-    pub fn model_choices(self, timeout: Duration) -> Result<Vec<String>, craft_anything_evidence::ToolError> {
+    pub fn model_choices(self, timeout: Duration) -> Result<Vec<String>, masonanything_evidence::ToolError> {
         self.model_metadata(timeout).map(|metadata| metadata.models)
     }
 
     /// Read a fresh session's selected model and configuration choices without a model turn.
     /// Blocking and bounded, with the same process cleanup as model catalogue discovery.
-    pub fn model_metadata(self, timeout: Duration) -> Result<ModelMetadata, craft_anything_evidence::ToolError> {
+    pub fn model_metadata(self, timeout: Duration) -> Result<ModelMetadata, masonanything_evidence::ToolError> {
         self.model_metadata_with_stop(timeout, &Stop::default())
     }
 
-    pub(crate) fn model_metadata_with_stop(mut self, timeout: Duration, stop: &Stop) -> Result<ModelMetadata, craft_anything_evidence::ToolError> {
+    pub(crate) fn model_metadata_with_stop(mut self, timeout: Duration, stop: &Stop) -> Result<ModelMetadata, masonanything_evidence::ToolError> {
         stop.check()?;
         // No prompt is sent. The question-shaped session only keeps the tool server off, so a
         // refusal of questions and Clean room does not apply to reading the model list.
@@ -787,7 +787,7 @@ impl AcpConversation {
             }
             for event in self.poll() {
                 if let AgentEvent::Error { message, remediation, .. } = event {
-                    let error = craft_anything_evidence::ToolError::unavailable(message);
+                    let error = masonanything_evidence::ToolError::unavailable(message);
                     return Err(match remediation {
                         Some(fix) => error.with_remediation(fix),
                         None => error,
@@ -801,20 +801,20 @@ impl AcpConversation {
         }
     }
 
-    fn model_metadata_timeout(&self) -> craft_anything_evidence::ToolError {
-        craft_anything_evidence::ToolError::unavailable(format!("{} did not list its models before the deadline.", display_for(&self.agent)))
+    fn model_metadata_timeout(&self) -> masonanything_evidence::ToolError {
+        masonanything_evidence::ToolError::unavailable(format!("{} did not list its models before the deadline.", display_for(&self.agent)))
             .with_remediation(self.adapter.sign_in_fix().unwrap_or_else(|| "Check the agent in a terminal, then try again.".into()))
     }
 
     /// Keep an adapter's settings check until the conversation starts. A failure is reported
     /// through the usual events without launching a process or changing the person's settings.
-    pub fn with_validation(mut self, result: Result<(), craft_anything_evidence::ToolError>) -> Self {
+    pub fn with_validation(mut self, result: Result<(), masonanything_evidence::ToolError>) -> Self {
         self.validation_error = result.err();
         self
     }
 
     /// Keep an access-mode refusal until the conversation starts. Model-list discovery clears it.
-    pub fn with_access_limit(mut self, result: Result<(), craft_anything_evidence::ToolError>) -> Self {
+    pub fn with_access_limit(mut self, result: Result<(), masonanything_evidence::ToolError>) -> Self {
         self.access_error = result.err();
         self
     }
@@ -896,18 +896,18 @@ impl AcpConversation {
         }
     }
 
-    /// The run's mode, passed to our CLI the agent runs ([`craft_anything_engine::agent_env_value`]).
+    /// The run's mode, passed to our CLI the agent runs ([`masonanything_engine::agent_env_value`]).
     pub fn with_deep(mut self, deep: bool) -> Self {
         self.deep = deep;
         self
     }
 
-    fn lock(&self) -> craft_anything_platform::sync::MutexGuard<'_, Option<Shared>> {
+    fn lock(&self) -> masonanything_platform::sync::MutexGuard<'_, Option<Shared>> {
         self.shared.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Start the agent and send `initialize`.
-    fn spawn(&mut self) -> Result<(), craft_anything_evidence::ToolError> {
+    fn spawn(&mut self) -> Result<(), masonanything_evidence::ToolError> {
         if let Some(error) = self.validation_error.clone().or_else(|| self.access_error.clone()) {
             return Err(error);
         }
@@ -932,7 +932,7 @@ impl AcpConversation {
             .cwd(&self.cwd)
             // Our own CLI, started from inside the agent, calls tools as an agent (not the person),
             // in the run's mode.
-            .env(craft_anything_engine::AGENT_ENV, craft_anything_engine::agent_env_value(self.deep))
+            .env(masonanything_engine::AGENT_ENV, masonanything_engine::agent_env_value(self.deep))
             .stdin(StdinMode::Piped)
             // One process serves the whole chat; a builder turn may take hours.
             .timeout(Duration::from_secs(24 * 3600))
@@ -1048,7 +1048,7 @@ impl Conversation for AcpConversation {
             // What it was thinking when it stopped, before the error.
             let thought = self.lock().as_mut().map(|s| s.core.end_thought()).unwrap_or_default();
             events.extend(thought.into_iter().filter_map(|o| if let Out::Event(e) = o { Some(e) } else { None }));
-            let command = craft_anything_platform::process::printable_command(std::ffi::OsStr::new(&self.program), &self.args);
+            let command = masonanything_platform::process::printable_command(std::ffi::OsStr::new(&self.program), &self.args);
             let check = format!("{} --version", crate::ssh::shell_quote(&self.program));
             let log = self.logs.as_ref().and_then(|dir| {
                 let report = crate::failure_log::Report {

@@ -481,10 +481,10 @@ fn session_full(v: &Value) -> bool {
 /// `{utilization, resetsAt, status?}`. Every field is optional here and one of the wrong type is
 /// left out, so a newer or older Claude Code gives what it can and never fails the turn. A window
 /// needs a name (an empty one is left out in both places), and at most
-/// [`MAX_LIMIT_WINDOWS`](craft_anything_engine::workspace::MAX_LIMIT_WINDOWS) are returned, the
+/// [`MAX_LIMIT_WINDOWS`](masonanything_engine::workspace::MAX_LIMIT_WINDOWS) are returned, the
 /// top-level one first, since the event is about it.
-pub(crate) fn claude_limit_windows(info: &Value) -> Vec<craft_anything_engine::workspace::LimitWindow> {
-    use craft_anything_engine::workspace::{LimitStatus, LimitWindow, MAX_LIMIT_WINDOWS};
+pub(crate) fn claude_limit_windows(info: &Value) -> Vec<masonanything_engine::workspace::LimitWindow> {
+    use masonanything_engine::workspace::{LimitStatus, LimitWindow, MAX_LIMIT_WINDOWS};
     // Window names are Claude Code's identifiers; anything longer isn't one.
     const MAX_NAME: usize = 64;
     let named = |name: &str| !name.is_empty() && name.len() <= MAX_NAME;
@@ -557,7 +557,7 @@ impl AgentAdapter for ClaudeCode {
     }
 
     fn check_tool_server(&self, stop: &CancelToken) -> Result<(), ToolError> {
-        cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop)
+        cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop)
     }
 
     fn check_remote_tool_server(&self, host: &str, stop: &CancelToken) -> Result<(), ToolError> {
@@ -876,7 +876,7 @@ fn claude_config_dir() -> Option<std::path::PathBuf> {
     set.or_else(flatpak_claude_dir).or_else(|| dirs::home_dir().map(|h| h.join(".claude")))
 }
 
-pub use craft_anything_platform::in_flatpak;
+pub use masonanything_platform::in_flatpak;
 
 /// Where Claude Code keeps its conversations when we start it under a Flatpak and the person
 /// hasn't chosen a folder: its own is `~/.claude`, which the sandbox only lets us read, so a
@@ -914,7 +914,7 @@ pub fn claude_restore(config: &std::path::Path, id: &str, saved: &[u8], cwd: &st
         return Err(ToolError::invalid("The conversation kept in the project is of another session."));
     }
     let path = config.join("projects").join(claude_project_folder(cwd)).join(format!("{id}.jsonl"));
-    craft_anything_platform::fs::write_atomic_private(&path, saved)?;
+    masonanything_platform::fs::write_atomic_private(&path, saved)?;
     Ok(true)
 }
 
@@ -1095,7 +1095,7 @@ impl AgentAdapter for Codex {
     }
 
     fn check_tool_server(&self, stop: &CancelToken) -> Result<(), ToolError> {
-        cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop)
+        cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop)
     }
 
     fn check_remote_tool_server(&self, host: &str, stop: &CancelToken) -> Result<(), ToolError> {
@@ -1125,7 +1125,7 @@ impl AgentAdapter for Codex {
         // `codex exec` can't ask, so without this it refuses a tool not marked read-only, such as
         // rebuild_start, before our server sees the call (#540). Only tools we limit ourselves
         // (consent, or the asset budget: #1464) are approved; the rest keep the person's policy.
-        for tool in craft_anything_engine::AGENT_APP_PREAPPROVED_TOOLS {
+        for tool in masonanything_engine::AGENT_APP_PREAPPROVED_TOOLS {
             v.extend(["-c".into(), format!("mcp_servers.{MCP_NAME}.tools.{tool}.approval_mode=\"approve\"")]);
         }
         // Builders: build_checklist only reports plan progress (some Codex versions have no plan
@@ -1231,8 +1231,8 @@ impl AgentAdapter for Codex {
 /// Even `item.completed` must preserve each flag: ending the item need not finish its steps.
 /// Reject a malformed snapshot as a whole so it cannot erase part of the previous checklist.
 /// Wire format: <https://takopi.dev/reference/runners/codex/exec-json-cheatsheet/#todo_list-itemstarted-itemupdated-and-itemcompleted>.
-fn codex_plan(item: &Value) -> Option<Vec<craft_anything_engine::feed::PlanStep>> {
-    use craft_anything_engine::feed::{PlanStatus, PlanStep};
+fn codex_plan(item: &Value) -> Option<Vec<masonanything_engine::feed::PlanStep>> {
+    use masonanything_engine::feed::{PlanStatus, PlanStep};
     item.get("items")?
         .as_array()?
         .iter()
@@ -1307,7 +1307,7 @@ pub(crate) fn codex_tool_text(item: &Value, tool: &str, ours: bool) -> String {
         // The feed keeps 200 characters of a result, so the fix comes first and fits. Setup
         // approves only the tools we limit ourselves; any other is approved, or not,
         // in the person's own Codex settings, and setup changes nothing for it (#1867).
-        if craft_anything_engine::AGENT_APP_PREAPPROVED_TOOLS.contains(&tool) {
+        if masonanything_engine::AGENT_APP_PREAPPROVED_TOOLS.contains(&tool) {
             return format!(
                 "Codex blocked {tool}: it can't ask for approval here. Fix: run `masonanything-cli setup --client codex --yes`, then retry. See docs/codex.md."
             );
@@ -1396,9 +1396,9 @@ impl AgentAdapter for GeminiCli {
 }
 
 /// One `ssh` run for a remote set-up step. Never interactive (`BatchMode`, stdin closed).
-fn ssh_run(host: &str, line: &str, timeout: std::time::Duration, stop: Option<&CancelToken>) -> Result<craft_anything_platform::Output, ToolError> {
+fn ssh_run(host: &str, line: &str, timeout: std::time::Duration, stop: Option<&CancelToken>) -> Result<masonanything_platform::Output, ToolError> {
     let argv = crate::ssh::ssh_line_args(host, line.to_string());
-    let mut proc = craft_anything_platform::process::Process::new("ssh").args(&argv).timeout(timeout).stdout_cap(64 * 1024);
+    let mut proc = masonanything_platform::process::Process::new("ssh").args(&argv).timeout(timeout).stdout_cap(64 * 1024);
     if let Some(stop) = stop {
         let stop = stop.clone();
         proc = proc.cancel_when(move || stop.is_cancelled());
@@ -1502,7 +1502,7 @@ fn remote_check(host: &str, stop: Option<&CancelToken>) -> Result<(), ToolError>
 }
 
 /// Map the remote failure onto the fix, reusing the ssh failure wording other remote runs use.
-pub(super) fn remote_failure(host: &str, out: &craft_anything_platform::Output) -> ToolError {
+pub(super) fn remote_failure(host: &str, out: &masonanything_platform::Output) -> ToolError {
     if let Some(failure) = crate::ssh::diagnose(host, "masonanything-cli", crate::ssh::is_git_server(host), out.code, out.stderr_end_text().as_str()) {
         return ToolError::new(ErrorCode::EngineMissing, format!("Craft Anything can't set up its tools on {host}: {}.", failure.what))
             .with_remediation(failure.fix);

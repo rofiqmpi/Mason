@@ -342,7 +342,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     ("app.whatsNew", "What's New", None, "Help"),
     ("dialog.cull", "Assisted Culling…", None, "Photo"),
     ("app.help", "LightMason Help", Some("F1"), "Help"),
-    ("app.discord", "Join the Mason Discord…", None, "Help"),
+    ("app.discord", "Join the Mason Support…", None, "Help"),
     ("app.feedback", "Send Feedback…", None, "Help"),
     ("app.website", "LightMason Website", None, "Help"),
     ("app.github", "LightMason on GitHub", None, "Help"),

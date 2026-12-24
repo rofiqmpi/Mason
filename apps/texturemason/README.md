@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
 > [!NOTE]
 > **Mason is a community of artists from all walks of life.** Painters, sculptors, game
 > artists, photographers, filmmakers, illustrators, designers, hobbyists, and people who picked up
-> a stylus last week. If you make things, you belong here. **[Come say hi on Discord](https://github.com/rofiqmpi).**
+> a stylus last week. If you make things, you belong here. **[Come say hi on GitHub](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#a-look-around">A look around</a> ·
@@ -287,20 +287,20 @@ stand on its own.
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
 
 <p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, sculpt, model, shoot, draw,
+  Our Support is where artists of every kind hang out: people who paint, sculpt, model, shoot, draw,
   cut film, set type, and people still figuring out what they like to make. Share what you're
   working on, ask for help, tell us what's broken, or tell us what you wish these tools could do.
   Whatever your medium and however long you've been at it, you're welcome here.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ## Star history

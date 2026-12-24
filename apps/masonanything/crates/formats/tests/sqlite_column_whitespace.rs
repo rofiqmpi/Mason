@@ -1,5 +1,5 @@
-use craft_anything_formats::sqlite::{CellValue, SqliteDb, parse_create_columns};
-use craft_anything_testkit::sqlite::{Val, table_db};
+use masonanything_formats::sqlite::{CellValue, SqliteDb, parse_create_columns};
+use masonanything_testkit::sqlite::{Val, table_db};
 
 /// All five SQLite whitespace characters terminate an unquoted column name.
 #[test]

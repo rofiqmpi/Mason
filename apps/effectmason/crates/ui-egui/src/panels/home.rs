@@ -280,7 +280,7 @@ fn rail_ui(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, rail:
     }
     // Community links at the foot (below the pages when the window is short).
     let links = [
-        (Icon::Chat, "Join the Mason Discord", "help.discord"),
+        (Icon::Chat, "Join the Mason Support", "help.discord"),
         (Icon::Globe, "getartcraft.com", "help.website"),
         (Icon::Globe, "EffectMason home page", "help.appPage"),
         (Icon::Code, "EffectMason on GitHub", "help.github"),

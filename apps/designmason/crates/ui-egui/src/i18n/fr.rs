@@ -167,7 +167,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Insert Math Expression", "Insérer une expression mathématique"),
     ("Internet Standard RGB (sRGB)", "RVB standard Internet (sRGB)"),
     ("Invalid panel layout; restored the default dock", "Disposition des panneaux non valide ; disposition par défaut restaurée"),
-    ("Join the Mason Discord", "Rejoindre le Discord d'Mason"),
+    ("Join the Mason Support", "Rejoindre le Support d'Mason"),
     ("Join the community", "Rejoindre la communauté"),
     ("Kerning", "Crénage"),
     ("Kerning/Tracking Step", "Pas de crénage/d'approche"),

@@ -251,11 +251,11 @@ pub fn keep_queue_moving(set: &Arc<Mutex<RunSet>>, engine: &Arc<Engine>, setting
 mod tests {
     use super::*;
     use crate::rebuild::StandIns;
-    use craft_anything_engine::workspace::RunUsage;
+    use masonanything_engine::workspace::RunUsage;
 
     /// A hub whose Builder is an agent app, so queued runs pass the up-front check.
     fn hub() -> AiHub {
-        let mut s = craft_anything_engine::testing::session();
+        let mut s = masonanything_engine::testing::session();
         s.settings.ai = toml::from_str("[[backends]]\nname = \"Agent\"\nkind = \"agent_cli\"\nmodel = \"claude-code\"\n").unwrap();
         assert!(builder_backend(&crate::AiConfig::from_settings(&s.settings), None).is_ok());
         AiHub::new(Arc::new(Engine::new(s)))
@@ -308,7 +308,7 @@ mod tests {
     /// A failed reset of the previous Try again line refuses the start before the starter runs.
     #[test]
     fn a_failed_last_run_reset_refuses_the_start() {
-        use craft_anything_engine::workspace::{RunUsage, USAGE_FILE, USAGE_VERSION};
+        use masonanything_engine::workspace::{RunUsage, USAGE_FILE, USAGE_VERSION};
 
         let d = tempfile::tempdir().unwrap();
         let ws = Workspace::create(d.path(), "Notes", "Make notes", TargetRef::None).unwrap();
@@ -502,11 +502,11 @@ mod tests {
         set.stop_all();
 
         let unreadable = Workspace::create(d.path(), "Unreadable", "A game", TargetRef::None).unwrap();
-        std::fs::write(unreadable.root.join(craft_anything_engine::workspace::USAGE_FILE), b"not json").unwrap();
+        std::fs::write(unreadable.root.join(masonanything_engine::workspace::USAGE_FILE), b"not json").unwrap();
         let mut set = RunSet::new(1).with_starter(StandIns::new().starter());
         set.start(&hub, unreadable.clone(), RunOptions::default()).unwrap();
         assert_eq!(
-            std::fs::read(unreadable.root.join(craft_anything_engine::workspace::USAGE_FILE)).unwrap(),
+            std::fs::read(unreadable.root.join(masonanything_engine::workspace::USAGE_FILE)).unwrap(),
             b"not json",
             "an unreadable record is left alone"
         );
@@ -632,7 +632,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let a = Workspace::create(d.path(), "A", "A game", TargetRef::None).unwrap();
         let b = Workspace::create(d.path(), "B", "A game", TargetRef::None).unwrap();
-        let hub = AiHub::new(Arc::new(Engine::new(craft_anything_engine::testing::session())));
+        let hub = AiHub::new(Arc::new(Engine::new(masonanything_engine::testing::session())));
         let mut set = RunSet::new(1).with_starter(StandIns::new().starter());
         set.start(&hub, a, RunOptions::default()).unwrap();
         let root = b.root.clone();

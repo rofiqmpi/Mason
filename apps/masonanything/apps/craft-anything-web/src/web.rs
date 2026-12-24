@@ -3,9 +3,9 @@
 use crate::viewer::{Inbox, Viewer};
 use wasm_bindgen::JsCast as _;
 
-const CANVAS_ID: &str = "craft_anything_canvas";
-const LOADING_ID: &str = "craft_anything_loading";
-const STATUS_ID: &str = "craft_anything_status";
+const CANVAS_ID: &str = "masonanything_canvas";
+const LOADING_ID: &str = "masonanything_loading";
+const STATUS_ID: &str = "masonanything_status";
 
 pub fn start() {
     eframe::WebLogger::init(log::LevelFilter::Info).ok();

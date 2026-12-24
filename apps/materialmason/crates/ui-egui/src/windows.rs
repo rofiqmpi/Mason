@@ -80,7 +80,7 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
     let mut links = vec![
         AboutLink::new("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft"),
-        AboutLink::new("discord.gg/artcraft", "https://discord.gg/artcraft"),
+        AboutLink::new("https://github.com/rofiqmpi/Mason/issues", "https://github.com/rofiqmpi/Mason/issues"),
     ];
     if nightly {
         // Opening the issue form leaves diagnostics and documents local

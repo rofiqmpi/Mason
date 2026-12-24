@@ -1,7 +1,7 @@
 //! The page: a welcome screen, drag and drop (and an Open button), then the answer.
 
 use crate::triage::{Look, MAX_BYTES, look};
-use craft_anything_evidence::Confidence;
+use masonanything_evidence::Confidence;
 use egui::{Align, Color32, FontData, FontDefinitions, FontFamily, FontId, Label, Layout, RichText, TextStyle, vec2};
 #[allow(clippy::disallowed_types)] // The browser has one thread: nothing can wait here.
 use std::sync::{Arc, Mutex, PoisonError};

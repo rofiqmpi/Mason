@@ -1,4 +1,4 @@
-use craft_anything_setup::yaml::{parse, remove, set};
+use masonanything_setup::yaml::{parse, remove, set};
 use serde_json::json;
 
 /// `mcp_servers: null` (or `~`, with or without a comment) is an empty table, the same as

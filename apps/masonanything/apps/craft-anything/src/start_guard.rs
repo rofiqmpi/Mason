@@ -15,7 +15,7 @@
 //! still locked is a start under way (the icon double-clicked), not one that failed: on Windows
 //! that would move the app to another renderer for good.
 
-use craft_anything_platform::sync::Mutex;
+use masonanything_platform::sync::Mutex;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::{Read as _, Seek as _, Write as _};
 use std::path::{Path, PathBuf};

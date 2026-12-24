@@ -31,7 +31,7 @@ fn home_community_card_closes_for_this_run() {
     h.run_steps(2);
     assert!(h.state().community_card_closed);
     assert!(h.query_by_label("Join the Mason community").is_none());
-    assert!(h.query_by_label("Join our Discord").is_none());
+    assert!(h.query_by_label("Get support on GitHub").is_none());
     // Not remembered: a fresh app shows the card again.
     assert!(!crate::control::new_app().community_card_closed);
 }
@@ -78,11 +78,11 @@ fn embedded_mode_hides_community_links_and_discord_button() {
         app.embedded = true;
     });
     assert!(h.query_by_label("Join the Mason community").is_none());
-    assert!(h.query_by_label("Join our Discord").is_none());
+    assert!(h.query_by_label("Get support on GitHub").is_none());
     assert!(h.query_by_label("PdfMason web page").is_none());
     assert!(h.query_by_label("PdfMason on GitHub").is_none());
     assert!(h.query_by_label("Mason website").is_none());
-    assert!(h.query_by_label("Discord").is_none());
+    assert!(h.query_by_label("Support").is_none());
 }
 
 #[test]

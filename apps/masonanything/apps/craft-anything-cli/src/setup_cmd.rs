@@ -3,7 +3,7 @@
 use crate::output::Format;
 use crate::{Io, fail};
 use clap::Args;
-use craft_anything_setup::{ActionKind, CheckStatus, DoctorRequest, PlanRequest};
+use masonanything_setup::{ActionKind, CheckStatus, DoctorRequest, PlanRequest};
 use serde_json::{Value, json};
 
 #[derive(Debug, Args)]
@@ -47,7 +47,7 @@ fn confirm(io: &mut Io<'_>, context: &crate::Context, question: &str) -> bool {
     matches!(context.read_line().trim(), "y" | "Y" | "yes")
 }
 
-fn print_plan(io: &mut Io<'_>, plan: &craft_anything_setup::Plan) {
+fn print_plan(io: &mut Io<'_>, plan: &masonanything_setup::Plan) {
     io.line(&format!("Register: {}", plan.command.join(" ")));
     for a in &plan.actions {
         let v = serde_json::to_value(a).unwrap_or(Value::Null);
@@ -80,7 +80,7 @@ pub fn setup(io: &mut Io<'_>, context: &crate::Context, a: &SetupArgs, f: Format
         Err(e) => return fail(io, &e, f),
     };
     let req = PlanRequest { clients: a.clients.clone(), all_detected: a.all_detected, command, include_skill: !a.no_skill };
-    let plan = match craft_anything_setup::plan(&host, &req) {
+    let plan = match masonanything_setup::plan(&host, &req) {
         Ok(p) => p,
         Err(e) => return fail(io, &e, f),
     };
@@ -116,7 +116,7 @@ pub fn setup(io: &mut Io<'_>, context: &crate::Context, a: &SetupArgs, f: Format
         }
         return 1;
     }
-    let report = craft_anything_setup::apply(&plan);
+    let report = masonanything_setup::apply(&plan);
     if human(f) {
         for r in &report.results {
             let v = serde_json::to_value(r).unwrap_or(Value::Null);
@@ -140,7 +140,7 @@ pub fn setup(io: &mut Io<'_>, context: &crate::Context, a: &SetupArgs, f: Format
 pub fn doctor(io: &mut Io<'_>, context: &crate::Context, a: &DoctorArgs, f: Format) -> i32 {
     let host = context.host();
     let req = DoctorRequest { clients: a.clients.clone(), extra: crate::ai_cmd::doctor_checks(context), ..DoctorRequest::default() };
-    let report = craft_anything_setup::doctor(&host, &req);
+    let report = masonanything_setup::doctor(&host, &req);
     if human(f) {
         for c in &report.checks {
             let st = match c.status {
@@ -162,13 +162,13 @@ pub fn doctor(io: &mut Io<'_>, context: &crate::Context, a: &DoctorArgs, f: Form
 }
 
 pub fn uninstall(io: &mut Io<'_>, context: &crate::Context, _a: &UninstallArgs, f: Format) -> i32 {
-    let report = craft_anything_setup::uninstall(&context.host());
+    let report = masonanything_setup::uninstall(&context.host());
     // Coding-agent sessions a build left running when the app was killed, which the agent's own
     // service would otherwise resume after we're gone (#1115).
-    let logs = craft_anything_ai::failure_log::dir_in(&context.config_dir());
-    let sessions = craft_anything_ai::cli_agents::unfinished::sweep(
-        &craft_anything_ai::cli_agents::unfinished::dir_in(&logs),
-        &craft_anything_ai::cli_agents::adapters::AgentAdapters::default(),
+    let logs = masonanything_ai::failure_log::dir_in(&context.config_dir());
+    let sessions = masonanything_ai::cli_agents::unfinished::sweep(
+        &masonanything_ai::cli_agents::unfinished::dir_in(&logs),
+        &masonanything_ai::cli_agents::adapters::AgentAdapters::default(),
     );
     let mut v = serde_json::to_value(&report).unwrap_or(Value::Null);
     if let Some(o) = v.as_object_mut() {

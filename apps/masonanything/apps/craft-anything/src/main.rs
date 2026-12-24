@@ -2,9 +2,9 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use craft_anything_ai::AiHub;
-use craft_anything_engine::{Engine, Session, Settings};
-use craft_anything_ui_egui::CraftApp;
+use masonanything_ai::AiHub;
+use masonanything_engine::{Engine, Session, Settings};
+use masonanything_ui_egui::CraftApp;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -72,7 +72,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         return None;
     }
     if let Some(root) = launch.profile.root()
-        && craft_anything_engine::settings::set_config_dir_override(root.to_path_buf()).is_err()
+        && masonanything_engine::settings::set_config_dir_override(root.to_path_buf()).is_err()
     {
         report_launch_profile_error("config directory override was already selected");
         std::process::exit(2);
@@ -110,13 +110,13 @@ fn main() -> eframe::Result {
     // A build or game we start and leave running must not hold the output pipe of whatever
     // started us (a script, the Launcher) open (#207).
     #[cfg(windows)]
-    craft_anything_platform::win_handles::keep_std_handles_out_of_children();
+    masonanything_platform::win_handles::keep_std_handles_out_of_children();
     let Some(launch_args) = prepare_launch() else {
         return Ok(());
     };
     let is_nightly = craft_nightly::current().is_some_and(craft_nightly::Profile::is_nightly);
     // A nightly build is updated by the Launcher only, so it never finishes a stable update helper.
-    if !is_nightly && let Some(result) = craft_anything_ui_egui::updates::finish_helper() {
+    if !is_nightly && let Some(result) = masonanything_ui_egui::updates::finish_helper() {
         let failed = result.is_err();
         if let Err(error) = result {
             eprintln!("Update failed: {error}");
@@ -138,7 +138,7 @@ fn main() -> eframe::Result {
     log::info!("starting {} (pid {})", if is_nightly { nightly_version_line() } else { env!("CARGO_PKG_VERSION").to_owned() }, std::process::id());
     // A driver that crashes natively leaves nothing behind but this mark (#74): the start after it
     // draws another way (on Windows, the next renderer, which is kept once it works).
-    let config = craft_anything_engine::settings::config_dir();
+    let config = masonanything_engine::settings::config_dir();
     let last_start = start_guard::last_start(&config);
     if let Some(record) = &last_start {
         log::warn!("the last start never opened its window ({})", if record.is_empty() { "no record" } else { record });
@@ -153,9 +153,9 @@ fn main() -> eframe::Result {
     start_guard::begin(&config, "");
 
     let mut session = Session::new(settings);
-    let plugins = craft_anything_engine::plugins::install(&mut session);
-    let mut layer_tools = craft_anything_ai::tools();
-    layer_tools.extend(craft_anything_setup::tools::specs());
+    let plugins = masonanything_engine::plugins::install(&mut session);
+    let mut layer_tools = masonanything_ai::tools();
+    layer_tools.extend(masonanything_setup::tools::specs());
     let engine = Engine::shared_with(session, layer_tools, plugins);
     let hub = Arc::new(AiHub::new(engine.clone()));
     // Before the window opens, while no session lock is held (#1225).
@@ -173,7 +173,7 @@ fn main() -> eframe::Result {
     // kept and cleaned at the next turn.
     if let Err(e) = std::thread::Builder::new().name("unfinished-sessions".into()).spawn(move || {
         let said =
-            craft_anything_ai::cli_agents::unfinished::sweep_at_startup(&startup_config, &craft_anything_ai::cli_agents::adapters::AgentAdapters::built_in());
+            masonanything_ai::cli_agents::unfinished::sweep_at_startup(&startup_config, &masonanything_ai::cli_agents::adapters::AgentAdapters::built_in());
         for text in said {
             log::info!("{text}");
         }
@@ -204,14 +204,14 @@ fn main() -> eframe::Result {
     let icon_bytes: &[u8] = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
         include_bytes!("../../../assets/app-icon/masonanything-nightly.png")
     } else {
-        craft_anything_ui_egui::APP_ICON_PNG
+        masonanything_ui_egui::APP_ICON_PNG
     };
     let icon = if cfg!(target_os = "macos") { None } else { eframe::icon_data::from_png_bytes(icon_bytes).ok() };
     let viewport = viewport.with_icon(Arc::new(icon.unwrap_or_default()));
     // A portable copy or a chosen config dir keeps its window state beside its settings (#2893).
     let persistence_path = craft_nightly::current_root()
         .map(|root| root.join("app.ron"))
-        .or_else(|| craft_anything_engine::settings::chosen_config_dir().map(|dir| dir.join("app.ron")));
+        .or_else(|| masonanything_engine::settings::chosen_config_dir().map(|dir| dir.join("app.ron")));
     let mut options = eframe::NativeOptions { viewport, persistence_path, ..Default::default() };
     if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
         // Drop unused indirect-call validation before `WGPU_*` overrides (see `instance_flags`).
@@ -263,7 +263,7 @@ fn main() -> eframe::Result {
                 CraftApp::setup_context(&cc.egui_ctx);
                 #[cfg(windows)]
                 if let renderer::Pick::Chain { set_aside: Some(s), .. } = pick {
-                    use craft_anything_ui_egui::RendererSetAside as Said;
+                    use masonanything_ui_egui::RendererSetAside as Said;
                     let why = match s.why {
                         renderer::Why::JustFailed => Said::JustFailed,
                         renderer::Why::Failed => Said::Failed,
@@ -314,7 +314,7 @@ fn main() -> eframe::Result {
                 return run;
             }
             // Without a window the app would just vanish (#166): say why, and where the log is.
-            let log = craft_anything_engine::settings::config_dir().join("desktop.log");
+            let log = masonanything_engine::settings::config_dir().join("desktop.log");
             #[cfg(windows)]
             let retry = next_start_note(pick, recorded, shown.load(std::sync::atomic::Ordering::Relaxed));
             #[cfg(not(windows))]
@@ -458,7 +458,7 @@ fn windows_backends(from_env: Option<eframe::wgpu::Backends>, renderer: Option<r
 /// mark holds this start's record: only then may a failed start relaunch or promise what the next
 /// start does.
 #[cfg(windows)]
-fn pick_renderer(config: &std::path::Path, last_start: Option<&str>, choice: craft_anything_engine::settings::RendererChoice) -> (renderer::Pick, bool) {
+fn pick_renderer(config: &std::path::Path, last_start: Option<&str>, choice: masonanything_engine::settings::RendererChoice) -> (renderer::Pick, bool) {
     use renderer::{Pick, Used, Why};
     use std::sync::atomic::Ordering;
     let set = |name: &str| std::env::var_os(name).is_some_and(|v| !v.is_empty());
@@ -508,7 +508,7 @@ fn pick_renderer(config: &std::path::Path, last_start: Option<&str>, choice: cra
 fn relaunch(args: &[String]) -> bool {
     let started = std::env::current_exe()
         .map_err(|e| e.to_string())
-        .and_then(|exe| craft_anything_platform::process::Launch::new(&exe).args(args).label("MasonAnything").start().map_err(|e| e.to_string()));
+        .and_then(|exe| masonanything_platform::process::Launch::new(&exe).args(args).label("MasonAnything").start().map_err(|e| e.to_string()));
     if let Err(e) = &started {
         log::warn!("couldn't start again: {e}");
     }
@@ -581,10 +581,10 @@ const LOG_MAX: u64 = 512 * 1024;
 /// panics, which would otherwise vanish with the window.
 fn log_to_file() {
     use std::io::Write as _;
-    struct FileLog(craft_anything_platform::sync::Mutex<Option<std::fs::File>>);
+    struct FileLog(masonanything_platform::sync::Mutex<Option<std::fs::File>>);
     impl log::Log for FileLog {
         fn enabled(&self, m: &log::Metadata<'_>) -> bool {
-            m.level() <= log::Level::Warn || (m.level() <= log::Level::Info && m.target().starts_with("craft_anything"))
+            m.level() <= log::Level::Warn || (m.level() <= log::Level::Info && m.target().starts_with("masonanything"))
         }
         fn log(&self, r: &log::Record<'_>) {
             if !self.enabled(r.metadata()) {
@@ -599,12 +599,12 @@ fn log_to_file() {
         }
         fn flush(&self) {}
     }
-    let dir = craft_anything_engine::settings::config_dir();
+    let dir = masonanything_engine::settings::config_dir();
     let path = dir.join("desktop.log");
     let _ = std::fs::create_dir_all(&dir);
     let fresh = std::fs::metadata(&path).is_ok_and(|m| m.len() > LOG_MAX);
     let file = std::fs::OpenOptions::new().create(true).append(!fresh).write(true).truncate(fresh).open(&path).ok();
-    if log::set_logger(Box::leak(Box::new(FileLog(craft_anything_platform::sync::Mutex::new(file))))).is_ok() {
+    if log::set_logger(Box::leak(Box::new(FileLog(masonanything_platform::sync::Mutex::new(file))))).is_ok() {
         log::set_max_level(log::LevelFilter::Info);
     }
     let default_hook = std::panic::take_hook();
@@ -612,7 +612,7 @@ fn log_to_file() {
         log::error!("panic: {info}");
         default_hook(info);
     }));
-    craft_anything_platform::sync::start_watchdog(craft_anything_engine::settings::config_dir().join("logs"));
+    masonanything_platform::sync::start_watchdog(masonanything_engine::settings::config_dir().join("logs"));
 }
 
 #[cfg(test)]

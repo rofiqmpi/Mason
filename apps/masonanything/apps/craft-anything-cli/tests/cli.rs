@@ -1,6 +1,6 @@
 //! End-to-end tests of the built binary (run through the process runner).
 
-use craft_anything_platform::process::{Output, Process};
+use masonanything_platform::process::{Output, Process};
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -222,7 +222,7 @@ fn a_tools_own_project_option_reaches_the_tool() {
 /// push; the person, running the same command, can.
 #[test]
 fn the_cli_inside_an_agent_cant_loosen_a_projects_approvals() {
-    use craft_anything_engine::workspace::{ActionKind, Approval, TargetRef, Workspace};
+    use masonanything_engine::workspace::{ActionKind, Approval, TargetRef, Workspace};
     let cfg = tempfile::tempdir().unwrap();
     let dir = tempfile::tempdir().unwrap();
     let ws = Workspace::create(dir.path(), "Notes", "A notes app", TargetRef::None).unwrap();
@@ -230,7 +230,7 @@ fn the_cli_inside_an_agent_cant_loosen_a_projects_approvals() {
     let args = ["project-approvals-set", "--project", project.as_str(), "--kind", "publish", "--mode", "allow"];
     let run = |agent: bool| {
         let p = Process::new(env!("CARGO_BIN_EXE_masonanything-cli")).args(args).env("CRAFT_ANYTHING_CONFIG_DIR", cfg.path());
-        let p = if agent { p.env(craft_anything_engine::AGENT_ENV, "1") } else { p };
+        let p = if agent { p.env(masonanything_engine::AGENT_ENV, "1") } else { p };
         p.timeout(Duration::from_secs(60)).run().unwrap()
     };
     let saved = || Workspace::open(&ws.root).unwrap().manifest.approvals.get(&ActionKind::Publish).copied();
@@ -257,7 +257,7 @@ fn the_cli_inside_an_agent_stays_in_its_runs_clean_room() {
         Process::new(env!("CARGO_BIN_EXE_masonanything-cli"))
             .args(args)
             .env("CRAFT_ANYTHING_CONFIG_DIR", cfg.path())
-            .env(craft_anything_engine::AGENT_ENV, agent)
+            .env(masonanything_engine::AGENT_ENV, agent)
             .stdin_bytes(stdin.to_vec())
             .timeout(Duration::from_secs(60))
             .run()
@@ -315,7 +315,7 @@ fn allow_run_does_nothing_for_the_cli_inside_an_agent() {
     for args in [["--allow-run", "project-play", "--project", project], ["project-play", "--project", project, "--allow-run"]] {
         let run = |agent: bool| {
             let p = Process::new(env!("CARGO_BIN_EXE_masonanything-cli")).args(args).env("CRAFT_ANYTHING_CONFIG_DIR", cfg.path());
-            let p = if agent { p.env(craft_anything_engine::AGENT_ENV, "1") } else { p.env_remove(craft_anything_engine::AGENT_ENV) };
+            let p = if agent { p.env(masonanything_engine::AGENT_ENV, "1") } else { p.env_remove(masonanything_engine::AGENT_ENV) };
             p.timeout(Duration::from_secs(60)).run().unwrap()
         };
         let code = |out: &Output| serde_json::from_slice::<Value>(&out.stdout).unwrap()["error"]["code"].clone();
@@ -391,7 +391,7 @@ fn mcp_over_stdio() {
 
 #[test]
 fn mcp_restores_the_desktop_target_before_listing_tools() {
-    use craft_anything_engine::target::{Target, TargetContext};
+    use masonanything_engine::target::{Target, TargetContext};
     let config = tempfile::tempdir().unwrap();
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("shared.bin");
@@ -589,7 +589,7 @@ fn uninstall_text_shows_why_a_client_blocks_it_and_the_fix() {
             .env("HOME", home.path())
             .env("USERPROFILE", home.path());
         // Every client location the host reads from the environment stays inside the temporary home.
-        for k in craft_anything_setup::clients::ENV_KEYS {
+        for k in masonanything_setup::clients::ENV_KEYS {
             p = p.env(k, home.path().join(k));
         }
         let out = p.timeout(Duration::from_secs(60)).run().unwrap();

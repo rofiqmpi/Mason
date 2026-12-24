@@ -118,12 +118,12 @@ impl AgentAdapter for DeepSeekHarness {
     }
 
     fn check_tool_server(&self, stop: &CancelToken) -> Result<(), ToolError> {
-        cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop)?;
+        cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop)?;
         // The write a run uses, once, before the build starts: a temporary folder that can't take
         // the overlay stops the build here with a fix, not part-way through one. The run makes and
         // removes its own folder; this only proves one can be written in that place.
         let probe = std::env::temp_dir().join(format!("masonanything-dsh-probe-{}.yml", std::process::id()));
-        let written = craft_anything_platform::write_atomic_private(&probe, b"[]\n")
+        let written = masonanything_platform::write_atomic_private(&probe, b"[]\n")
             .map_err(|e| e.with_remediation("Point TMP at a folder that can be written and has space, then start the build again.".to_string()));
         let _ = std::fs::remove_file(&probe);
         written
@@ -142,7 +142,7 @@ const OVERLAY_FILE: &str = "tool-server.yml";
 fn run_patch(dir: Option<&std::path::Path>, yaml: &str) -> String {
     let Some(dir) = dir else { return missing_overlay() };
     let path = dir.join(OVERLAY_FILE);
-    match craft_anything_platform::write_atomic_private(&path, yaml.as_bytes()) {
+    match masonanything_platform::write_atomic_private(&path, yaml.as_bytes()) {
         Ok(()) => path.display().to_string(),
         Err(e) => {
             log::warn!("the DeepSeek Harness tool-server overlay couldn't be written: {}", e.message);

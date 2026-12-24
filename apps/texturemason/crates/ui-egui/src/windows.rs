@@ -88,7 +88,7 @@ pub(crate) fn open_about(app: &mut TextureCraftApp, ctx: &egui::Context) {
     // "About TextureMason" title (and a Nightly window's "About {app}") has no place to go; the framework's About title
     // names the app the same way.
     let info = AboutInfo::new(name.to_string(), blurb, version)
-        .community(AboutLink::new(tr("Join the Mason community on Discord").to_owned(), "https://discord.gg/artcraft"))
+        .community(AboutLink::new(tr("Join the Mason community on GitHub").to_owned(), "https://github.com/rofiqmpi/Mason/issues"))
         .links([AboutLink::new("getartcraft.com/apps/texturecraft".to_owned(), "https://getartcraft.com/apps/texturecraft")])
         .built_with(tr("Made by the Mason team and community.").to_owned());
     let _ = app.framework_dialogs.open_unless_open_in(ctx, HostedAbout::new(info, Credits::default()).layout(AboutLayout::Column));

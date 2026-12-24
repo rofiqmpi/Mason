@@ -25,7 +25,7 @@
 //! picked again and again. Settings itself is never rewritten; the app says why the choice is set
 //! aside.
 
-use craft_anything_engine::settings::RendererChoice;
+use masonanything_engine::settings::RendererChoice;
 use std::path::{Path, PathBuf};
 
 /// Beside the settings, with `desktop.log` and the start mark.
@@ -337,7 +337,7 @@ pub fn set_failed_choice(dir: &Path, app_version: &str, failed: Option<Renderer>
     let text = format!("format={FORMAT}\napp={app_version}\nrenderer={}\nstate=failed\n", renderer.name());
     if let Err(e) = std::fs::create_dir_all(dir)
         .map_err(|e| e.to_string())
-        .and_then(|()| craft_anything_platform::fs::write_atomic(&chosen_file(dir), text.as_bytes()).map_err(|e| e.to_string()))
+        .and_then(|()| masonanything_platform::fs::write_atomic(&chosen_file(dir), text.as_bytes()).map_err(|e| e.to_string()))
     {
         log::warn!("couldn't keep the failed chosen renderer: {e}");
     }
@@ -370,7 +370,7 @@ pub fn remembered(dir: &Path, app_version: &str) -> Option<Renderer> {
 pub fn remember(dir: &Path, app_version: &str, renderer: Renderer) {
     let text = format!("format={FORMAT}\napp={app_version}\nrenderer={}\n", renderer.name());
     if std::fs::create_dir_all(dir).is_ok()
-        && let Err(e) = craft_anything_platform::fs::write_atomic(&file(dir), text.as_bytes())
+        && let Err(e) = masonanything_platform::fs::write_atomic(&file(dir), text.as_bytes())
     {
         log::warn!("couldn't remember the renderer: {e}");
     }

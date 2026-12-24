@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="เข้าร่วมชุมชน Mason บน Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="เข้าร่วมชุมชน Mason บน Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
 > [!NOTE]
 > **Mason คือชุมชนของศิลปินและนักสร้างสรรค์จากทุกสาขาอาชีพ** จิตรกร ช่างภาพ
 > คนทำหนัง นักวาดภาพประกอบ ดีไซเนอร์ แอนิเมเตอร์ ผู้ทำงานอดิเรก และคนที่เพิ่งหยิบดินสอขึ้นมาเมื่อสัปดาห์ที่แล้ว
-> หากคุณสร้างสรรค์สิ่งต่างๆ คุณคือหนึ่งในพวกเรา **[แวะมาทักทายกันบน Discord](https://github.com/rofiqmpi)**
+> หากคุณสร้างสรรค์สิ่งต่างๆ คุณคือหนึ่งในพวกเรา **[แวะมาทักทายกันบน Support](https://github.com/rofiqmpi)**
 
 <p align="center">
   <a href="#การทำงาน">การทำงาน</a> ·
@@ -54,7 +54,7 @@
   <a href="#เริ่มต้นใช้งาน">เริ่มต้นใช้งาน</a> ·
   <a href="#สถานะของโปรเจกต์">สถานะ</a> ·
   <a href="#ดาวน์โหลด">ดาวน์โหลด</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -223,7 +223,7 @@ Settings → General ยังแสดงรายการโปรเจก�
 >
 > ดูรายละเอียดและวิธีตรวจสอบแต่ละส่วนได้ที่ [docs/STATUS.md](docs/STATUS.md),
 > รายการตรวจสอบเครื่องมือรายตัวที่ [docs/tool-status.md](docs/tool-status.md) และ
-> แผนงานทีละรายการที่ [docs/ROADMAP.md](docs/ROADMAP.md) หากพบปัญหา โปรดแจ้งใน issues หรือบอกเราได้ทาง [Discord](https://github.com/rofiqmpi)
+> แผนงานทีละรายการที่ [docs/ROADMAP.md](docs/ROADMAP.md) หากพบปัญหา โปรดแจ้งใน issues หรือบอกเราได้ทาง [Support](https://github.com/rofiqmpi)
 
 **การใช้งานอย่างมีความรับผิดชอบ** โปรดใช้ MasonAnything กับซอฟต์แวร์ที่คุณเป็นเจ้าของหรือได้รับอนุญาตให้ตรวจสอบเท่านั้น ระบบจะไม่ทำการบายพาส DRM, ระบบล็อกอิน หรือระบบป้องกันการโกง (anti-cheat) โดยเด็ดขาด การสร้างใหม่เป็นการสร้างเลย์เอาต์ สไตล์ และพฤติกรรมขึ้นมาใหม่จากหลักฐาน เอเจนต์จะได้รับคำสั่งว่าห้ามคัดลอกโลโก้ รูปภาพ หรือข้อความ เว้นแต่คุณจะยืนยันว่าคุณเป็นเจ้าของหรือได้รับอนุญาต
 
@@ -319,20 +319,20 @@ RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz` รูปแ�
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="เข้าร่วมชุมชน Mason บน Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="เข้าร่วมชุมชน Mason บน Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">มาร่วมสร้างสรรค์ไปกับเรา</h3>
 
 <p align="center">
-  Discord ของเราคือพื้นที่พบปะของศิลปินและนักสร้างสรรค์ทุกรูปแบบ: ทั้งคนที่วาดภาพ ถ่ายภาพ วาดการ์ตูน ตัดต่อวิดีโอ
+  Support ของเราคือพื้นที่พบปะของศิลปินและนักสร้างสรรค์ทุกรูปแบบ: ทั้งคนที่วาดภาพ ถ่ายภาพ วาดการ์ตูน ตัดต่อวิดีโอ
   จัดตัวอักษร และคนที่กำลังค้นหาว่าตนเองชอบสร้างอะไร มาร่วมแบ่งปันสิ่งที่คุณกำลังทำ
   ขอความช่วยเหลือ แจ้งปัญหา หรือบอกสิ่งที่คุณอยากให้เครื่องมือเหล่านี้ทำได้
   ไม่ว่าคุณจะสร้างงานด้วยสื่อใด หรือเพิ่งเริ่มต้นได้ไม่นาน คุณยินดีต้อนรับที่นี่เสมอ
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

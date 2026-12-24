@@ -6,7 +6,7 @@
 //! CRAFT_E2E=1 cargo test -p masonanything-cli --test live_rebuild -- --nocapture
 //! ```
 
-use craft_anything_platform::process::Process;
+use masonanything_platform::process::Process;
 use serde_json::Value;
 use std::time::Duration;
 

@@ -1,8 +1,8 @@
 //! Community and project links (shown in Help ▸, the About dialog, the start screen and the
-//! header's Discord button).
+//! header's Support button).
 
 pub const APP_NAME: &str = "EffectCraft";
-pub const DISCORD: &str = "https://discord.gg/artcraft";
+pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
 pub const WEBSITE: &str = "https://getartcraft.com";
 pub const APP_PAGE: &str = "https://getartcraft.com/apps/effectcraft";
 pub const GITHUB: &str = "https://github.com/storytold/effectcraft";

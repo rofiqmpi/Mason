@@ -185,7 +185,7 @@ fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 ("Agent Control (MCP)…", "dialog:agents", None),
                 ("Contributors…", "dialog:about:Contributors", None),
                 ("GridMason on getartcraft.com", "url:https://getartcraft.com/apps/gridcraft", None),
-                ("Join the Mason Discord…", "url:https://discord.gg/artcraft", None),
+                ("Join the Mason Support…", "url:https://github.com/rofiqmpi/Mason/issues", None),
             ],
         ),
     ]

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 pub const APP_ID: &str = "masonanything";
 
-pub const COMPILED: BuildFlavor = if cfg!(craft_anything_nightly_v1) { BuildFlavor::NightlyV1 } else { BuildFlavor::Stable };
+pub const COMPILED: BuildFlavor = if cfg!(masonanything_nightly_v1) { BuildFlavor::NightlyV1 } else { BuildFlavor::Stable };
 
 pub fn profile_spec() -> AppProfileSpec {
     AppProfileSpec {
@@ -173,7 +173,7 @@ mod tests {
     }
 
     #[test]
-    fn profile_spec_preserves_craft_anything_fences() {
+    fn profile_spec_preserves_masonanything_fences() {
         let spec = profile_spec();
         assert_eq!(nightly_flatpak_id(spec.app_id), "masonanything");
         assert!(spec.forbidden_env_vars.contains(&"CRAFT_ANYTHING_CONFIG_DIR"));

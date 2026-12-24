@@ -2,7 +2,7 @@ import { Button } from "@storyteller/ui-button";
 import { Transition, TransitionChild } from "@headlessui/react";
 import { useState, useEffect, useRef } from "react";
 import { ArrowRightIcon, XIcon } from "lucide-react";
-import { DiscordIcon } from "@storyteller/icons";
+import { SupportIcon } from "@storyteller/icons";
 import type { UserInfo } from "@storyteller/api";
 import { DesktopLoginBridge } from "./DesktopLoginBridge";
 import { LoginSuccess } from "./LoginSuccess";
@@ -118,7 +118,7 @@ export function LoginModal({
   // the sign-in form drops to guest mode so the canvas is usable and
   // the modal does not reopen on the next session probe.
   const handleGuest = () => {
-    if (showDiscord || showSuccess || loggedInUsername !== null) {
+    if (showSupport || showSuccess || loggedInUsername !== null) {
       handleClose();
       return;
     }
@@ -138,7 +138,7 @@ export function LoginModal({
   }, [isOpen, showDiscord, showSuccess, loggedInUsername]);
 
   const handleDiscordJoin = () => {
-    window.open("https://discord.gg/75svZP2Vje", "_blank", "noopener,noreferrer");
+    window.open("https://github.com/rofiqmpi/Mason/issues", "_blank", "noopener,noreferrer");
     setShowDiscord(false);
     setShowSuccess(true);
   };
@@ -204,7 +204,7 @@ export function LoginModal({
       );
     }
 
-    // Discord
+    // Support
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-8 py-16 text-center">
         <h2 className="mb-3 font-display text-3xl leading-[1.05] tracking-tight text-white sm:text-4xl">
@@ -212,7 +212,7 @@ export function LoginModal({
         </h2>
         <p className="mb-8 max-w-md text-sm leading-relaxed text-white/60">
           Connect with other creators, share your work, and get the latest
-          updates in our Discord community.
+          updates in our Support community.
         </p>
         <div className="flex gap-3">
           <Button
@@ -231,14 +231,14 @@ export function LoginModal({
             icon={DiscordIcon}
             className="h-10 rounded-[3px] bg-[#5865F2] px-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-none hover:bg-[#6a76ff]"
           >
-            Join Discord
+            Get support
           </Button>
         </div>
       </div>
     );
   };
 
-  const inOnboarding = showDiscord || showSuccess;
+  const inOnboarding = showSupport || showSuccess;
 
   return (
     <Transition appear show={isOpen} afterLeave={() => setLoggedInUsername(null)}>

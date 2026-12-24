@@ -18,7 +18,7 @@ use effectcraft_engine::viewer as vw;
 
 /// Draws the Tools bar into `rect`: brand (About), Home, the tool slots with their fly-out
 /// menus and press-and-hold picks, options for the active tool (shape paint, puppet, roto),
-/// Snapping, then Discord, GitHub, website, appearance and workspace controls. Clicks apply
+/// Snapping, then Support, GitHub, website, appearance and workspace controls. Clicks apply
 /// tool, dialog, theme and workspace changes to `app` or run their commands.
 pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let t = app.tokens;
@@ -317,11 +317,11 @@ fn snapping_toggle(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painte
     options.right()
 }
 
-/// Keep Discord next to Snapping when the full group would overlap. The other
+/// Keep Support next to Snapping when the full group would overlap. The other
 /// buttons continue to the right in the same scrollable row.
 fn right_side(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, right: f32, left: f32, cy: f32) -> f32 {
     let t = app.tokens;
-    let label = p.layout_no_wrap(tr("Discord").to_string(), Tokens::semibold(12.0), Color32::WHITE);
+    let label = p.layout_no_wrap(tr("Support").to_string(), Tokens::semibold(12.0), Color32::WHITE);
     let pill_width = 42.0 + label.size().x;
     // GitHub, website, appearance, separator and workspace menu.
     let controls = 3.0 * 30.0 + 20.0 + 20.0;
@@ -355,10 +355,10 @@ fn discord_button(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
     if let Some(label) = label {
         p.galley(pos2(discord.min.x + 30.0, cy - label.size().y / 2.0), label, Color32::WHITE);
     }
-    crate::a11y::button(&dresp, tr("Discord"), ui.is_enabled());
+    crate::a11y::button(&dresp, tr("Support"), ui.is_enabled());
     widgets::focus_outline(ui, &dresp, &app.tokens);
-    app.auto.add_response("header.discord", &dresp, "Join the Mason Discord");
-    if dresp.on_hover_text(tr("Join the Mason community on Discord")).clicked() {
+    app.auto.add_response("header.discord", &dresp, "Join the Mason Support");
+    if dresp.on_hover_text(tr("Join the Mason community on GitHub")).clicked() {
         let _ = app.session.execute("help.discord", json!({}));
     }
 }

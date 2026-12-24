@@ -233,7 +233,7 @@ mod framework {
                                 }
                             });
                         });
-                        if crate::about::discord_framework(ui, tr("Join our Discord"), "start_discord") {
+                        if crate::about::discord_framework(ui, tr("Get support on GitHub"), "start_discord") {
                             asks.push(Ask::Run("help.discord", json!({})));
                         }
                     });

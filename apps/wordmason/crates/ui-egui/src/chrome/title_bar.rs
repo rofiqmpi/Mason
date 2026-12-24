@@ -258,12 +258,12 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
     out.response.rect
 }
 
-/// Solid accent pill look for the full title bar Discord button (#656, #7311).
+/// Solid accent pill look for the full title bar Support button (#656, #7311).
 fn discord_pill_look(tokens: &Tokens) -> VariantLook {
     VariantLook::of(Emphasis::Solid, Tone::Accent, tokens).radius(RadiusStep::Pill)
 }
 
-/// Solid accent look for the compact icon-only Discord button when the title bar narrows (#5886, #7311).
+/// Solid accent look for the compact icon-only Support button when the title bar narrows (#5886, #7311).
 fn discord_icon_look(tokens: &Tokens) -> VariantLook {
     VariantLook::of(Emphasis::Solid, Tone::Accent, tokens)
 }
@@ -272,15 +272,15 @@ const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("wordcr
 const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.discord-icon", discord_icon_look);
 
 /// Search, the community button and the account, at the end of the bar; returns the rect they took. In a narrow
-/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Discord button drops its label, at 2 the
+/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Support button drops its label, at 2 the
 /// search shows its magnifier alone as well.
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
     let mut rects = vec![super::search::show(app, ui, step >= 2)];
     if app.ui.show_discord {
-        let tip = TooltipSpec::new(tl!("Join the Mason community on Discord").to_string());
+        let tip = TooltipSpec::new(tl!("Join the Mason community on GitHub").to_string());
         let clicked = if step >= 1 {
             let out = IconButton::new(IconId::new("discordPill"))
-                .label(tl!("Discord").to_string())
+                .label(tl!("Support").to_string())
                 .variant(Variant::Custom(DISCORD_ICON))
                 .glyphs(GlyphRole::Tool)
                 .tooltip(tip)
@@ -289,7 +289,7 @@ fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
             out.response.clicked()
         } else {
             let out =
-                Button::new(tl!("Discord").to_string()).icon(IconId::new("discordPill")).variant(Variant::Custom(DISCORD_PILL)).tooltip(tip).show(ui);
+                Button::new(tl!("Support").to_string()).icon(IconId::new("discordPill")).variant(Variant::Custom(DISCORD_PILL)).tooltip(tip).show(ui);
             rects.push(out.response.rect);
             out.clicked()
         };

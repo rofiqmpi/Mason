@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 > [!NOTE]
 > **Mason is a community of artists from all walks of life.** Digital, generative, music,
-> games &mdash; if you make things, you're one of us. **[Come say hi on Discord](https://github.com/rofiqmpi).**
+> games &mdash; if you make things, you're one of us. **[Come say hi on GitHub](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#edit">Edit</a> ·
@@ -257,7 +257,7 @@ Native builds also offer **繁體中文（台灣） (Traditional Chinese, Taiwan
 CRAFT_FONTS_DIR="$PWD/../craft-fonts" cargo run --release -p filmcraft
 ```
 
-To connect an agent, install the CLI with `cargo install --path apps/filmcraft-cli --locked` from the checkout's root and register `filmcraft-cli mcp` with your MCP client by its absolute path: plain `mcp` drives the open window once agents are on in FilmMason (Settings › AI Integrations › Let AI agents use this window), `mcp --headless` works without one (and is not confined to folders yet). Setup for both: [docs/agents.md](docs/agents.md#setting-up-an-mcp-client). The control protocol is documented in [docs/control-protocol.md](docs/control-protocol.md). Stuck, or want to show what you made? Ask in [Discord](https://github.com/rofiqmpi).
+To connect an agent, install the CLI with `cargo install --path apps/filmcraft-cli --locked` from the checkout's root and register `filmcraft-cli mcp` with your MCP client by its absolute path: plain `mcp` drives the open window once agents are on in FilmMason (Settings › AI Integrations › Let AI agents use this window), `mcp --headless` works without one (and is not confined to folders yet). Setup for both: [docs/agents.md](docs/agents.md#setting-up-an-mcp-client). The control protocol is documented in [docs/control-protocol.md](docs/control-protocol.md). Stuck, or want to show what you made? Ask in [Support](https://github.com/rofiqmpi).
 
 ## Documentation
 
@@ -416,20 +416,20 @@ stand on its own.
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
 
 <p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, shoot, draw, cut film,
+  Our Support is where artists of every kind hang out: people who paint, shoot, draw, cut film,
   set type, and people still figuring out what they like to make. Share what you're working on,
   ask for help, tell us what's broken, or tell us what you wish these tools could do.
   Whatever your medium and however long you've been at it, you're welcome here.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 <br>

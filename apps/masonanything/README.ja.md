@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Mason コミュニティの Discord に参加する" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Mason コミュニティの Support に参加する" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 > [!NOTE]
 > **Mason は、あらゆる分野の作り手が集まるコミュニティです。** 画家、写真家、映像作家、
 > イラストレーター、デザイナー、アニメーター、趣味で作っている人、先週ペンを持ったばかりの人。
-> 何かを作っているなら、あなたも仲間です。**[Discord で気軽に声をかけてください](https://github.com/rofiqmpi)。**
+> 何かを作っているなら、あなたも仲間です。**[Support で気軽に声をかけてください](https://github.com/rofiqmpi)。**
 
 <p align="center">
   <a href="#how-it-works">仕組み</a> ·
@@ -51,7 +51,7 @@
   <a href="#get-started">はじめかた</a> ·
   <a href="#status">ステータス</a> ·
   <a href="#downloads">ダウンロード</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -202,7 +202,7 @@ mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your fo
 > [docs/STATUS.md](docs/STATUS.md) に詳細と、各部分をどう確かめたか、
 > [docs/tool-status.md](docs/tool-status.md) にツールごとのチェックリスト、
 > [docs/ROADMAP.md](docs/ROADMAP.md) に計画の項目別一覧があります。issue を立てるか、
-> [Discord](https://github.com/rofiqmpi) で壊れたところを教えてください。
+> [Support](https://github.com/rofiqmpi) で壊れたところを教えてください。
 
 **責任ある使い方。** MasonAnything は、所有しているか、調べる許可があるソフトにだけ使ってください。DRM、ログイン、
 アンチチートを回避することは決してありません。再構築は、エビデンスに基づいてレイアウト・スタイル・挙動を再現します。エージェントには、ロゴ・写真・テキストを、あなたが権利を持つか使用許可があると確認できるまでコピーしないよう指示しています。
@@ -298,13 +298,13 @@ RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`、tarball の�
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Mason コミュニティの Discord に参加する" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Mason コミュニティの Support に参加する" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">一緒にものづくりを</h3>
 
 <p align="center">
-  私たちの Discord は、あらゆる種類の作り手が集まる場所です。絵を描く人、写真を撮る人、
+  私たちの Support は、あらゆる種類の作り手が集まる場所です。絵を描く人、写真を撮る人、
   デッサンする人、映像を編集する人、文字を組む人、そしてまだ自分が何を作りたいのか
   模索している人。いま取り組んでいることを共有したり、助けを求めたり、不具合を
   教えたり、これらのツールでこうだったらいいのにと思うことを話したりしてください。
@@ -312,7 +312,7 @@ RISC-V (riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`、tarball の�
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

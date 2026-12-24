@@ -226,7 +226,7 @@ You generate images and videos in app using a wide selection of models and provi
 such as Midjourney, Google, Sora, Grok, WorldLabs, and more - or you can bring your own keys!
 
 Over the coming weeks, we'll be adding FAL, Replicate, and Google Gemini. Local GPU support and RunPod support 
-is also coming soon (subscribe to stay updated, or better yet, [join our Discord](https://discord.gg/artcraft)).
+is also coming soon (subscribe to stay updated, or better yet, [join our Support](https://github.com/rofiqmpi/Mason/issues)).
 
 If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about Mason Studio.
 

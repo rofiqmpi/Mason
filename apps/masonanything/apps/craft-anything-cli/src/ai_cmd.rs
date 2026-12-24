@@ -4,9 +4,9 @@ use crate::error::{KeyError, UsageError};
 use crate::output::Format;
 use crate::{Cli, Io, fail, make_engine_in, usage};
 use clap::{Args, Subcommand};
-use craft_anything_ai::raw::RawLog;
-use craft_anything_ai::{AgentEvent, AiHub, BackendConfig, BackendEntry, BackendKind, BackendOptions, Effort};
-use craft_anything_evidence::ToolError;
+use masonanything_ai::raw::RawLog;
+use masonanything_ai::{AgentEvent, AiHub, BackendConfig, BackendEntry, BackendKind, BackendOptions, Effort};
+use masonanything_evidence::ToolError;
 use serde_json::{Value, json};
 use std::time::Duration;
 
@@ -443,18 +443,18 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
             }
         }
         AiCommand::Model { name, model, thinking, default } if *default || thinking.is_some() => {
-            let depth = thinking.as_deref().and_then(craft_anything_ai::Effort::parse);
+            let depth = thinking.as_deref().and_then(masonanything_ai::Effort::parse);
             let model = if *default { None } else { model.clone().or_else(|| hub.options().get(name).and_then(|o| o.cli_model.clone())) };
             // Claude Code keeps no live catalogue, so `--default` is its "no --model" choice:
             // `set_model` clears the override directly instead of a catalogue selection.
             let claude_code = *default
                 && hub.backends().iter().any(|b| {
-                    b.name == *name && b.kind == BackendKind::AgentCli && craft_anything_ai::cli_agents::adapter_for(&b.model).ids().contains(&"claude-code")
+                    b.name == *name && b.kind == BackendKind::AgentCli && masonanything_ai::cli_agents::adapter_for(&b.model).ids().contains(&"claude-code")
                 });
             if claude_code {
-                return match hub.set_model(name, craft_anything_ai::anthropic::CLAUDE_CODE_DEFAULT) {
+                return match hub.set_model(name, masonanything_ai::anthropic::CLAUDE_CODE_DEFAULT) {
                     Ok(found) => {
-                        io.emit(&json!({"name": name, "model": craft_anything_ai::anthropic::CLAUDE_CODE_DEFAULT, "found": found}), f);
+                        io.emit(&json!({"name": name, "model": masonanything_ai::anthropic::CLAUDE_CODE_DEFAULT, "found": found}), f);
                         if found { 0 } else { 1 }
                     }
                     Err(e) => fail(io, &e, f),
@@ -470,7 +470,7 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
         }
         AiCommand::Model { name, model: None, .. }
             if hub.model_context(name).is_ok_and(|c| {
-                c.backend.config.kind == BackendKind::AgentCli && craft_anything_ai::cli_agents::adapter_for(&c.backend.config.model).has_model_catalog()
+                c.backend.config.kind == BackendKind::AgentCli && masonanything_ai::cli_agents::adapter_for(&c.backend.config.model).has_model_catalog()
             }) =>
         {
             match hub.model_context(name).and_then(|c| hub.agent_models(&c)) {
@@ -500,7 +500,7 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
                 return fail(io, &ToolError::invalid(format!("No AI backend named {name:?}")).with_remediation("See `masonanything-cli ai list`."), f);
             };
             let options = hub.options();
-            match craft_anything_ai::effort_levels(&b) {
+            match masonanything_ai::effort_levels(&b) {
                 [] => fail(
                     io,
                     &ToolError::invalid(format!("{name} doesn't take an effort level."))
@@ -508,7 +508,7 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
                     f,
                 ),
                 levels => {
-                    let effort = craft_anything_ai::effort_in_use(&b, options.get(name)).map_or("default", Effort::as_str);
+                    let effort = masonanything_ai::effort_in_use(&b, options.get(name)).map_or("default", Effort::as_str);
                     let levels: Vec<&str> = levels.iter().map(|e| e.as_str()).collect();
                     io.emit(&json!({"name": name, "effort": effort, "levels": levels}), f);
                     0
@@ -550,7 +550,7 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
         }
         AiCommand::Tools { name, list } => {
             let result = match list.as_deref() {
-                Some(text) => match craft_anything_ai::ToolList::parse(text) {
+                Some(text) => match masonanything_ai::ToolList::parse(text) {
                     Some(list) => hub.set_tool_list(name, list).and_then(|_| hub.tool_list(name)),
                     None => Err(ToolError::invalid(format!("{text:?} isn't a tool list.")).with_remediation("Use auto, lean or full.")),
                 },
@@ -580,14 +580,14 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
             }
             Err(e) => fail(io, &e, f),
         },
-        AiCommand::Builder { name } => match hub.set_role(craft_anything_ai::Role::Builder, name.as_deref()) {
+        AiCommand::Builder { name } => match hub.set_role(masonanything_ai::Role::Builder, name.as_deref()) {
             Ok(()) => {
                 io.emit(&json!({"builder": name}), f);
                 0
             }
             Err(e) => fail(io, &e, f),
         },
-        AiCommand::Extractor { name } => match hub.set_role(craft_anything_ai::Role::Extractor, name.as_deref()) {
+        AiCommand::Extractor { name } => match hub.set_role(masonanything_ai::Role::Extractor, name.as_deref()) {
             Ok(()) => {
                 io.emit(&json!({"extractor": name}), f);
                 0
@@ -643,8 +643,8 @@ pub fn ai(io: &mut Io<'_>, cli: &Cli, c: &AiCommand, f: Format) -> i32 {
 }
 
 /// AI reachability checks for `doctor` (bounded; each configured backend once).
-pub fn doctor_checks(context: &crate::Context) -> Vec<craft_anything_setup::Check> {
-    use craft_anything_setup::{Check, CheckStatus};
+pub fn doctor_checks(context: &crate::Context) -> Vec<masonanything_setup::Check> {
+    use masonanything_setup::{Check, CheckStatus};
     let Ok(engine) = make_engine_in(context, None, None) else { return Vec::new() };
     let hub = context.hub(engine);
     let results = hub.check_reachability();

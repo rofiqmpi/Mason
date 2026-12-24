@@ -4,8 +4,8 @@ use serde_json::{Value, json};
 
 /// The app's slug on getartcraft.com and GitHub.
 pub const APP: &str = "designcraft";
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
+/// The ArtCraft community Support.
+pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
 /// The ArtCraft website.
 pub const WEBSITE: &str = "https://getartcraft.com";
 /// DesignCraft's page on the ArtCraft website.

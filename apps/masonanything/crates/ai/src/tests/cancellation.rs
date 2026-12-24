@@ -5,9 +5,9 @@ use crate::anthropic::Anthropic;
 use crate::model::{ChatModel, Delta, Effort, Msg, Stop, ToolDef, TurnRequest, TurnResult};
 use crate::openai::OpenAi;
 use crate::rebuild::ledger;
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::sync::Mutex;
-use craft_anything_testkit::http::read_request;
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::sync::Mutex;
+use masonanything_testkit::http::read_request;
 use serde_json::json;
 use std::io::Write;
 use std::net::TcpListener;
@@ -147,7 +147,7 @@ impl ChatModel for CancelledModel {
 fn cancelled_conversation(model: Box<dyn ChatModel>, stop: Stop, when: CancelAt) -> (ToolError, Option<(f64, f64)>) {
     use crate::agent::{ApiConversation, EngineHost, LoopConfig, ModelSlot};
     use crate::{AgentEvent, Conversation};
-    use craft_anything_engine::workspace::{TargetRef, Workspace};
+    use masonanything_engine::workspace::{TargetRef, Workspace};
 
     let dir = tempfile::tempdir().unwrap();
     let mut ws = Workspace::create(dir.path(), "Cancelled request", "Build an app", TargetRef::None).unwrap();
@@ -167,7 +167,7 @@ fn cancelled_conversation(model: Box<dyn ChatModel>, stop: Stop, when: CancelAt)
         context_tokens: 0,
         tools: Default::default(),
     };
-    let engine = Arc::new(craft_anything_engine::Engine::new(craft_anything_engine::testing::session()));
+    let engine = Arc::new(masonanything_engine::Engine::new(masonanything_engine::testing::session()));
     let mut api = ApiConversation::start(Arc::new(EngineHost(engine)), vec![slot], cfg).unwrap();
     api.send("Read the project");
     let deadline = Instant::now() + Duration::from_secs(5);

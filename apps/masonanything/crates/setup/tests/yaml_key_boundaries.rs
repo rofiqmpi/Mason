@@ -1,6 +1,6 @@
-//! Regression tests for YAML mapping key boundary detection in `craft_anything_setup::yaml`.
+//! Regression tests for YAML mapping key boundary detection in `masonanything_setup::yaml`.
 
-use craft_anything_setup::yaml;
+use masonanything_setup::yaml;
 use serde_json::json;
 
 /// Baseline block mappings with standard `key:` headers continue to round-trip comments.

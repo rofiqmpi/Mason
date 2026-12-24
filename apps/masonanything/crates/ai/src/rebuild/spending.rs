@@ -6,9 +6,9 @@
 use super::ledger::LEDGER_FILE;
 use crate::cli_agents::NO_SPENDING_CAP;
 use crate::{AgentEvent, BackendConfig, Billing, billing_of};
-use craft_anything_engine::tools::project_tools::{BUILD_BUDGET_TOOL, USAGE_RESET_TOOL};
-use craft_anything_engine::workspace::{MANIFEST, USAGE_FILE, UsageRead};
-use craft_anything_evidence::{ErrorCode, ToolError};
+use masonanything_engine::tools::project_tools::{BUILD_BUDGET_TOOL, USAGE_RESET_TOOL};
+use masonanything_engine::workspace::{MANIFEST, USAGE_FILE, UsageRead};
+use masonanything_evidence::{ErrorCode, ToolError};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -116,7 +116,7 @@ impl SpendWatch {
         if !self.agent_on_key {
             return None;
         }
-        let limit = craft_anything_engine::workspace::Workspace::open(root).ok()?.manifest.build_budget()?;
+        let limit = masonanything_engine::workspace::Workspace::open(root).ok()?.manifest.build_budget()?;
         // A capped agent was given what is left (and it is held for it): that is what it has.
         let left = match self.cap.as_ref().map(|c| c.load(Ordering::SeqCst)) {
             Some(NO_SPENDING_CAP) => return None,
@@ -150,8 +150,8 @@ impl SpendWatch {
         if !(error.to_lowercase().contains("budget") || spent_it) {
             return None;
         }
-        let limit = craft_anything_engine::workspace::Workspace::open(root).ok()?.manifest.build_budget()?;
-        let billed = craft_anything_engine::workspace::ProjectUsage::read(root).known().map_or(limit, |u| u.api_billed_usd);
+        let limit = masonanything_engine::workspace::Workspace::open(root).ok()?.manifest.build_budget()?;
+        let billed = masonanything_engine::workspace::ProjectUsage::read(root).known().map_or(limit, |u| u.api_billed_usd);
         Some(Spend::AgentCap { limit, billed, cap })
     }
 }
@@ -512,7 +512,7 @@ fn held_words(held: f64, unsure: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_anything_engine::workspace::ProjectUsage;
+    use masonanything_engine::workspace::ProjectUsage;
 
     fn billed(usd: f64) -> UsageRead {
         UsageRead::Known(ProjectUsage { api_billed_usd: usd, cost_usd: usd, priced: true, ..ProjectUsage::default() })
@@ -592,7 +592,7 @@ mod tests {
     fn a_turn_that_ends_at_its_cap_is_told_from_other_failures() {
         let dir = tempfile::tempdir().unwrap();
         let mut ws =
-            craft_anything_engine::workspace::Workspace::create(dir.path(), "Capped", "Build", craft_anything_engine::workspace::TargetRef::None).unwrap();
+            masonanything_engine::workspace::Workspace::create(dir.path(), "Capped", "Build", masonanything_engine::workspace::TargetRef::None).unwrap();
         ws.set_person(|m| m.build_budget_usd = Some(10.0)).unwrap();
         let mut watch = SpendWatch { agent_on_key: true, ..SpendWatch::default() };
         assert_eq!(watch.ended_at_cap(&ws.root, 5.0, "stopped"), None, "no cap was given");
@@ -618,7 +618,7 @@ mod tests {
     fn an_agent_with_less_than_a_cent_left_is_not_started() {
         let dir = tempfile::tempdir().unwrap();
         let mut ws =
-            craft_anything_engine::workspace::Workspace::create(dir.path(), "Spent", "Build", craft_anything_engine::workspace::TargetRef::None).unwrap();
+            masonanything_engine::workspace::Workspace::create(dir.path(), "Spent", "Build", masonanything_engine::workspace::TargetRef::None).unwrap();
         ws.set_person(|m| m.build_budget_usd = Some(10.0)).unwrap();
         ProjectUsage::update(&ws.root, |u| u.add_turn(1, 1, Some(4.0), false)).unwrap();
         let mut agent = SpendWatch { agent_on_key: true, cap: Some(Arc::new(AtomicU64::new(NO_SPENDING_CAP))), ..SpendWatch::default() };

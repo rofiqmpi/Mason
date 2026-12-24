@@ -15,7 +15,7 @@ struct Plugin;
 /// Words that show the README says how to start the result.
 const RUN_WORDS: &[&str] = &["run", "start", "open", "play", "launch", "npm ", "cargo ", "python", "./"];
 
-impl exports::craft_anything::plugin::checks::Guest for Plugin {
+impl exports::masonanything::plugin::checks::Guest for Plugin {
     fn describe() -> String {
         json!([{
             "name": "readme_says_how_to_run",

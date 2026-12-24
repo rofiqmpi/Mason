@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 > [!NOTE]
 > **Mason 是一个由形形色色的创作者组成的社区。** 数字艺术、生成艺术、音乐、游戏 &mdash;
-> 只要你在创作，你就是我们中的一员。**[来 Discord 打个招呼吧](https://github.com/rofiqmpi)。**
+> 只要你在创作，你就是我们中的一员。**[来 Support 打个招呼吧](https://github.com/rofiqmpi)。**
 
 <p align="center">
   <a href="#edit-like-you-mean-it">编辑</a> ·
@@ -472,7 +472,7 @@ egui 前端是一个可替换的 crate；它下面没有任何东西知道 UI �
   `unsafe`，对任何来自输入的数据都做受检索引，并且每个崩溃修复都带一个回归测试。细节见
   [AGENTS.md](AGENTS.md#never-crash-outranks-feature-work)。
 
-有问题、想法，或者想先讨论一个 bug？来 [Discord](https://github.com/rofiqmpi)。
+有问题、想法，或者想先讨论一个 bug？来 [Support](https://github.com/rofiqmpi)。
 
 <br>
 
@@ -536,20 +536,20 @@ egui 前端是一个可替换的 crate；它下面没有任何东西知道 UI �
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Join the Mason community on GitHub" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
 
 <p align="center">
-  我们的 Discord 是各种创作者聚集的地方：画画的人、拍照的人、做动画的人、剪片子的人、
+  我们的 Support 是各种创作者聚集的地方：画画的人、拍照的人、做动画的人、剪片子的人、
   排版的人，还有仍在摸索自己喜欢做什么的人。分享你在做的东西，
   寻求帮助，告诉我们哪里坏了，或者告诉我们你希望这些工具能做什么。
   无论你用什么媒介，无论你做了多久，这里都欢迎你。
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 <br>

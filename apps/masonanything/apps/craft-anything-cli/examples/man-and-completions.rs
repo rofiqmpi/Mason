@@ -41,11 +41,11 @@ fn main() -> ExitCode {
 /// Also run by the tests.
 pub(crate) fn generate(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    let mut cmd = craft_anything_cli::command();
+    let mut cmd = masonanything_cli::command();
     for &shell in Shell::value_variants() {
         clap_complete::generate_to(shell, &mut cmd, "masonanything-cli", dir)?;
     }
     // A fresh command: `clap_complete::generate_to` built `cmd`, adding the `help` subcommand,
     // which `clap_mangen` would otherwise give pages of its own (`masonanything-cli-help-setup.1`).
-    clap_mangen::generate_to(craft_anything_cli::command(), dir)
+    clap_mangen::generate_to(masonanything_cli::command(), dir)
 }

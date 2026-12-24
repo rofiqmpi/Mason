@@ -2,7 +2,7 @@
 
 use crate::plan::apply_with;
 use crate::*;
-use craft_anything_evidence::ToolError;
+use masonanything_evidence::ToolError;
 use std::path::{Path, PathBuf};
 
 const CLAUDE: &str =
@@ -185,7 +185,7 @@ fn failed_readback_rolls_everything_back() {
     let calls = std::cell::Cell::new(0);
     let bad = |path: &Path, b: &[u8]| -> Result<(), ToolError> {
         calls.set(calls.get() + 1);
-        if calls.get() == 3 { craft_anything_platform::write_atomic(path, b"[mcp_servers]\n") } else { craft_anything_platform::write_atomic(path, b) }
+        if calls.get() == 3 { masonanything_platform::write_atomic(path, b"[mcp_servers]\n") } else { masonanything_platform::write_atomic(path, b) }
     };
     let r = apply_with(&p, &bad);
     assert_eq!(r.status, "failed");

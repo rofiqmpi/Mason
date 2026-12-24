@@ -290,7 +290,7 @@ RISC-V(riscv64): `mason.app.anything-<ver>-linux-riscv64.tar.gz`, tarball만 제
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

@@ -52,7 +52,7 @@
   <a href="#başlarken">Başlarken</a> ·
   <a href="#durum">Durum</a> ·
   <a href="#indirmeler">İndirmeler</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -236,7 +236,7 @@ onu yalnızca listeden çıkarır.
 > Ayrıntılar ve her parçanın nasıl kontrol edildiği [docs/STATUS.md](docs/STATUS.md),
 > araç araç kontrol listesi [docs/tool-status.md](docs/tool-status.md) ve
 > madde madde plan [docs/ROADMAP.md](docs/ROADMAP.md) belgesinde. Lütfen issue aç ya da neyin
-> bozulduğunu [Discord](https://github.com/rofiqmpi)'da anlat.
+> bozulduğunu [Support](https://github.com/rofiqmpi)'da anlat.
 
 **Sorumlu kullanım.** MasonAnything'i sahibi olduğun ya da incelemene izin verilen yazılımlarda kullan. DRM'yi,
 girişleri veya hile korumalarını (anti-cheat) asla atlatmaz. Yeniden yapımlar; yerleşimi, stili ve davranışı kanıtlardan
@@ -353,14 +353,14 @@ AppImage CLI'ı da içerir: `<AppImage> --cli <komut>` çalıştır (örneğin b
 <h3 align="center">Gel, birlikte bir şeyler yapalım</h3>
 
 <p align="center">
-  Discord'umuz her türden sanatçının takıldığı yer: resim yapanlar, fotoğraf çekenler, çizenler, film kurgulayanlar,
+  Support'umuz her türden sanatçının takıldığı yer: resim yapanlar, fotoğraf çekenler, çizenler, film kurgulayanlar,
   dizgi yapanlar ve neyi üretmeyi sevdiğini hâlâ keşfedenler. Üzerinde çalıştığın şeyi paylaş,
   yardım iste, neyin bozuk olduğunu ya da bu araçların neler yapabilmesini istediğini anlat.
   Hangi alanda olursan ol, ne kadar zamandır uğraşıyor olursan ol, burada hoş karşılanırsın.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

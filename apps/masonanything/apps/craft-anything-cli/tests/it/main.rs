@@ -76,7 +76,7 @@ fn a_bad_log_variable_only_warns_for_the_server_and_the_builder_hook() {
     let bad = [("CRAFT_ANYTHING_LOG", "verbose")];
     // The hook runs after every tool call of a builder: it prints its note and carries on.
     let notes = cfg.path().join("notes");
-    craft_anything_ai::rebuild::notes::hand_over(&notes, 1, "make it blue", None).unwrap();
+    masonanything_ai::rebuild::notes::hand_over(&notes, 1, "make it blue", None).unwrap();
     let notes_arg = notes.display().to_string();
     let hook = run(cfg.path(), &["builder-notes", &notes_arg], &bad);
     assert_eq!(hook.status.code(), Some(0), "{}", text(&hook.stderr));
@@ -189,10 +189,10 @@ mod example;
 #[test]
 fn the_command_is_consistent_and_every_shell_gets_completions() {
     use clap::ValueEnum;
-    craft_anything_cli::command().debug_assert();
+    masonanything_cli::command().debug_assert();
     for &shell in clap_complete::Shell::value_variants() {
         let mut out = Vec::new();
-        clap_complete::generate(shell, &mut craft_anything_cli::command(), "masonanything-cli", &mut out);
+        clap_complete::generate(shell, &mut masonanything_cli::command(), "masonanything-cli", &mut out);
         assert!(!out.is_empty(), "{shell}");
     }
 }
@@ -210,7 +210,7 @@ fn the_example_writes_the_files_the_packages_install() {
     }
     let pages: Vec<&String> = written.iter().filter(|w| w.ends_with(".1")).collect();
     assert!(!pages.iter().any(|p| p.contains("-help")), "{pages:?}");
-    for sub in craft_anything_cli::command().get_subcommands().filter(|s| s.get_name() != "help" && !s.is_hide_set()) {
+    for sub in masonanything_cli::command().get_subcommands().filter(|s| s.get_name() != "help" && !s.is_hide_set()) {
         let page = format!("masonanything-cli-{}.1", sub.get_name());
         assert!(written.contains(&page), "{page} in {written:?}");
     }

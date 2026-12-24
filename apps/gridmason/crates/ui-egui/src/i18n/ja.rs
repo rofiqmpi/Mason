@@ -722,7 +722,7 @@ pub(super) const DIALOGS: &[(&str, &str)] = &[
     ("Contributors", "貢献者"),
     ("Models", "モデル"),
     ("Version {version}", "バージョン {version}"),
-    ("Join the Mason Discord", "Mason Discord に参加"),
+    ("Join the Mason Support", "Mason Support に参加"),
     ("This workbook has no scripts or macros.", "このブックにはスクリプトもマクロもありません。"),
     ("(unnamed)", "(名前なし)"),
     ("— VBA project (preserved, not run)", "— VBA プロジェクト (保持されますが、実行されません)"),

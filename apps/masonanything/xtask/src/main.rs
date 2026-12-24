@@ -249,7 +249,7 @@ fn process_calls_only_in_platform(root: &Path) -> bool {
         &["crates", "apps"],
         &["target", "tests", "platform", "xtask"],
         source_policy::Policy::Process,
-        "runs a program with std::process::Command; use craft_anything_platform::process (golden rule 10)",
+        "runs a program with std::process::Command; use masonanything_platform::process (golden rule 10)",
     )
 }
 
@@ -306,8 +306,8 @@ fn check_source_policy(root: &Path, dirs: &[&str], skip: &[&str], policy: source
 }
 
 fn tools(root: &Path, check: bool) -> bool {
-    let registry = craft_anything_engine::Registry::with_all_tools();
-    let report = craft_anything_engine::tool_list::report(&registry);
+    let registry = masonanything_engine::Registry::with_all_tools();
+    let report = masonanything_engine::tool_list::report(&registry);
     let n = registry.all().len();
     let path = root.join("docs").join("tools.md");
     if check {
@@ -337,12 +337,12 @@ fn tools(root: &Path, check: bool) -> bool {
 fn schemas(root: &Path, check: bool) -> bool {
     let dir = root.join("docs").join("schemas");
     let files = [
-        ("craft.schema.json", craft_anything_engine::workspace::manifest_schema()),
-        ("build-progress.schema.json", craft_anything_engine::workspace::progress::build_progress_schema()),
-        ("mechanics.schema.json", craft_anything_engine::mechanics::mechanics_schema()),
-        ("self-test.schema.json", craft_anything_engine::self_test::self_test_schema()),
-        ("ghidra-stopped.schema.json", craft_anything_engine::tools::deep::stop_schema()),
-        ("pseudocode-export.schema.json", craft_anything_engine::tools::program_facts_tools::source_export_schema()),
+        ("craft.schema.json", masonanything_engine::workspace::manifest_schema()),
+        ("build-progress.schema.json", masonanything_engine::workspace::progress::build_progress_schema()),
+        ("mechanics.schema.json", masonanything_engine::mechanics::mechanics_schema()),
+        ("self-test.schema.json", masonanything_engine::self_test::self_test_schema()),
+        ("ghidra-stopped.schema.json", masonanything_engine::tools::deep::stop_schema()),
+        ("pseudocode-export.schema.json", masonanything_engine::tools::program_facts_tools::source_export_schema()),
     ];
     let mut ok = true;
     for (name, schema) in files {
@@ -570,7 +570,7 @@ mod policy_tests {
             "use std::fs::write as save; fn f() { save(\"out\", b\"x\"); }",
             "use std::fs as files; fn f() { files::write(\"out\", b\"x\"); }",
             "use std::fs::{File as Output}; fn f() { Output::create(\"out\"); }",
-            "use craft_anything_platform::process::Process as Child; fn f() { Child::new(\"app\"); }",
+            "use masonanything_platform::process::Process as Child; fn f() { Child::new(\"app\"); }",
         ] {
             let d = fixture("crates/ui-egui/src/main.rs", source);
             assert!(!ui_has_no_side_effects(d.path()), "{source}");

@@ -71,7 +71,7 @@ impl AgentAdapter for Copilot {
     }
 
     fn check_tool_server(&self, stop: &CancelToken) -> Result<(), ToolError> {
-        cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop)
+        cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop)
     }
 
     fn acp_options(&self, options: &BackendOptions, access: Access) -> Vec<String> {
@@ -155,7 +155,7 @@ fn catalogue(metadata: &super::super::acp::ModelMetadata, options: &BackendOptio
 /// the same catalogues as the MCP server so new built-ins aren't lost to a handwritten list.
 /// Runtime plugin tools stay out until their exposure has its own restriction test.
 fn mcp_tools() -> String {
-    let specs = craft_anything_engine::tools::all().into_iter().chain(crate::tools());
+    let specs = masonanything_engine::tools::all().into_iter().chain(crate::tools());
     let mut names: Vec<String> = specs.map(|spec| format!("{MCP_NAME}-{}", spec.id)).collect();
     names.extend(["list_toolsets", "enable_toolset"].map(|name| format!("{MCP_NAME}-{name}")));
     names.sort();

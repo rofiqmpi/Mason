@@ -79,7 +79,7 @@ impl AgentAdapter for Grok {
     }
 
     fn check_tool_server(&self, stop: &CancelToken) -> Result<(), ToolError> {
-        cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop)
+        cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop)
     }
 
     /// Extra arguments would land before `agent` and can request blanket approval. Supported
@@ -349,7 +349,7 @@ mod tests {
         std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
         let _ = std::process::Command::new("git").arg("-C").arg(&root).arg("init").output();
 
-        let permissions = std::sync::Arc::new(craft_anything_platform::sync::Mutex::new(Vec::<String>::new()));
+        let permissions = std::sync::Arc::new(masonanything_platform::sync::Mutex::new(Vec::<String>::new()));
         let record = permissions.clone();
         let approver: super::super::acp::Approver = std::sync::Arc::new(move |tool: &str, _input: &serde_json::Value| {
             record.lock().unwrap().push(tool.to_string());
@@ -388,7 +388,7 @@ mod tests {
                     crate::AgentEvent::ToolStarted { tool, input, .. } => {
                         let blob = format!("{tool} {input}");
                         let lower = blob.to_ascii_lowercase();
-                        if lower.contains("session_show") || lower.contains("masonanything") || lower.contains("craft_anything") {
+                        if lower.contains("session_show") || lower.contains("masonanything") || lower.contains("masonanything") {
                             saw_server = true;
                         }
                         let mut note = blob.chars().take(160).collect::<String>();

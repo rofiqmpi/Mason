@@ -1,7 +1,7 @@
 //! Native release checks and verified installation through craft-update's platform helpers.
 use crate::i18n::{tr, trf};
 use crate::widgets::{Button, ButtonKind};
-use craft_anything_engine::settings::{CachedUpdateOffer, StartupUpdateCache};
+use masonanything_engine::settings::{CachedUpdateOffer, StartupUpdateCache};
 use craft_update::pins::{Choice, Pins};
 use craft_update::{App, Http, Paths, Platform, Release, Stop, self_update};
 use std::path::Path;
@@ -619,7 +619,7 @@ mod tests {
         use egui_kittest::kittest::Queryable as _;
         let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 900.0)).with_max_steps(32).build_eframe(|cc| {
             crate::CraftApp::setup_context(&cc.egui_ctx);
-            let mut app = crate::demo::app(crate::demo::engine(craft_anything_engine::Mode::Beginner, true));
+            let mut app = crate::demo::app(crate::demo::engine(masonanything_engine::Mode::Beginner, true));
             crate::demo::fill_project(&mut app);
             app.state.screen = crate::state::Screen::Home;
             app
@@ -647,7 +647,7 @@ mod tests {
         // Mason builds ship without them and draw tofu instead of panicking.
         let mut harness = egui_kittest::Harness::builder().allow_missing_glyphs().with_size(egui::vec2(1280.0, 900.0)).with_max_steps(32).build_eframe(|cc| {
             crate::CraftApp::setup_context(&cc.egui_ctx);
-            let mut app = crate::demo::app(crate::demo::engine(craft_anything_engine::Mode::Beginner, true));
+            let mut app = crate::demo::app(crate::demo::engine(masonanything_engine::Mode::Beginner, true));
             app.state.settings_open = true;
             app.updates.checked(Ok(None));
             app.updates.open = true;

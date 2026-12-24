@@ -1,11 +1,11 @@
 //! A small client for external MCP servers, so their tools can be offered as Craft Anything
 //! tools. Two transports implement [`Transport`]: a local server over stdio (newline-delimited
-//! JSON-RPC 2.0), run through `craft_anything_platform::process` like every external program and
+//! JSON-RPC 2.0), run through `masonanything_platform::process` like every external program and
 //! killed when the client is dropped; and a remote server over Streamable HTTP (JSON or
 //! server-sent events in reply to each POST).
 
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::process::{Process, RunningProcess, StdinMode};
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::process::{Process, RunningProcess, StdinMode};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
@@ -235,7 +235,7 @@ impl Stdio {
             return ToolError::new(ErrorCode::EngineMissing, format!("The {} plugin exited.", self.name)).with_remediation(fix);
         };
         let code = out.code.map(|c| format!(" with exit code {c}")).unwrap_or_default();
-        let printed = craft_anything_platform::process::output_excerpt(&out.end_text());
+        let printed = masonanything_platform::process::output_excerpt(&out.end_text());
         let said = if printed.is_empty() { format!("It printed nothing. {fix}") } else { format!("What it printed last:\n{printed}\n\n{fix}") };
         ToolError::new(ErrorCode::EngineMissing, format!("The {} plugin exited{code}.", self.name))
             .with_remediation(said)
@@ -251,7 +251,7 @@ impl Transport for Stdio {
             // A stopped run keeps what it had printed in `details.partial`.
             Err(e) => e.details.as_ref()?.pointer("/partial/stderr_tail")?.as_str()?.to_string(),
         };
-        Some(craft_anything_platform::process::output_excerpt(&printed))
+        Some(masonanything_platform::process::output_excerpt(&printed))
     }
 
     fn notify(&mut self, msg: &Value) -> Result<(), ToolError> {
@@ -673,7 +673,7 @@ pub fn url_allowed(url: &str) -> bool {
             !host.is_empty() && !host.contains(['[', ']']) && port.is_none_or(valid_port)
         }
     } else if scheme.eq_ignore_ascii_case("http") {
-        !auth.contains('+') && craft_anything_platform::standin_server::host_is_loopback(auth, None)
+        !auth.contains('+') && masonanything_platform::standin_server::host_is_loopback(auth, None)
     } else {
         false
     }
@@ -1015,7 +1015,7 @@ mod tests {
     /// Fail while reading the answer, after recording the POST bytes. No signals or sockets are
     /// needed to exercise an interrupted response to a request the plugin may have acted on.
     fn failed_http_post(kind: std::io::ErrorKind) -> (ToolError, usize, String) {
-        use craft_anything_platform::sync::Mutex;
+        use masonanything_platform::sync::Mutex;
         use std::sync::{
             Arc,
             atomic::{AtomicUsize, Ordering},

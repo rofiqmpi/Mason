@@ -2,8 +2,8 @@
 //! refinements.
 
 use super::*;
-use craft_anything_engine::workspace::BuildStage;
-use craft_anything_engines::assets::{Catalogue, Shape, about_usd};
+use masonanything_engine::workspace::BuildStage;
+use masonanything_engines::assets::{Catalogue, Shape, about_usd};
 
 pub(super) const RULES: &str = "\
 Rules:
@@ -92,7 +92,7 @@ pub(super) fn stack_steps(stack: &str, editor: Option<&Path>) -> String {
 /// The stack's steps, then those of each library the request asks for that works with it
 /// ("use nextjs and shadcn" adds shadcn/ui's). A stack's steps make a new project (Unity's say to
 /// write a build script into it), so a person's own project keeps to what it has.
-fn stack_and_library_steps(m: &craft_anything_engine::workspace::Manifest, editor: Option<&Path>) -> String {
+fn stack_and_library_steps(m: &masonanything_engine::workspace::Manifest, editor: Option<&Path>) -> String {
     let mut s = if m.own_project() {
         let editor = editor.map(|e| format!(" The editor is {}.", e.display())).unwrap_or_default();
         format!("keep to what the project already uses.{editor}")
@@ -266,12 +266,12 @@ fn assemble(kind: &dyn TargetKind, cx: &BriefCx, stage: Option<BuildStage>, extr
 
 /// The person's own files, when the project started in a folder that had them: the app to edit
 /// in place, or material to start from.
-pub(super) fn start_files_note(m: &craft_anything_engine::workspace::Manifest) -> Option<String> {
+pub(super) fn start_files_note(m: &masonanything_engine::workspace::Manifest) -> Option<String> {
     if m.start_files.is_empty() && !m.app_in_root {
         return None;
     }
     let names = m.start_files.join(", ");
-    let own = craft_anything_engine::workspace::OWN_NAMES.join(", ");
+    let own = masonanything_engine::workspace::OWN_NAMES.join(", ");
     Some(if m.app_in_root {
         let checked = if m.own_project() { " It's checked by running its own build and tests: add nothing to it for Craft Anything's sake." } else { "" };
         format!(
@@ -299,7 +299,7 @@ pub(super) fn assets_note(ws: &Workspace, image_model: Option<&str>) -> String {
     let table = Catalogue::built_in();
     // An unknown picture model is reported by the tool itself; the note quotes the default's price.
     let picture = table.image_model(image_model).or_else(|_| table.image_model(None));
-    let local = picture.as_ref().is_ok_and(|m| m.provider == craft_anything_engines::assets::comfyui::ID);
+    let local = picture.as_ref().is_ok_and(|m| m.provider == masonanything_engines::assets::comfyui::ID);
     let picture = picture.map(|m| m.cost(Shape::Square));
     let (model_cost, picture_cost) = match (table.model_3d(None).map(|m| m.cost(true)), picture) {
         (Ok(model), Ok(picture)) => (format!(" ({} each)", about_usd(model + picture)), format!(" ({})", about_usd(picture))),
@@ -532,7 +532,7 @@ fn clipped(text: &str, max: usize) -> String {
 /// What goes before the person's message so the builder knows what they talked about in "Just ask";
 /// nothing when they asked nothing. An answer may suggest things or quote what it read, so it's
 /// offered as background: only the person's message asks for a change.
-pub(super) fn just_asked(asked: &[craft_anything_engine::questions::AskedQuestion]) -> String {
+pub(super) fn just_asked(asked: &[masonanything_engine::questions::AskedQuestion]) -> String {
     if asked.is_empty() {
         return String::new();
     }

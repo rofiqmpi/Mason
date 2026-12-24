@@ -4,11 +4,11 @@
 
 use crate::{Cli, Io, make_engine_in};
 use clap::Args;
-use craft_anything_ai::rebuild::{self, RebuildRun, RunEvent, RunOptions};
-use craft_anything_ai::{AgentEvent, AiHub, BackendKind};
-use craft_anything_engine::inbox::{Answer, Request, RequestKind};
-use craft_anything_engine::workspace::Workspace;
-use craft_anything_evidence::ToolError;
+use masonanything_ai::rebuild::{self, RebuildRun, RunEvent, RunOptions};
+use masonanything_ai::{AgentEvent, AiHub, BackendKind};
+use masonanything_engine::inbox::{Answer, Request, RequestKind};
+use masonanything_engine::workspace::Workspace;
+use masonanything_evidence::ToolError;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -124,8 +124,8 @@ fn run(io: &mut Io<'_>, cli: &Cli, a: &RebuildArgs) -> Result<bool, ToolError> {
     let (ws, message) = match &a.continue_in {
         Some(dir) => (Workspace::open(&std::path::absolute(dir).map_err(|e| ToolError::io(dir.display(), e))?)?, (!a.resume).then(|| a.request.clone())),
         None => {
-            use craft_anything_ai::rebuild::project::Place;
-            use craft_anything_engine::workspace::ExistingFiles;
+            use masonanything_ai::rebuild::project::Place;
+            use masonanything_engine::workspace::ExistingFiles;
             let settings = engine.session().settings.clone();
             let existing = a.existing.as_deref().map(|e| if e == "edit" { ExistingFiles::Edit } else { ExistingFiles::StartFrom });
             let folder = a.project_folder.as_deref().map(std::path::absolute).transpose().map_err(|e| ToolError::io("--project-folder", e))?;
@@ -151,7 +151,7 @@ fn run(io: &mut Io<'_>, cli: &Cli, a: &RebuildArgs) -> Result<bool, ToolError> {
             };
             // Generated assets are paid from the person's keys: only the person turns them on, not
             // a coding agent the app started (it runs this CLI with `AGENT_ENV` set).
-            let agent = std::env::var_os(craft_anything_engine::AGENT_ENV).is_some();
+            let agent = std::env::var_os(masonanything_engine::AGENT_ENV).is_some();
             if agent && a.generate_assets {
                 errln!(
                     io,
@@ -384,7 +384,7 @@ mod tests {
         let quiet = [
             AgentEvent::ToolFinished { call_id: "1".into(), tool: "Read".into(), ok: false, summary: "no such file".into(), evidence_id: None },
             AgentEvent::ConsentNeeded { call_id: "2".into(), tool: "Bash".into(), title: "Run it".into(), explanation: String::new() },
-            AgentEvent::Raw { kind: craft_anything_ai::raw::RawKind::ToolResult, call_id: None, text: "everything".into() },
+            AgentEvent::Raw { kind: masonanything_ai::raw::RawKind::ToolResult, call_id: None, text: "everything".into() },
             AgentEvent::Status { text: "  ".into() },
         ];
         assert_eq!(shown(&quiet), (String::new(), String::new()), "the CLI prints nothing the log leaves out, and no empty lines");

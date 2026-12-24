@@ -1,10 +1,10 @@
 //! The project page's side panel keeps what it shows inside it, in every UI language (#2943). A
 //! program of its own: the UI language is process-wide.
 
-use craft_anything_engine::Mode;
-use craft_anything_engine::workspace::{TargetRef, Workspace};
-use craft_anything_ui_egui::state::Screen;
-use craft_anything_ui_egui::{CraftApp, demo, i18n, theme};
+use masonanything_engine::Mode;
+use masonanything_engine::workspace::{TargetRef, Workspace};
+use masonanything_ui_egui::state::Screen;
+use masonanything_ui_egui::{CraftApp, demo, i18n, theme};
 use egui_kittest::Harness;
 
 /// Anything in the panel wider than it (a limit's drop-down, an action's long translation) made

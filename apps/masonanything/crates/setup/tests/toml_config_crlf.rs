@@ -1,4 +1,4 @@
-use craft_anything_setup::{Host, clients, config};
+use masonanything_setup::{Host, clients, config};
 
 const CODEX: &str = "# Codex config\nmodel = \"x\" # chosen\nnote = \"\"\"\nfirst\nsecond\"\"\"\n\n[mcp_servers.other]\ncommand = \"o\" # theirs\n";
 

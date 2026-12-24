@@ -2458,7 +2458,7 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
         None => crate::channel::display_version(),
     };
     let info = AboutInfo::new(crate::channel::name(), crate::i18n::tr("A clean-room, pure-Rust photo library and raw developer."), version)
-        .community(AboutLink::new(crate::i18n::tr("Join the Mason Discord"), crate::links::DISCORD))
+        .community(AboutLink::new(crate::i18n::tr("Join the Mason Support"), crate::links::DISCORD))
         .links([
             AboutLink::new(crate::i18n::tr("LightMason website"), crate::links::APP_PAGE),
             AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),

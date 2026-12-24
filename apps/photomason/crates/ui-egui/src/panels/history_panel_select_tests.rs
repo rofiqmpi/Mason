@@ -474,7 +474,7 @@ fn show_new_snapshot_dialog_by_default_makes_a_click_open_the_dialog() {
     }
 }
 
-/// The top row is the first snapshot, the document as opened: selecting it brings that back (the Discord report
+/// The top row is the first snapshot, the document as opened: selecting it brings that back (the Support report
 /// on #2966: "History original file click does not work").
 #[test]
 fn the_top_row_returns_to_the_document_as_opened() {

@@ -5519,17 +5519,17 @@ mark-style	Japanese	ياباني
 @msg	job {job} no longer applies: its document, image or image placement changed, so generate again	لم تعد المهمة {job} سارية: تغيّر مستندها أو صورتها أو موضع الصورة، لذا أعد الإنشاء
 	Join	ربط
 @msg	join needs open paths	يحتاج الربط إلى مسارات مفتوحة
-	Join Our Discord	انضم إلى ديسكورد
-	Join our Discord	انضم إلى ديسكورد
+	Join Our Support	انضم إلى ديسكورد
+	Get support on GitHub	انضم إلى ديسكورد
 	Join Point Text	ربط النص النقطي
-	Join the ArtCraft community on Discord (discord.gg/artcraft)	انضم إلى مجتمع ArtCraft على ديسكورد (discord.gg/artcraft)
-	Join the ArtCraft Discord	انضم إلى خادم ArtCraft على Discord
-	Join the ArtCraft Discord…	الانضمام إلى Discord الخاص بـ ArtCraft…
+	Join the ArtCraft community on GitHub (https://github.com/rofiqmpi/Mason/issues)	انضم إلى مجتمع ArtCraft على ديسكورد (https://github.com/rofiqmpi/Mason/issues)
+	Join the Mason Support	انضم إلى خادم ArtCraft على Support
+	Join the Mason Support…	الانضمام إلى Support الخاص بـ ArtCraft…
 	Join the lines of each paragraph	ربط أسطر كل فقرة
 	Join to Open Path Ends	الربط بأطراف المسارات المفتوحة
 	Join Tool	أداة الربط
 @msg	join two different paths	اربط مسارين مختلفين
-	Join us on Discord	انضم إلينا على Discord
+	Join us on GitHub	انضم إلينا على Support
 @msg	Join: a subpath went missing	الربط: فُقد مسار فرعي
 	Joins	الوصلات
 	Joins:	الوصلات:

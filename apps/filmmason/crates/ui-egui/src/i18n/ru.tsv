@@ -168,7 +168,7 @@
 	Insert Frame Hold Segment	Вставить сегмент стоп-кадра
 	Install Motion Graphics Template…	Установить шаблон анимированной графики…
 	Interpret Footage…	Интерпретировать материал…
-	Join the ArtCraft Discord…	Присоединиться к Discord ArtCraft…
+	Join the Mason Support…	Присоединиться к Support ArtCraft…
 	Keyboard Shortcuts…	Сочетания клавиш…
 	Label	Метка
 	Labels…	Метки…
@@ -365,7 +365,7 @@
 	Master volume: use the Audio Track Mixer	Громкость мастера задаётся в микшере аудиодорожек
 	Search	Поиск
 	Quick Export	Быстрый экспорт
-	Join the ArtCraft Discord (discord.gg/artcraft)	Присоединиться к Discord ArtCraft (discord.gg/artcraft)
+	Join the Mason Support (https://github.com/rofiqmpi/Mason/issues)	Присоединиться к Support ArtCraft (https://github.com/rofiqmpi/Mason/issues)
 	Cancel	Отмена
 	OK	ОК
 	Interpret Footage	Интерпретировать материал
@@ -409,7 +409,7 @@
 	Delete Empty Caption Tracks	Удалить пустые дорожки субтитров
 	Version {version}	Версия {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	Нелинейный видеоредактор на чистом Rust, созданный по принципу чистой комнаты. Часть семейства ArtCraft.
-	Join the ArtCraft Discord	Присоединиться к Discord ArtCraft
+	Join the Mason Support	Присоединиться к Support ArtCraft
 	Source code on GitHub	Исходный код на GitHub
 	Report an issue	Сообщить о проблеме
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Шрифты: Inter, Noto Serif и JetBrains Mono (SIL OFL 1.1).
@@ -450,7 +450,7 @@
 	Bars and Tone	Полосы и тон
 	SMPTE HD bars with 1 kHz reference tone	Полосы SMPTE HD с опорным тоном 1 кГц
 	Community	Сообщество
-	Join us on Discord	Присоединиться к нам в Discord
+	Join us on GitHub	Присоединиться к нам в Support
 	OMF Export Settings	Настройки экспорта OMF
 	AAF Export Settings	Настройки экспорта AAF
 	OMF Title:	Название OMF:

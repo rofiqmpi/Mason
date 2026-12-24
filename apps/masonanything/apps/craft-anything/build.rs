@@ -16,11 +16,11 @@ fn main() {
     println!("cargo:rerun-if-env-changed=CRAFT_ANYTHING_BUILD_SHA");
     println!("cargo:rerun-if-env-changed=CRAFT_ANYTHING_BUILD_CHANNEL");
     println!("cargo:rerun-if-env-changed=CRAFT_ANYTHING_VERSION");
-    println!("cargo:rustc-check-cfg=cfg(craft_anything_nightly_v1)");
+    println!("cargo:rustc-check-cfg=cfg(masonanything_nightly_v1)");
 
     let nightly = match std::env::var("CRAFT_ANYTHING_BUILD_CHANNEL").as_deref() {
         Ok("nightly-v1") => {
-            println!("cargo:rustc-cfg=craft_anything_nightly_v1");
+            println!("cargo:rustc-cfg=masonanything_nightly_v1");
             true
         }
         Ok("stable" | "") | Err(std::env::VarError::NotPresent) => false,

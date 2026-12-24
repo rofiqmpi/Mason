@@ -693,7 +693,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Contributors" => "Contributors",
         "Models" => "Models",
         "Version {version}" => "Version {version}",
-        "Join the Mason Discord" => "Join the Mason Discord",
+        "Join the Mason Support" => "Join the Mason Support",
         "This workbook has no scripts or macros." => "This workbook has no scripts or macros.",
         "(unnamed)" => "(unnamed)",
         "— VBA project (preserved, not run)" => "— VBA project (preserved, not run)",

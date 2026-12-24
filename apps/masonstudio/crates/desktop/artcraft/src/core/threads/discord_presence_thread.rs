@@ -1,10 +1,10 @@
 use anyhow::anyhow;
-use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
+use discord_rich_presence::{DiscordIpc, SupportIpcClient};
 use errors::AnyhowResult;
 use log::{debug, info};
 use rand::random_range;
 
-/// Our Discord App ID. Not sure if this is a secret.
+/// Our Support App ID. Not sure if this is a secret.
 const DISCORD_APP_ID : &str = "1366596912593113138";
 
 const DISCORD_ARTCRAFT_LOGO_SPIN : &str = "https://getartcraft.com/discord-status-icons/artcraft-a-spin-512x512.webp";
@@ -14,17 +14,17 @@ const DISCORD_LINK_SPIN: &str = "https://getartcraft.com/discord-status-icons/li
 
 pub async fn discord_presence_thread() -> ! {
   loop {
-    let client = DiscordIpcClient::new(DISCORD_APP_ID);
+    let client = SupportIpcClient::new(DISCORD_APP_ID);
     let _err = discord_main_loop(client).await;
     tokio::time::sleep(std::time::Duration::from_millis(10_000)).await;
   }
 }
 
-async fn discord_main_loop(mut client: DiscordIpcClient) -> AnyhowResult<()> {
-  info!("(Re)-connecting Discord IPC client...");
+async fn discord_main_loop(mut client: SupportIpcClient) -> AnyhowResult<()> {
+  info!("(Re)-connecting Support IPC client...");
 
   client.connect()
-      .map_err(|err| anyhow!("Error connecting to Discord IPC: {:?}", err))?;
+      .map_err(|err| anyhow!("Error connecting to Support IPC: {:?}", err))?;
 
   loop {
     debug!("Notifying discord presence API...");
@@ -43,7 +43,7 @@ async fn discord_main_loop(mut client: DiscordIpcClient) -> AnyhowResult<()> {
         .details("Crafting Arts with ArtCraft")
         .activity_type(discord_rich_presence::activity::ActivityType::Playing)
         .assets(assets))
-        .map_err(|err| anyhow!("Error setting Discord activity: {:?}", err))?;
+        .map_err(|err| anyhow!("Error setting Support activity: {:?}", err))?;
 
     tokio::time::sleep(std::time::Duration::from_millis(60_000)).await;
   }

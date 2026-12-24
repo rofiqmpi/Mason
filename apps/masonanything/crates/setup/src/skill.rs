@@ -1,6 +1,6 @@
 //! The skill we install into coding-agent apps: our own guide to the investigation method.
 
-use craft_anything_evidence::ToolError;
+use masonanything_evidence::ToolError;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
@@ -87,12 +87,12 @@ pub fn install(skills_dir: &Path) -> Result<Vec<PathBuf>, ToolError> {
         }
         let step = (|| {
             if old.is_some() {
-                craft_anything_platform::backup_once(&path, &backup_path(&path))?;
+                masonanything_platform::backup_once(&path, &backup_path(&path))?;
             }
-            craft_anything_platform::write_atomic_private(&path, body.as_bytes())?;
+            masonanything_platform::write_atomic_private(&path, body.as_bytes())?;
             let back = std::fs::read(&path).map_err(|e| ToolError::io(path.display(), e))?;
             if back != body.as_bytes() {
-                return Err(ToolError::new(craft_anything_evidence::ErrorCode::FileError, format!("{} did not read back correctly", path.display())));
+                return Err(ToolError::new(masonanything_evidence::ErrorCode::FileError, format!("{} did not read back correctly", path.display())));
             }
             Ok(())
         })();
@@ -109,7 +109,7 @@ pub fn install(skills_dir: &Path) -> Result<Vec<PathBuf>, ToolError> {
 fn rollback(done: &[(PathBuf, Option<Vec<u8>>)]) {
     for (path, old) in done.iter().rev() {
         let r = match old {
-            Some(bytes) => craft_anything_platform::write_atomic(path, bytes).map_err(|e| e.message),
+            Some(bytes) => masonanything_platform::write_atomic(path, bytes).map_err(|e| e.message),
             None => std::fs::remove_file(path).map_err(|e| e.to_string()),
         };
         if let Err(e) = r {

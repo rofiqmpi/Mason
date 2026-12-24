@@ -5829,10 +5829,10 @@ mark-style	Japanese	יפנית
 @msg	job {job} no longer applies: its document, image or image placement changed, so generate again	המשימה {job} כבר אינה רלוונטית: המסמך, התמונה או מיקום התמונה שלה השתנו, לכן יש ליצור שוב
 	Join	חיבור
 @msg	join needs open paths	חיבור דורש נתיבים פתוחים
-	Join Our Discord	הצטרפו ל-Discord שלנו
-	Join our Discord	הצטרפות ל־Discord שלנו
+	Join Our Support	הצטרפו ל-Support שלנו
+	Get support on GitHub	הצטרפות ל־Support שלנו
 	Join Point Text	חיבור טקסט נקודתי
-	Join the ArtCraft community on Discord (discord.gg/artcraft)	הצטרפו לקהילת ArtCraft ב-Discord (discord.gg/artcraft)
+	Join the ArtCraft community on GitHub (https://github.com/rofiqmpi/Mason/issues)	הצטרפו לקהילת ArtCraft ב-Support (https://github.com/rofiqmpi/Mason/issues)
 	Join the lines of each paragraph	חיבור השורות של כל פסקה
 	Join to Open Path Ends	חיבור לקצוות נתיב פתוחים
 	Join Tool	כלי חיבור

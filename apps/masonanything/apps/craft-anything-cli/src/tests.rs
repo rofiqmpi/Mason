@@ -167,7 +167,7 @@ fn sandbox() -> (tempfile::TempDir, crate::Context) {
     let dir = tempfile::tempdir().unwrap();
     let home = dir.path().join("home");
     std::fs::create_dir_all(&home).unwrap();
-    let host = craft_anything_setup::Host { home, env: Default::default(), os: craft_anything_setup::Os::Linux };
+    let host = masonanything_setup::Host { home, env: Default::default(), os: masonanything_setup::Os::Linux };
     let context = crate::Context {
         config_dir: Some(dir.path().join("config")),
         host: Some(host),
@@ -337,8 +337,8 @@ fn setup_doctor_and_uninstall_work_on_the_given_home() {
 #[test]
 fn the_default_context_is_this_computers() {
     let cx = crate::Context::default();
-    assert_eq!(cx.config_dir(), craft_anything_engine::settings::config_dir());
-    assert_eq!(cx.host().home, craft_anything_setup::Host::current().home);
+    assert_eq!(cx.config_dir(), masonanything_engine::settings::config_dir());
+    assert_eq!(cx.host().home, masonanything_setup::Host::current().home);
     assert!(cx.config_dir.is_none() && cx.host.is_none() && cx.mcp_command.is_none());
 }
 
@@ -445,7 +445,7 @@ fn a_backend_that_cannot_be_saved_is_reported() {
 
 #[test]
 fn an_unattended_rebuild_answers_for_the_person() {
-    let ask = |kind: &str, choices: &[&str]| -> craft_anything_engine::inbox::Request {
+    let ask = |kind: &str, choices: &[&str]| -> masonanything_engine::inbox::Request {
         serde_json::from_value(serde_json::json!({"id": "r1", "kind": kind, "title": "Pick one", "choices": choices, "created_ms": 0})).unwrap()
     };
     let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -573,14 +573,14 @@ fn the_builder_hook_fails_when_it_cannot_hand_over_its_note() {
     let args = ["masonanything-cli", "builder-notes", notes_arg.as_str()];
     // Nothing waits: nothing to print, success, even if the writer is broken.
     assert_eq!(crate::run_in(args, &mut Broken(std::io::ErrorKind::StorageFull), &mut Vec::new(), cx.clone()), 0);
-    craft_anything_ai::rebuild::notes::hand_over(&notes, 1, "make it blue", None).unwrap();
+    masonanything_ai::rebuild::notes::hand_over(&notes, 1, "make it blue", None).unwrap();
     let code = crate::run_in(args, &mut Broken(std::io::ErrorKind::StorageFull), &mut Vec::new(), cx.clone());
     assert_eq!(code, 1, "the note was claimed but never delivered");
     // A closed pipe loses the claimed note just the same, so it fails too (unlike other output).
-    craft_anything_ai::rebuild::notes::hand_over(&notes, 3, "make it green", None).unwrap();
+    masonanything_ai::rebuild::notes::hand_over(&notes, 3, "make it green", None).unwrap();
     let code = crate::run_in(args, &mut Broken(std::io::ErrorKind::BrokenPipe), &mut Vec::new(), cx.clone());
     assert_eq!(code, 1, "a closed pipe must not report success for a claimed note");
-    craft_anything_ai::rebuild::notes::hand_over(&notes, 2, "make it red", None).unwrap();
+    masonanything_ai::rebuild::notes::hand_over(&notes, 2, "make it red", None).unwrap();
     let mut out = Vec::new();
     assert_eq!(crate::run_in(args, &mut out, &mut Vec::new(), cx), 0);
     assert!(String::from_utf8_lossy(&out).contains("make it red"));
@@ -731,8 +731,8 @@ fn setup_applies_what_the_given_input_confirms() {
 fn a_rebuild_asks_the_person_through_the_given_input() {
     let (_dir, cx) = sandbox();
     // An approval names its action, so "always for this project" is offered.
-    let ask = |kind: &str, choices: &[&str]| -> craft_anything_engine::inbox::Request {
-        let mut r: craft_anything_engine::inbox::Request = serde_json::from_value(
+    let ask = |kind: &str, choices: &[&str]| -> masonanything_engine::inbox::Request {
+        let mut r: masonanything_engine::inbox::Request = serde_json::from_value(
             serde_json::json!({"id": "r1", "kind": kind, "title": "Pick one", "detail": "some\ncontext", "choices": choices, "created_ms": 0}),
         )
         .unwrap();

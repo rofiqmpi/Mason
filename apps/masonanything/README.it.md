@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Unisciti alla community Mason su Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Unisciti alla community Mason su Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
 > [!NOTE]
 > **Mason è una community di artisti di ogni ambito.** Pittori, fotografi,
 > registi, illustratori, designer, animatori, appassionati e persone che hanno preso in mano una matita
-> la settimana scorsa. Se crei qualcosa, sei dei nostri. **[Passa a salutarci su Discord](https://github.com/rofiqmpi).**
+> la settimana scorsa. Se crei qualcosa, sei dei nostri. **[Passa a salutarci su Support](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#come-funziona">Come funziona</a> ·
@@ -52,7 +52,7 @@
   <a href="#per-iniziare">Per iniziare</a> ·
   <a href="#status">Status</a> ·
   <a href="#download">Download</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -240,7 +240,7 @@ in altre cartelle; rimuoverne uno lo toglie soltanto dall'elenco.
 > [docs/STATUS.md](docs/STATUS.md) descrive i dettagli e come è stata verificata ogni parte,
 > [docs/tool-status.md](docs/tool-status.md) contiene la checklist per ciascun tool e
 > [docs/ROADMAP.md](docs/ROADMAP.md) il piano, punto per punto. Apri una issue oppure segnala cosa non
-> funziona su [Discord](https://github.com/rofiqmpi).
+> funziona su [Support](https://github.com/rofiqmpi).
 
 **Uso responsabile.** Usa MasonAnything su software di tua proprietà o che sei autorizzato a esaminare.
 Non aggira DRM, accessi o sistemi anti-cheat. I progetti ricreati riproducono layout, stile e comportamento
@@ -367,20 +367,20 @@ L'AppImage contiene anche la CLI: esegui `<AppImage> --cli <command>` (per esemp
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Unisciti alla community Mason su Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Unisciti alla community Mason su Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Vieni a creare con noi</h3>
 
 <p align="center">
-  Su Discord si incontrano artisti di ogni tipo: persone che dipingono, scattano foto, disegnano, fanno video editing,
+  Su Support si incontrano artisti di ogni tipo: persone che dipingono, scattano foto, disegnano, fanno video editing,
   si occupano di typography e persone che stanno ancora scoprendo cosa amano creare. Condividi ciò a cui stai lavorando,
   chiedi aiuto, segnala cosa non funziona oppure raccontaci cosa vorresti poter fare con questi tool.
   Qualunque sia il tuo mezzo espressivo e da quanto tempo lo usi, sei il benvenuto.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

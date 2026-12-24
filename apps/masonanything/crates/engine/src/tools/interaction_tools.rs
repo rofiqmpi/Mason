@@ -17,7 +17,7 @@
 use crate::inbox::{Inbox, InboxDir, RequestKind};
 use crate::tool::{Ctx, Effects, Requires, ToolOutput, ToolSpec, Toolset, parse_params, schema_of};
 use crate::workspace::{ActionKind, Approval, Questions, Workspace};
-use craft_anything_evidence::{ErrorCode, ToolError};
+use masonanything_evidence::{ErrorCode, ToolError};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -2517,7 +2517,7 @@ mod tests {
         e.session().ext.insert(std::sync::Arc::new(InboxDir(w.inbox_dir())));
         // The run's live feed snapshot, taken before the approval.
         let mut live = crate::feed::load_for_write(&w);
-        let held = craft_anything_platform::fs::open_lock_file(&w.root.join(crate::workspace::MANIFEST_LOCK), true).unwrap();
+        let held = masonanything_platform::fs::open_lock_file(&w.root.join(crate::workspace::MANIFEST_LOCK), true).unwrap();
         held.try_lock().unwrap();
         let inbox = Inbox::new(w.inbox_dir());
         let answerer = std::thread::spawn(move || {
@@ -3283,7 +3283,7 @@ mod tests {
     }
 
     #[test]
-    fn a_project_edited_in_place_can_change_its_files_but_not_craft_anythings_records() {
+    fn a_project_edited_in_place_can_change_its_files_but_not_masonanythings_records() {
         let d = tempfile::tempdir().unwrap();
         std::fs::write(d.path().join("index.html"), "<p>hi</p>").unwrap();
         let w = Workspace::create_at(d.path(), "Site", "x", TargetRef::None, Some(crate::workspace::ExistingFiles::Edit)).unwrap();

@@ -175,7 +175,7 @@ How to read an entry:
 **Community & Project Links**
 
 ```text
-{} → {discord, website, appPage, github, issues} (Mason Discord, website, DesignMason page and repository)
+{} → {discord, website, appPage, github, issues} (Mason Support, website, DesignMason page and repository)
 ```
 
 ## article

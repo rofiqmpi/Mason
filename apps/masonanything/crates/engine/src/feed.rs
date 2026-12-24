@@ -4,7 +4,7 @@
 
 use crate::inbox::{Inbox, Request, SubmissionStatus};
 use crate::workspace::{CheckResult, Status, Step, Workspace};
-use craft_anything_evidence::{ErrorCode, ToolError};
+use masonanything_evidence::{ErrorCode, ToolError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -222,7 +222,7 @@ fn read_previous(path: &Path) -> Result<Option<Vec<u8>>, ToolError> {
         Err(e) => return Err(ToolError::io(path.display(), e)),
         Ok(_) => {}
     }
-    craft_anything_platform::fs::read_file_capped(path, MAX_FEED_BYTES).map(Some).map_err(|error| {
+    masonanything_platform::fs::read_file_capped(path, MAX_FEED_BYTES).map(Some).map_err(|error| {
         if error.code == ErrorCode::OverLimit {
             error.with_remediation("The original is unchanged. Keep a copy before restoring a smaller conversation, then reopen the project.")
         } else {
@@ -633,7 +633,7 @@ pub(crate) fn record_submission(ws: &Workspace, request: &Request, shown: &str, 
 fn lock_feed(root: &Path) -> Result<std::fs::File, ToolError> {
     crate::inbox::ensure_dir(root)?;
     let path = root.join(FEED_LOCK);
-    let file = craft_anything_platform::fs::open_lock_file(&path, true)?;
+    let file = masonanything_platform::fs::open_lock_file(&path, true)?;
     let started = std::time::Instant::now();
     loop {
         match file.try_lock() {
@@ -807,7 +807,7 @@ mod tests {
             }
             let translated = for_display_with(&ws, |notice| match notice {
                 DeliveryNotice::Unconfirmed { question, reply } => {
-                    craft_anything_platform::text::fill("Saved reply: {reply}; question: {question}", &[("reply", reply), ("question", question)])
+                    masonanything_platform::text::fill("Saved reply: {reply}; question: {question}", &[("reply", reply), ("question", question)])
                 }
                 DeliveryNotice::Retry => "Translated retry guidance".into(),
                 DeliveryNotice::ReadFailed { reason } => format!("Translated failure: {reason}"),

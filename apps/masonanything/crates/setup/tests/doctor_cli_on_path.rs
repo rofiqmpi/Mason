@@ -1,4 +1,4 @@
-use craft_anything_setup::{Check, CheckStatus, DoctorRequest, Host, doctor};
+use masonanything_setup::{Check, CheckStatus, DoctorRequest, Host, doctor};
 use std::path::{Path, PathBuf};
 
 const TEST: &str = "a_registration_by_bare_name_is_looked_up_on_path";

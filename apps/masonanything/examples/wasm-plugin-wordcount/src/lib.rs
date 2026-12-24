@@ -11,7 +11,7 @@ wit_bindgen::generate!({
 
 struct Plugin;
 
-impl exports::craft_anything::plugin::tools::Guest for Plugin {
+impl exports::masonanything::plugin::tools::Guest for Plugin {
     fn describe() -> String {
         json!([{
             "name": "count_words",

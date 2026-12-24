@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="加入 Mason 的 Discord 社区" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="加入 Mason 的 Support 社区" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
 
 > [!NOTE]
 > **Mason 是一个来自各行各业的创作者社区。** 画家、摄影师、导演、插画师、设计师、动画师、
-> 爱好者，以及上周才拿起笔的人。只要你动手做东西，你就是我们的一员。**[来 Discord 打个招呼](https://github.com/rofiqmpi)。**
+> 爱好者，以及上周才拿起笔的人。只要你动手做东西，你就是我们的一员。**[来 Support 打个招呼](https://github.com/rofiqmpi)。**
 
 <p align="center">
   <a href="#how-it-works">工作原理</a> ·
@@ -52,7 +52,7 @@
   <a href="#get-started">开始使用</a> ·
   <a href="#status">状态</a> ·
   <a href="#downloads">下载</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -200,7 +200,7 @@ mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your fo
 > - **接下来：** 第一次公开发布（Windows、macOS、Linux 和 FreeBSD 的安装包，以及浏览器查看器都已在 CI 里配好），然后是托管版。
 >
 > [docs/STATUS.md](docs/STATUS.md) 有细节和每部分的验证方式，[docs/tool-status.md](docs/tool-status.md) 是逐个工具的清单，
-> [docs/ROADMAP.md](docs/ROADMAP.md) 是逐项的计划。欢迎提 issue，或者到 [Discord](https://github.com/rofiqmpi) 说哪里坏了。
+> [docs/ROADMAP.md](docs/ROADMAP.md) 是逐项的计划。欢迎提 issue，或者到 [Support](https://github.com/rofiqmpi) 说哪里坏了。
 
 **负责地使用。** 请在你拥有或获准检查的软件上使用 MasonAnything。它绝不绕过 DRM、登录或反作弊。重建是依据证据复现布局、风格与行为；agent 被要求不得复制 logo、照片或文本，除非你确认你拥有它们或已获授权。
 
@@ -274,19 +274,19 @@ RISC-V（riscv64）：`mason.app.anything-<ver>-linux-riscv64.tar.gz`，只有 t
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="加入 Mason 的 Discord 社区" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="加入 Mason 的 Support 社区" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">来和我们一起做东西</h3>
 
 <p align="center">
-  我们的 Discord 是各类创作者待的地方：画画的人、拍摄的人、绘图的人、剪片子的人、排版的人，
+  我们的 Support 是各类创作者待的地方：画画的人、拍摄的人、绘图的人、剪片子的人、排版的人，
   以及还在摸索自己喜欢做什么的人。分享你正在做的东西、求助、告诉我们哪里坏了，或者说说你希望
   这些工具能做什么。不论你用什么媒介、入行多久，这里都欢迎你。
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

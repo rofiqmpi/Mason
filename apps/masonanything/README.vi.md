@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Tham gia cộng đồng Mason trên Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Tham gia cộng đồng Mason trên Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@
 > [!NOTE]
 > **Mason là cộng đồng nghệ sĩ thuộc mọi lĩnh vực.** Họa sĩ, nhiếp ảnh gia,
 > nhà làm phim, họa sĩ minh họa, nhà thiết kế, họa sĩ hoạt hình, người yêu thích,
-> và cả những người mới cầm bút tuần trước. Nếu bạn làm ra thứ gì đó, bạn là một trong số chúng tôi. **[Hãy ghé chào chúng tôi trên Discord](https://github.com/rofiqmpi).**
+> và cả những người mới cầm bút tuần trước. Nếu bạn làm ra thứ gì đó, bạn là một trong số chúng tôi. **[Hãy ghé chào chúng tôi trên Support](https://github.com/rofiqmpi).**
 
 <p align="center">
   <a href="#cach-hoat-dong">Cách hoạt động</a> ·
@@ -53,7 +53,7 @@
   <a href="#bat-dau">Bắt đầu</a> ·
   <a href="#trang-thai">Trạng thái</a> ·
   <a href="#tai-xuong">Tải xuống</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -233,7 +233,7 @@ chỉ xóa nó khỏi danh sách.
 >
 > [docs/STATUS.md](docs/STATUS.md) có chi tiết và cách từng phần được kiểm tra,
 > [docs/tool-status.md](docs/tool-status.md) có danh sách kiểm tra từng công cụ, và
-> [docs/ROADMAP.md](docs/ROADMAP.md) có kế hoạch, từng mục một. Hãy gửi issue, hoặc cho chúng tôi biết lỗi trên [Discord](https://github.com/rofiqmpi).
+> [docs/ROADMAP.md](docs/ROADMAP.md) có kế hoạch, từng mục một. Hãy gửi issue, hoặc cho chúng tôi biết lỗi trên [Support](https://github.com/rofiqmpi).
 
 **Sử dụng có trách nhiệm.** Dùng MasonAnything với phần mềm bạn sở hữu hoặc được phép kiểm tra. Nó không bao giờ
 vượt qua DRM, đăng nhập hay chống gian lận. Các bản tái dựng tái tạo bố cục, phong cách và hành vi từ bằng chứng;
@@ -343,20 +343,20 @@ AppImage cũng mang theo CLI: chạy `<AppImage> --cli <lệnh>` (ví dụ
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="Tham gia cộng đồng Mason trên Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="Tham gia cộng đồng Mason trên Support" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Cùng làm ra thứ gì đó với chúng tôi</h3>
 
 <p align="center">
-  Discord của chúng tôi là nơi nghệ sĩ thuộc mọi lĩnh vực tụ họp: những người vẽ, chụp ảnh, vẽ tranh, cắt phim,
+  Support của chúng tôi là nơi nghệ sĩ thuộc mọi lĩnh vực tụ họp: những người vẽ, chụp ảnh, vẽ tranh, cắt phim,
   sắp chữ, và những người vẫn đang tìm hiểu mình thích làm gì. Chia sẻ những gì bạn đang làm,
   nhờ giúp đỡ, cho biết lỗi ở đâu, hoặc nói chúng tôi biết bạn mong những công cụ này làm được gì.
   Bất kể phương tiện của bạn là gì và bạn đã làm bao lâu, bạn đều được chào đón ở đây.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

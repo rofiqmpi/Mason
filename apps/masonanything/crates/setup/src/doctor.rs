@@ -86,7 +86,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
     let mut checks = Vec::new();
 
     // The CLI binary.
-    let cli = req.cli_path.clone().or_else(craft_anything_platform::self_cli_path);
+    let cli = req.cli_path.clone().or_else(masonanything_platform::self_cli_path);
     match &cli {
         Some(p) if p.is_file() => checks.push(Check::new("binary", CheckStatus::Ok, format!("masonanything-cli is at {}", p.display()))),
         Some(p) => checks.push(Check::new("binary", CheckStatus::Fail, format!("{} does not exist.", p.display())).fix("Reinstall Craft Anything.")),
@@ -94,7 +94,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
             Check::new("binary", CheckStatus::Fail, "masonanything-cli was not found.").fix("Install Craft Anything; the CLI ships next to the desktop app."),
         ),
     }
-    let on_path = distinct_programs(craft_anything_platform::which_all("masonanything-cli"));
+    let on_path = distinct_programs(masonanything_platform::which_all("masonanything-cli"));
     if on_path.len() > 1 {
         let list: Vec<String> = on_path.iter().map(|p| p.display().to_string()).collect();
         checks.push(
@@ -147,7 +147,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
                 // install folders), not in doctor's own folder.
                 let program_ok = entry_command(&e).and_then(|v| v.into_iter().next()).is_some_and(|p| {
                     let path = Path::new(&p);
-                    if path.components().count() == 1 { craft_anything_platform::which(&p).is_some() } else { path.is_file() }
+                    if path.components().count() == 1 { masonanything_platform::which(&p).is_some() } else { path.is_file() }
                 });
                 if config::is_disabled(c, &text) {
                     Check::new(name, CheckStatus::Warn, format!("{} lists Craft Anything as disabled.", c.display)).fix(setup_cmd)
@@ -180,7 +180,7 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
     // Optional engines.
     if req.engines {
         let java_home = std::env::var_os("JAVA_HOME").map(PathBuf::from);
-        checks.extend(engine_checks(&craft_anything_engine::Settings::load(), java_home.as_deref()));
+        checks.extend(engine_checks(&masonanything_engine::Settings::load(), java_home.as_deref()));
     }
 
     // MCP self-test.
@@ -200,11 +200,11 @@ pub fn doctor(host: &Host, req: &DoctorRequest) -> DoctorReport {
 /// looks ([`java_in_use`]): that needn't be the Java on PATH that `engine:java` reports.
 /// `inherited` is this program's `JAVA_HOME`.
 ///
-/// [`java_in_use`]: craft_anything_engines::ghidra::get::java_in_use
-fn engine_checks(settings: &craft_anything_engine::Settings, inherited: Option<&Path>) -> Vec<Check> {
-    use craft_anything_engines::ghidra::get;
+/// [`java_in_use`]: masonanything_engines::ghidra::get::java_in_use
+fn engine_checks(settings: &masonanything_engine::Settings, inherited: Option<&Path>) -> Vec<Check> {
+    use masonanything_engines::ghidra::get;
     let mut checks = Vec::new();
-    for e in craft_anything_engines::ENGINES {
+    for e in masonanything_engines::ENGINES {
         let name = format!("engine:{}", e.id);
         if e.id == get::ID {
             checks.extend(ghidra_checks(settings, inherited));
@@ -220,8 +220,8 @@ fn engine_checks(settings: &craft_anything_engine::Settings, inherited: Option<&
 
 /// The two checks for Ghidra itself: one for the install (its state, where it was found) and one
 /// for the Java it will run on.
-fn ghidra_checks(settings: &craft_anything_engine::Settings, inherited: Option<&Path>) -> Vec<Check> {
-    use craft_anything_engines::ghidra::get::{self, GhidraJava, GhidraState, java_in_use};
+fn ghidra_checks(settings: &masonanything_engine::Settings, inherited: Option<&Path>) -> Vec<Check> {
+    use masonanything_engines::ghidra::get::{self, GhidraJava, GhidraState, java_in_use};
     let mut checks = Vec::new();
     let st = settings.ghidra_status();
     let version = get::VERSION;
@@ -230,7 +230,7 @@ fn ghidra_checks(settings: &craft_anything_engine::Settings, inherited: Option<&
         GhidraState::NotFound => checks.push(Check::new(
             name,
             CheckStatus::Info,
-            format!("Ghidra not found (optional; {}).", craft_anything_engines::engine(get::ID).map(|e| e.needed_for).unwrap_or("Deep mode")),
+            format!("Ghidra not found (optional; {}).", masonanything_engines::engine(get::ID).map(|e| e.needed_for).unwrap_or("Deep mode")),
         )),
         GhidraState::Incomplete => {
             let mut c = Check::new(
@@ -327,7 +327,7 @@ pub fn mcp_self_test(program: &str, args: &[String], timeout: Duration) -> Check
         input.push_str(&r.to_string());
         input.push('\n');
     }
-    let out = match craft_anything_platform::Process::new(program)
+    let out = match masonanything_platform::Process::new(program)
         .args(args)
         .stdin_bytes(input.into_bytes())
         .timeout(timeout)
@@ -366,8 +366,8 @@ pub fn mcp_self_test(program: &str, args: &[String], timeout: Duration) -> Check
         return Check::new(name, CheckStatus::Fail, "The MCP server listed no tools.");
     }
     // The session tool under any name a client may report it by.
-    let registry = craft_anything_engine::registry::Registry::with_all_tools();
-    let session = craft_anything_engine::tools::session_tools::SESSION_TOOL;
+    let registry = masonanything_engine::registry::Registry::with_all_tools();
+    let session = masonanything_engine::tools::session_tools::SESSION_TOOL;
     if !tools.iter().any(|t| registry.canonical(t) == Some(session)) {
         return Check::new(name, CheckStatus::Fail, format!("The MCP server's tool list is missing {session}."));
     }
@@ -418,7 +418,7 @@ mod engine_check_tests {
     #[test]
     fn doctor_names_the_java_ghidra_runs_on() {
         let dir = tempfile::tempdir().unwrap();
-        let mut s = craft_anything_engine::Settings::default();
+        let mut s = masonanything_engine::Settings::default();
         s.engines.store_dir = Some(dir.path().join("engines"));
         s.engines.only_configured = true;
         assert!(ghidra_java(&engine_checks(&s, None)).is_none(), "nothing to say without Ghidra");

@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="到 Discord 加入 Mason 社群" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="到 Support 加入 Mason 社群" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 > [!NOTE]
 > **Mason 是由各行各業的藝術創作者組成的社群。** 畫家、攝影師、
 > 電影工作者、插畫家、設計師、動畫師、業餘愛好者，還有上週才剛拿起鉛筆的人。
-> 只要你在創作，你就是我們的一員。**[來 Discord 打聲招呼吧](https://github.com/rofiqmpi)。**
+> 只要你在創作，你就是我們的一員。**[來 Support 打聲招呼吧](https://github.com/rofiqmpi)。**
 
 <p align="center">
   <a href="#how-it-works">運作方式</a> ·
@@ -51,7 +51,7 @@
   <a href="#get-started">開始使用</a> ·
   <a href="#status">現況</a> ·
   <a href="#downloads">下載</a> ·
-  <a href="https://github.com/rofiqmpi">Discord</a>
+  <a href="https://github.com/rofiqmpi">Support</a>
 </p>
 
 <br>
@@ -231,7 +231,7 @@ mason.app.anything-cli rebuild - "Add a contact form" --project-folder "<your fo
 > [docs/STATUS.md](docs/STATUS.md) 有詳細說明以及每個部分的檢查方式，
 > [docs/tool-status.md](docs/tool-status.md) 是逐一列出工具的檢查清單，
 > [docs/ROADMAP.md](docs/ROADMAP.md) 則是逐項列出的計畫。歡迎提出 issue，
-> 或到 [Discord](https://github.com/rofiqmpi) 告訴我們哪裡壞了。
+> 或到 [Support](https://github.com/rofiqmpi) 告訴我們哪裡壞了。
 
 **負責任地使用。** 請只在你擁有或獲准檢查的軟體上使用 MasonAnything。它絕不會繞過 DRM、
 登入機制或反作弊系統。重建是根據證據重現版面、風格與行為；
@@ -340,20 +340,20 @@ AppImage 也內含 CLI：執行 `<AppImage> --cli <command>`（例如 MCP 用戶
 <br>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><img alt="到 Discord 加入 Mason 社群" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/rofiqmpi"><img alt="到 Support 加入 Mason 社群" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">一起來創作吧</h3>
 
 <p align="center">
-  我們的 Discord 是各種藝術創作者聚集的地方：畫畫的、拍照的、素描的、剪片的、
+  我們的 Support 是各種藝術創作者聚集的地方：畫畫的、拍照的、素描的、剪片的、
   做排版的，還有仍在摸索自己喜歡做什麼的人。分享你正在做的作品、
   尋求協助、告訴我們哪裡壞了，或告訴我們你希望這些工具能做到什麼。
   不論你用什麼媒材、創作了多久，這裡都歡迎你。
 </p>
 
 <p align="center">
-  <a href="https://github.com/rofiqmpi"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://github.com/rofiqmpi"><b>https://github.com/rofiqmpi/Mason/issues</b></a> ·
 </p>
 
 ---

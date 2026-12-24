@@ -199,7 +199,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("mode.import", "Import", [], None),
     uic!("mode.edit", "Edit", [], None),
     uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
-    uic!("help.discord", "Join the Mason Discord…", ["Help"], None),
+    uic!("help.discord", "Join the Mason Support…", ["Help"], None),
     uic!("help.website", "Mason Website", ["Help"], None),
     uic!("help.appPage", "FilmMason on getartcraft.com", ["Help"], None),
     uic!("help.github", "FilmMason on GitHub", ["Help"], None),

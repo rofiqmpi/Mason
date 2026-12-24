@@ -1,6 +1,6 @@
-//! Community and project links (Help menu, About dialog, header Discord button, Home screen).
+//! Community and project links (Help menu, About dialog, header Support button, Home screen).
 //!
-//! FilmCraft is part of the ArtCraft family: the community lives on the ArtCraft Discord, every
+//! FilmCraft is part of the ArtCraft family: the community lives on the Mason Support, every
 //! app has a page on the ArtCraft website and a public GitHub repository.
 
 use std::sync::Arc;
@@ -17,8 +17,8 @@ use craft::ui::text::SelectableText;
 /// The app's short name, used in the website and repository URLs.
 pub const APP: &str = "filmcraft";
 
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
+/// The ArtCraft community Support.
+pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
 /// The ArtCraft website.
 pub const WEBSITE: &str = "https://getartcraft.com";
 /// FilmCraft's page on the ArtCraft website.
@@ -32,7 +32,7 @@ pub const LINED_SCRIPT_HELP: &str = "https://github.com/storytold/filmcraft/blob
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the Mason Discord…", DISCORD),
+    ("help.discord", "Join the Mason Support…", DISCORD),
     ("help.website", "Mason Website", WEBSITE),
     ("help.appPage", "FilmMason on getartcraft.com", APP_PAGE),
     ("help.github", "FilmMason on GitHub", GITHUB),

@@ -34,7 +34,7 @@
 	About VectorCraft	Tietoja VectorCraftista
 	Align to Path	Tasaa polkuun
 	Cut Path at Selected Anchor Points	Leikkaa polku valituista ankkuripisteistä
-	Join Our Discord	Liity Discordiimme
+	Join Our Support	Liity Supportiimme
 	Language	Kieli
 	UI Brightness	Käyttöliittymän kirkkaus
 	Dark	Tumma
@@ -4659,8 +4659,8 @@ effect	Regular	Normaali
 	Welcome to VectorCraft	Tervetuloa VectorCraftiin
 	ArtCraft website	ArtCraftin verkkosivusto
 	Discord	Discord
-	Join our Discord	Liity Discordiimme
-	Join the ArtCraft community on Discord (discord.gg/artcraft)	Liity ArtCraft-yhteisöön Discordissa (discord.gg/artcraft)
+	Get support on GitHub	Liity Supportiimme
+	Join the ArtCraft community on GitHub (https://github.com/rofiqmpi/Mason/issues)	Liity ArtCraft-yhteisöön Supportissa (https://github.com/rofiqmpi/Mason/issues)
 	Source code on GitHub	Lähdekoodi GitHubissa
 	All Tools	Kaikki työkalut
 	Draw	Piirrä

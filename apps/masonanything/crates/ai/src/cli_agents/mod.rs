@@ -24,10 +24,10 @@ pub use adapters::{AgentAdapter, AgentAdapters, ArgsCx};
 use crate::config::BackendOptions;
 use crate::model::Stop;
 use crate::{AgentEvent, BackendConfig, Conversation, FailureKind, TurnFailure};
-use craft_anything_engine::CancelToken;
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::process::Process;
-use craft_anything_platform::sync::Mutex;
+use masonanything_engine::CancelToken;
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::process::Process;
+use masonanything_platform::sync::Mutex;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::ffi::OsStr;
@@ -71,7 +71,7 @@ pub fn program_for(agent: &str) -> String {
 /// computer (ssh) the chosen command is used as it is. Fails when the usual name would start only
 /// the Claude desktop app, which can't build.
 pub fn program_of(config: &BackendConfig, options: &BackendOptions) -> Result<String, ToolError> {
-    program_in(config, options, craft_anything_platform::which::search_path())
+    program_in(config, options, masonanything_platform::which::search_path())
 }
 
 /// The saved program path `program` stands in for, when [`program_of`] chose another one (#721).
@@ -114,7 +114,7 @@ fn program_in_with_desktop(
     if local && usual == "claude" && (named_claude || leads_to_claude_desktop(path)) {
         // A name saved on purpose (`claude.cmd`, a wrapper) is kept when it starts Claude Code itself.
         if named_claude
-            && let Some(found) = craft_anything_platform::which::which_in(chosen, search.clone()).into_iter().next()
+            && let Some(found) = masonanything_platform::which::which_in(chosen, search.clone()).into_iter().next()
             && !leads_to_claude_desktop(&found)
         {
             return Ok(chosen.to_string());
@@ -148,7 +148,7 @@ fn desktop_candidate(program: &str) -> Option<PathBuf> {
 /// `claude.exe`, or an OpenCode 1.x binary before an OpenCode 2 installation). `None` when nothing
 /// has that name; an error when only the Claude desktop app does.
 fn usual_program_with_desktop(usual: &str, search: Option<std::ffi::OsString>, desktop: Option<PathBuf>) -> Result<Option<String>, ToolError> {
-    let first = craft_anything_platform::which::which_in(usual, search.clone()).into_iter().next();
+    let first = masonanything_platform::which::which_in(usual, search.clone()).into_iter().next();
     match (first, find_program_with_desktop(usual, search, desktop, OPENCODE_PROBE_BUDGET)) {
         (None, chosen) => Ok(chosen.map(|cli| cli.display().to_string())),
         (Some(first), Some(real)) => Ok(Some(if first == real { usual.to_string() } else { real.display().to_string() })),
@@ -175,14 +175,14 @@ pub fn find_program(program: &str) -> Option<PathBuf> {
 /// [`find_program`] with a caller-supplied total budget for multi-candidate OpenCode version
 /// probes.
 pub(crate) fn find_program_within(program: &str, probe_budget: Duration) -> Option<PathBuf> {
-    find_program_with_desktop(program, craft_anything_platform::which::search_path(), desktop_candidate(program), probe_budget)
+    find_program_with_desktop(program, masonanything_platform::which::search_path(), desktop_candidate(program), probe_budget)
 }
 
 /// [`find_program`] for a scan of several programs: `lookup` lists each folder of its search path
 /// once for all of them. `probe_budget` bounds the OpenCode version probes, so that detection can
 /// keep them inside its own wait.
-pub(crate) fn find_program_scan(program: &str, lookup: &mut craft_anything_platform::which::Lookup, probe_budget: Duration) -> Option<PathBuf> {
-    pick_program(program, desktop_candidate(program), probe_budget, |name| craft_anything_platform::which::which_in_scan(name, lookup))
+pub(crate) fn find_program_scan(program: &str, lookup: &mut masonanything_platform::which::Lookup, probe_budget: Duration) -> Option<PathBuf> {
+    pick_program(program, desktop_candidate(program), probe_budget, |name| masonanything_platform::which::which_in_scan(name, lookup))
 }
 
 /// Off-PATH desktop CLI locations stay here, not in backend tests or command selection.
@@ -300,7 +300,7 @@ fn opencode_candidates(program: &str, matches_of: &mut impl FnMut(&str) -> Vec<P
 /// Search `path` and an optional off-PATH `desktop` CLI for `program`: [`pick_program`] over
 /// what `which_in` finds there.
 fn find_program_with_desktop(program: &str, path: Option<std::ffi::OsString>, desktop: Option<PathBuf>, probe_budget: Duration) -> Option<PathBuf> {
-    pick_program(program, desktop, probe_budget, |name| craft_anything_platform::which::which_in(name, path.clone()))
+    pick_program(program, desktop, probe_budget, |name| masonanything_platform::which::which_in(name, path.clone()))
 }
 
 /// Which of the files `matches_of` finds for a name, or the off-PATH `desktop` CLI, is
@@ -451,7 +451,7 @@ impl McpCommand {
         let command = if remote {
             "masonanything-cli".to_string()
         } else {
-            craft_anything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "masonanything-cli".to_string())
+            masonanything_platform::self_cli_path().map(|p| p.display().to_string()).unwrap_or_else(|| "masonanything-cli".to_string())
         };
         let mut args = vec!["mcp".to_string()];
         if let Some(p) = project.filter(|_| !remote) {
@@ -495,7 +495,7 @@ pub fn cli_can_start(cli: Option<&Path>, stop: &CancelToken) -> Result<(), ToolE
 /// handed it, else its adapter says.
 pub fn check_builder_tools(adapter: &dyn AgentAdapter, agent: &str, options: &BackendOptions, cwd: &Path, stop: &CancelToken) -> Result<(), ToolError> {
     if selected_acp_args(adapter, agent, options).is_some() {
-        return cli_can_start(craft_anything_platform::self_cli_path().as_deref(), stop);
+        return cli_can_start(masonanything_platform::self_cli_path().as_deref(), stop);
     }
     adapter.check_native_options(options, Some(cwd))?;
     adapter.check_tool_server(stop)
@@ -515,7 +515,7 @@ fn toml_string(s: &str) -> String {
 }
 
 /// The permission-prompt tool a builder run routes its approvals through.
-pub const APPROVAL_TOOL: &str = craft_anything_engine::tools::interaction_tools::APPROVE_TOOL;
+pub const APPROVAL_TOOL: &str = masonanything_engine::tools::interaction_tools::APPROVE_TOOL;
 
 /// What an agent run may do with files.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -592,7 +592,7 @@ impl MessageFile {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
         let path = dir.join(format!("masonanything-message-{}-{nanos}-{n}.txt", std::process::id()));
-        match craft_anything_platform::fs::write_atomic_private(&path, text.as_bytes()) {
+        match masonanything_platform::fs::write_atomic_private(&path, text.as_bytes()) {
             Ok(()) => Some(Self(path)),
             Err(e) => {
                 log::warn!("couldn't write the message to a file, so it goes on the command line: {}", e.message);
@@ -853,7 +853,7 @@ fn find_evidence_id(text: &str) -> Option<String> {
     let mut rest = text;
     while let Some(pos) = rest.find("ev_") {
         let cand = rest.get(pos..pos + 67).unwrap_or_default();
-        if craft_anything_evidence::is_evidence_id(cand) {
+        if masonanything_evidence::is_evidence_id(cand) {
             return Some(cand.to_string());
         }
         rest = rest.get(pos + 3..).unwrap_or_default();
@@ -952,7 +952,7 @@ pub struct CliSpec {
     /// The working folder (and, without `builder`, the investigation handed to our MCP server).
     pub project: Option<PathBuf>,
     /// The desktop's open targets, active last; the MCP child restores them before serving.
-    pub targets: Vec<craft_anything_engine::target::TargetContext>,
+    pub targets: Vec<masonanything_engine::target::TargetContext>,
     /// Build mode: the agent may edit files in the working folder.
     pub builder: Option<Builder>,
     /// A saved agent session to continue.
@@ -1036,7 +1036,7 @@ impl CliSpec {
             adapters: AgentAdapters::built_in(),
             question: false,
             key: None,
-            command_limit: craft_anything_engine::settings::BuildSettings::default().command_limit(),
+            command_limit: masonanything_engine::settings::BuildSettings::default().command_limit(),
             spending_cap: None,
         }
     }
@@ -1241,7 +1241,7 @@ fn agent_env(command_limit: Option<std::time::Duration>, deep: bool, effort: Opt
         None => (40 * 60, 10 * 60, 10 * 60),
     };
     let default_shell = match command_limit {
-        Some(ceiling) => ceiling.min(craft_anything_engine::settings::COMMAND_DEFAULT_LIMIT).as_secs(),
+        Some(ceiling) => ceiling.min(masonanything_engine::settings::COMMAND_DEFAULT_LIMIT).as_secs(),
         None => (shell / 2).min(20 * 60),
     };
     let ms = |secs: u64| (secs * 1000).to_string();
@@ -1265,7 +1265,7 @@ fn agent_env(command_limit: Option<std::time::Duration>, deep: bool, effort: Opt
         ("CLAUDE_CODE_EFFORT_LEVEL", crate::prompt::choose_effort(effort).as_str().into()),
         // Our own CLI, started from inside the agent, calls tools as an agent (not the person),
         // in the run's mode.
-        (craft_anything_engine::AGENT_ENV, craft_anything_engine::agent_env_value(deep).into()),
+        (masonanything_engine::AGENT_ENV, masonanything_engine::agent_env_value(deep).into()),
     ]
 }
 
@@ -1653,7 +1653,7 @@ fn run_cli(spec: &CliSpec, text: &str, retry: bool, tx: &Sender<AgentEvent>, sto
         // #2431: why an agent answers a turn with nothing isn't known, so the line that ended it
         // (Claude Code's `result`: subtype, num_turns, result) is kept for the next report.
         Ok(out) if did_nothing => {
-            let kept = craft_anything_platform::Output {
+            let kept = masonanything_platform::Output {
                 stdout: p.result_line.clone().unwrap_or_default().into_bytes(),
                 stdout_tail: Vec::new(),
                 stdout_truncated: false,
@@ -1670,7 +1670,7 @@ fn run_cli(spec: &CliSpec, text: &str, retry: bool, tx: &Sender<AgentEvent>, sto
         // deadline, that ends the turn. Whatever kept the process itself running past that (a
         // shutdown hook, logging, cleanup) isn't ours to wait on or report as a stop or a failure.
         Err(_) if ended_after_result => {}
-        Err(e) if e.code == craft_anything_evidence::ErrorCode::Cancelled => {
+        Err(e) if e.code == masonanything_evidence::ErrorCode::Cancelled => {
             let _ = tx.send(AgentEvent::Status { text: "Stopped.".into() });
         }
         Err(e) => {
@@ -1726,7 +1726,7 @@ struct FailureContext {
 
 impl FailureContext {
     fn new(program: &str, args: &[String], message: &str, host: Option<&str>, spec: &CliSpec) -> Self {
-        use craft_anything_platform::process::printable_command;
+        use masonanything_platform::process::printable_command;
         let message = message.trim();
         let args: Vec<String> = args
             .iter()
@@ -1752,20 +1752,20 @@ impl FailureContext {
     }
 
     /// Why this run failed, when it was ssh (or the remote computer) that says so.
-    fn ssh_failure(&self, out: &craft_anything_platform::Output) -> Option<crate::ssh::SshFailure> {
+    fn ssh_failure(&self, out: &masonanything_platform::Output) -> Option<crate::ssh::SshFailure> {
         let host = self.host.as_deref()?;
         crate::ssh::diagnose(host, &self.program, crate::ssh::is_git_server(host), out.code, &out.end_text())
     }
 
     /// Write the log. Returns its path, or what to tell the person when it couldn't be written.
-    fn save(&self, agent: &str, out: Option<&craft_anything_platform::Output>, diagnosis: Option<&str>) -> (Option<PathBuf>, Option<String>) {
+    fn save(&self, agent: &str, out: Option<&masonanything_platform::Output>, diagnosis: Option<&str>) -> (Option<PathBuf>, Option<String>) {
         self.save_with(agent, out, diagnosis, None)
     }
 
     fn save_with(
         &self,
         agent: &str,
-        out: Option<&craft_anything_platform::Output>,
+        out: Option<&masonanything_platform::Output>,
         diagnosis: Option<&str>,
         error: Option<&str>,
     ) -> (Option<PathBuf>, Option<String>) {
@@ -1794,10 +1794,10 @@ impl FailureContext {
         }
     }
 
-    fn exit_event(&self, agent: &str, out: &craft_anything_platform::Output) -> AgentEvent {
+    fn exit_event(&self, agent: &str, out: &masonanything_platform::Output) -> AgentEvent {
         let name = display_for(agent);
-        let plain = craft_anything_platform::process::nonzero_error_with(&name, out, Some(&self.command));
-        let excerpt = craft_anything_platform::process::output_excerpt(&out.end_text());
+        let plain = masonanything_platform::process::nonzero_error_with(&name, out, Some(&self.command));
+        let excerpt = masonanything_platform::process::output_excerpt(&out.end_text());
         let (message, mut remediation) = match self.ssh_failure(out) {
             Some(f) => {
                 let host = self.host.as_deref().unwrap_or_default();
@@ -2089,7 +2089,7 @@ mod tests {
 
         // PATH has 1.x before 2.x: discovery and execution both pick 2.x.
         assert_eq!(find_program_in("opencode", path(&[&v1_dir, &v2_dir])), Some(v2.clone()), "detection skips v1 for v2");
-        let mut lookup = craft_anything_platform::which::Lookup::new(path(&[&v1_dir, &v2_dir]));
+        let mut lookup = masonanything_platform::which::Lookup::new(path(&[&v1_dir, &v2_dir]));
         assert_eq!(find_program_scan("opencode", &mut lookup, OPENCODE_PROBE_BUDGET), Some(v2.clone()), "a scan skips v1 for v2 too");
         assert_eq!(
             program_in_with_desktop(&opencode, &none, path(&[&v1_dir, &v2_dir]), no_desktop).unwrap(),
@@ -2213,7 +2213,7 @@ mod tests {
                 "saved opencode.cmd expands PATHEXT to find v2 under another extension"
             );
             let ext_path = path(&[&cmd_v1_dir, &exe_v2_dir]);
-            let collected = opencode_candidates("opencode.cmd", &mut |name| craft_anything_platform::which::which_in(name, ext_path.clone()), None);
+            let collected = opencode_candidates("opencode.cmd", &mut |name| masonanything_platform::which::which_in(name, ext_path.clone()), None);
             assert_eq!(collected, vec![cmd_v1.clone(), exe_v2.clone()], "saved opencode.cmd collects later opencode.exe");
             let picked = pick_opencode_candidate_with(collected, OPENCODE_PROBE_BUDGET, std::time::Instant::now, |p, _| Some(p == exe_v2));
             assert_eq!(picked, Some(exe_v2), "saved opencode.cmd picks v2 opencode.exe");
@@ -2331,7 +2331,7 @@ mod tests {
     /// named only in `unifiedWindows` is still read.
     #[test]
     fn claude_limit_windows_take_only_what_is_well_formed() {
-        use craft_anything_engine::workspace::LimitStatus;
+        use masonanything_engine::workspace::LimitStatus;
         let mut info = json!({
             "status": "throttled",
             "rateLimitType": "five_hour",
@@ -2355,7 +2355,7 @@ mod tests {
     /// the engine keeps.
     #[test]
     fn claude_limit_windows_merge_the_top_level_window_into_the_unified_ones() {
-        use craft_anything_engine::workspace::{LimitStatus, MAX_LIMIT_WINDOWS};
+        use masonanything_engine::workspace::{LimitStatus, MAX_LIMIT_WINDOWS};
         let info = json!({"rateLimitType": "", "unifiedWindows": {"": {"utilization": 0.5}, "five_hour": {"utilization": 0.1}}});
         let names: Vec<_> = adapters::claude_limit_windows(&info).into_iter().map(|w| w.window).collect();
         assert_eq!(names, ["five_hour"], "no window is named \"\"");
@@ -2380,7 +2380,7 @@ mod tests {
         assert_eq!(windows.len(), MAX_LIMIT_WINDOWS);
         assert_eq!((windows[0].window.as_str(), windows[0].status), ("five_hour", LimitStatus::Rejected), "the window the event is about is kept, first");
         // Every window survives being recorded: none is dropped by the record's own cap.
-        let plan = craft_anything_engine::workspace::PlanUsage::record(None, "Claude Code", &windows, 1);
+        let plan = masonanything_engine::workspace::PlanUsage::record(None, "Claude Code", &windows, 1);
         assert_eq!(plan.windows, windows);
     }
 
@@ -2841,16 +2841,16 @@ mod tests {
     /// consent, or one that spends only within the project's asset budget.
     #[test]
     fn every_tool_approved_for_codex_is_registered_and_limited_by_us() {
-        let e = craft_anything_engine::Engine::shared(craft_anything_engine::testing::session(), crate::rebuild::tools::specs());
-        for id in craft_anything_engine::AGENT_APP_PREAPPROVED_TOOLS {
+        let e = masonanything_engine::Engine::shared(masonanything_engine::testing::session(), crate::rebuild::tools::specs());
+        for id in masonanything_engine::AGENT_APP_PREAPPROVED_TOOLS {
             let spec = e.registry().get(id).unwrap_or_else(|| panic!("{id} isn't registered"));
             assert!(
-                spec.effects.needs_consent() || craft_anything_engine::ASSETS_SPENDING_TOOLS.contains(id),
+                spec.effects.needs_consent() || masonanything_engine::ASSETS_SPENDING_TOOLS.contains(id),
                 "{id} must ask for consent itself or stay within the asset budget"
             );
         }
-        for id in craft_anything_engine::ASSETS_SPENDING_TOOLS {
-            assert!(craft_anything_engine::AGENT_APP_PREAPPROVED_TOOLS.contains(&id), "#1464: Codex refused {id}");
+        for id in masonanything_engine::ASSETS_SPENDING_TOOLS {
+            assert!(masonanything_engine::AGENT_APP_PREAPPROVED_TOOLS.contains(&id), "#1464: Codex refused {id}");
         }
     }
 
@@ -3057,8 +3057,8 @@ mod tests {
         assert_eq!(dropped, ["CLAUDECODE", "CLAUDE_AGENT_SDK_VERSION", "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH", "CLAUDE_CODE_SESSION_ID"]);
     }
 
-    fn failed(code: i32, stderr: &str) -> craft_anything_platform::Output {
-        craft_anything_platform::Output {
+    fn failed(code: i32, stderr: &str) -> masonanything_platform::Output {
+        masonanything_platform::Output {
             code: Some(code),
             success: false,
             stdout: Vec::new(),
@@ -3071,8 +3071,8 @@ mod tests {
         }
     }
 
-    fn failed_with_tail(code: i32, head: &str, tail: &str) -> craft_anything_platform::Output {
-        craft_anything_platform::Output {
+    fn failed_with_tail(code: i32, head: &str, tail: &str) -> masonanything_platform::Output {
+        masonanything_platform::Output {
             code: Some(code),
             success: false,
             stdout: Vec::new(),
@@ -4417,7 +4417,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
     /// `CRAFT_ANYTHING_AGENT`, which no release up to 0.5.0 reads (R2.8 keeps that open).
     #[test]
     fn a_remote_tool_server_gets_only_flags_every_release_knows() {
-        use craft_anything_engine::{TargetKind, target::TargetContext};
+        use masonanything_engine::{TargetKind, target::TargetContext};
         for deep in [false, true] {
             for builder in [false, true] {
                 let config = BackendConfig {
@@ -4444,12 +4444,12 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
                 .map(|(name, _)| *name)
                 .filter(|name| name.starts_with("CRAFT_"))
                 .collect();
-            assert_eq!(ours, [craft_anything_engine::AGENT_ENV]);
+            assert_eq!(ours, [masonanything_engine::AGENT_ENV]);
             // The value is the run's mode: only a Deep run lets our CLI inside the agent go Deep.
             for deep in [false, true] {
                 let env = agent_env(builder.then_some(std::time::Duration::from_secs(7200)), deep, None);
-                let value = env.iter().find(|(name, _)| *name == craft_anything_engine::AGENT_ENV).map(|(_, v)| std::ffi::OsString::from(v));
-                let mode = craft_anything_engine::cli_run_mode(value.as_deref(), Some(true));
+                let value = env.iter().find(|(name, _)| *name == masonanything_engine::AGENT_ENV).map(|(_, v)| std::ffi::OsString::from(v));
+                let mode = masonanything_engine::cli_run_mode(value.as_deref(), Some(true));
                 assert_eq!(mode.deep_for_run, Some(deep), "{builder} {deep}: {value:?}");
             }
         }
@@ -4461,7 +4461,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
     #[test]
     fn a_host_without_the_helper_is_told_to_install_it() {
         let empty = tempfile::tempdir().unwrap();
-        let out = craft_anything_platform::Process::new("/bin/sh")
+        let out = masonanything_platform::Process::new("/bin/sh")
             .args(["-c", adapters::REMOTE_CHECK_LINE])
             .env_clear()
             .env("PATH", empty.path())
@@ -4487,7 +4487,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
 
     #[test]
     fn mcp_target_handoff_is_bounded_and_keeps_the_active_target_last() {
-        use craft_anything_engine::{TargetKind, target::TargetContext};
+        use masonanything_engine::{TargetKind, target::TargetContext};
         let directory = tempfile::tempdir().unwrap();
         for count in [0, 128, 129, 130] {
             let config =
@@ -4601,7 +4601,7 @@ echo '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}'
     /// `Lookup` don't disturb it.
     #[test]
     fn a_scan_passes_over_the_claude_desktop_app_as_a_single_lookup_does() {
-        use craft_anything_platform::which::Lookup;
+        use masonanything_platform::which::Lookup;
         let d = tempfile::tempdir().unwrap();
         let file = if cfg!(windows) { "claude.exe" } else { "claude" };
         let (app, cli) = (d.path().join("AnthropicClaude").join(file), d.path().join("bin").join(file));

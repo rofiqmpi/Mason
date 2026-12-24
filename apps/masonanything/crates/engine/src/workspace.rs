@@ -20,9 +20,9 @@
 use crate::inbox::{next_counter, now_ms};
 use crate::project::write_atomic;
 use crate::versioned::{self, upgrade};
-use craft_anything_evidence::{ErrorCode, ToolError};
-use craft_anything_platform::fs::{open_regular_file, read_file_capped};
-use craft_anything_platform::sync::Mutex;
+use masonanything_evidence::{ErrorCode, ToolError};
+use masonanything_platform::fs::{open_regular_file, read_file_capped};
+use masonanything_platform::sync::Mutex;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -1277,7 +1277,7 @@ pub struct Workspace {
 fn lock_manifest(root: &Path) -> Result<std::fs::File, ToolError> {
     crate::inbox::ensure_dir(root)?;
     let path = root.join(MANIFEST_LOCK);
-    let file = craft_anything_platform::fs::open_lock_file(&path, true)?;
+    let file = masonanything_platform::fs::open_lock_file(&path, true)?;
     let started = std::time::Instant::now();
     loop {
         match file.try_lock() {
@@ -1298,7 +1298,7 @@ fn lock_manifest(root: &Path) -> Result<std::fs::File, ToolError> {
 fn lock_usage(root: &Path) -> Result<std::fs::File, ToolError> {
     crate::inbox::ensure_dir(root)?;
     let path = root.join(USAGE_LOCK);
-    let file = craft_anything_platform::fs::open_lock_file(&path, true)?;
+    let file = masonanything_platform::fs::open_lock_file(&path, true)?;
     let started = std::time::Instant::now();
     loop {
         match file.try_lock() {
@@ -2438,7 +2438,7 @@ pub fn save_pasted_picture(dir: &Path, width: u32, height: u32, rgba: Vec<u8>, k
             Err(e) => return Err(ToolError::io(path.display(), e)),
         }
     };
-    craft_anything_platform::fs::write_atomic_private(&path, &png)?;
+    masonanything_platform::fs::write_atomic_private(&path, &png)?;
     Ok(path)
 }
 
@@ -3103,7 +3103,7 @@ mod tests {
         run.manifest.note = "Building".into();
         // Another process is saving the person's change and holds the lock. Its write below stands
         // in for a real `set_person`, which does the same read and write inside this lock.
-        let held = craft_anything_platform::fs::open_lock_file(&root.join(MANIFEST_LOCK), true).unwrap();
+        let held = masonanything_platform::fs::open_lock_file(&root.join(MANIFEST_LOCK), true).unwrap();
         held.try_lock().unwrap();
         let (started_tx, started) = mpsc::channel();
         let (done, finished) = mpsc::channel();
@@ -3138,7 +3138,7 @@ mod tests {
         let root = agent.root.clone();
         // The person's save is the bare write below, inside the held lock; a real `set_person`
         // takes the same lock across its read and write.
-        let held = craft_anything_platform::fs::open_lock_file(&root.join(MANIFEST_LOCK), true).unwrap();
+        let held = masonanything_platform::fs::open_lock_file(&root.join(MANIFEST_LOCK), true).unwrap();
         held.try_lock().unwrap();
         let (read_tx, read) = mpsc::channel();
         let (go, proceed) = mpsc::channel();
@@ -3173,7 +3173,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut ws = Workspace::create(dir.path(), "game", "A snake game", TargetRef::None).unwrap();
         let before = std::fs::read(ws.root.join(MANIFEST)).unwrap();
-        let held = craft_anything_platform::fs::open_lock_file(&ws.root.join(MANIFEST_LOCK), true).unwrap();
+        let held = masonanything_platform::fs::open_lock_file(&ws.root.join(MANIFEST_LOCK), true).unwrap();
         held.try_lock().unwrap();
         let refused = ws.set_person(|m| m.asset_budget_usd = 42.0).unwrap_err();
         assert_eq!(refused.code, ErrorCode::TimedOut);
@@ -3546,7 +3546,7 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_with_names_craft_anything_uses_is_refused() {
+    fn a_folder_with_names_masonanything_uses_is_refused() {
         let d = tempfile::tempdir().unwrap();
         let checks = d.path().join("checks-here");
         std::fs::create_dir_all(checks.join("checks")).unwrap();
@@ -3704,7 +3704,7 @@ mod tests {
 
     /// A project's own records are recognized even when the app is the folder.
     #[test]
-    fn craft_anythings_records_are_its_own_even_when_the_app_is_the_folder() {
+    fn masonanythings_records_are_its_own_even_when_the_app_is_the_folder() {
         let d = tempfile::tempdir().unwrap();
         std::fs::write(d.path().join("index.html"), "<p>hi</p>").unwrap();
         let ws = Workspace::create_at(d.path(), "Site", "x", TargetRef::None, Some(ExistingFiles::Edit)).unwrap();

@@ -9,9 +9,9 @@ use craft::print::ui::Feedback;
 /// The title bar's search field.
 const SEARCH_NAME: &str = "Search commands and help";
 /// The title bar's community button.
-const DISCORD_TITLE_NAME: &str = "Discord";
+const DISCORD_TITLE_NAME: &str = "Support";
 /// The community link of the File page's menu.
-const DISCORD_LINK_NAME: &str = "Discord community";
+const DISCORD_LINK_NAME: &str = "Support community";
 
 /// What a job of the test spooler does when it runs.
 #[derive(Clone)]
@@ -308,7 +308,7 @@ fn focus_screen_bar_offers_exit_focus_button() {
 }
 
 /// The Options toggle hides the community pill in the title bar; the backstage menu's
-/// Discord link hides with it — one setting, everywhere the link shows.
+/// Support link hides with it — one setting, everywhere the link shows.
 ///
 /// The File page fills the window in place of the title bar (`AppShell::page`, ch.C5), so the title bar's button is
 /// read in the editor window and the link on the File page.

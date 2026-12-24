@@ -56,7 +56,7 @@ pub(crate) fn layout(app: &MaterialCraftApp, ctx: &egui::Context) -> Layout {
             MenuRole::Edit => menu.children.extend([language(), brightness(app)]),
             MenuRole::Help => {
                 // Keep each command's effective shortcut and enabled state when moving it next to About.
-                for (id, label) in [("ui.help.checkForUpdates", "Check for Updates…"), ("ui.help.discord", "Join the Mason Discord…")] {
+                for (id, label) in [("ui.help.checkForUpdates", "Check for Updates…"), ("ui.help.discord", "Join the Mason Support…")] {
                     if let Some(at) = menu.children.iter().position(|n| matches!(n, Node::Item(item) if item.command.id == id))
                         && let Node::Item(mut item) = menu.children.remove(at)
                     {

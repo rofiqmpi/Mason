@@ -8,7 +8,7 @@ pub(crate) const HELP_LINKS: &[(&str, &str)] = &[
     ("ui.help.docs", "https://craft.wiki/apps/materialcraft/overview/"),
     ("ui.help.automation", "https://github.com/storytold/materialcraft/blob/main/docs/control-protocol.md"),
     ("ui.help.troubleshooting", "https://craft.wiki/apps/materialcraft/troubleshooting/"),
-    ("ui.help.discord", "https://discord.gg/artcraft"),
+    ("ui.help.discord", "https://github.com/rofiqmpi/Mason/issues"),
     ("ui.help.bug", "https://github.com/storytold/materialcraft/issues/new"),
     ("ui.help.feedback", "https://getartcraft.com/support"),
     ("ui.help.apps", "https://getartcraft.com/apps"),

@@ -28,4 +28,4 @@ DesignMason keeps its record of failed backends in a file called `gpu.json` in i
 
 ## Still stuck?
 
-Send the log. See [Report a problem](get-help.md) for where it is. Or ask in [Discord](https://github.com/rofiqmpi).
+Send the log. See [Report a problem](get-help.md) for where it is. Or ask in [Support](https://github.com/rofiqmpi).

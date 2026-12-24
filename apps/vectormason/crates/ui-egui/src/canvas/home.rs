@@ -52,7 +52,7 @@ pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
     let mut links = vec![];
     let discord = crate::credits::discord_url(app);
     if !discord.is_empty() {
-        links.push(StartLink::url(tl!("Join our Discord"), Some(IconId::new("message-circle")), discord).primary());
+        links.push(StartLink::url(tl!("Get support on GitHub"), Some(IconId::new("message-circle")), discord).primary());
     }
     let mut pressed = None;
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::top_down(egui::Align::Min)));

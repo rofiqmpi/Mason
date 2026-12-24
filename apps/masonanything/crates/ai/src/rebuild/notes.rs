@@ -34,7 +34,7 @@ pub struct Left {
     #[serde(default)]
     pub pictures: Vec<PathBuf>,
     /// When the person added it, so a later run doesn't take it for a request made after a stop
-    /// ([`craft_anything_engine::tools::deep::resume_for`]). An older version's note has none.
+    /// ([`masonanything_engine::tools::deep::resume_for`]). An older version's note has none.
     #[serde(default)]
     pub added: Option<std::time::SystemTime>,
 }
@@ -55,11 +55,11 @@ impl From<&super::Note> for Carried {
 }
 
 /// Leave a note for the builder's next step: `text` is what the agent's hook hands over.
-pub fn hand_over(dir: &Path, id: u64, text: &str, left: Option<&Left>) -> Result<(), craft_anything_evidence::ToolError> {
-    std::fs::create_dir_all(dir).map_err(|e| craft_anything_evidence::ToolError::io(dir.display(), e))?;
+pub fn hand_over(dir: &Path, id: u64, text: &str, left: Option<&Left>) -> Result<(), masonanything_evidence::ToolError> {
+    std::fs::create_dir_all(dir).map_err(|e| masonanything_evidence::ToolError::io(dir.display(), e))?;
     let bytes = serde_json::to_vec(&serde_json::json!({"id": id, "text": text, "left": left}))
-        .map_err(|e| craft_anything_evidence::ToolError::internal(e.to_string()))?;
-    craft_anything_engine::project::write_atomic(&pending(dir, id), &bytes)
+        .map_err(|e| masonanything_evidence::ToolError::internal(e.to_string()))?;
+    masonanything_engine::project::write_atomic(&pending(dir, id), &bytes)
 }
 
 /// The notes an earlier run left waiting (the app closed before the builder took them, #1620),

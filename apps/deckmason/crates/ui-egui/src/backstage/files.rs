@@ -231,7 +231,7 @@ pub(super) fn home(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
     if app.ui.recent.len() > 8 && clicked(&Link::new(tl!("More presentations")).show(ui)) {
         out.page = Some(Page::Open);
     }
-    let _ = Link::new(tl!("Join the Mason community on Discord")).url(deckcraft_engine::links::DISCORD).show(ui);
+    let _ = Link::new(tl!("Join the Mason community on GitHub")).url(deckcraft_engine::links::DISCORD).show(ui);
 }
 
 /// A blank presentation, every matching theme and the starter templates.

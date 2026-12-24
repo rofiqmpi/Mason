@@ -92345,7 +92345,7 @@ You generate images and videos in app using a wide selection of models and provi
 such as Midjourney, Google, Sora, Grok, WorldLabs, and more - or you can bring your own keys!
 
 Over the coming weeks, we'll be adding FAL, Replicate, and Google Gemini. Local GPU support and RunPod support 
-is also coming soon (subscribe to stay updated, or better yet, [join our Discord](https://discord.gg/artcraft)).
+is also coming soon (subscribe to stay updated, or better yet, [join our Support](https://github.com/rofiqmpi/Mason/issues)).
 
 If you're a blogger, podcaster, or creator we've got a [ton of CC-BY-SA content here](/press-kit#top) if you'd like to help us let people know about Mason Studio.
 
@@ -92775,7 +92775,7 @@ If you're a creative, please enjoy Mason Studio. We built it for ourselves and f
         action: "news"
       },
       {
-        label: "Discord",
+        label: "Support",
         selected: false,
         icon: p.jsx(Ome, {
           className: "text-base"
@@ -92810,7 +92810,7 @@ If you're a creative, please enjoy Mason Studio. We built it for ourselves and f
           y();
           break;
         case "discord":
-          M_("https://discord.com/invite/75svZP2Vje");
+          M_("https://github.com/rofiqmpi/Mason/issues");
           break;
         case "github":
           M_("https://github.com/storytold/artcraft");
@@ -141186,7 +141186,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
       T
     ]);
     const B = () => {
-      window.open("https://discord.gg/75svZP2Vje", "_blank", "noopener,noreferrer"), A(false), w(true);
+      window.open("https://github.com/rofiqmpi/Mason/issues", "_blank", "noopener,noreferrer"), A(false), w(true);
     }, P = (D) => {
       var _a2;
       k.current += 1, d(false), h(true), I(false), E(D.username), (_a2 = R.current) == null ? void 0 : _a2.call(R, D);
@@ -141238,7 +141238,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
         }),
         p.jsx("p", {
           className: "mb-8 max-w-md text-sm leading-relaxed text-white/60",
-          children: "Connect with other creators, share your work, and get the latest updates in our Discord community."
+          children: "Connect with other creators, share your work, and get the latest updates in our Support community."
         }),
         p.jsxs("div", {
           className: "flex gap-3",
@@ -141256,7 +141256,7 @@ ${n.notes ?? ""}`, d = this.createInternalChunk(l, n.timestamp, n.duration, "key
               onClick: B,
               icon: Ome,
               className: "h-10 rounded-[3px] bg-[#5865F2] px-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-none hover:bg-[#6a76ff]",
-              children: "Join Discord"
+              children: "Get support"
             })
           ]
         })

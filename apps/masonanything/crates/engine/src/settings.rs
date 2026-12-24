@@ -1,7 +1,7 @@
 //! User settings (`config.toml`). No environment variables are required for anything.
 
 use crate::versioned::{Step, upgrade};
-use craft_anything_evidence::{ErrorCode, ToolError};
+use masonanything_evidence::{ErrorCode, ToolError};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -27,7 +27,7 @@ impl StartupUpdateCache {
 
     pub fn save(&self, path: &Path) {
         if let Ok(bytes) = serde_json::to_vec(self) {
-            let _ = craft_anything_platform::fs::write_atomic(path, &bytes);
+            let _ = masonanything_platform::fs::write_atomic(path, &bytes);
         }
     }
 }
@@ -108,7 +108,7 @@ pub struct GhidraSettings {
 
 /// One list for the per-engine path overrides: it declares the `ToolPaths` fields, `override_for`,
 /// and the list the Engines settings page shows. The ids and their order are exactly the engines in
-/// `craft_anything_engines::ENGINES` that have a path setting (a test checks it).
+/// `masonanything_engines::ENGINES` that have a path setting (a test checks it).
 macro_rules! tool_paths {
     ($($id:ident),* $(,)?) => {
         /// Paths to external tools when the user prefers their own install over the managed one.
@@ -125,7 +125,7 @@ macro_rules! tool_paths {
             }
         }
 
-        impl craft_anything_engines::ToolPathLookup for ToolPaths {
+        impl masonanything_engines::ToolPathLookup for ToolPaths {
             fn override_for(&self, id: &str) -> Option<PathBuf> {
                 match id {
                     $(stringify!($id) => self.$id.clone(),)*
@@ -470,7 +470,7 @@ impl AssetSettings {
 
     /// ComfyUI is the picture model, set up or not.
     pub fn comfyui_chosen(&self) -> bool {
-        self.image_model.as_deref() == Some(craft_anything_engines::assets::comfyui::ID)
+        self.image_model.as_deref() == Some(masonanything_engines::assets::comfyui::ID)
     }
 }
 
@@ -820,7 +820,7 @@ impl Settings {
         let mut pending = read_settings(&text).map_err(bad_settings)?;
         // config.toml is read and replaced under its save lock, so a save by another process
         // can't land between the two and be lost.
-        let _lock = craft_anything_platform::fs::lock_exclusive(&save_lock_path(path), SAVE_LOCK_WAIT, None)?;
+        let _lock = masonanything_platform::fs::lock_exclusive(&save_lock_path(path), SAVE_LOCK_WAIT, None)?;
         let current = match std::fs::read_to_string(path) {
             Ok(text) => read_settings(&text).map_err(bad_settings)?,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => match link_without_target(path) {
@@ -853,7 +853,7 @@ impl Settings {
     /// settings at once both keep theirs. A file written by a newer build is never replaced.
     /// Waiting for another save is bounded ([`SAVE_LOCK_WAIT`]) and ends in an error.
     pub fn save_to(&mut self, path: &Path) -> Result<(), ToolError> {
-        self.save_to_with_dir_permissions(path, craft_anything_platform::fs::set_private_dir)
+        self.save_to_with_dir_permissions(path, masonanything_platform::fs::set_private_dir)
     }
 
     fn save_to_with_dir_permissions(&mut self, path: &Path, set_private_dir: impl FnOnce(&Path) -> Result<(), ToolError>) -> Result<(), ToolError> {
@@ -869,7 +869,7 @@ impl Settings {
             std::fs::create_dir_all(dir).map_err(|e| ToolError::io(dir.display(), e))?;
             set_private_dir(dir)?;
         }
-        let _lock = craft_anything_platform::fs::lock_exclusive(&save_lock_path(path), wait, None)?;
+        let _lock = masonanything_platform::fs::lock_exclusive(&save_lock_path(path), wait, None)?;
         self.save_locked(path)
     }
 
@@ -897,7 +897,7 @@ impl Settings {
             _ => self.clone(),
         };
         let text = toml::to_string_pretty(&written).map_err(|e| bad(e.to_string()))?;
-        craft_anything_platform::write_atomic_private(path, text.as_bytes())?;
+        masonanything_platform::write_atomic_private(path, text.as_bytes())?;
         self.saved = SavedView::of(self);
         Ok(())
     }
@@ -946,9 +946,9 @@ impl Settings {
     pub fn ghidra_launcher(&self) -> Option<PathBuf> {
         let (dir, store) = (self.engines.ghidra.install_dir.as_deref(), self.engine_store_dir());
         if self.engines.only_configured {
-            craft_anything_engines::ghidra::get::headless_configured(dir, &store)
+            masonanything_engines::ghidra::get::headless_configured(dir, &store)
         } else {
-            craft_anything_engines::ghidra::get::headless(dir, &store)
+            masonanything_engines::ghidra::get::headless(dir, &store)
         }
     }
 
@@ -964,8 +964,8 @@ impl Settings {
     /// doctor, `Requires::Ghidra`): usable or not, found where, on which Java. All four take
     /// theirs from here, so none can disagree with what Deep mode does. A test session
     /// (`engines.only_configured`) keeps to the settings and the store, as everywhere here.
-    pub fn ghidra_status(&self) -> craft_anything_engines::ghidra::get::GhidraStatus {
-        craft_anything_engines::ghidra::get::status_limited(
+    pub fn ghidra_status(&self) -> masonanything_engines::ghidra::get::GhidraStatus {
+        masonanything_engines::ghidra::get::status_limited(
             self.engines.ghidra.install_dir.as_deref(),
             self.engines.ghidra.java_home.as_deref(),
             &self.engine_store_dir(),
@@ -977,7 +977,7 @@ impl Settings {
     /// Ghidra that would run: a kept 12.1.4 takes the managed Java 21 beside a Java 25.
     pub fn ghidra_java(&self) -> Option<PathBuf> {
         let launcher = self.ghidra_launcher();
-        craft_anything_engines::ghidra::get::java_home(launcher.as_deref(), self.engines.ghidra.java_home.as_deref(), &self.engine_store_dir())
+        masonanything_engines::ghidra::get::java_home(launcher.as_deref(), self.engines.ghidra.java_home.as_deref(), &self.engine_store_dir())
     }
 
     /// Where an external engine is on this computer, honouring every setting that can name one:
@@ -986,23 +986,23 @@ impl Settings {
     /// `doctor`, `capabilities`) and behind `Requires::Engine`, so they all agree with what Deep
     /// mode actually runs.
     pub fn engine_path(&self, id: &str) -> Option<PathBuf> {
-        if id == craft_anything_engines::ghidra::get::ID {
+        if id == masonanything_engines::ghidra::get::ID {
             return self.ghidra_launcher();
         }
         if let Some(java) = (id == "java").then(|| self.java_set_for_ghidra()).flatten() {
             return Some(java);
         }
         if self.engines.only_configured {
-            craft_anything_engines::locate_configured(id, &self.engines.tools, &self.engine_store_dir())
+            masonanything_engines::locate_configured(id, &self.engines.tools, &self.engine_store_dir())
         } else {
-            craft_anything_engines::locate(id, &self.engines.tools, &self.engine_store_dir())
+            masonanything_engines::locate(id, &self.engines.tools, &self.engine_store_dir())
         }
     }
 
     /// The `java` in the Java folder set for Ghidra, unless a path is set for the Java runtime
     /// itself: the other Java tools (Vineflower, JADX…) run on it too.
     pub fn java_set_for_ghidra(&self) -> Option<PathBuf> {
-        use craft_anything_engines::ToolPathLookup;
+        use masonanything_engines::ToolPathLookup;
         if self.engines.tools.override_for("java").is_some() {
             return None;
         }
@@ -1012,8 +1012,8 @@ impl Settings {
 
     /// Why an engine wasn't found and what to do about it, as (reason, remediation).
     pub fn engine_not_found(&self, id: &str) -> (String, String) {
-        use craft_anything_engines::ToolPathLookup;
-        craft_anything_engines::not_found_help(id, self.engines.tools.override_for(id).as_deref(), craft_anything_platform::in_flatpak())
+        use masonanything_engines::ToolPathLookup;
+        masonanything_engines::not_found_help(id, self.engines.tools.override_for(id).as_deref(), masonanything_platform::in_flatpak())
     }
 }
 
@@ -1118,7 +1118,7 @@ auto_mode = true
     /// `engines_list` tool takes both from the same calls, so it cannot drift apart.)
     #[test]
     fn the_ghidra_verdict_is_the_same_in_every_listing() {
-        use craft_anything_engines::ghidra::get::GhidraState;
+        use masonanything_engines::ghidra::get::GhidraState;
         let dir = tempfile::tempdir().unwrap();
         let mut s = Settings::default();
         s.engines.store_dir = Some(dir.path().join("engines"));
@@ -1192,10 +1192,10 @@ auto_mode = true
 
     #[test]
     fn path_overrides_match_the_engine_table_exactly() {
-        use craft_anything_engines::ToolPathLookup;
+        use masonanything_engines::ToolPathLookup;
         let mut paths = ToolPaths::default();
         let ids: Vec<&str> = paths.entries_mut().into_iter().map(|(id, _)| id).collect();
-        let table: Vec<&str> = craft_anything_engines::path_setting_ids().collect();
+        let table: Vec<&str> = masonanything_engines::path_setting_ids().collect();
         assert_eq!(ids, table, "tool_paths! must list the engine table's path-setting ids, in table order");
         for (id, v) in paths.entries_mut() {
             *v = Some(PathBuf::from(format!("/opt/{id}")));
@@ -1270,7 +1270,7 @@ default = "Claude Code"
             .map(|label| {
                 let path = path.clone();
                 std::thread::spawn(move || {
-                    craft_anything_platform::Process::new(std::env::current_exe().unwrap())
+                    masonanything_platform::Process::new(std::env::current_exe().unwrap())
                         .args(["--exact", "settings::tests::settings_saver_child", "--test-threads=1"])
                         .env("CRAFT_TEST_SETTINGS_PATH", &path)
                         .env("CRAFT_TEST_SETTINGS_LABEL", label)
@@ -1340,7 +1340,7 @@ default = "Claude Code"
         let path = dir.path().join("config.toml");
         Settings::default().save_to(&path).unwrap();
         let before = std::fs::read(&path).unwrap();
-        let other = craft_anything_platform::fs::lock_exclusive(&save_lock_path(&path), Duration::ZERO, None).unwrap();
+        let other = masonanything_platform::fs::lock_exclusive(&save_lock_path(&path), Duration::ZERO, None).unwrap();
         let mut s = Settings::load_from(&path);
         s.language = "de".into();
         let started = std::time::Instant::now();
@@ -1457,7 +1457,7 @@ default = "Claude Code"
         Settings::default()
             .save_to_with_dir_permissions(&path, |dir| {
                 assert!(!path.exists(), "the file must not be written before securing its directory");
-                craft_anything_platform::fs::set_private_dir(dir)
+                masonanything_platform::fs::set_private_dir(dir)
             })
             .unwrap();
         for (path, mode) in [(root.path(), 0o755), (parent.as_path(), 0o700), (unrelated.as_path(), 0o755), (path.as_path(), 0o600)] {

@@ -1942,9 +1942,9 @@ font-technology	Variable	Variabla
 	Italian	Italienska
 	Japanese	Japanska
 	Join	Foga samman
-	Join Our Discord	Gå med i vår Discord
-	Join our Discord	Gå med i vår Discord
-	Join the ArtCraft community on Discord (discord.gg/artcraft)	Gå med i ArtCraft-gemenskapen på Discord (discord.gg/artcraft)
+	Join Our Support	Gå med i vår Support
+	Get support on GitHub	Gå med i vår Support
+	Join the ArtCraft community on GitHub (https://github.com/rofiqmpi/Mason/issues)	Gå med i ArtCraft-gemenskapen på Support (https://github.com/rofiqmpi/Mason/issues)
 	Join the lines of each paragraph	Foga samman raderna i varje stycke
 	Join Tool	Sammanfogningsverktyg
 	Justification…	Justering…
@@ -12156,7 +12156,7 @@ file-filter	Applications	Program
 @msg	JavaScript Files has no field `{field}`	JavaScript-filer har inget fält `{field}`
 @msg	job {job} has no results to insert: it was canceled	jobbet {job} har inga resultat att infoga: det avbröts
 @msg	job {job} no longer applies: its document, image or image placement changed, so generate again	jobbet {job} gäller inte längre: dess dokument, bild eller bildplacering har ändrats, så generera igen
-	Join the ArtCraft Discord	Gå med i ArtCraft på Discord
+	Join the Mason Support	Gå med i ArtCraft på Support
 	Join to Open Path Ends	Foga samman med öppna banändar
 	just now	nyss
 @msg	justification must be a Justification value	justification måste vara ett Justification-värde

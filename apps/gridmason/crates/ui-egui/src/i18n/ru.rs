@@ -709,7 +709,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Insert…" => "Вставить…",
         "Interpolation" => "Интерполяция",
         "Interval:" => "Интервал:",
-        "Join the Mason Discord" => "Присоединиться к Discord Mason",
+        "Join the Mason Support" => "Присоединиться к Support Mason",
         "Justify" => "По ширине",
         "Keep" => "Оставить",
         "Keep Solver Solution" => "Оставить найденное решение",

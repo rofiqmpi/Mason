@@ -815,7 +815,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Contributors" => "Συντελεστές",
         "Models" => "Μοντέλα",
         "Version {version}" => "Έκδοση {version}",
-        "Join the Mason Discord" => "Συμμετοχή στον διακομιστή Discord του Mason",
+        "Join the Mason Support" => "Συμμετοχή στον διακομιστή Support του Mason",
         "This workbook has no scripts or macros." => "Αυτό το βιβλίο εργασίας δεν έχει δέσμες ενεργειών ή μακροεντολές.",
         "(unnamed)" => "(χωρίς όνομα)",
         "— VBA project (preserved, not run)" => "— Έργο VBA (διατηρείται, δεν εκτελείται)",

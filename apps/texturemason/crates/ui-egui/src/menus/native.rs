@@ -13,7 +13,7 @@ use crate::i18n::{self, tr};
 use crate::theme::Brightness;
 
 /// The Help items the app menu shows after About, with the labels they have there.
-const APP_MENU_LINKS: [(&str, &str); 2] = [("ui.help.checkForUpdates", "Check for Updates…"), ("ui.help.discord", "Join the Mason Discord…")];
+const APP_MENU_LINKS: [(&str, &str); 2] = [("ui.help.checkForUpdates", "Check for Updates…"), ("ui.help.discord", "Join the Mason Support…")];
 
 pub(crate) fn install(app: &mut TextureCraftApp, ctx: &egui::Context) {
     app.bindings.sync(&app.ui.keymap, Platform::Mac);

@@ -2,7 +2,7 @@
 //! variants, one-line inline flow entries, safe refusal of multi-line flow entries under
 //! `mcp_servers`, and preservation of sibling entries next to block scalars or quoted braces.
 
-use craft_anything_setup::{ActionKind, Host, PlanRequest, apply, config, plan, uninstall, yaml};
+use masonanything_setup::{ActionKind, Host, PlanRequest, apply, config, plan, uninstall, yaml};
 use serde_json::json;
 
 /// YAML 1.2 empty flow mappings with spaces (`{ }`) and case-variant nulls (`Null`, `NULL`)
@@ -271,7 +271,7 @@ fn hermes_setup_works_with_spaced_braces_and_refuses_multiline_flow_entry() {
         json!(stale_cli)
     );
     std::fs::write(&cfg, &flow_cfg).unwrap();
-    let hermes_client = craft_anything_setup::clients(&host).into_iter().find(|c| c.id == "hermes").unwrap();
+    let hermes_client = masonanything_setup::clients(&host).into_iter().find(|c| c.id == "hermes").unwrap();
     assert!(config::read_entry(&hermes_client, &std::fs::read_to_string(&cfg).unwrap()).unwrap().is_some());
 
     let p2 = plan(&host, &req).unwrap();

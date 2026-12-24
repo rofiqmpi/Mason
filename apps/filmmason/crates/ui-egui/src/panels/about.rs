@@ -77,7 +77,7 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
     let credits = if app.holds.credits_empty { &*NO_CREDITS } else { credits() };
     let mut open = true;
     let out = AboutDialog::new(&info, credits)
-        // production's About: a narrow column from the start edge, the Discord button across it, the links one to a line
+        // production's About: a narrow column from the start edge, the Support button across it, the links one to a line
         .layout(AboutLayout::Column)
         .column(AboutColumn::Start)
         // the dialog opens a link itself (`Cx::open_url`'s route), as production's About did
@@ -94,7 +94,7 @@ pub(crate) fn wordmark() -> AboutImage {
         .dark(include_bytes!("../../../../assets/app-icon/filmcraft.svg"))
 }
 
-/// The name, version and links the dialog shows: the ArtCraft Discord first and accented, then
+/// The name, version and links the dialog shows: the Mason Support first and accented, then
 /// the websites and the source links, then the licence line.
 pub(crate) fn info() -> AboutInfo {
     let globe = || IconId::new("globe");
@@ -105,7 +105,7 @@ pub(crate) fn info() -> AboutInfo {
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the Mason Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+    .community(AboutLink::new(tl!("Join the Mason Support").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
         AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
         AboutLink::new(tl!("FilmMason on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),

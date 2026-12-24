@@ -5728,7 +5728,7 @@ fn about_dialog_tabs_show_the_credits() {
     assert_eq!(h.app.ui.dialog, Some(crate::state::Dialog::About));
     let tree =
         |h: &Headless| craft::ui::runtime::inspect::recorded(&h.view.ctx, egui::Id::unique("about-app-contract")).expect("SDK About was painted");
-    for (tab, evidence) in [("Models", "Models"), ("Contributors", "Contributors"), ("About", "Join the Mason Discord")] {
+    for (tab, evidence) in [("Models", "Models"), ("Contributors", "Contributors"), ("About", "Join the Mason Support")] {
         for _ in 0..5 {
             h.step();
         }

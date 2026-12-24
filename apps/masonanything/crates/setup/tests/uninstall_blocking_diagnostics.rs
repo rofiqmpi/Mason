@@ -1,7 +1,7 @@
-//! Regressions for `craft_anything_setup::uninstall` blocking diagnostics (and invalid-UTF-8 vs
+//! Regressions for `masonanything_setup::uninstall` blocking diagnostics (and invalid-UTF-8 vs
 //! I/O remediation in `plan` and `uninstall`).
 
-use craft_anything_setup::{ActionKind, CheckStatus, DoctorRequest, Host, Os, PlanRequest, apply, clients, config, doctor, is_owned_entry, plan, uninstall};
+use masonanything_setup::{ActionKind, CheckStatus, DoctorRequest, Host, Os, PlanRequest, apply, clients, config, doctor, is_owned_entry, plan, uninstall};
 use serde_json::json;
 
 /// Create an isolated Linux-layout host in `dir` with a dummy `masonanything-cli` binary.

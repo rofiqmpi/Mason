@@ -138,7 +138,7 @@ cp "$ROOT/assets/app-icon/pdfcraft.icns" "$APP/Contents/Resources/PdfMason.icns"
 # Required embedded-font notices are independent of optional font inputs.
 cp "$ROOT/NOTICE" "$APP/Contents/Resources/NOTICE"
 # The standard About panel (PdfMason menu > About PdfMason) shows Credits.rtf under the version:
-# the website and Discord links the in-app About dialog has (#1287).
+# the website and Support links the in-app About dialog has (#1287).
 cp "$HERE/Credits.rtf" "$APP/Contents/Resources/Credits.rtf"
 copy_docs "$APP/Contents/Resources"
 # OCR models: the app finds them at Contents/MacOS/../Resources/models. Before signing, so the

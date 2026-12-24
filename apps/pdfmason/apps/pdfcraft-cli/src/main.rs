@@ -104,7 +104,7 @@ pdfcraft-cli run    --script steps.json [--root DIR] [--report]
     "\
 pdfcraft-cli ui     --control PORT (--control-token-file FILE | --control-token TOKEN) <method> [key=value …] [--out shot.png]
                                                            drive a running app started with --control PORT
-help and feedback: https://discord.gg/artcraft"
+help and feedback: https://github.com/rofiqmpi/Mason/issues"
 );
 
 fn main() -> ExitCode {

@@ -2,10 +2,10 @@
 //!
 //! Pure and synchronous (no clock, threads or file system), so it is safe in the browser.
 
-use craft_anything_analysis::js_inventory::sniff_kind;
-use craft_anything_analysis::native;
-use craft_anything_evidence::{Confidence, sha256_hex};
-use craft_anything_formats::{entropy, parse_binary};
+use masonanything_analysis::js_inventory::sniff_kind;
+use masonanything_analysis::native;
+use masonanything_evidence::{Confidence, sha256_hex};
+use masonanything_formats::{entropy, parse_binary};
 use serde_json::Value;
 
 /// Largest file the page reads (browser memory is the limit; the desktop app has none).
