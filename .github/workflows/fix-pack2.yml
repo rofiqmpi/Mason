@@ -1,0 +1,20 @@
+name: Fix pack2
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('.github/workflows/fix-pack.yml'); s=p.read_text()
+          s=s.replace("          sub('apps/masonanything/packaging/windows/env.ps1','mason.app.anything','masonanything')\n",'')
+          s=s.replace('mkbin apps/masonanything/target/release/masonanything','mkbin apps/masonanything/target/release/mason.app.anything; mkbin apps/masonanything/target/release/mason.app.anything-cli')
+          s=s.replace(' apps/masonanything/packaging/windows/env.ps1','')
+          assert 'env.ps1' not in s and 'release/mason.app.anything;' in s
+          p.write_text(s)
+          PY
+          git config user.name github-actions; git config user.email actions@github.com
+          git add .github/workflows/fix-pack.yml; git commit -m 'ci: correct fix-pack bin names'; git pull --rebase origin main; git push origin HEAD:main
