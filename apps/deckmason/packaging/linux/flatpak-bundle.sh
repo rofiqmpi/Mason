@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Repackage a DeckMason Linux tarball as a single-file Flatpak bundle:
 #
-#   $DIST/deckcraft-<version>-linux-<arch>.flatpak
+#   $DIST/deckmason-<version>-linux-<arch>.flatpak
 #
 # Usage: packaging/linux/flatpak-bundle.sh [--no-test] [TARBALL]
 #
-# TARBALL defaults to $DIST/deckcraft-<version>-linux-<arch>.tar.gz from package.sh. The bundle
+# TARBALL defaults to $DIST/deckmason-<version>-linux-<arch>.tar.gz from package.sh. The bundle
 # is built for the host architecture (x86_64 or aarch64), which must match the tarball's.
 # Needs flatpak, flatpak-builder and the SVG pixbuf loader (librsvg2-common) for the host's
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
-# `deckcraft-cli --version` is run inside the sandbox as a smoke test.
+# `deckmason-cli --version` is run inside the sandbox as a smoke test.
 # Manifest: packaging/linux/flatpak/mason.app.deck
 set -euo pipefail
 # shellcheck source=../common.sh
@@ -44,7 +44,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-BASENAME="deckcraft-$VERSION-linux-$ARCH"
+BASENAME="deckmason-$VERSION-linux-$ARCH"
 TARBALL="${TARBALL:-$DIST/$BASENAME.tar.gz}"
 [[ -f "$TARBALL" ]] || { echo "error: $TARBALL not found (run packaging/linux/package.sh --formats tar first)" >&2; exit 1; }
 for tool in flatpak flatpak-builder; do
@@ -60,9 +60,9 @@ tar -xzf "$TARBALL" -C "$WORK/stage" --strip-components=1
 if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   # The nightly tarball already carries its launcher and a GUI named for it, so the bundle
   # installs both rather than generating a sixth wrapper.
-  [[ -x "$WORK/stage/bin/deckcraft-bin" && -x "$WORK/stage/bin/deckcraft-nightly" ]] \
-    || { echo "error: the nightly $TARBALL has no bin/deckcraft-bin and bin/deckcraft-nightly" >&2; exit 1; }
-  NIGHTLY_ICON="$ROOT/assets/app-icon/deckcraft-nightly.png"
+  [[ -x "$WORK/stage/bin/deckmason-bin" && -x "$WORK/stage/bin/deckmason-nightly" ]] \
+    || { echo "error: the nightly $TARBALL has no bin/deckmason-bin and bin/deckmason-nightly" >&2; exit 1; }
+  NIGHTLY_ICON="$ROOT/assets/app-icon/deckmason-nightly.png"
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   # Two ids meet here on purpose. The bundle id is the Flatpak app id (`$APP_ID.nightly`), so the
   # exported desktop entry, its basename and the icon carry it. The window keeps the flavor id
@@ -70,8 +70,8 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   # StartupWMClass names the window id: that is what ties this launcher to the running window.
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=DeckMason$|Name=DeckMason Nightly|" \
-      -e "s#^Exec=deckcraft\\([[:space:]]\\|$\\)#Exec=deckcraft-nightly\\1#" \
-      -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
+      -e "s#^Exec=deckmason\\([[:space:]]\\|$\\)#Exec=deckmason-nightly\\1#" \
+      -e "s|^TryExec=deckmason$|TryExec=deckmason-nightly|" \
       -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.deck|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
@@ -89,22 +89,22 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # Flatpak starts `command`, and the desktop entry's Exec names the same launcher; the GUI sits
   # beside it in /app/bin, where the launcher looks first.
-  sed -e "s|ai\.storyteller\.deckcraft|$FLATPAK_ID|g" \
-      -e 's|^command: deckcraft$|command: deckcraft-nightly|' \
-      -e 's|^      - install -Dm755 bin/deckcraft /app/bin/deckcraft$|      - install -Dm755 bin/deckcraft-bin /app/bin/deckcraft-bin\n      - install -Dm755 bin/deckcraft-nightly /app/bin/deckcraft-nightly|' \
-      -e 's|<binary>deckcraft</binary>|<binary>deckcraft-nightly</binary>|' \
+  sed -e "s|ai\.storyteller\.deckmason|$FLATPAK_ID|g" \
+      -e 's|^command: deckmason$|command: deckmason-nightly|' \
+      -e 's|^      - install -Dm755 bin/deckmason /app/bin/deckmason$|      - install -Dm755 bin/deckmason-bin /app/bin/deckmason-bin\n      - install -Dm755 bin/deckmason-nightly /app/bin/deckmason-nightly|' \
+      -e 's|<binary>deckmason</binary>|<binary>deckmason-nightly</binary>|' \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
   # A template change must fail here, not as a bundle whose menu entry cannot find a program.
-  for expected in 'command: deckcraft-nightly' \
-    '      - install -Dm755 bin/deckcraft-bin /app/bin/deckcraft-bin' \
-    '      - install -Dm755 bin/deckcraft-nightly /app/bin/deckcraft-nightly'; do
+  for expected in 'command: deckmason-nightly' \
+    '      - install -Dm755 bin/deckmason-bin /app/bin/deckmason-bin' \
+    '      - install -Dm755 bin/deckmason-nightly /app/bin/deckmason-nightly'; do
     grep -qxF "$expected" "$WORK/$FLATPAK_ID.yml" || {
       echo "error: the nightly Flatpak manifest lost \"$expected\"" >&2
       exit 1
     }
   done
 else
-  [[ -x "$WORK/stage/bin/deckcraft" ]] || { echo "error: $TARBALL has no bin/deckcraft" >&2; exit 1; }
+  [[ -x "$WORK/stage/bin/deckmason" ]] || { echo "error: $TARBALL has no bin/deckmason" >&2; exit 1; }
   cp "$HERE/flatpak/$APP_ID.bundle.yml" "$WORK/$FLATPAK_ID.yml"
 fi
 
@@ -127,7 +127,7 @@ fi
 if [[ "$TEST" = 1 ]]; then
   flatpak install --user -y --noninteractive --reinstall "$OUT"
   flatpak info --user "$FLATPAK_ID"
-  flatpak run --command=deckcraft-cli "$FLATPAK_ID" --version
+  flatpak run --command=deckmason-cli "$FLATPAK_ID" --version
   flatpak run --command=sh "$FLATPAK_ID" -c 'ls /app/share/applications /app/share/metainfo /app/share/mime/packages /app/share/icons/hicolor/*/apps'
 fi
 echo "==> done"

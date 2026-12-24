@@ -4,7 +4,7 @@
 set -eu
 dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 readonly dir
-target="$dir/deckcraft-bin"
+target="$dir/deckmason-bin"
 readonly target
 profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/mason.app.deck.png"
 readonly profile_root

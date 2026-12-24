@@ -58,7 +58,7 @@ echo "==> WordMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordmason-cli "${args[@]}")
 fi
 
 rm -rf "$WORK"
@@ -68,7 +68,7 @@ case "$ARCH" in
   aarch64)   want_archs="arm64" ;;
   x86_64)    want_archs="x86_64" ;;
 esac
-for bin in wordcraft wordcraft-cli; do
+for bin in wordmason wordmason-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   if [[ "${#inputs[@]}" -eq 1 ]]; then
@@ -130,12 +130,12 @@ notarize() {
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/wordcraft" "$APP/Contents/MacOS/WordMason"
+cp "$WORK/bin/wordmason" "$APP/Contents/MacOS/WordMason"
 # The CLI rides in the bundle too: Mason Launcher offers WordMason to AI agents only when it
-# finds `wordcraft-cli` beside the app's executable, and `wordcraft-cli mcp` opens the app from
+# finds `wordmason-cli` beside the app's executable, and `wordmason-cli mcp` opens the app from
 # there (`open -a`). The CLI zip below still ships it on its own.
-cp "$WORK/bin/wordcraft-cli" "$APP/Contents/MacOS/wordcraft-cli"
-cp "$ROOT/assets/app-icon/wordcraft.icns" "$APP/Contents/Resources/WordMason.icns"
+cp "$WORK/bin/wordmason-cli" "$APP/Contents/MacOS/wordmason-cli"
+cp "$ROOT/assets/app-icon/wordmason.icns" "$APP/Contents/Resources/WordMason.icns"
 # Licences of the embedded craft-fonts fonts (only when built with CRAFT_FONTS_DIR).
 copy_docs "$APP/Contents/Resources"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
@@ -150,7 +150,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 xattr -cr "$APP"
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The nested code is the CLI and the main executable; frameworks/helpers would be signed here too.
-sign --options runtime "$APP/Contents/MacOS/wordcraft-cli"
+sign --options runtime "$APP/Contents/MacOS/wordmason-cli"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/WordMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -239,12 +239,12 @@ fi
 
 # ---- CLI ---------------------------------------------------------------------------------------
 echo "==> building $CLI_ZIP"
-CLI_DIR="$WORK/wordcraft-cli-$VERSION-macos-$ARCH"
+CLI_DIR="$WORK/wordmason-cli-$VERSION-macos-$ARCH"
 mkdir -p "$CLI_DIR"
-cp "$WORK/bin/wordcraft-cli" "$CLI_DIR/"
+cp "$WORK/bin/wordmason-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
-sign --options runtime "$CLI_DIR/wordcraft-cli"
-codesign --verify --strict --verbose=2 "$CLI_DIR/wordcraft-cli"
+sign --options runtime "$CLI_DIR/wordmason-cli"
+codesign --verify --strict --verbose=2 "$CLI_DIR/wordmason-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --norsrc --noextattr --keepParent "$CLI_DIR" "$CLI_ZIP"
 # A bare Mach-O can't carry a stapled ticket; Gatekeeper looks the notarization up online.
@@ -252,11 +252,11 @@ if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
 
 HOST_ARCH="$(uname -m)"
 if [[ "$ARCH" = universal || ( "$ARCH" = aarch64 && "$HOST_ARCH" = arm64 ) || ( "$ARCH" = x86_64 && "$HOST_ARCH" = x86_64 ) ]]; then
-  "$WORK/bin/wordcraft-cli" --version
+  "$WORK/bin/wordmason-cli" --version
 elif [[ "$ARCH" = x86_64 ]] && arch -x86_64 /usr/bin/true 2>/dev/null; then
-  arch -x86_64 "$WORK/bin/wordcraft-cli" --version
+  arch -x86_64 "$WORK/bin/wordmason-cli" --version
 else
-  warn "macOS: skipped wordcraft-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
+  warn "macOS: skipped wordmason-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
 fi
 echo "==> done"
 ls -lh "$DMG" "$CLI_ZIP"

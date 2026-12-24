@@ -46,9 +46,9 @@
   <string>Copyright © the DeckMason authors. MIT OR Apache-2.0.</string>
 
   <!-- The documents DeckMason opens, so Finder's Open With and "Change All" can offer it (the
-       Apple events arrive through apps/deckcraft/src/apple_events.rs). PowerPoint stays the
+       Apple events arrive through apps/deckmason/src/apple_events.rs). PowerPoint stays the
        preferred app for its formats unless the user picks DeckMason. The same set as the Windows
-       installer (deckcraft.wxs) and the Linux desktop file; a test in apps/deckcraft keeps
+       installer (deckmason.wxs) and the Linux desktop file; a test in apps/deckmason keeps
        them equal. -->
   <key>CFBundleDocumentTypes</key>
   <array>
@@ -153,9 +153,9 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>deckcraft</string></array>
+        <array><string>deckmason</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-deckcraft</string></array>
+        <array><string>application/x-deckmason</string></array>
       </dict>
     </dict>
   </array>

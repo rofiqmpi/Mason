@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/cache-prune.yml"
-REPOSITORY = "storytold/wordcraft"
+REPOSITORY = "storytold/wordmason"
 PRUNE_ACTION = "storytold/craft-common-actions/actions/cache-prune"
 # The reviewed craft-common-actions revision (merge of PR #407); moving it is a reviewed change.
 REVIEWED_PRUNE_SHA = "b2726eb1defb6eccdfad920cc6988e1e3ec1c3c9"
@@ -33,13 +33,13 @@ ACCEPTED = [
 ]
 REJECTED = [
     # A fork's pull request from a branch named main (the trigger's `branches` filter matches it).
-    run("pull_request", "main", "someone/wordcraft"),
+    run("pull_request", "main", "someone/wordmason"),
     # The same repository's pull request from a branch named main.
     run("pull_request", "main", REPOSITORY),
     run("schedule", "main", REPOSITORY),
     run("workflow_dispatch", "main", REPOSITORY),
     run("push", "feature", REPOSITORY),
-    run("push", "main", "someone/wordcraft"),
+    run("push", "main", "someone/wordmason"),
     run("push", "main", None),
 ]
 

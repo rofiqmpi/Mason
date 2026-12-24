@@ -25,7 +25,7 @@ PLIST = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PLIST)
 COMMIT = "b" * 40
 VERSION = "0.23.1-nightly.20261123.4567.1.g" + COMMIT[:12]
-ASSET = f"deckcraft-{VERSION}-macos-aarch64-nightly.zip"
+ASSET = f"deckmason-{VERSION}-macos-aarch64-nightly.zip"
 APP = "DeckMason Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
@@ -169,7 +169,7 @@ class Fixture:
         exe = app / "Contents/MacOS/DeckMason"
         exe.write_text(gui or f"#!/bin/sh\ntouch {self.ran}\necho 'DeckMason {version} (nightly-v1)'\n")
         exe.chmod(0o755)
-        (app / "Contents/Resources/deckcraft-nightly.icns").write_bytes(b"generated icon")
+        (app / "Contents/Resources/deckmason-nightly.icns").write_bytes(b"generated icon")
         rendered = PLIST.render((HERE / "Info.plist.in").read_bytes(), version, COMMIT)
         (app / "Contents/Info.plist").write_bytes(rendered)
         for relative, data in (extra or {}).items():
@@ -194,7 +194,7 @@ class Fixture:
         for relative in (*notices, "packaging/common.sh", "packaging/nightly-common.sh", "packaging/nightly_paths.py",
                          "packaging/macos/nightly.sh", "packaging/macos/nightly-lib.sh",
                          "packaging/macos/Info.plist.in", "packaging/macos/nightly_plist.py",
-                         "assets/app-icon/deckcraft-nightly.icns"):
+                         "assets/app-icon/deckmason-nightly.icns"):
             target = checkout / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / relative, target)
@@ -218,7 +218,7 @@ class Fixture:
         # The existing cargo stub fails for every invocation. Only this producer fixture emits a GUI.
         (self.bin / "cargo").write_text(
             '#!/bin/sh\nset -eu\n'
-            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/deckcraft"\n'
+            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/deckmason"\n'
             'mkdir -p "$(dirname "$gui")"\n'
             "printf \"#!/bin/sh\\necho 'DeckMason %s (nightly-v1)'\\n\" \"$DECKCRAFT_VERSION\" >\"$gui\"\n",
         )
@@ -265,8 +265,8 @@ DETAILS = (f"Identifier=mason.app.deck\nCodeDirectory v=20500 size=1 flags=0x100
 class Checks(unittest.TestCase):
     def test_the_version_comes_only_from_a_prepared_nightly_asset_name(self):
         self.assertEqual(lib("mac_nightly_version_from_asset", ASSET), (0, VERSION))
-        for name in (f"deckcraft-0.23.1-macos-aarch64.zip", f"deckcraft-{VERSION}-macos-universal-nightly.zip",
-                     f"deckcraft-{VERSION}-linux-x86_64-nightly.tar.gz", ASSET.replace(".g", ".x"), "../" + ASSET):
+        for name in (f"deckmason-0.23.1-macos-aarch64.zip", f"deckmason-{VERSION}-macos-universal-nightly.zip",
+                     f"deckmason-{VERSION}-linux-x86_64-nightly.tar.gz", ASSET.replace(".g", ".x"), "../" + ASSET):
             with self.subTest(name=name):
                 self.assertNotEqual(lib("mac_nightly_version_from_asset", name)[0], 0)
 
@@ -274,9 +274,9 @@ class Checks(unittest.TestCase):
         self.assertEqual(lib("mac_nightly_check_signature", DETAILS, TEAM)[0], 0)
         for broken in (DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)"),
                        DETAILS.replace("Timestamp=23 Nov 2026\n", "Signed Time=23 Nov 2026\n"),
-                       "Identifier=deckcraft-1234\nSignature=adhoc\nTeamIdentifier=not set\n",
+                       "Identifier=deckmason-1234\nSignature=adhoc\nTeamIdentifier=not set\n",
                        DETAILS.replace("mason.app.deck", "mason.app.deck"),
-                       DETAILS.replace("mason.app.deck", "aiXstorytellerXdeckcraftXnightly")):
+                       DETAILS.replace("mason.app.deck", "aiXstorytellerXdeckmasonXnightly")):
             with self.subTest(broken=broken):
                 self.assertNotEqual(lib("mac_nightly_check_signature", broken, TEAM)[0], 0)
         self.assertNotEqual(lib("mac_nightly_check_signature", DETAILS, "ZZZZZ99999")[0], 0, "another team")
@@ -369,7 +369,7 @@ class Sign(unittest.TestCase):
 
     def test_refuses_a_payload_that_is_not_the_exact_gui_only_nightly(self):
         cases = {
-            "cli": dict(extra={"Contents/MacOS/deckcraft-cli": b"generated cli"}),
+            "cli": dict(extra={"Contents/MacOS/deckmason-cli": b"generated cli"}),
             "version": dict(version=VERSION.replace("4567", "4568")),
         }
         for label, change in cases.items():
@@ -462,7 +462,7 @@ class Build(unittest.TestCase):
         archive = f.package(fonts)
         source = HERE.parents[1]
         resources = f"{APP}/Contents/Resources"
-        icon = "deckcraft-nightly.icns"
+        icon = "deckmason-nightly.icns"
         notice_files = {name: (source / name).read_bytes() for name in APP_NOTICES}
         notice_files.update({name: (source / name).read_bytes() for name in OPTIONAL_NOTICES if (source / name).is_file()})
         notice_files.update({f"OFL-{family}.txt": data for family, data in fonts.items()})

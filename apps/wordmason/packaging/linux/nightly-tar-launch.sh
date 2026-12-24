@@ -4,7 +4,7 @@
 set -eu
 dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 readonly dir
-target="$dir/wordcraft-bin"
+target="$dir/wordmason-bin"
 readonly target
 profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/mason.app.word.png"
 readonly profile_root

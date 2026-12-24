@@ -1,54 +1,54 @@
 {
-  "id": "deckcraft",
+  "id": "deckmason",
   "name": "DeckMason",
   "upgradeCode": "595961D6-2B34-5DDF-90F3-4AE4EDBAF6C6",
   "sources": [
-    "deckcraft.wxs"
+    "deckmason.wxs"
   ],
-  "icon": "assets/app-icon/deckcraft.ico",
+  "icon": "assets/app-icon/deckmason.ico",
   "localization": [],
   "extensions": [
     "UI"
   ],
   "payloads": [
     "NOTICE",
-    "deckcraft-cli.exe",
-    "deckcraft.exe"
+    "deckmason-cli.exe",
+    "deckmason.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe",
+      "Software\\Classes\\Applications\\deckmason.exe",
       "FriendlyAppName",
       "DeckMason"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\deckmason.exe\\shell\\open\\command",
       "",
       "\"[#DeckMasonExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
-      ".deckcraft",
+      "Software\\Classes\\Applications\\deckmason.exe\\SupportedTypes",
+      ".deckmason",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\deckmason.exe\\SupportedTypes",
       ".pptx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\deckmason.exe\\SupportedTypes",
       ".potx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\deckmason.exe\\SupportedTypes",
       ".ppsx",
       ""
     ],
@@ -72,7 +72,7 @@
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\deckcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\deckmason.exe",
       "",
       "[#DeckMasonExe]"
     ]

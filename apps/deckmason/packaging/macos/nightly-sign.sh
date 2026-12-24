@@ -2,8 +2,8 @@
 # Trusted signing step for the macOS Nightly, the stable release's macOS signing route
 # (import-cert.sh, then package.sh's codesign, notarytool and stapler steps):
 #
-#   nightly-sign.sh --arch aarch64 --input /abs/deckcraft-<version>-macos-aarch64-nightly.zip \
-#                   --output /abs/<dir>/deckcraft-<version>-macos-aarch64-nightly.zip
+#   nightly-sign.sh --arch aarch64 --input /abs/deckmason-<version>-macos-aarch64-nightly.zip \
+#                   --output /abs/<dir>/deckmason-<version>-macos-aarch64-nightly.zip
 #
 # Input: the unsigned archive nightly.sh made. Output: the same bundle signed with the Developer ID and
 # hardened runtime, notarized, with the ticket stapled into the bundle, zipped without extended
@@ -47,7 +47,7 @@ mac_nightly_require_secrets
 [[ "$(uname -s)" == Darwin ]] || mac_nightly_die 'signing needs macOS (codesign, notarytool, stapler)'
 
 BASE="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-WORK="$(mktemp -d "${BASE%/}/deckcraft-nightly-sign.XXXXXX")"
+WORK="$(mktemp -d "${BASE%/}/deckmason-nightly-sign.XXXXXX")"
 # import-cert.sh creates the keychain under RUNNER_TEMP, in a private subdirectory of its own; the
 # path is taken from its output below and must stay inside this run's WORK.
 KEYCHAIN=""

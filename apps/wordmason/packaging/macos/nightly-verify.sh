@@ -2,8 +2,8 @@
 # Check a macOS Nightly archive as the Launcher unpacks it, then ask the GUI its version.
 # For a job without signing material (it refuses to run with any), after nightly-sign.sh:
 #
-#   nightly-verify.sh --input /abs/wordcraft-<version>-macos-aarch64-nightly.zip --expect signed [--team ID]
-#   nightly-verify.sh --input /abs/wordcraft-<version>-macos-aarch64-nightly.zip --expect unsigned
+#   nightly-verify.sh --input /abs/wordmason-<version>-macos-aarch64-nightly.zip --expect signed [--team ID]
+#   nightly-verify.sh --input /abs/wordmason-<version>-macos-aarch64-nightly.zip --expect unsigned
 #
 # Both: the archive holds only the GUI-only Nightly bundle with the exact WordMasonVersion, unpacked
 # without extended attributes. `signed` (the feed artifact): Developer ID of the team (--team, else
@@ -40,7 +40,7 @@ ARCH="${INPUT##*-macos-}"
 ARCH="${ARCH%-nightly.zip}"
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == "$(mac_nightly_cpu "$ARCH")" ]] || mac_nightly_die 'use a Mac matching the nightly architecture'
 
-WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/wordcraft-nightly-verify.XXXXXX")"
+WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/wordmason-nightly-verify.XXXXXX")"
 trap 'rm -rf -- "$WORK"' EXIT
 mac_nightly_check_zip_entries "$INPUT"
 ditto -x -k --norsrc --noextattr "$INPUT" "$WORK/payload"

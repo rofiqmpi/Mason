@@ -64,14 +64,14 @@ echo "==> WordMason $VERSION for Linux $ARCH ($FORMATS, channel=${WORDCRAFT_BUIL
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordmason-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli)
+    (cd "$ROOT" && cargo build --release --locked -p wordmason -p wordmason-cli)
   fi
-  # The man-and-completions example writes wordcraft-cli's man pages and shell completions below. It is built in its own
+  # The man-and-completions example writes wordmason-cli's man pages and shell completions below. It is built in its own
   # cargo run: built with the binaries, its dev-dependencies' features would be unified into them. It runs on the build
   # host, so a cross build still builds it for the host.
-  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p wordcraft-cli --example man-and-completions)
+  (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p wordmason-cli --example man-and-completions)
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
 HOST_BIN="$CARGO_TARGET_DIR/release"
@@ -80,22 +80,22 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/wordcraft" "$STAGE/usr/bin/wordcraft"
-install -Dm755 "$BIN/wordcraft-cli" "$STAGE/usr/bin/wordcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wordcraft" "$STAGE/usr/bin/wordcraft-cli" 2>/dev/null || true
-# wordcraft-cli's man pages and shell completions, from its clap definition, written by the example built above (a
+install -Dm755 "$BIN/wordmason" "$STAGE/usr/bin/wordmason"
+install -Dm755 "$BIN/wordmason-cli" "$STAGE/usr/bin/wordmason-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wordmason" "$STAGE/usr/bin/wordmason-cli" 2>/dev/null || true
+# wordmason-cli's man pages and shell completions, from its clap definition, written by the example built above (a
 # --skip-build run needs it built too). zsh reads site-functions on Fedora and openSUSE; the deb also links the
 # completion into Debian's vendor-completions (nfpm.yaml).
 CLI_DOCS="$HOST_BIN/examples/man-and-completions"
 if [[ ! -x "$CLI_DOCS" ]]; then
-  echo "error: $CLI_DOCS is not built (cargo build --release -p wordcraft-cli --example man-and-completions)" >&2
+  echo "error: $CLI_DOCS is not built (cargo build --release -p wordmason-cli --example man-and-completions)" >&2
   exit 1
 fi
 "$CLI_DOCS" "$WORK/cli-docs"
 install -Dm644 -t "$STAGE/usr/share/man/man1" "$WORK"/cli-docs/*.1
-install -Dm644 "$WORK/cli-docs/wordcraft-cli.bash" "$STAGE/usr/share/bash-completion/completions/wordcraft-cli"
-install -Dm644 "$WORK/cli-docs/_wordcraft-cli" "$STAGE/usr/share/zsh/site-functions/_wordcraft-cli"
-install -Dm644 "$WORK/cli-docs/wordcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wordcraft-cli.fish"
+install -Dm644 "$WORK/cli-docs/wordmason-cli.bash" "$STAGE/usr/share/bash-completion/completions/wordmason-cli"
+install -Dm644 "$WORK/cli-docs/_wordmason-cli" "$STAGE/usr/share/zsh/site-functions/_wordmason-cli"
+install -Dm644 "$WORK/cli-docs/wordmason-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wordmason-cli.fish"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
   sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.word|' \
@@ -108,8 +108,8 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$WORDCRAFT_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/wordcraft"
-copy_docs "$STAGE/usr/share/doc/wordcraft"
+mkdir -p "$STAGE/usr/share/doc/wordmason"
+copy_docs "$STAGE/usr/share/doc/wordmason"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -124,7 +124,7 @@ has() { local item="$1"; case " $FORMATS " in *" $item "*) return 0 ;; *) return
 # state (preferences, window place, logs, recovery, fonts, templates, the dictionary and the suite
 # font store). Redirecting XDG_* instead is refused: the build's root validator derives the stable
 # boundary from it, so the chosen profile would sit inside it. One launcher serves every format
-# (packaging/linux/nightly-launcher.sh); it finds the GUI in ../lib/wordcraft-nightly/wordcraft,
+# (packaging/linux/nightly-launcher.sh); it finds the GUI in ../lib/wordmason-nightly/wordmason,
 # the layout the packages, the plain tar and the Flatpak bundle built from that tar install.
 nightly_launcher() {
   install -Dm755 "$HERE/nightly-launcher.sh" "$1"
@@ -136,12 +136,12 @@ if has tar; then
   cp -R "$STAGE/usr" "$WORK/tar/$BASENAME"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     # An unpacked nightly tar is isolated too: the launcher keeps the desktop file's Exec
-    # (bin/wordcraft) and the real binary moves to lib/wordcraft-nightly/, the layout the
+    # (bin/wordmason) and the real binary moves to lib/wordmason-nightly/, the layout the
     # deb/rpm wrapper and the Flatpak bundle built from this tar use as well. The tar holds the
     # contents of usr/, so these paths have no usr/ component.
-    install -d "$WORK/tar/$BASENAME/lib/wordcraft-nightly"
-    mv "$WORK/tar/$BASENAME/bin/wordcraft" "$WORK/tar/$BASENAME/lib/wordcraft-nightly/wordcraft"
-    nightly_launcher "$WORK/tar/$BASENAME/bin/wordcraft"
+    install -d "$WORK/tar/$BASENAME/lib/wordmason-nightly"
+    mv "$WORK/tar/$BASENAME/bin/wordmason" "$WORK/tar/$BASENAME/lib/wordmason-nightly/wordmason"
+    nightly_launcher "$WORK/tar/$BASENAME/bin/wordmason"
   fi
   tar -C "$WORK/tar" -czf "$DIST/$BASENAME.tar.gz" "$BASENAME"
   echo "wrote $DIST/$BASENAME.tar.gz"
@@ -165,35 +165,35 @@ if has deb || has rpm; then
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
   export NFPM_NAME="wordmason"
-  export NFPM_BIN="wordcraft"
-  export NFPM_CLI="wordcraft-cli"
+  export NFPM_BIN="wordmason"
+  export NFPM_CLI="wordmason-cli"
   export NFPM_APP_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
     export NFPM_NAME="wordmason"
-    export NFPM_BIN="wordcraft-nightly"
-    export NFPM_CLI="wordcraft-nightly-cli"
+    export NFPM_BIN="wordmason-nightly"
+    export NFPM_CLI="wordmason-nightly-cli"
     export NFPM_APP_ID="$NIGHTLY_DESK_ID"
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    install -Dm755 "$NFPM_STAGE/usr/bin/wordcraft" "$NFPM_STAGE/usr/lib/wordcraft-nightly/wordcraft"
+    install -Dm755 "$NFPM_STAGE/usr/bin/wordmason" "$NFPM_STAGE/usr/lib/wordmason-nightly/wordmason"
     nightly_launcher "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/wordcraft"
-    mv "$NFPM_STAGE/usr/bin/wordcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    rm -f "$NFPM_STAGE/usr/bin/wordmason"
+    mv "$NFPM_STAGE/usr/bin/wordmason-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
     # The man pages and completions name the command they document: rename them for the nightly's command.
-    for f in "$NFPM_STAGE"/usr/share/man/man1/wordcraft-cli*.1 "$NFPM_STAGE/usr/share/bash-completion/completions/wordcraft-cli" \
-      "$NFPM_STAGE/usr/share/zsh/site-functions/_wordcraft-cli" "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wordcraft-cli.fish"; do
-      # Only the file name is renamed: a folder on the path that contains `wordcraft-cli` keeps its name.
+    for f in "$NFPM_STAGE"/usr/share/man/man1/wordmason-cli*.1 "$NFPM_STAGE/usr/share/bash-completion/completions/wordmason-cli" \
+      "$NFPM_STAGE/usr/share/zsh/site-functions/_wordmason-cli" "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wordmason-cli.fish"; do
+      # Only the file name is renamed: a folder on the path that contains `wordmason-cli` keeps its name.
       base="${f##*/}"
-      dest="${f%/*}/${base//wordcraft-cli/$NFPM_CLI}"
-      sed -e "s/wordcraft-cli/$NFPM_CLI/g" -e "s/wordcraft\\\\-cli/${NFPM_CLI//-/\\\\-}/g" "$f" >"$dest.tmp"
+      dest="${f%/*}/${base//wordmason-cli/$NFPM_CLI}"
+      sed -e "s/wordmason-cli/$NFPM_CLI/g" -e "s/wordmason\\\\-cli/${NFPM_CLI//-/\\\\-}/g" "$f" >"$dest.tmp"
       rm -f "$f"
       mv "$dest.tmp" "$dest"
     done
-    mv "$NFPM_STAGE/usr/share/doc/wordcraft" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=wordcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=wordcraft$|TryExec=$NFPM_BIN|" \
+    mv "$NFPM_STAGE/usr/share/doc/wordmason" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=wordmason\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=wordmason$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
         -e "s|^Name=WordMason$|Name=WordMason Nightly|" \
         -e '/^MimeType=/d' \
@@ -203,13 +203,13 @@ if has deb || has rpm; then
         -e "s|<name>WordMason</name>|<name>WordMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
-        -e "s|<binary>wordcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
+        -e "s|<binary>wordmason</binary>|<binary>$NFPM_BIN</binary>|g" \
         -e '/<mediatype>/d' \
         "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml" >"$NFPM_STAGE/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$NFPM_STAGE/usr/share/mime"
     rm -rf "$NFPM_STAGE/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/wordcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/wordmason-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$NFPM_STAGE/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
@@ -266,7 +266,7 @@ if has appimage; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
     # A real file, not a symlink to the binary: the Nightly build starts only through its own
     # launch profile, which holds every piece of user state. The launcher finds the GUI in
-    # usr/bin/wordcraft inside this AppDir.
+    # usr/bin/wordmason inside this AppDir.
     nightly_launcher "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
         -e "s|^Name=WordMason$|Name=WordMason Nightly|" \
@@ -275,14 +275,14 @@ if has appimage; then
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
     cp "$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop" "$APPDIR/$APPIMAGE_ID.desktop"
     rm -rf "$APPDIR/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/wordcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/wordmason-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APPIMAGE_ID.png"
     cp "$NIGHTLY_ICON" "$APPDIR/$APPIMAGE_ID.png"
     ln -s "$APPIMAGE_ID.png" "$APPDIR/.DirIcon"
   else
-    ln -s usr/bin/wordcraft "$APPDIR/AppRun"
+    ln -s usr/bin/wordmason "$APPDIR/AppRun"
     cp "$HERE/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
     cp "$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
     ln -s "$APP_ID.png" "$APPDIR/.DirIcon"
@@ -313,15 +313,15 @@ if has appimage; then
   # fetch only the blocks that changed in a newer release, through the .zsync published next to
   # each AppImage on GitHub Releases. `latest` is the newest published release that is not a
   # pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/wordcraft}"
+  REPO="${GITHUB_REPOSITORY:-storytold/wordmason}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|wordcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|wordmason-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   else
     # Nightly releases are GitHub pre-releases (`latest` only selects stable releases), so point
     # zsync update metadata at pre-release tags matching `-nightly` rather than stable `latest`.
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|wordcraft-*-nightly*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|wordmason-*-nightly*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the pinned static
@@ -338,11 +338,11 @@ if has appimage; then
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/wordcraft-cli" --version
+  "$STAGE/usr/bin/wordmason-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
   # Set, so the CLI doesn't restart itself to apply it (malloc_tuning, #7914): under user-mode
   # QEMU without binfmt the kernel can't run the restarted foreign binary, and glibc hands it to /bin/sh.
-  MALLOC_TRIM_THRESHOLD_=131072 "$EMULATOR" "$STAGE/usr/bin/wordcraft-cli" --version
+  MALLOC_TRIM_THRESHOLD_=131072 "$EMULATOR" "$STAGE/usr/bin/wordmason-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

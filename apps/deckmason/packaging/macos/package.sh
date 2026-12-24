@@ -58,7 +58,7 @@ echo "==> DeckMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckmason-cli "${args[@]}")
 fi
 
 rm -rf "$WORK"
@@ -68,7 +68,7 @@ case "$ARCH" in
   aarch64)   want_archs="arm64" ;;
   x86_64)    want_archs="x86_64" ;;
 esac
-for bin in deckcraft deckcraft-cli; do
+for bin in deckmason deckmason-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   if [[ "${#inputs[@]}" -eq 1 ]]; then
@@ -130,11 +130,11 @@ notarize() {
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/deckcraft" "$APP/Contents/MacOS/DeckMason"
-# The CLI too, beside the app: the Mason Launcher finds `deckcraft-cli` next to the app's
-# executable and registers `deckcraft-cli mcp` for agents.
-cp "$WORK/bin/deckcraft-cli" "$APP/Contents/MacOS/deckcraft-cli"
-cp "$ROOT/assets/app-icon/deckcraft.icns" "$APP/Contents/Resources/DeckMason.icns"
+cp "$WORK/bin/deckmason" "$APP/Contents/MacOS/DeckMason"
+# The CLI too, beside the app: the Mason Launcher finds `deckmason-cli` next to the app's
+# executable and registers `deckmason-cli mcp` for agents.
+cp "$WORK/bin/deckmason-cli" "$APP/Contents/MacOS/deckmason-cli"
+cp "$ROOT/assets/app-icon/deckmason.icns" "$APP/Contents/Resources/DeckMason.icns"
 # The licences and README, as in the CLI zip, plus the licences of the embedded craft-fonts
 # fonts when built with CRAFT_FONTS_DIR. Before signing, so the seal covers them.
 copy_docs "$APP/Contents/Resources"
@@ -146,7 +146,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code; sign it before sealing the app bundle.
-sign --options runtime --identifier mason.app.deck "$APP/Contents/MacOS/deckcraft-cli"
+sign --options runtime --identifier mason.app.deck "$APP/Contents/MacOS/deckmason-cli"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/DeckMason"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -187,12 +187,12 @@ fi
 
 # ---- CLI ---------------------------------------------------------------------------------------
 echo "==> building $CLI_ZIP"
-CLI_DIR="$WORK/deckcraft-cli-$VERSION-macos-$ARCH"
+CLI_DIR="$WORK/deckmason-cli-$VERSION-macos-$ARCH"
 mkdir -p "$CLI_DIR"
-cp "$WORK/bin/deckcraft-cli" "$CLI_DIR/"
+cp "$WORK/bin/deckmason-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
-sign --options runtime "$CLI_DIR/deckcraft-cli"
-codesign --verify --strict --verbose=2 "$CLI_DIR/deckcraft-cli"
+sign --options runtime "$CLI_DIR/deckmason-cli"
+codesign --verify --strict --verbose=2 "$CLI_DIR/deckmason-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
 # A bare Mach-O can't carry a stapled ticket; Gatekeeper looks the notarization up online.
@@ -200,11 +200,11 @@ if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
 
 HOST_ARCH="$(uname -m)"
 if [[ "$ARCH" = universal || ( "$ARCH" = aarch64 && "$HOST_ARCH" = arm64 ) || ( "$ARCH" = x86_64 && "$HOST_ARCH" = x86_64 ) ]]; then
-  "$WORK/bin/deckcraft-cli" --version
+  "$WORK/bin/deckmason-cli" --version
 elif [[ "$ARCH" = x86_64 ]] && arch -x86_64 /usr/bin/true 2>/dev/null; then
-  arch -x86_64 "$WORK/bin/deckcraft-cli" --version
+  arch -x86_64 "$WORK/bin/deckmason-cli" --version
 else
-  warn "macOS: skipped deckcraft-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
+  warn "macOS: skipped deckmason-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
 fi
 echo "==> done"
 ls -lh "$DMG" "$CLI_ZIP"

@@ -1,7 +1,7 @@
 # Flatpak manifest for the single-file bundle attached to every GitHub release
-# (wordcraft-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
+# (wordmason-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
 #
-# It repackages the release's own Linux tarball (wordcraft-<version>-linux-<arch>.tar.gz,
+# It repackages the release's own Linux tarball (wordmason-<version>-linux-<arch>.tar.gz,
 # built on Ubuntu 22.04 by package.sh) instead of compiling Rust inside flatpak-builder: no
 # network and no vendored crate sources during the build, a few seconds instead of 20+ minutes,
 # and byte-for-byte the same binaries as the AppImage/deb/rpm. The script unpacks the tarball
@@ -15,7 +15,7 @@ id: mason.app.word
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
-command: wordcraft
+command: wordmason
 finish-args:
   # The shared updater inspects and updates this installation via flatpak-spawn --host.
   - --talk-name=org.freedesktop.Flatpak
@@ -95,17 +95,17 @@ modules:
           - '  esac'
           - 'fi'
           - 'exec "/app/libexec/cups/${0##*/}" "$@"'
-  - name: wordcraft
+  - name: wordmason
     buildsystem: simple
     build-commands:
-      - install -Dm755 bin/wordcraft /app/bin/wordcraft
-      - install -Dm755 bin/wordcraft-cli /app/bin/wordcraft-cli
+      - install -Dm755 bin/wordmason /app/bin/wordmason
+      - install -Dm755 bin/wordmason-cli /app/bin/wordmason-cli
       - install -Dm644 share/applications/mason.app.word.png /app/share/applications/mason.app.word
       - install -Dm644 share/mime/packages/mason.app.word.png /app/share/mime/packages/mason.app.word
       # Already has the release's version and date substituted by package.sh.
       - install -Dm644 share/metainfo/mason.app.word.png /app/share/metainfo/mason.app.word
       # Docs include the licences of the embedded craft-fonts (OFL-*.txt).
-      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/wordcraft /app/share/doc/
+      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/wordmason /app/share/doc/
     sources:
       - type: dir
         path: stage

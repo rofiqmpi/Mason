@@ -16,7 +16,7 @@ runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: wordcraft
+command: wordmason
 finish-args:
   # The shared updater inspects and updates this installation via flatpak-spawn --host.
   - --talk-name=org.freedesktop.Flatpak
@@ -93,20 +93,20 @@ modules:
           - '  esac'
           - 'fi'
           - 'exec "/app/libexec/cups/${0##*/}" "$@"'
-  - name: wordcraft
+  - name: wordmason
     buildsystem: simple
     build-options:
       env:
-        CARGO_HOME: /run/build/wordcraft/cargo
+        CARGO_HOME: /run/build/wordmason/cargo
         CARGO_NET_OFFLINE: 'true'
         # The interface translations (the craft-i18n source below), embedded by build.rs.
-        CRAFT_I18N_DIR: /run/build/wordcraft/craft-i18n
+        CRAFT_I18N_DIR: /run/build/wordmason/craft-i18n
         CRAFT_I18N_REQUIRED: '1'
     build-commands:
-      - cargo --offline build --release --locked -p wordcraft -p wordcraft-cli
-      - install -Dm755 target/release/wordcraft /app/bin/wordcraft
-      - install -Dm644 NOTICE /app/share/doc/wordcraft/NOTICE
-      - install -Dm755 target/release/wordcraft-cli /app/bin/wordcraft-cli
+      - cargo --offline build --release --locked -p wordmason -p wordmason-cli
+      - install -Dm755 target/release/wordmason /app/bin/wordmason
+      - install -Dm644 NOTICE /app/share/doc/wordmason/NOTICE
+      - install -Dm755 target/release/wordmason-cli /app/bin/wordmason-cli
       - install -Dm644 packaging/linux/mason.app.word.png /app/share/applications/mason.app.word
       - install -Dm644 packaging/linux/mason.app.word.png /app/share/mime/packages/mason.app.word
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/

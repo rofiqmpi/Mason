@@ -49,7 +49,7 @@ def assert_nightly_serialization(source):
         if row is None or row[1] in values:
             raise ValueError("malformed or duplicate nightly concurrency entry")
         values[row[1]] = row[2].rstrip()
-    if values != {"group": "deckcraft-nightly-release", "cancel-in-progress": "false"}:
+    if values != {"group": "deckmason-nightly-release", "cancel-in-progress": "false"}:
         raise ValueError("nightly serialization must use its stable group and no cancellation")
 
 
@@ -226,7 +226,7 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertIn("\npermissions: {}\n", dispatch)
         self.assertNotRegex(dispatch, r"(?m)^\s*(?:-\s*)?uses:")
         self.assertIn(f"'ref': 'refs/heads/{SIGNER_BRANCH}'", dispatch)
-        self.assertIn("https://api.github.com/repos/storytold/deckcraft/actions/workflows/nightly-sign.yml/dispatches",
+        self.assertIn("https://api.github.com/repos/storytold/deckmason/actions/workflows/nightly-sign.yml/dispatches",
                       dispatch)
         self.assertIn("require(producer.get('event') == 'schedule'", dispatch)
         self.assertIn("require(type(attempt) is int and attempt == 1", dispatch)
@@ -250,8 +250,8 @@ class TrustedSourcePreparation(unittest.TestCase):
             ("cancel-in-progress: false", "cancel-in-progress: true"),
             ("cancel-in-progress: false", "cancel-in-progress: ${{ github.event_name == 'push' }}"),
             ("cancel-in-progress: false\n", ""),
-            ("group: deckcraft-nightly-release", "group: ${{ github.run_id }}"),
-            ("group: deckcraft-nightly-release", "group: release-${{ github.ref }}"),
+            ("group: deckmason-nightly-release", "group: ${{ github.run_id }}"),
+            ("group: deckmason-nightly-release", "group: release-${{ github.ref }}"),
             ("concurrency:\n", "concurrency: ${{ github.run_id }}\n"),
             ("concurrency:\n", "  concurrency:\n"),
         ):
@@ -329,12 +329,12 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer and signer run only in their exact context, for the reviewed manual actor."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/deckcraft' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'storytold/deckmason' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-sign.yml": "github.repository == 'storytold/deckcraft' && github.event_name == 'workflow_dispatch' && "
+        "nightly-sign.yml": "github.repository == 'storytold/deckmason' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/" + SIGNER_BRANCH + "' && github.ref_type == 'branch'",
-        "nightly-dispatch.yml": "github.repository == 'storytold/deckcraft' && github.event_name == 'workflow_run'",
+        "nightly-dispatch.yml": "github.repository == 'storytold/deckmason' && github.event_name == 'workflow_run'",
     }
 
     def test_enabled_jobs_keep_exact_context_guards(self):
@@ -388,7 +388,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
                     "max_artifact_bytes", "platforms"}
         self.assertEqual(set(self.policy), expected)
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/deckcraft")
+        self.assertEqual(self.policy["repository"], "storytold/deckmason")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
         # Both read from the GitHub API (the repository and nightly.yml's registration on main).
         for key in ("repository_id", "producer_workflow_id"):
@@ -431,7 +431,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/deckcraft", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/deckmason", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)

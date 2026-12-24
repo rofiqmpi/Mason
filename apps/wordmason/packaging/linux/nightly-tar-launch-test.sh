@@ -10,17 +10,17 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/tar"
 
-cat >"$work/tar/wordcraft-bin" <<'RECORDER'
+cat >"$work/tar/wordmason-bin" <<'RECORDER'
 #!/bin/sh
 printf '<%s>\n' "$@"
 RECORDER
-chmod 755 "$work/tar/wordcraft-bin"
-install -m 755 "$HERE/nightly-tar-launch.sh" "$work/tar/wordcraft"
+chmod 755 "$work/tar/wordmason-bin"
+install -m 755 "$HERE/nightly-tar-launch.sh" "$work/tar/wordmason"
 
 # The bytes are the shared template rendered for this app, not a local script.
 sha256sum "$HERE/nightly-tar-launch.sh" | cut -d' ' -f1 | grep -qx \
   982164049ab06cd805fd41aa9b9f66624628e6ac34d63848043f3fd780fef6c5 || {
-  echo "FAIL: nightly-tar-launch.sh is not the shared template rendered for wordcraft" >&2
+  echo "FAIL: nightly-tar-launch.sh is not the shared template rendered for wordmason" >&2
   exit 1
 }
 
@@ -31,7 +31,7 @@ identity="mason.app.word"
 expect() {
   local root="$1" actual
   shift
-  actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordcraft" "$@")
+  actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordmason" "$@")
   [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$root" -- "$@")" ] || {
     printf 'expected:\n%s\nactual:\n%s\n' \
       "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$root" -- "$@")" "$actual" >&2
@@ -42,7 +42,7 @@ expect() {
 expect_query() {
   local root="$1" actual
   for flag in --version -V; do
-    actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordcraft" "$flag")
+    actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordmason" "$flag")
     [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$root" --version)" ] || {
       printf 'expected:\n%s\nactual:\n%s\n' \
         "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$root" --version)" "$actual" >&2
@@ -56,26 +56,26 @@ expect "$home/.local/share/$identity" 'doc with spaces.docx' '--other-name.docx'
 expect_query "$home/.local/share/$identity"
 
 data="$work/xdg data with space"
-actual=$(env -i HOME="$home" XDG_DATA_HOME="$data" PATH="/usr/bin:/bin" "$work/tar/wordcraft" 'x.docx')
+actual=$(env -i HOME="$home" XDG_DATA_HOME="$data" PATH="/usr/bin:/bin" "$work/tar/wordmason" 'x.docx')
 [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$data/$identity" -- x.docx)" ]
 [ ! -e "$data" ] || { echo "FAIL: the launcher created the profile folder" >&2; exit 1; }
 
 # The Mason Launcher names its own profile and per-install root: the argv goes to the GUI unchanged.
-actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordcraft" \
+actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordmason" \
   --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- 'a.docx')
 [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- a.docx)" ]
 
 # The launcher found through PATH still resolves the GUI beside itself.
 mkdir -p "$work/elsewhere"
-actual=$(cd "$work/elsewhere" && env -i HOME="$home" PATH="$work/tar:/usr/bin:/bin" wordcraft 'x.docx')
+actual=$(cd "$work/elsewhere" && env -i HOME="$home" PATH="$work/tar:/usr/bin:/bin" wordmason 'x.docx')
 [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$home/.local/share/$identity" -- x.docx)" ]
 
-# The flat tar nightly.sh stages: `wordcraft` beside `wordcraft-bin`, nothing else.
+# The flat tar nightly.sh stages: `wordmason` beside `wordmason-bin`, nothing else.
 source="$HERE/nightly.sh"
 # The pattern is the literal source text, not an expansion in this script.
 # shellcheck disable=SC2016
-grep -q 'nightly-tar-launch.sh" "$STAGE/wordcraft"' "$source" || {
-  echo "FAIL: nightly.sh does not stage the template as wordcraft" >&2
+grep -q 'nightly-tar-launch.sh" "$STAGE/wordmason"' "$source" || {
+  echo "FAIL: nightly.sh does not stage the template as wordmason" >&2
   exit 1
 }
 

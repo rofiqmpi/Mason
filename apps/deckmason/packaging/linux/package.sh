@@ -67,9 +67,9 @@ echo "==> DeckMason $VERSION for Linux $ARCH ($FORMATS, channel=${DECKCRAFT_BUIL
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckmason-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli)
+    (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckmason-cli)
   fi
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
@@ -78,9 +78,9 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/deckcraft" "$STAGE/usr/bin/deckcraft"
-install -Dm755 "$BIN/deckcraft-cli" "$STAGE/usr/bin/deckcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckcraft" "$STAGE/usr/bin/deckcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/deckmason" "$STAGE/usr/bin/deckmason"
+install -Dm755 "$BIN/deckmason-cli" "$STAGE/usr/bin/deckmason-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckmason" "$STAGE/usr/bin/deckmason-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
   sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.deck|' \
@@ -93,8 +93,8 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$DECKCRAFT_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/deckcraft"
-copy_docs "$STAGE/usr/share/doc/deckcraft"
+mkdir -p "$STAGE/usr/share/doc/deckmason"
+copy_docs "$STAGE/usr/share/doc/deckmason"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -113,14 +113,14 @@ if has tar; then
   mkdir -p "$WORK/tar"
   cp -R "$STAGE/usr" "$WORK/tar/$BASENAME"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
-    # An unpacked nightly tree is isolated too: bin/deckcraft-nightly starts the GUI (here
-    # bin/deckcraft-bin), because the binary alone refuses to run without a launch profile.
-    install -Dm755 "$WORK/tar/$BASENAME/bin/deckcraft" "$WORK/tar/$BASENAME/bin/deckcraft-bin"
-    rm -f "$WORK/tar/$BASENAME/bin/deckcraft"
-    install -Dm755 "$HERE/nightly-package-launch.sh" "$WORK/tar/$BASENAME/bin/deckcraft-nightly"
+    # An unpacked nightly tree is isolated too: bin/deckmason-nightly starts the GUI (here
+    # bin/deckmason-bin), because the binary alone refuses to run without a launch profile.
+    install -Dm755 "$WORK/tar/$BASENAME/bin/deckmason" "$WORK/tar/$BASENAME/bin/deckmason-bin"
+    rm -f "$WORK/tar/$BASENAME/bin/deckmason"
+    install -Dm755 "$HERE/nightly-package-launch.sh" "$WORK/tar/$BASENAME/bin/deckmason-nightly"
     TAR_DESK="$WORK/tar/$BASENAME/share/applications/$APP_ID.desktop"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=deckcraft-nightly\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
+    sed -e "s#^Exec=deckmason\([[:space:]]\|$\)#Exec=deckmason-nightly\1#" \
+        -e "s|^TryExec=deckmason$|TryExec=deckmason-nightly|" \
         -e "s|^Name=DeckMason$|Name=DeckMason Nightly|" \
         -e '/^MimeType=/d' \
         "$TAR_DESK" >"$TAR_DESK.tmp"
@@ -131,8 +131,8 @@ if has tar; then
 fi
 
 # The Arch handoff keeps the same basename as the plain tarball in a separate directory. It is
-# built from the staged tree, not from the nightly tar beside it (whose bin/deckcraft is already
-# the launcher and whose bin/deckcraft-bin is the GUI).
+# built from the staged tree, not from the nightly tar beside it (whose bin/deckmason is already
+# the launcher and whose bin/deckmason-bin is the GUI).
 if [[ -n "$ARCH_TAR_DIR" ]]; then
   mkdir -p "$ARCH_TAR_DIR"
   if [[ "$(cd "$ARCH_TAR_DIR" && pwd -P)" == "$(cd "$DIST" && pwd -P)" ]]; then
@@ -149,29 +149,29 @@ if has deb || has rpm; then
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
   export NFPM_NAME="deckmason"
-  export NFPM_BIN="deckcraft"
-  export NFPM_CLI="deckcraft-cli"
+  export NFPM_BIN="deckmason"
+  export NFPM_CLI="deckmason-cli"
   NFPM_DESK_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/deckcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/deckmason-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     export NFPM_NAME="deckmason"
-    export NFPM_BIN="deckcraft-nightly"
-    export NFPM_CLI="deckcraft-nightly-cli"
+    export NFPM_BIN="deckmason-nightly"
+    export NFPM_CLI="deckmason-nightly-cli"
     NFPM_DESK_ID="$NIGHTLY_DESK_ID"
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    # The GUI keeps its name under /usr/lib; /usr/bin/deckcraft-nightly is the launcher, whose
+    # The GUI keeps its name under /usr/lib; /usr/bin/deckmason-nightly is the launcher, whose
     # /usr/bin gate is what reaches that fixed path (the same file as the tar and AppImage use).
-    install -Dm755 "$NFPM_STAGE/usr/bin/deckcraft" "$NFPM_STAGE/usr/lib/deckcraft-nightly/deckcraft"
+    install -Dm755 "$NFPM_STAGE/usr/bin/deckmason" "$NFPM_STAGE/usr/lib/deckmason-nightly/deckmason"
     install -Dm755 "$HERE/nightly-package-launch.sh" "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/deckcraft"
-    mv "$NFPM_STAGE/usr/bin/deckcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
-    mv "$NFPM_STAGE/usr/share/doc/deckcraft" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=$NFPM_BIN|" \
+    rm -f "$NFPM_STAGE/usr/bin/deckmason"
+    mv "$NFPM_STAGE/usr/bin/deckmason-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    mv "$NFPM_STAGE/usr/share/doc/deckmason" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=deckmason\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=deckmason$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
         -e "s|^Name=DeckMason$|Name=DeckMason Nightly|" \
         -e '/^MimeType=/d' \
@@ -181,7 +181,7 @@ if has deb || has rpm; then
         -e "s|<name>DeckMason</name>|<name>DeckMason Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
-        -e "s|<binary>deckcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
+        -e "s|<binary>deckmason</binary>|<binary>$NFPM_BIN</binary>|g" \
         -e '/<mediatype>/d' \
         "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml" >"$NFPM_STAGE/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
@@ -231,19 +231,19 @@ if has appimage; then
     # run is isolated like the distro package even without the Mason Launcher. The GUI takes
     # the name the launcher looks for, and the entry names the launcher for integrations that
     # read it.
-    install -Dm755 "$APPDIR/usr/bin/deckcraft" "$APPDIR/usr/bin/deckcraft-bin"
-    rm -f "$APPDIR/usr/bin/deckcraft"
+    install -Dm755 "$APPDIR/usr/bin/deckmason" "$APPDIR/usr/bin/deckmason-bin"
+    rm -f "$APPDIR/usr/bin/deckmason"
     install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/AppRun"
-    install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/usr/bin/deckcraft-nightly"
+    install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/usr/bin/deckmason-nightly"
   else
-    ln -s usr/bin/deckcraft "$APPDIR/AppRun"
+    ln -s usr/bin/deckmason "$APPDIR/AppRun"
   fi
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/deckcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/deckmason-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=deckcraft-nightly\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
+    sed -e "s#^Exec=deckmason\([[:space:]]\|$\)#Exec=deckmason-nightly\1#" \
+        -e "s|^TryExec=deckmason$|TryExec=deckmason-nightly|" \
         -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
         -e "s|^Name=DeckMason$|Name=DeckMason Nightly|" \
         -e '/^MimeType=/d' \
@@ -299,15 +299,15 @@ if has appimage; then
   # fetch only the blocks that changed in a newer release, through the .zsync published next to
   # each AppImage on GitHub Releases. `latest` is the newest published release that is not a
   # pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/deckcraft}"
+  REPO="${GITHUB_REPOSITORY:-storytold/deckmason}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|deckcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|deckmason-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   else
     # Nightly releases are GitHub pre-releases (`latest` only selects stable releases), so point
     # zsync update metadata at `latest-pre` using the same asset naming pattern as `BASENAME`.
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|deckcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|deckmason-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the static runtime,
@@ -323,9 +323,9 @@ if has appimage; then
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/deckcraft-cli" --version
+  "$STAGE/usr/bin/deckmason-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
-  "$EMULATOR" "$STAGE/usr/bin/deckcraft-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/deckmason-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

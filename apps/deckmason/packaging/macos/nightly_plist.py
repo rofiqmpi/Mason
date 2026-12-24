@@ -37,7 +37,7 @@ def render(template: bytes, version: str, commit: str) -> bytes:
         CFBundleName="DeckMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
         CFBundleExecutable="DeckMason",
-        CFBundleIconFile="deckcraft-nightly",
+        CFBundleIconFile="deckmason-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
         DeckMasonVersion=version,

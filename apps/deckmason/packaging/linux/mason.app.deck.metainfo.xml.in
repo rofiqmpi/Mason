@@ -24,8 +24,8 @@
   <icon type="stock">mason.app.deck</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi
-  <url type="bugtracker">https://github.com/storytold/deckcraft/issues</url>
-  <url type="help">https://github.com/storytold/deckcraft</url>
+  <url type="bugtracker">https://github.com/storytold/deckmason/issues</url>
+  <url type="help">https://github.com/storytold/deckmason</url>
   <url type="contact">https://github.com/rofiqmpi
   <categories>
     <category>Office</category>
@@ -40,7 +40,7 @@
   <screenshots>
     <screenshot type="default">
       <caption>Slide editor with thumbnails, a process diagram and notes</caption>
-      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/storytold/deckcraft/main/docs/images/editor.png</image>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/storytold/deckmason/main/docs/images/editor.png</image>
     </screenshot>
   </screenshots>
   <branding>
@@ -55,8 +55,8 @@
     <control>pointing</control>
   </supports>
   <provides>
-    <binary>deckcraft</binary>
-    <mediatype>application/x-deckcraft</mediatype>
+    <binary>deckmason</binary>
+    <mediatype>application/x-deckmason</mediatype>
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>

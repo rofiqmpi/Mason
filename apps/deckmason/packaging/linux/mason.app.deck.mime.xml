@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-deckcraft">
+  <mime-type type="application/x-deckmason">
     <comment>DeckMason presentation</comment>
     <sub-class-of type="application/zip"/>
-    <glob pattern="*.deckcraft"/>
+    <glob pattern="*.deckmason"/>
     <icon name="mason.app.deck.png"/>
   </mime-type>
 </mime-info>

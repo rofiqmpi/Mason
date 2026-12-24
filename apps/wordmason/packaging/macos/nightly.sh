@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/wordcraft-<version>-macos-$ARCH-nightly.zip   WordMason Nightly.app, unsigned
+#   $DIST/wordmason-<version>-macos-$ARCH-nightly.zip   WordMason Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -31,7 +31,7 @@ nightly_refuse_signing_env
 nightly_init macos "$ARCH" "$ARCH-apple-darwin"
 # Keep in sync with LSMinimumSystemVersion in Info.plist.in (as package.sh).
 export MACOSX_DEPLOYMENT_TARGET=11.0
-OUTPUT="$DIST/wordcraft-$VERSION-macos-$ARCH-nightly.zip"
+OUTPUT="$DIST/wordmason-$VERSION-macos-$ARCH-nightly.zip"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_compile_gui
 
@@ -39,7 +39,7 @@ APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
 cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/WordMason"
 chmod 755 "$APP/Contents/MacOS/WordMason"
-cp "$ROOT/assets/app-icon/wordcraft-nightly.icns" "$APP/Contents/Resources/wordcraft-nightly.icns"
+cp "$ROOT/assets/app-icon/wordmason-nightly.icns" "$APP/Contents/Resources/wordmason-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"
 # The private mktemp cwd is the helper authority root: stage the template inside it.

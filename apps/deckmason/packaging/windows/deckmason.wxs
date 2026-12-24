@@ -46,8 +46,8 @@
     <ComponentGroup Id="DeckMasonFiles" Directory="INSTALLFOLDER">
       <Component Id="DeckMasonApp" Guid="D87EA444-41A4-4C19-922E-66D1A29461FF">
         <File Id="DeckMasonNotice" Source="$(var.BinDir)\NOTICE" KeyPath="no" />
-        <File Id="DeckMasonExe" Source="$(var.BinDir)\deckcraft.exe" KeyPath="yes">
-          <!-- No Icon here, so the shortcut shows the icon embedded in deckcraft.exe (build.rs). An
+        <File Id="DeckMasonExe" Source="$(var.BinDir)\deckmason.exe" KeyPath="yes">
+          <!-- No Icon here, so the shortcut shows the icon embedded in deckmason.exe (build.rs). An
                MSI Icon is cached under %APPDATA%\Microsoft\Installer\{ProductCode}\, and every
                update is a major upgrade with a new ProductCode that deletes the old folder. A
                taskbar pin is a copy of this shortcut that the update never touches, so it kept
@@ -57,23 +57,23 @@
           <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DeckMason" Description="DeckMason presentations and slide shows" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
         </File>
 
-        <!-- .deckcraft: DeckMason's own format. -->
+        <!-- .deckmason: DeckMason's own format. -->
         <ProgId Id="DeckMason.Presentation" Description="DeckMason Presentation" Icon="DeckMasonExe" IconIndex="0">
-          <Extension Id="deckcraft" ContentType="application/x-deckcraft">
+          <Extension Id="deckmason" ContentType="application/x-deckmason">
             <Verb Id="open" Command="Open" TargetFile="DeckMasonExe" Argument="&quot;%1&quot;" />
           </Extension>
         </ProgId>
 
         <!-- "Open with" for PowerPoint formats, without becoming the default. -->
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe" Name="FriendlyAppName" Value="DeckMason" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\shell\open\command" Value="&quot;[#DeckMasonExe]&quot; &quot;%1&quot;" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".deckcraft" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pptx" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".potx" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppsx" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppt" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pot" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pps" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe" Name="FriendlyAppName" Value="DeckMason" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\shell\open\command" Value="&quot;[#DeckMasonExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".deckmason" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".pptx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".potx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".ppsx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".ppt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".pot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\deckmason.exe\SupportedTypes" Name=".pps" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.pptx\OpenWithProgids" Name="DeckMason.Presentation" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.potx\OpenWithProgids" Name="DeckMason.Presentation" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.ppsx\OpenWithProgids" Name="DeckMason.Presentation" Value="" Type="string" />
@@ -81,12 +81,12 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\.pot\OpenWithProgids" Name="DeckMason.Presentation" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.pps\OpenWithProgids" Name="DeckMason.Presentation" Value="" Type="string" />
 
-        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\deckcraft.exe" Value="[#DeckMasonExe]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\deckmason.exe" Value="[#DeckMasonExe]" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\DeckMason" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
 
       <Component Id="DeckMasonCli">
-        <File Id="DeckMasonCliExe" Source="$(var.BinDir)\deckcraft-cli.exe" KeyPath="yes" />
+        <File Id="DeckMasonCliExe" Source="$(var.BinDir)\deckmason-cli.exe" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>

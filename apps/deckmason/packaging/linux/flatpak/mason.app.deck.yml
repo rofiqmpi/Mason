@@ -16,7 +16,7 @@ runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: deckcraft
+command: deckmason
 finish-args:
   # Read fonts kept in Craft apps only from the shared store.
   - --filesystem=xdg-data/craft-fonts:ro
@@ -43,16 +43,16 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
 modules:
-  - name: deckcraft
+  - name: deckmason
     buildsystem: simple
     build-options:
       env:
-        CARGO_HOME: /run/build/deckcraft/cargo
+        CARGO_HOME: /run/build/deckmason/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:
-      - cargo --offline build --release --locked -p deckcraft
-      - install -Dm755 target/release/deckcraft /app/bin/deckcraft
-      - install -Dm644 NOTICE /app/share/doc/deckcraft/NOTICE
+      - cargo --offline build --release --locked -p deckmason
+      - install -Dm755 target/release/deckmason /app/bin/deckmason
+      - install -Dm644 NOTICE /app/share/doc/deckmason/NOTICE
       - install -Dm644 packaging/linux/mason.app.deck.png /app/share/applications/mason.app.deck
       - install -Dm644 packaging/linux/mason.app.deck.png /app/share/mime/packages/mason.app.deck
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/

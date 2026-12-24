@@ -1,7 +1,7 @@
 # Flatpak manifest for the single-file bundle attached to every GitHub release
-# (deckcraft-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
+# (deckmason-<version>-linux-<arch>.flatpak). Build it with packaging/linux/flatpak-bundle.sh.
 #
-# It repackages the release's own Linux tarball (deckcraft-<version>-linux-<arch>.tar.gz, built
+# It repackages the release's own Linux tarball (deckmason-<version>-linux-<arch>.tar.gz, built
 # on Ubuntu 22.04 by package.sh with the craft-fonts embedded) instead of compiling Rust inside
 # flatpak-builder: no network and no vendored crate sources during the build, a few seconds
 # instead of 20+ minutes, and byte-for-byte the same binaries as the AppImage/deb/rpm. The script
@@ -15,7 +15,7 @@ id: mason.app.deck
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
-command: deckcraft
+command: deckmason
 finish-args:
   # Read fonts kept in Craft apps only from the shared store.
   - --filesystem=xdg-data/craft-fonts:ro
@@ -40,17 +40,17 @@ finish-args:
   # only. Home/host filesystem access is deliberately not granted.
   - --share=network
 modules:
-  - name: deckcraft
+  - name: deckmason
     buildsystem: simple
     build-commands:
-      - install -Dm755 bin/deckcraft /app/bin/deckcraft
-      - install -Dm755 bin/deckcraft-cli /app/bin/deckcraft-cli
+      - install -Dm755 bin/deckmason /app/bin/deckmason
+      - install -Dm755 bin/deckmason-cli /app/bin/deckmason-cli
       - install -Dm644 share/applications/mason.app.deck.png /app/share/applications/mason.app.deck
-      # .deckcraft; the runtime's shared-mime-info already knows the PowerPoint types.
+      # .deckmason; the runtime's shared-mime-info already knows the PowerPoint types.
       - install -Dm644 share/mime/packages/mason.app.deck.png /app/share/mime/packages/mason.app.deck
       # Already has the release's version and date substituted by package.sh.
       - install -Dm644 share/metainfo/mason.app.deck.png /app/share/metainfo/mason.app.deck
-      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/deckcraft /app/share/doc/
+      - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/deckmason /app/share/doc/
     sources:
       - type: dir
         path: stage

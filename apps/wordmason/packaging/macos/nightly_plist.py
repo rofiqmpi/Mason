@@ -37,7 +37,7 @@ def render(template: bytes, version: str, commit: str) -> bytes:
         CFBundleName="WordMason Nightly",
         CFBundleIdentifier=IDENTIFIER,
         CFBundleExecutable="WordMason",
-        CFBundleIconFile="wordcraft-nightly",
+        CFBundleIconFile="wordmason-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
         WordMasonVersion=version,

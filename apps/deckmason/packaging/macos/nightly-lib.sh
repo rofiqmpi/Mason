@@ -21,7 +21,7 @@ mac_nightly_cpu() {
 # The exact prepared version from the feed asset name, or failure.
 mac_nightly_version_from_asset() {
   local name="$1" version
-  [[ "$name" =~ ^deckcraft-(.+)-macos-(aarch64|x86_64)-nightly\.zip$ ]] || return 1
+  [[ "$name" =~ ^deckmason-(.+)-macos-(aarch64|x86_64)-nightly\.zip$ ]] || return 1
   version="${BASH_REMATCH[1]}"
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+\.[0-9]+\.g[0-9a-f]{12}$ ]] || return 1
   printf '%s\n' "$version"

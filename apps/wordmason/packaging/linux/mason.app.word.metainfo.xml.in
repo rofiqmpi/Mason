@@ -19,8 +19,8 @@
   <icon type="stock">mason.app.word</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
   <url type="homepage">https://github.com/rofiqmpi
-  <url type="bugtracker">https://github.com/storytold/wordcraft/issues</url>
-  <url type="help">https://github.com/storytold/wordcraft</url>
+  <url type="bugtracker">https://github.com/storytold/wordmason/issues</url>
+  <url type="help">https://github.com/storytold/wordmason</url>
   <url type="contact">https://github.com/rofiqmpi
   <categories>
     <category>Office</category>
@@ -35,7 +35,7 @@
   <screenshots>
     <screenshot type="default">
       <caption>The Open Studio Handbook sample with the Navigation pane</caption>
-      <image>https://raw.githubusercontent.com/storytold/wordcraft/main/docs/images/hero.png</image>
+      <image>https://raw.githubusercontent.com/storytold/wordmason/main/docs/images/hero.png</image>
     </screenshot>
   </screenshots>
   <branding>
@@ -52,7 +52,7 @@
   </supports>
   <!-- Document types WordMason opens (#295), as in the desktop entry's MimeType=. -->
   <provides>
-    <binary>wordcraft</binary>
+    <binary>wordmason</binary>
     <mediatype>application/vnd.openxmlformats-officedocument.wordprocessingml.document</mediatype>
     <mediatype>application/vnd.ms-word.document.macroEnabled.12</mediatype>
     <mediatype>application/vnd.openxmlformats-officedocument.wordprocessingml.template</mediatype>
