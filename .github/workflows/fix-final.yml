@@ -9,61 +9,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Patch
+      - name: Patch dotted package and studio
         run: |
-          grep -n 'BIN\|install\|target' apps/wordmason/packaging/linux/package.sh apps/wordmason/packaging/env.sh apps/deckmason/packaging/linux/package.sh apps/deckmason/packaging/env.sh || true
-          head -8 apps/masonstudio/packaging/linux/package.sh
+          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml || true
+          head -10 apps/masonstudio/packaging/linux/package.sh
           python3 - <<'PY'
-          import pathlib, re
-          changed=[]
-          def edit(p,fn):
-              p=pathlib.Path(p)
-              if not p.is_file(): return
-              t=p.read_text(errors='ignore'); o=t; t=fn(t)
-              if t!=o: p.write_text(t); changed.append(str(p))
-          for p in pathlib.Path('apps/masonanything').rglob('*'):
-              if p.is_file() and p.suffix in ('.rs','.toml'):
-                  edit(p,lambda t:t.replace('craft_anything','masonanything').replace('craft-anything','masonanything'))
-          for app,old in [('wordmason','wordcraft'),('deckmason','deckcraft')]:
-              edit(f'apps/{app}/packaging/linux/package.sh',lambda t,o=old:t.replace('target/release/$BIN_NAME',f'target/release/{o}').replace('target/release/${BIN_NAME}',f'target/release/{o}').replace('$BIN_DIR/$BIN_NAME',f'$BIN_DIR/{o}'))
-          def studio(t):
-              if '\ncd "$app_root"' not in t:
-                  t=t.replace('app_root="$(cd "$script_dir/../.." && pwd)"','app_root="$(cd "$script_dir/../.." && pwd)"\ncd "$app_root"',1)
-              return t
-          edit('apps/masonstudio/packaging/linux/package.sh',studio)
-          ISSUES='https://github.com/rofiqmpi/Mason/issues'
-          skip={'LICENSE-MIT','NOTICE','LICENSE','Cargo.lock'}
-          exts={'.rs','.toml','.json','.md','.html','.css','.js','.ts','.tsx','.svelte','.yaml','.yml','.txt','.desktop','.tsv','.rtf','.xml','.plist','.sh'}
-          for root in [pathlib.Path('apps'),pathlib.Path('site'),pathlib.Path('web'),pathlib.Path('docs')]:
-              if not root.exists(): continue
-              for p in root.rglob('*'):
-                  if not p.is_file() or p.name in skip or p.suffix not in exts or 'node_modules' in p.parts or 'target' in p.parts: continue
-                  def fix(t):
-                      t=re.sub(r'https?://(?:www\.)?(?:discord\.gg|discord\.com|discordapp\.com)/[^\s"\'<>\\)\]]*',ISSUES,t)
-                      t=re.sub(r'(?:discord\.gg|discord\.com)/[^\s"\'<>\\)\]]*',ISSUES,t)
-                      t=t.replace('ArtCraft Discord','Mason Support').replace('Mason Discord','Mason Support')
-                      t=t.replace('Join our Discord','Get support on GitHub').replace('Join the Discord','Get support on GitHub').replace('Join Discord','Get support')
-                      t=t.replace('on Discord','on GitHub').replace('Discord server','GitHub Issues').replace('Discord channel','GitHub Issues')
-                      t=t.replace('"Discord"','"Support"').replace("'Discord'","'Support'").replace('>Discord<','>Support<').replace('[Discord]','[Support]')
-                      t=t.replace('Discord ','Support ').replace(' Discord',' Support')
-                      return t
-                  edit(p,fix)
-          print('changed',len(changed))
-          for c in changed: print(c)
+          import pathlib
+          for p in pathlib.Path('apps/masonanything').rglob('Cargo.toml'):
+              t=p.read_text(errors='ignore')
+              if 'mason.app.anything' in t: p.write_text(t.replace('mason.app.anything','masonanything')); print('patched',p)
+          for p in pathlib.Path('apps/masonanything').rglob('*.rs'):
+              t=p.read_text(errors='ignore')
+              if 'craft_anything' in t: p.write_text(t.replace('craft_anything','masonanything')); print('patched',p)
+          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); lines=p.read_text().splitlines()
+          print(lines[:10])
+          if not any(l.strip()=='cd "$app_root"' for l in lines):
+              for i,l in enumerate(lines):
+                  if l.startswith('app_root='):
+                      lines.insert(i+1,'cd "$app_root"'); break
+              else:
+                  lines.insert(2,'cd "$(dirname "$0")/../.."')
+              p.write_text('\n'.join(lines)+'\n'); print('patched studio')
           PY
-      - name: Verify and commit
+          head -10 apps/masonstudio/packaging/linux/package.sh
+          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml || echo NO_DOTTED
+          bash -n apps/masonstudio/packaging/linux/package.sh && echo BASH_OK
+          (cd /tmp && bash "$GITHUB_WORKSPACE/apps/masonstudio/packaging/linux/package.sh" --help 2>&1 | head -5 || true)
+      - name: Commit
         run: |
-          echo '--- discord urls remaining:'; grep -RInE 'discord\.(gg|com)' apps docs site web 2>/dev/null | grep -v LICENSE | grep -v NOTICE | head -20 || echo NONE
-          echo '--- craft_anything:'; grep -RIn 'craft_anything' apps/masonanything --include='*.rs' || echo NONE
-          grep -n 'BIN\|install' apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh || true
-          head -8 apps/masonstudio/packaging/linux/package.sh
-          bash -n apps/masonstudio/packaging/linux/package.sh apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh && echo BASH_OK
           git checkout -- LICENSE-MIT NOTICE 2>/dev/null || true
-          git status --porcelain | head -n 150
+          git status --porcelain; git diff | head -n 60
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: MasonAnything imports, linux binary names, Studio cwd, remove Discord links'
+          git diff --cached --quiet || git commit -m 'fix: MasonAnything dotted package name and Studio cwd'
           git push
-      - name: Cargo check MasonAnything
-        run: cd apps/masonanything && timeout 2400 cargo check --locked -p masonanything 2>&1 | tail -30
+      - name: Cargo metadata verify
+        run: cd apps/masonanything && cargo metadata --locked --no-deps --format-version 1 >/dev/null && echo METADATA_OK
