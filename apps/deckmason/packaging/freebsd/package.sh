@@ -39,7 +39,7 @@ else
 fi
 
 if [[ "${1:-}" != "--skip-build" ]]; then
-  (cd "$ROOT" && cargo build --release --locked "${TARGET_ARGS[@]}" -p deckmason -p deckmason-cli)
+  (cd "$ROOT" && cargo build --release --locked "${TARGET_ARGS[@]}" -p deckmason -p deckcraft-cli)
 fi
 
 # Refuse placeholder, wrong-arch or non-FreeBSD binaries (also with --skip-build). Bytes: ELF magic,
@@ -65,7 +65,7 @@ rm -rf "$WORK"
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" "$STAGE/share/metainfo" "$STAGE/share/mime/packages" "$STAGE/share/icons" "$STAGE/share/doc/deckmason"
 
 install -m 755 "$BIN/deckcraft" "$BIN/deckcraft-cli" "$STAGE/bin/"
-strip "$STAGE/bin/deckmason" "$STAGE/bin/deckmason-cli" 2>/dev/null || true
+strip "$STAGE/bin/deckmason" "$STAGE/bin/deckcraft-cli" 2>/dev/null || true
 install -m 644 "$LINUX/$APP_ID.desktop" "$STAGE/share/applications/"
 install -m 644 "$LINUX/$APP_ID.mime.xml" "$STAGE/share/mime/packages/$APP_ID.xml"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$DECKCRAFT_BUILD_DATE/g" \
@@ -74,6 +74,6 @@ cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/share/icons/"
 copy_docs "$STAGE/share/doc/deckmason"
 
 tar -C "$WORK" -czf "$DIST/$NAME.tar.gz" "$NAME"
-if [[ -z "${CARGO_BUILD_TARGET:-}" || "$CARGO_BUILD_TARGET" == "$(rustc -vV | sed -n 's/^host: //p')" ]]; then "$STAGE/bin/deckmason-cli" --version; fi # a cross-built binary cannot run on the build host
+if [[ -z "${CARGO_BUILD_TARGET:-}" || "$CARGO_BUILD_TARGET" == "$(rustc -vV | sed -n 's/^host: //p')" ]]; then "$STAGE/bin/deckcraft-cli" --version; fi # a cross-built binary cannot run on the build host
 echo "wrote $DIST/$NAME.tar.gz"
 ls -lh "$DIST/$NAME.tar.gz"

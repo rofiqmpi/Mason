@@ -79,8 +79,8 @@ rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN/deckcraft" "$STAGE/usr/bin/deckmason"
-install -Dm755 "$BIN/deckcraft-cli" "$STAGE/usr/bin/deckmason-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckmason" "$STAGE/usr/bin/deckmason-cli" 2>/dev/null || true
+install -Dm755 "$BIN/deckcraft-cli" "$STAGE/usr/bin/deckcraft-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckmason" "$STAGE/usr/bin/deckcraft-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
   sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.deck|' \
@@ -150,7 +150,7 @@ if has deb || has rpm; then
   NFPM_STAGE="$STAGE"
   export NFPM_NAME="deckmason"
   export NFPM_BIN="deckmason"
-  export NFPM_CLI="deckmason-cli"
+  export NFPM_CLI="deckcraft-cli"
   NFPM_DESK_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
@@ -168,7 +168,7 @@ if has deb || has rpm; then
     install -Dm755 "$NFPM_STAGE/usr/bin/deckmason" "$NFPM_STAGE/usr/lib/deckmason-nightly/deckmason"
     install -Dm755 "$HERE/nightly-package-launch.sh" "$NFPM_STAGE/usr/bin/$NFPM_BIN"
     rm -f "$NFPM_STAGE/usr/bin/deckmason"
-    mv "$NFPM_STAGE/usr/bin/deckmason-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    mv "$NFPM_STAGE/usr/bin/deckcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
     mv "$NFPM_STAGE/usr/share/doc/deckmason" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
     sed -e "s#^Exec=deckmason\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
         -e "s|^TryExec=deckmason$|TryExec=$NFPM_BIN|" \
@@ -323,9 +323,9 @@ if has appimage; then
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/deckmason-cli" --version
+  "$STAGE/usr/bin/deckcraft-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
-  "$EMULATOR" "$STAGE/usr/bin/deckmason-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/deckcraft-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

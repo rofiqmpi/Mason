@@ -21,7 +21,7 @@ description: |-
   expect. Themes, layouts, shapes, pictures, tables, charts, transitions and
   animations; opens and saves PowerPoint (.pptx) files; full-screen slide show
   with presenter view; GPU rendering (wgpu).
-  Includes deckmason-cli, a headless renderer and command runner.
+  Includes deckcraft-cli, a headless renderer and command runner.
 
 # The GUI and CLI directly link glibc (including libm) and libgcc_s. The GUI also links ALSA.
 # Windowing (X11/Wayland, xkbcommon) and the GPU (Vulkan, EGL/GL) are loaded at runtime,

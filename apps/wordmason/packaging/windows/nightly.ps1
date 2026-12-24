@@ -123,7 +123,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('wordmason.exe' -notin $Names -or 'wordmason-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('wordmason.exe' -notin $Names -or 'wordcraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }

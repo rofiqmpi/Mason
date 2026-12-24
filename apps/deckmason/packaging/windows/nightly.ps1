@@ -127,7 +127,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('deckmason.exe' -notin $Names -or 'deckmason-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('deckmason.exe' -notin $Names -or 'deckcraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }

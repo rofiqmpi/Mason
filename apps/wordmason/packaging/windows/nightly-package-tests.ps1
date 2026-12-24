@@ -63,7 +63,7 @@ try {
   try {
     $names = @($archive.Entries | ForEach-Object { $_.FullName })
     foreach ($name in @($rootNames) + @('OFL-ExampleFamily.txt')) { Assert ($name -in $names) "missing archived notice $name" }
-    foreach ($forbidden in @('portable.txt', 'wordmason-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
+    foreach ($forbidden in @('portable.txt', 'wordcraft-cli.exe')) { Assert ($forbidden -notin $names) "unexpected payload $forbidden" }
     $entry = $archive.GetEntry('OFL-ExampleFamily.txt')
     $reader = [IO.StreamReader]::new($entry.Open())
     try { Assert ($reader.ReadToEnd().Contains('font-notice-example')) 'wrong font license bytes in ZIP' } finally { $reader.Dispose() }

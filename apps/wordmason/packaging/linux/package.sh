@@ -68,7 +68,7 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
   else
     (cd "$ROOT" && cargo build --release --locked -p wordcraft -p wordcraft-cli)
   fi
-  # The man-and-completions example writes wordmason-cli's man pages and shell completions below. It is built in its own
+  # The man-and-completions example writes wordcraft-cli's man pages and shell completions below. It is built in its own
   # cargo run: built with the binaries, its dev-dependencies' features would be unified into them. It runs on the build
   # host, so a cross build still builds it for the host.
   (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p wordcraft-cli --example man-and-completions)
@@ -81,9 +81,9 @@ rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN/wordcraft" "$STAGE/usr/bin/wordmason"
-install -Dm755 "$BIN/wordcraft-cli" "$STAGE/usr/bin/wordmason-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wordmason" "$STAGE/usr/bin/wordmason-cli" 2>/dev/null || true
-# wordmason-cli's man pages and shell completions, from its clap definition, written by the example built above (a
+install -Dm755 "$BIN/wordcraft-cli" "$STAGE/usr/bin/wordcraft-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wordmason" "$STAGE/usr/bin/wordcraft-cli" 2>/dev/null || true
+# wordcraft-cli's man pages and shell completions, from its clap definition, written by the example built above (a
 # --skip-build run needs it built too). zsh reads site-functions on Fedora and openSUSE; the deb also links the
 # completion into Debian's vendor-completions (nfpm.yaml).
 CLI_DOCS="$HOST_BIN/examples/man-and-completions"
@@ -93,9 +93,9 @@ if [[ ! -x "$CLI_DOCS" ]]; then
 fi
 "$CLI_DOCS" "$WORK/cli-docs"
 install -Dm644 -t "$STAGE/usr/share/man/man1" "$WORK"/cli-docs/*.1
-install -Dm644 "$WORK/cli-docs/wordmason-cli.bash" "$STAGE/usr/share/bash-completion/completions/wordmason-cli"
-install -Dm644 "$WORK/cli-docs/_wordmason-cli" "$STAGE/usr/share/zsh/site-functions/_wordmason-cli"
-install -Dm644 "$WORK/cli-docs/wordmason-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wordmason-cli.fish"
+install -Dm644 "$WORK/cli-docs/wordcraft-cli.bash" "$STAGE/usr/share/bash-completion/completions/wordcraft-cli"
+install -Dm644 "$WORK/cli-docs/_wordcraft-cli" "$STAGE/usr/share/zsh/site-functions/_wordcraft-cli"
+install -Dm644 "$WORK/cli-docs/wordcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wordcraft-cli.fish"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
   sed -e 's|^StartupWMClass=.*|StartupWMClass=mason.app.word|' \
@@ -166,7 +166,7 @@ if has deb || has rpm; then
   NFPM_STAGE="$STAGE"
   export NFPM_NAME="wordmason"
   export NFPM_BIN="wordmason"
-  export NFPM_CLI="wordmason-cli"
+  export NFPM_CLI="wordcraft-cli"
   export NFPM_APP_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
@@ -180,14 +180,14 @@ if has deb || has rpm; then
     install -Dm755 "$NFPM_STAGE/usr/bin/wordmason" "$NFPM_STAGE/usr/lib/wordmason-nightly/wordmason"
     nightly_launcher "$NFPM_STAGE/usr/bin/$NFPM_BIN"
     rm -f "$NFPM_STAGE/usr/bin/wordmason"
-    mv "$NFPM_STAGE/usr/bin/wordmason-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    mv "$NFPM_STAGE/usr/bin/wordcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
     # The man pages and completions name the command they document: rename them for the nightly's command.
-    for f in "$NFPM_STAGE"/usr/share/man/man1/wordmason-cli*.1 "$NFPM_STAGE/usr/share/bash-completion/completions/wordmason-cli" \
-      "$NFPM_STAGE/usr/share/zsh/site-functions/_wordmason-cli" "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wordmason-cli.fish"; do
-      # Only the file name is renamed: a folder on the path that contains `wordmason-cli` keeps its name.
+    for f in "$NFPM_STAGE"/usr/share/man/man1/wordcraft-cli*.1 "$NFPM_STAGE/usr/share/bash-completion/completions/wordcraft-cli" \
+      "$NFPM_STAGE/usr/share/zsh/site-functions/_wordcraft-cli" "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wordcraft-cli.fish"; do
+      # Only the file name is renamed: a folder on the path that contains `wordcraft-cli` keeps its name.
       base="${f##*/}"
-      dest="${f%/*}/${base//wordmason-cli/$NFPM_CLI}"
-      sed -e "s/wordmason-cli/$NFPM_CLI/g" -e "s/wordmason\\\\-cli/${NFPM_CLI//-/\\\\-}/g" "$f" >"$dest.tmp"
+      dest="${f%/*}/${base//wordcraft-cli/$NFPM_CLI}"
+      sed -e "s/wordcraft-cli/$NFPM_CLI/g" -e "s/wordmason\\\\-cli/${NFPM_CLI//-/\\\\-}/g" "$f" >"$dest.tmp"
       rm -f "$f"
       mv "$dest.tmp" "$dest"
     done
@@ -338,11 +338,11 @@ if has appimage; then
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/wordmason-cli" --version
+  "$STAGE/usr/bin/wordcraft-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
   # Set, so the CLI doesn't restart itself to apply it (malloc_tuning, #7914): under user-mode
   # QEMU without binfmt the kernel can't run the restarted foreign binary, and glibc hands it to /bin/sh.
-  MALLOC_TRIM_THRESHOLD_=131072 "$EMULATOR" "$STAGE/usr/bin/wordmason-cli" --version
+  MALLOC_TRIM_THRESHOLD_=131072 "$EMULATOR" "$STAGE/usr/bin/wordcraft-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

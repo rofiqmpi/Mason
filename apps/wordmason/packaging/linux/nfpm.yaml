@@ -20,7 +20,7 @@ description: |-
   Open-source, native word processor that works the way Word users expect.
   The ribbon, styles, tables, track changes, references and mail merge; reads
   and writes .docx, opens .odt, .rtf, .html, .md and .txt, and exports PDF.
-  Includes wordmason-cli, a headless converter and command runner.
+  Includes wordcraft-cli, a headless converter and command runner.
 
 # The binaries link only glibc and libgcc_s directly. Windowing (X11/Wayland, xkbcommon) and the
 # GPU (Vulkan, EGL/GL) are loaded at runtime, so they are dependencies/recommendations here
@@ -92,7 +92,7 @@ contents:
     dst: /usr/share/doc/${NFPM_NAME}/
     type: tree
 
-  # wordmason-cli's man pages and shell completions (package.sh writes them; the nightly's are renamed for its command).
+  # wordcraft-cli's man pages and shell completions (package.sh writes them; the nightly's are renamed for its command).
   - src: ${STAGE}/usr/share/man/man1/${NFPM_CLI}*.1
     dst: /usr/share/man/man1/
   - src: ${STAGE}/usr/share/bash-completion/completions/${NFPM_CLI}
