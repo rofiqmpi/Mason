@@ -1,0 +1,23 @@
+name: Diag pack
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Diagnose
+        run: |
+          set +e
+          echo ==ANYTHING_ICONS==; find apps/masonanything/assets -type f | sort; ls -la apps/masonanything/assets/app-icon/ apps/masonanything/assets/app-icon/hicolor/256x256/apps/ 2>&1
+          grep -rn 'APP_ICON\|app-icon' apps/masonanything/crates apps/masonanything/apps --include='*.rs' | head -40
+          echo ==ANYTHING_GIT_ICON==; git log --all --oneline --name-status -- apps/masonanything/assets | head -120
+          echo ==ICON_STEPS==; grep -rn -A25 -i 'ensure app icons\|app-icon\|app_icon' .github/workflows/windows.yml .github/workflows/linux.yml apps/masonanything/packaging apps/masonanything/scripts 2>/dev/null | head -200
+          echo ==STUDIO_SCRIPT==; cat apps/masonstudio/packaging/linux/package.sh
+          echo ==STUDIO_TREE==; find apps/masonstudio -maxdepth 4 -name 'tauri.conf.json' -o -maxdepth 3 -type d | sort | head -100; ls apps/masonstudio/crates/desktop/ 2>&1; grep -rn -B3 -A15 'masonstudio.*package.sh\|package.sh.*x86_64' .github/workflows/linux.yml
+          echo ==DECK_SCRIPT==; cat apps/deckcraft/packaging/linux/package.sh
+          echo ==DECK_MIME==; grep -rn 'mime\|mason.app.deck\|deckcraft' apps/deckcraft/packaging apps/deckcraft/apps apps/deckcraft/crates --include='*.sh' --include='*.toml' --include='*.rs' --include='*.xml' --include='*.desktop' 2>/dev/null | head -200; find apps/deckcraft/packaging -type f | sort
+          echo ==WORD_SCRIPT==; cat apps/wordmason/packaging/linux/package.sh
+          echo ==WORD_CLI_DOCS==; grep -rn 'cli-docs\|wordmason-cli\|wordcraft-cli\|completions\|generate.*man\|clap_complete\|clap_mangen' apps/wordmason/packaging apps/wordmason/apps apps/wordmason/crates --include='*.sh' --include='*.toml' --include='*.rs' 2>/dev/null | head -250; find apps/wordmason/packaging -type f | sort
+          echo ==BIN_NAMES==; for f in apps/masonanything/apps/*/Cargo.toml apps/deckcraft/apps/*/Cargo.toml apps/wordmason/apps/*/Cargo.toml apps/masonstudio/crates/desktop/*/Cargo.toml; do echo ---$f; grep -n -A3 '^\[\[bin\]\]\|^name\s*=' $f; done
+          echo ==ENV_SH==; for f in apps/masonanything/packaging/env.sh apps/deckcraft/packaging/env.sh apps/wordmason/packaging/env.sh; do echo ---$f; cat $f 2>/dev/null; done
