@@ -7,44 +7,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch and simulate
+      - name: Patch exact and simulate
         run: |
           set -e
-          find apps/masonanything -name '*.java' | head -20
-          head -12 apps/masonstudio/packaging/linux/package.sh
+          grep -n 'BIN\|install' apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh || true
           python3 - <<'PY'
           import pathlib
           for p in list(pathlib.Path('apps/masonanything').rglob('*.java')):
               if 'CraftAnything' in p.name:
                   q=p.with_name(p.name.replace('CraftAnything','MasonAnything'))
-                  t=p.read_text(errors='ignore').replace('CraftAnything','MasonAnything')
-                  q.write_text(t); p.unlink(); print('renamed',p,'->',q)
-          for p in pathlib.Path('apps/masonanything').rglob('*.rs'):
-              t=p.read_text(errors='ignore')
-              if 'CraftAnything' in t: p.write_text(t.replace('CraftAnything','MasonAnything')); print('patched',p)
-          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); lines=p.read_text().splitlines()
-          out=[]
-          for l in lines:
-              if l.startswith('script_dir='):
-                  out.append('if [ -d "$(dirname "$0")" ]; then script_dir="$(cd "$(dirname "$0")" && pwd)"; else script_dir="$PWD/packaging/linux"; fi')
-              elif l.startswith('app_root='):
-                  out.append('app_root="$(cd "$script_dir/../.." && pwd)"')
-              elif l.strip()=='cd "$app_root"':
-                  continue
-              else:
-                  out.append(l)
-          # insert cd after app_root
-          for i,l in enumerate(out):
-              if l.startswith('app_root='): out.insert(i+1,'cd "$app_root"'); break
-          p.write_text('\n'.join(out)+'\n')
+                  q.write_text(p.read_text(errors='ignore').replace('CraftAnything','MasonAnything')); p.unlink(); print('renamed',q)
+          for app,old in [('wordmason','wordcraft'),('deckmason','deckcraft')]:
+              p=pathlib.Path(f'apps/{app}/packaging/linux/package.sh'); t=p.read_text(); o=t
+              t=t.replace('target/release/$BIN_NAME',f'target/release/{old}').replace('target/release/${BIN_NAME}',f'target/release/{old}').replace(f'target/release/{app}',f'target/release/{old}')
+              if t!=o: p.write_text(t); print('patched',p)
+          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); t=p.read_text()
+          t=t.replace('cd "$(dirname "$0")/../.."','if [ -d "$(dirname "$0")" ]; then cd "$(dirname "$0")/../.."; fi')
+          p.write_text(t); print('patched studio')
           PY
-          head -12 apps/masonstudio/packaging/linux/package.sh
+          head -8 apps/masonstudio/packaging/linux/package.sh
+          grep -n 'install' apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh
           find apps/masonanything -name 'MasonAnything*.java'
-          echo '--- simulate studio from repo root and app dir (head only)'
-          sed -n '1,12p' apps/masonstudio/packaging/linux/package.sh > /tmp/head.sh; echo 'echo PWD=$PWD; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> /tmp/head.sh
-          bash /tmp/head.sh
-          (cd apps/masonstudio && bash /tmp/head.sh)
-          (cd apps/masonstudio && bash packaging/linux/package.sh --simulate-head 2>&1 | head -3 || true)
+          echo '--- simulate studio head with args, both cwds'
+          sed -n '1,10p' apps/masonstudio/packaging/linux/package.sh > /tmp/head.sh; echo 'echo PWD=$PWD; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> /tmp/head.sh
+          bash /tmp/head.sh x86_64 x86_64-unknown-linux-gnu
+          (cd apps/masonstudio && bash /tmp/head.sh x86_64 x86_64-unknown-linux-gnu)
+          echo '--- simulate word/deck install source'
+          for a in wordmason:wordcraft deckmason:deckcraft; do app=${a%%:*}; old=${a##*:}; mkdir -p /tmp/sim/$app/target/release; touch /tmp/sim/$app/target/release/$old; grep -q "target/release/$old" apps/$app/packaging/linux/package.sh && echo "$app install source OK $old"; install -Dm755 /tmp/sim/$app/target/release/$old /tmp/sim/$app/usr/bin/$app && ls /tmp/sim/$app/usr/bin/; done
           echo SIM_OK
       - name: Commit
         run: |
@@ -53,5 +42,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: MasonAnything java rename and Studio script path resolution'
+          git diff --cached --quiet || git commit -m 'fix: java rename, studio cd, word/deck binary source'
           git push
