@@ -1,0 +1,32 @@
+name: Diagnose final
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Failed logs
+        run: |
+          for wf in build-apps.yml build-linux.yml build-macos.yml; do
+            echo "===== $wf ====="
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0].id')
+            echo "run $id"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '.jobs[] | "\(.name) \(.status) \(.conclusion) steps:" + ([.steps[]|select(.conclusion=="failure" or .conclusion=="cancelled")|.name]|join(","))'
+            gh run view "$id" -R "$GITHUB_REPOSITORY" --log-failed > /tmp/log.txt 2>&1 || true
+            grep -iE 'error(\[|:)|error:|failed|no such|not found|cannot|panic|undefined|unresolved|missing|exit code' /tmp/log.txt | grep -vE 'Compiling|Downloading|warning' | head -n 250 || true
+          done
+      - name: Repo checks
+        run: |
+          echo '--- apps lock/icons ---'
+          for d in apps/*/; do echo "$d lock=$(test -f ${d}Cargo.lock && echo Y || echo N) toml=$(test -f ${d}Cargo.toml && echo Y || echo N)"; grep -h '^version' ${d}Cargo.toml 2>/dev/null | head -1; ls ${d}src-tauri/icons 2>/dev/null | tr '\n' ' '; echo; done
+          echo '--- internal deps not 1.0.0 / path ---'
+          grep -RInE 'mason|version =' apps/*/Cargo.toml apps/*/src-tauri/Cargo.toml 2>/dev/null | head -n 300
+          echo '--- icon refs ---'
+          grep -RIn 'mason.app\|icons/' apps/*/src-tauri/tauri.conf.json 2>/dev/null | head -n 200
+          echo '--- linux packaging scripts ---'
+          ls scripts 2>/dev/null; grep -RIn 'AppImage\|linuxdeploy\|appimagetool' .github/workflows/build-linux.yml scripts 2>/dev/null | head -n 100
