@@ -1,0 +1,37 @@
+name: Regenerate missing Cargo.lock files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Generate missing lockfiles
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, sys
+          apps=json.load(open('.github/apps.json'))['apps']
+          failed=[]
+          for a in apps:
+              d=pathlib.Path(a.get('dir') or f"apps/{a['id']}")
+              if not (d/'Cargo.toml').exists(): d=pathlib.Path('apps')/a['id']
+              if (d/'Cargo.toml').exists() and not (d/'Cargo.lock').exists():
+                  print('generating',d,flush=True)
+                  r=subprocess.run(['cargo','generate-lockfile','--manifest-path',str(d/'Cargo.toml')])
+                  if r.returncode: failed.append(str(d))
+          print('failed',failed)
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'rebrand: regenerate missing Cargo.lock files at 1.0.0'
+          git pull --rebase origin main || true
+          git push
