@@ -1,0 +1,94 @@
+name: Fix pack10
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nfpm
+        run: |
+          curl -fsSL -o /tmp/nfpm.deb "https://github.com/goreleaser/nfpm/releases/download/v2.41.3/nfpm_2.41.3_amd64.deb"
+          sudo dpkg -i /tmp/nfpm.deb; nfpm --version
+      - name: Apply exact fixes
+        run: |
+          python3 - <<'PY'
+          import pathlib, glob, re
+          def sub(p,a,b,n=1):
+              f=pathlib.Path(p); s=f.read_text()
+              if a not in s: print('already/absent',p,a); return
+              f.write_text(s.replace(a,b,n)); print('fixed',p,a,'->',b)
+          sub('apps/masonanything/crates/ui-egui/src/lib.rs','apps/masonanything.png','apps/mason.app.anything.png')
+          sub('apps/masonanything/crates/ui-egui/src/lib.rs','app-icon/masonanything.svg','app-icon/craft-anything.svg')
+          sub('apps/deckmason/packaging/linux/nfpm.yaml','mime/packages/mason.app.deck','mime/packages/mason.app.deck.xml',2)
+          sub('apps/masonanything/packaging/linux/package.sh','cli-docs/mason.app.anything-cli','cli-docs/masonanything-cli',3)
+          sub('apps/masonanything/packaging/linux/package.sh','cli-docs/_mason.app.anything-cli','cli-docs/_masonanything-cli')
+          sub('apps/masonanything/packaging/env.sh','mason.app.anything-cli','masonanything-cli',5)
+          for p in glob.glob('apps/*/packaging/linux/*.metainfo.xml.in'):
+              s=pathlib.Path(p).read_text(); s2=re.sub(r'(<url[^>]*>https?://[^<\n]+)(\n)',lambda m: m.group(0) if '</url>' in m.group(1) else m.group(1)+'</url>'+m.group(2),s)
+              if s2!=s: pathlib.Path(p).write_text(s2); print('fixed metainfo url',p)
+          studio='''#!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")/../.."
+          FORMATS="appimage deb rpm tar"
+          while [ $# -gt 0 ]; do case "$1" in --formats) FORMATS="$2"; shift 2;; --dist) DIST="$2"; shift 2;; --skip-build) SKIP_BUILD=1; shift;; *) echo "unknown argument: $1" >&2; exit 2;; esac; done
+          DIST="${DIST:-$PWD/dist/linux/masonstudio}"
+          arch="$(uname -m)"; target="${arch}-unknown-linux-gnu"
+          version="$(python3 -c 'import json;print(json.load(open("crates/desktop/artcraft/tauri.conf.json"))["version"])')"
+          bundles=""
+          for f in $FORMATS; do case "$f" in deb|rpm|appimage) bundles="${bundles:+$bundles,}$f";; tar|tar.gz) ;; *) echo "unknown format: $f" >&2; exit 2;; esac; done
+          if [ "${SKIP_BUILD:-0}" != 1 ]; then
+            (cd frontend && npm ci)
+            command -v cargo-tauri >/dev/null || cargo install tauri-cli --locked
+            if [ -n "$bundles" ]; then cargo tauri build --target "$target" --bundles "$bundles"; else cargo tauri build --target "$target" --no-bundle; fi
+          fi
+          mkdir -p "$DIST"
+          bundle_dir="target/$target/release/bundle"
+          base="masonstudio-$version-linux-$arch"
+          for f in $FORMATS; do case "$f" in
+            deb) cp "$(find "$bundle_dir/deb" -maxdepth 1 -name '*.deb' | head -1)" "$DIST/$base.deb";;
+            rpm) cp "$(find "$bundle_dir/rpm" -maxdepth 1 -name '*.rpm' | head -1)" "$DIST/$base.rpm";;
+            appimage) cp "$(find "$bundle_dir/appimage" -maxdepth 1 -name '*.AppImage' | head -1)" "$DIST/$base.AppImage";;
+            tar|tar.gz) tar -czf "$DIST/$base.tar.gz" -C "target/$target/release" artcraft;;
+          esac; done
+          ls -la "$DIST"
+          '''
+          pathlib.Path('apps/masonstudio/packaging/linux/package.sh').write_text(studio)
+          PY
+          chmod +x apps/masonstudio/packaging/linux/package.sh
+          git diff --stat; git diff
+      - name: Simulate packaging with real binary names
+        run: |
+          set -euxo pipefail
+          test -f apps/masonanything/assets/app-icon/hicolor/256x256/apps/mason.app.anything.png
+          test -f apps/masonanything/assets/app-icon/craft-anything.svg
+          mkbin(){ mkdir -p "$(dirname "$1")"; printf '#!/bin/sh\necho %s\n' "$1" > "$1"; chmod +x "$1"; }
+          mkbin apps/deckmason/target/release/deckcraft; mkbin apps/deckmason/target/release/deckcraft-cli; mkbin apps/deckmason/target/release/deckmason
+          DIST=/tmp/dist-deck bash apps/deckmason/packaging/linux/package.sh --skip-build --formats "deb rpm tar"
+          ls -la /tmp/dist-deck
+          mkbin apps/wordmason/target/release/wordcraft; mkbin apps/wordmason/target/release/wordcraft-cli; mkbin apps/wordmason/target/release/wordmason; mkbin apps/wordmason/target/release/wordmason-cli
+          mkdir -p apps/wordmason/target/release/examples/man-and-completions
+          for x in bash zsh fish 1; do echo fake > apps/wordmason/target/release/examples/man-and-completions/wordcraft-cli.$x; done; echo fake > apps/wordmason/target/release/examples/man-and-completions/_wordcraft-cli
+          DIST=/tmp/dist-word bash apps/wordmason/packaging/linux/package.sh --skip-build --formats "deb rpm tar"
+          ls -la /tmp/dist-word
+          mkbin apps/masonanything/target/release/masonanything; mkbin apps/masonanything/target/release/masonanything-cli
+          mkdir -p apps/masonanything/target/release/examples/man-and-completions
+          for x in bash zsh fish 1; do echo fake > apps/masonanything/target/release/examples/man-and-completions/masonanything-cli.$x; done; echo fake > apps/masonanything/target/release/examples/man-and-completions/_masonanything-cli
+          DIST=/tmp/dist-any bash apps/masonanything/packaging/linux/package.sh --skip-build --formats "deb rpm tar"
+          ls -la /tmp/dist-any
+          v=$(python3 -c 'import json;print(json.load(open("apps/masonstudio/crates/desktop/artcraft/tauri.conf.json"))["version"])')
+          b=apps/masonstudio/target/x86_64-unknown-linux-gnu/release/bundle
+          mkdir -p $b/deb $b/rpm $b/appimage
+          echo fake > $b/deb/Mason_${v}_amd64.deb; echo fake > $b/rpm/Mason-${v}-1.x86_64.rpm; echo fake > $b/appimage/Mason_${v}_amd64.AppImage
+          mkbin apps/masonstudio/target/x86_64-unknown-linux-gnu/release/artcraft
+          DIST=/tmp/dist-studio bash apps/masonstudio/packaging/linux/package.sh --skip-build --formats "appimage deb rpm tar"
+          ls -la /tmp/dist-studio; test $(ls /tmp/dist-studio | wc -l) -eq 4
+          echo SIMULATION_PASS
+      - name: Commit fixes
+        run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add apps/masonanything/crates/ui-egui/src/lib.rs apps/masonanything/packaging/linux/package.sh apps/masonanything/packaging/env.sh apps/deckmason/packaging/linux/nfpm.yaml apps/masonstudio/packaging/linux/package.sh 'apps/*/packaging/linux/*.metainfo.xml.in'
+          git diff --cached --stat
+          git commit -m 'fix: real icon/mime/cli-docs names, studio --formats, metainfo url' || echo nothing-to-commit
+          git pull --rebase origin main; git push origin HEAD:main
