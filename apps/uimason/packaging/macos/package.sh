@@ -200,4 +200,4 @@ fi
 
 smoke_version "$WORK/bin/figcraft" "$ARCH"
 echo "==> done (check the artifacts as shipped with packaging/macos/verify.sh --arch $ARCH)"
-ls -lh "$DIST"/figcraft*-"$VERSION"-macos-"$ARCH".*
+ls -lh "$DIST"/UiMason*-"$VERSION"-macos-"$ARCH".*
