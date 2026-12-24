@@ -8,31 +8,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Patch only 3 exact causes and simulate
+      - name: Patch 3 causes v12 simulate
         run: |
           set -e
-          ls apps/masonanything/crates/engines/src/ghidra/
-          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml || true
+          cat apps/masonanything/packaging/linux/env.sh
           head -8 apps/masonstudio/packaging/linux/package.sh
           python3 - <<'PY'
-          import pathlib
+          import pathlib,re
           for p in list(pathlib.Path('apps/masonanything').rglob('*.java')):
               if 'CraftAnything' in p.name:
                   q=p.with_name(p.name.replace('CraftAnything','MasonAnything'))
                   q.write_text(p.read_text(errors='ignore').replace('CraftAnything','MasonAnything')); p.unlink(); print('renamed',q)
-          for p in pathlib.Path('apps/masonanything').rglob('Cargo.toml'):
-              t=p.read_text(errors='ignore')
-              if 'mason.app.anything' in t: p.write_text(t.replace('mason.app.anything','masonanything')); print('patched dotted',p)
+          for p in pathlib.Path('apps/masonanything/packaging').rglob('*.sh'):
+              lines=p.read_text(errors='ignore').splitlines(True)
+              out=['' if False else (l.replace('mason.app.anything','masonanything') if l.strip().startswith('BINS') else l) for l in lines]
+              if out!=lines: p.write_text(''.join(out)); print('patched BINS',p)
           p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); t=p.read_text()
           t=t.replace('cd "$(dirname "$0")/../.."','if [ -d "$(dirname "$0")" ]; then cd "$(dirname "$0")/../.."; fi')
+          old='script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"'
+          new='if [ -d "$(dirname "${BASH_SOURCE[0]}")" ]; then script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; else script_dir="$PWD/packaging/linux"; fi'
+          print('script_dir present',old in t); t=t.replace(old,new)
           p.write_text(t); print('patched studio')
           PY
           ls apps/masonanything/crates/engines/src/ghidra/
-          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml && exit 1 || echo NO_DOTTED_CARGO
+          cat apps/masonanything/packaging/linux/env.sh
           head -8 apps/masonstudio/packaging/linux/package.sh
-          echo '--- simulate studio head both cwds'
           sed -n '1,10p' apps/masonstudio/packaging/linux/package.sh > apps/masonstudio/packaging/linux/head-sim.sh
-          echo 'echo PWD=$PWD; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> apps/masonstudio/packaging/linux/head-sim.sh
+          echo 'echo PWD=$PWD SCRIPT=$script_dir; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> apps/masonstudio/packaging/linux/head-sim.sh
           bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu
           (cd apps/masonstudio && bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu)
           rm apps/masonstudio/packaging/linux/head-sim.sh
@@ -45,5 +47,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: java rename, dotted package, studio cd'
+          git diff --cached --quiet || git commit -m 'fix: java, BINS dotted, studio cd+script_dir'
           git push
