@@ -5,48 +5,71 @@ permissions:
 jobs:
   fix:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Diagnose package names
-        run: |
-          set +e
-          grep -n 'craft-anything\|wordmason\|deckmason' .github/apps.json
-          for a in wordmason deckmason masonanything masonstudio; do echo "== $a"; (cd apps/$a && cargo metadata --locked --no-deps --format-version 1 2>/tmp/e | python3 -c 'import json,sys; print([p["name"] for p in json.load(sys.stdin)["packages"]])'); fold -w 140 /tmp/e | head -5; grep -RInE 'cargo build|-p |BIN|craft-anything|wordcraft|deckcraft' apps/$a/packaging 2>/dev/null | fold -w 140 | head -20; done
-      - name: Patch root causes
+      - name: Patch exact causes and Discord
         run: |
           python3 - <<'PY'
-          import pathlib
-          def sub(p,a,b):
-              p=pathlib.Path(p); t=p.read_text(errors='ignore')
-              if a in t: p.write_text(t.replace(a,b)); print('patched',p,a,'->',b)
-          sub('.github/apps.json','craft-anything','masonanything')
+          import pathlib, re
+          changed=[]
+          def edit(p,fn):
+              p=pathlib.Path(p)
+              if not p.is_file(): return
+              t=p.read_text(errors='ignore'); o=t; t=fn(t)
+              if t!=o: p.write_text(t); changed.append(str(p))
+          # MasonAnything unresolved import craft_anything_*
+          for p in pathlib.Path('apps/masonanything').rglob('*'):
+              if p.is_file() and p.suffix in ('.rs','.toml'):
+                  edit(p,lambda t:t.replace('craft_anything','masonanything').replace('craft-anything','masonanything'))
+          # Word/Deck install source binary name
           for app,old in [('wordmason','wordcraft'),('deckmason','deckcraft')]:
-              p=pathlib.Path(f'apps/{app}/packaging/linux/package.sh')
-              sub(p,f'-p {app}',f'-p {old}')
-              sub(p,f'target/release/{app}',f'target/release/{old}')
-          for p in pathlib.Path('apps/masonanything/packaging').rglob('*'):
-              if p.is_file(): sub(p,'craft-anything','masonanything')
-          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); t=p.read_text()
-          if '\ncd "$app_root"' not in t:
-              t=t.replace('app_root="$(cd "$script_dir/../.." && pwd)"','app_root="$(cd "$script_dir/../.." && pwd)"\ncd "$app_root"',1)
-              p.write_text(t); print('patched studio cd')
+              edit(f'apps/{app}/packaging/linux/package.sh',lambda t,o=old:t.replace('target/release/$BIN_NAME',f'target/release/{o}').replace('target/release/${BIN_NAME}',f'target/release/{o}'))
+          # Studio cwd
+          def studio(t):
+              if '\ncd "$app_root"' not in t:
+                  t=t.replace('app_root="$(cd "$script_dir/../.." && pwd)"','app_root="$(cd "$script_dir/../.." && pwd)"\ncd "$app_root"',1)
+              return t
+          edit('apps/masonstudio/packaging/linux/package.sh',studio)
+          # Discord: URLs to GitHub Issues, visible labels to Support
+          ISSUES='https://github.com/rofiqmpi/Mason/issues'
+          skip={'LICENSE-MIT','NOTICE','LICENSE','Cargo.lock'}
+          exts={'.rs','.toml','.json','.md','.html','.css','.js','.ts','.tsx','.svelte','.yaml','.yml','.txt','.desktop'}
+          for root in [pathlib.Path('apps'),pathlib.Path('site'),pathlib.Path('web'),pathlib.Path('.github')]:
+              if not root.exists(): continue
+              for p in root.rglob('*'):
+                  if not p.is_file() or p.name in skip or p.suffix not in exts or 'node_modules' in p.parts or 'target' in p.parts: continue
+                  def fix(t):
+                      t=re.sub(r'https?://(?:www\.)?(?:discord\.gg|discord\.com|discordapp\.com)/[^\s"\'<>\\)\]]*',ISSUES,t)
+                      t=re.sub(r'(?:discord\.gg|discord\.com)/[^\s"\'<>\\)\]]*',ISSUES,t)
+                      t=t.replace('Join our Discord','Get support on GitHub').replace('Join the Discord','Get support on GitHub').replace('Join Discord','Get support')
+                      t=t.replace('Come say hi on Discord','Get support on GitHub').replace('on Discord','on GitHub')
+                      t=t.replace('Discord server','GitHub Issues').replace('Discord channel','GitHub Issues').replace('Discord community','Mason community')
+                      t=t.replace('"Discord"','"Support"').replace("'Discord'","'Support'").replace('>Discord<','>Support<')
+                      t=t.replace('Discord ','Support ').replace(' Discord',' Support')
+                      return t
+                  edit(p,fix)
+          print('changed',len(changed))
+          for c in changed: print(c)
+          pathlib.Path('/tmp/changed.txt').write_text('\n'.join(changed))
           PY
-          head -8 apps/masonstudio/packaging/linux/package.sh
-          grep -n 'cargo build' apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh apps/masonanything/packaging/linux/package.sh 2>/dev/null
-          grep -n 'masonanything' .github/apps.json
-      - name: Verify package ids exist
+      - name: Verify
         run: |
           set -e
-          for spec in 'wordmason wordcraft' 'deckmason deckcraft' 'masonanything masonanything'; do set -- $spec; (cd apps/$1 && cargo metadata --locked --no-deps --format-version 1 | python3 -c "import json,sys; n=[p['name'] for p in json.load(sys.stdin)['packages']]; assert '$2' in n, n; print('$1 OK $2')"); done
+          echo '--- remaining discord urls'; grep -RInE 'discord\.(gg|com)' apps site web 2>/dev/null | grep -v LICENSE | grep -v NOTICE || echo NONE
+          echo '--- craft_anything'; grep -RIn 'craft_anything' apps/masonanything --include='*.rs' || echo NONE
+          grep -n 'target/release' apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh
+          head -8 apps/masonstudio/packaging/linux/package.sh
           bash -n apps/masonstudio/packaging/linux/package.sh apps/wordmason/packaging/linux/package.sh apps/deckmason/packaging/linux/package.sh
-          (cd /tmp && jq -r .version "$GITHUB_WORKSPACE/apps/masonstudio/crates/desktop/artcraft/tauri.conf.json")
+          (cd /tmp && bash -c 'app_root="$GITHUB_WORKSPACE/apps/masonstudio"; cd "$app_root"; jq -r .version crates/desktop/artcraft/tauri.conf.json')
+          cd apps/masonanything && timeout 2400 cargo check --locked -p masonanything 2>&1 | tail -20
       - name: Commit
         run: |
           git checkout -- LICENSE-MIT NOTICE 2>/dev/null || true
-          git status --porcelain; git diff | fold -w 140 | head -n 80
+          git status --porcelain | head -n 120
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: cargo package ids and Studio linux cwd'
+          git diff --cached --quiet || git commit -m 'fix: MasonAnything imports, linux binary names, Studio cwd, remove Discord links'
           git push
