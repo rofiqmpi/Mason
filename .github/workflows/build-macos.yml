@@ -113,5 +113,5 @@ jobs:
           # DMG + CLI zip if the packaging script produced one.
           gh release upload "${{ inputs.release_tag }}" "$DIST"/*.dmg --clobber
           for f in "$DIST"/*.zip; do
-            [ -e "$f" ] && gh release upload "${{ inputs.release_tag }}" "$f" --clobber
+            if [ -e "$f" ]; then gh release upload "${{ inputs.release_tag }}" "$f" --clobber; fi
           done
