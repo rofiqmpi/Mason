@@ -31,10 +31,12 @@ jobs:
           grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml && exit 1 || echo NO_DOTTED_CARGO
           head -8 apps/masonstudio/packaging/linux/package.sh
           echo '--- simulate studio head both cwds'
-          sed -n '1,10p' apps/masonstudio/packaging/linux/package.sh > /tmp/head.sh; echo 'echo PWD=$PWD; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> /tmp/head.sh
-          bash /tmp/head.sh x86_64 x86_64-unknown-linux-gnu
-          (cd apps/masonstudio && bash /tmp/head.sh x86_64 x86_64-unknown-linux-gnu)
-          (cd apps/masonanything && cargo metadata --locked --no-deps --format-version 1 >/dev/null && echo METADATA_OK)
+          sed -n '1,10p' apps/masonstudio/packaging/linux/package.sh > apps/masonstudio/packaging/linux/head-sim.sh
+          echo 'echo PWD=$PWD; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> apps/masonstudio/packaging/linux/head-sim.sh
+          bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu
+          (cd apps/masonstudio && bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu)
+          rm apps/masonstudio/packaging/linux/head-sim.sh
+          (cd apps/masonanything && cargo metadata --no-deps --format-version 1 >/dev/null && echo METADATA_OK)
           echo SIM_OK
       - name: Commit
         run: |
