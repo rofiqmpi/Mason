@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Normalize Tauri packages and derive the suite's bin/share tarball from its Debian package.
+cd "$(dirname "$0")/../.."
 set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 arch="${1:?architecture required}"
