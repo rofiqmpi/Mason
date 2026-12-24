@@ -1,0 +1,1 @@
+import init from './pdfcraft-ocr-worker-5f1a84667a0d9d8f.js';await init();
