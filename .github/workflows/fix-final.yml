@@ -5,44 +5,23 @@ permissions:
 jobs:
   fix:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Patch dotted package and studio
+      - name: Patch Discord variant usages
         run: |
-          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml || true
-          head -10 apps/masonstudio/packaging/linux/package.sh
+          grep -RIn '::Discord\|Trailing::Discord' apps --include='*.rs' | head -20 || true
           python3 - <<'PY'
           import pathlib
-          for p in pathlib.Path('apps/masonanything').rglob('Cargo.toml'):
-              t=p.read_text(errors='ignore')
-              if 'mason.app.anything' in t: p.write_text(t.replace('mason.app.anything','masonanything')); print('patched',p)
-          for p in pathlib.Path('apps/masonanything').rglob('*.rs'):
-              t=p.read_text(errors='ignore')
-              if 'craft_anything' in t: p.write_text(t.replace('craft_anything','masonanything')); print('patched',p)
-          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); lines=p.read_text().splitlines()
-          print(lines[:10])
-          if not any(l.strip()=='cd "$app_root"' for l in lines):
-              for i,l in enumerate(lines):
-                  if l.startswith('app_root='):
-                      lines.insert(i+1,'cd "$app_root"'); break
-              else:
-                  lines.insert(2,'cd "$(dirname "$0")/../.."')
-              p.write_text('\n'.join(lines)+'\n'); print('patched studio')
+          for p in pathlib.Path('apps').rglob('*.rs'):
+              t=p.read_text(errors='ignore'); o=t
+              t=t.replace('::Discord','::Support')
+              if t!=o: p.write_text(t); print('patched',p)
           PY
-          head -10 apps/masonstudio/packaging/linux/package.sh
-          grep -RIn 'mason\.app\.anything' apps/masonanything --include=Cargo.toml || echo NO_DOTTED
-          bash -n apps/masonstudio/packaging/linux/package.sh && echo BASH_OK
-          (cd /tmp && bash "$GITHUB_WORKSPACE/apps/masonstudio/packaging/linux/package.sh" --help 2>&1 | head -5 || true)
-      - name: Commit
-        run: |
+          grep -RIn '::Discord' apps --include='*.rs' || echo NONE
           git checkout -- LICENSE-MIT NOTICE 2>/dev/null || true
-          git status --porcelain; git diff | head -n 60
+          git status --porcelain
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: MasonAnything dotted package name and Studio cwd'
+          git diff --cached --quiet || git commit -m 'fix: Discord variant renamed to Support usages'
           git push
-      - name: Cargo metadata verify
-        run: cd apps/masonanything && cargo metadata --locked --no-deps --format-version 1 >/dev/null && echo METADATA_OK
