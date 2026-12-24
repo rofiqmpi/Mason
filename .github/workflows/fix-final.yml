@@ -7,36 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Diagnostics packaging
+      - name: Inspect and patch packaging
         run: |
           set +e
-          grep -nE 'timeout|concurrency|cancel|fail-fast' .github/workflows/build-macos.yml .github/workflows/build-apps.yml .github/workflows/build-linux.yml | fold -w 140
-          for a in wordmason deckmason masonstudio; do echo "== $a"; find apps/$a/packaging -type f | head -20; grep -RInE 'png|icon|desktop|jq|cp |install ' apps/$a/packaging 2>/dev/null | fold -w 140 | head -n 80; ls apps/$a/src-tauri/icons 2>/dev/null; ls apps/$a/packaging/linux 2>/dev/null; done
-          echo '== dotted names'; grep -RIn 'mason\.app\.' apps --include=Cargo.toml | fold -w 140 | head -n 60
-          echo '== studio tree'; find apps/masonstudio -maxdepth 3 -type d | head -40
-      - name: Fix dotted package names
-        run: |
+          for a in wordmason deckmason masonstudio; do echo "== $a env"; cat apps/$a/packaging/env.sh; echo "== $a nfpm"; cat apps/$a/packaging/linux/nfpm.yaml 2>/dev/null | fold -w 140; done
+          echo '== linux workflow packaging step'; grep -n -A8 -B8 'package.sh' .github/workflows/build-linux.yml | fold -w 140
+          echo '== macos workflow head'; head -n 80 .github/workflows/build-macos.yml | fold -w 140
           python3 - <<'PY'
           import pathlib
-          for p in pathlib.Path('apps').rglob('*'):
-              if p.is_file() and p.suffix in ('.toml','.rs') and 'target' not in p.parts:
-                  t=p.read_text(errors='ignore'); o=t
-                  t=t.replace('mason.app.anything','masonanything').replace('mason_app_anything','masonanything')
-                  if t!=o: p.write_text(t); print('fixed',p)
+          p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh')
+          t=p.read_text()
+          if 'cd "$(dirname' not in t:
+              t=t.replace('set -euo pipefail','set -euo pipefail\ncd "$(dirname "$0")/../.."',1)
+              p.write_text(t); print('patched studio cwd')
           PY
-          grep -RIn 'masonanything-' apps/masonanything --include=Cargo.toml | head
-      - name: Update workspace lockfiles
-        run: |
-          set +e
-          for d in apps/*/; do echo "== $d"; (cd "$d" && timeout 300 cargo update -w 2>&1 | tail -3); echo "exit $?"; done
-          for d in apps/*/; do printf "%s " "$d"; (cd "$d" && cargo metadata --locked --no-deps --format-version 1 >/dev/null 2>/tmp/e && echo OK || { echo FAIL; fold -w 140 /tmp/e | head -20; }); done
+          head -5 apps/masonstudio/packaging/linux/package.sh
       - name: Commit
         run: |
           git checkout -- LICENSE-MIT NOTICE 2>/dev/null || true
-          git status --porcelain | head -n 100
+          git status --porcelain
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m 'fix: valid MasonAnything package names and update Cargo.lock to 1.0.0'
+          git diff --cached --quiet || git commit -m 'fix: Mason Studio linux packaging cwd'
           git push
