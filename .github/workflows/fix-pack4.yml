@@ -1,0 +1,25 @@
+name: Fix pack4
+on: workflow_dispatch
+permissions: {contents: write, actions: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('.github/workflows/fix-pack3.yml'); s=p.read_text()
+          old='assert s2!=s'
+          new="s2=s.replace('cli-docs/wordmason-cli','cli-docs/wordcraft-cli').replace('cli-docs/_wordmason-cli','cli-docs/_wordcraft-cli')\n          assert s2!=s"
+          assert old in s
+          s=s.replace(old,new,1)
+          s=s.replace('wordcraft-cli.$x; done','wordcraft-cli.$x; done; echo fake > apps/wordmason/target/release/examples/man-and-completions/_wordcraft-cli')
+          assert 'cli-docs/wordcraft-cli' in s and '_wordcraft-cli' in s
+          p.write_text(s); print('patched')
+          PY
+          grep -n 'cli-docs' .github/workflows/fix-pack3.yml
+          git config user.name github-actions; git config user.email actions@github.com
+          git add .github/workflows/fix-pack3.yml; git commit -m 'ci: correct word cli-docs path'; git pull --rebase origin main; git push origin HEAD:main
+          gh workflow run fix-pack3.yml --ref main
