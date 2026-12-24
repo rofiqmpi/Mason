@@ -1,0 +1,35 @@
+name: Align packaging CLI artifact names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace mason-id-cli with craft-cli in packaging scripts
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          apps=json.load(open('.github/apps.json'))['apps']
+          for a in apps:
+              d=pathlib.Path(a.get('dir') or f"apps/{a['id']}")
+              if not d.exists(): d=pathlib.Path('apps')/a['id']
+              short=a['appId'].split('.')[-1]
+              cand='figcraft' if short=='ui' else short+'craft'
+              for p in list(d.rglob('package.sh'))+list(d.rglob('*.ps1'))+list(d.rglob('nfpm.yaml')):
+                  t=p.read_text(errors='ignore'); o=t
+                  t=t.replace(a['id']+'-cli',cand+'-cli')
+                  t=t.replace(a['id']+'_cli',cand+'_cli')
+                  if t!=o:
+                      p.write_text(t); print('fixed',p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'rebrand: align packaging CLI artifact names'
+          git pull --rebase origin main || true
+          git push
