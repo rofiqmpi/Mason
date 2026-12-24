@@ -202,7 +202,7 @@ fn main() -> eframe::Result {
     // Apple's icon grid (the full tile looked bigger than other apps', #102). An empty icon keeps
     // the bundle's; no icon at all would bring eframe's own.
     let icon_bytes: &[u8] = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
-        include_bytes!("../../../assets/app-icon/masonanything-nightly.png")
+        include_bytes!("../../../assets/app-icon/craft-anything-nightly.png")
     } else {
         masonanything_ui_egui::APP_ICON_PNG
     };
