@@ -58,7 +58,7 @@ echo "==> DeckMason $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $
 if [[ "$SKIP_BUILD" = 0 ]]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
-  (cd "$ROOT" && cargo build --release --locked -p deckmason -p deckcraft-cli "${args[@]}")
+  (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli "${args[@]}")
 fi
 
 rm -rf "$WORK"
@@ -68,7 +68,7 @@ case "$ARCH" in
   aarch64)   want_archs="arm64" ;;
   x86_64)    want_archs="x86_64" ;;
 esac
-for bin in deckmason deckcraft-cli; do
+for bin in deckcraft deckcraft-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   if [[ "${#inputs[@]}" -eq 1 ]]; then
@@ -130,7 +130,7 @@ notarize() {
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/deckmason" "$APP/Contents/MacOS/DeckMason"
+cp "$WORK/bin/deckcraft" "$APP/Contents/MacOS/DeckMason"
 # The CLI too, beside the app: the Mason Launcher finds `deckcraft-cli` next to the app's
 # executable and registers `deckcraft-cli mcp` for agents.
 cp "$WORK/bin/deckcraft-cli" "$APP/Contents/MacOS/deckcraft-cli"
