@@ -8,10 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Patch 3 causes v12 simulate
+      - name: Patch 3 causes v13 simulate
         run: |
           set -e
-          cat apps/masonanything/packaging/linux/env.sh
+          cat apps/masonanything/packaging/env.sh
           head -8 apps/masonstudio/packaging/linux/package.sh
           python3 - <<'PY'
           import pathlib,re
@@ -21,7 +21,7 @@ jobs:
                   q.write_text(p.read_text(errors='ignore').replace('CraftAnything','MasonAnything')); p.unlink(); print('renamed',q)
           for p in pathlib.Path('apps/masonanything/packaging').rglob('*.sh'):
               lines=p.read_text(errors='ignore').splitlines(True)
-              out=['' if False else (l.replace('mason.app.anything','masonanything') if l.strip().startswith('BINS') else l) for l in lines]
+              out=[(l.replace('mason.app.anything','masonanything') if l.strip().startswith('BINS') else l) for l in lines]
               if out!=lines: p.write_text(''.join(out)); print('patched BINS',p)
           p=pathlib.Path('apps/masonstudio/packaging/linux/package.sh'); t=p.read_text()
           t=t.replace('cd "$(dirname "$0")/../.."','if [ -d "$(dirname "$0")" ]; then cd "$(dirname "$0")/../.."; fi')
@@ -31,12 +31,13 @@ jobs:
           p.write_text(t); print('patched studio')
           PY
           ls apps/masonanything/crates/engines/src/ghidra/
-          cat apps/masonanything/packaging/linux/env.sh
+          grep -n '^BINS' apps/masonanything/packaging/env.sh
+          grep -rn 'deckcraft\|wordcraft' apps/deckcraft/packaging/linux/package.sh apps/wordmason/packaging/linux/package.sh | head -20
           head -8 apps/masonstudio/packaging/linux/package.sh
           sed -n '1,10p' apps/masonstudio/packaging/linux/package.sh > apps/masonstudio/packaging/linux/head-sim.sh
           echo 'echo PWD=$PWD SCRIPT=$script_dir; jq -r .version crates/desktop/artcraft/tauri.conf.json' >> apps/masonstudio/packaging/linux/head-sim.sh
           bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu
-          (cd apps/masonstudio && bash apps/masonstudio/packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu)
+          (cd apps/masonstudio && bash packaging/linux/head-sim.sh x86_64 x86_64-unknown-linux-gnu)
           rm apps/masonstudio/packaging/linux/head-sim.sh
           (cd apps/masonanything && cargo metadata --no-deps --format-version 1 >/dev/null && echo METADATA_OK)
           echo SIM_OK
