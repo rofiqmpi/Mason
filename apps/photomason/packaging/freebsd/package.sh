@@ -64,8 +64,10 @@ BASENAME="PhotoMason-$VERSION-freebsd-$ARCH"
 
 echo "==> PhotoMason $VERSION for FreeBSD $ARCH"
 
-# The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
-export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
+# The FreeBSD VM has 12 GB; PhotoMason (heif) was OOM-killed (ssh exit 137) even at
+# 2 parallel jobs, so build serially and cap LLVM codegen parallelism for this VM.
+export CARGO_BUILD_JOBS=1
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-4}"
 # The man-and-completions example writes photocraft-cli's man pages and shell completions below. It
 # is built in its own cargo run: built with the binaries, its dev-dependencies' features would be
 # unified into them. cargo reads CARGO_BUILD_TARGET itself, so cross builds need no --target flag.
