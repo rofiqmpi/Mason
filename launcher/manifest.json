@@ -1,380 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T17:03:36+06:00",
-  "placeholder": true,
-  "note": "PLACEHOLDER SAMPLE ONLY: example.com URLs, all-zero SHA-256 and guessed sizes. The release workflow must regenerate this file with real GitHub Release URLs, sizes and SHA-256 checksums before publishing. Do not ship this sample as the live manifest. Structure: top-level 'apps' = Apps tab, top-level 'games' = Games tab (same entry shape; games may use platforms.android).",
+  "generatedAt": "2026-12-25T21:41:00+06:00",
+  "placeholder": false,
   "launcher": {
-    "version": "1.0.5",
-    "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v1.0.5/Mason-Launcher-1.0.5-win64.zip",
-    "sizeBytes": 8388608,
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "1.2.1",
+    "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/launcher-v1.2.1/Mason-Launcher-1.2.1-win64.zip",
+    "sizeBytes": 7596326,
+    "sha256": "4de209413b7fe3903f374b133d6d58d01861d550055e6cf08e2655ac2d3fa2ac",
     "minSupportedVersion": "0.1.0"
   },
-  "apps": [
-    {
-      "id": "vectormason",
-      "name": "VectorMason",
-      "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ",
-      "descriptionEn": "Vector illustration editor",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/vectormason-v0.1.0/VectorMason-0.1.0-win64.zip",
-          "sizeBytes": 44040192,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "VectorMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "photomason",
-      "name": "PhotoMason",
-      "descriptionBn": "ছবি সম্পাদনার অ্যাপ",
-      "descriptionEn": "Photo editor",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/photomason-v0.1.0/PhotoMason-0.1.0-win64.zip",
-          "sizeBytes": 50331648,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "PhotoMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "filmmason",
-      "name": "FilmMason",
-      "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ",
-      "descriptionEn": "Video editor",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/filmmason-v0.1.0/FilmMason-0.1.0-win64.zip",
-          "sizeBytes": 68157440,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "FilmMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "lightmason",
-      "name": "LightMason",
-      "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা",
-      "descriptionEn": "Photo library & RAW developer",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/lightmason-v0.1.0/LightMason-0.1.0-win64.zip",
-          "sizeBytes": 46137344,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "LightMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "pdfmason",
-      "name": "PdfMason",
-      "descriptionBn": "PDF পড়া ও সম্পাদনা",
-      "descriptionEn": "PDF reader & editor",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/pdfmason-v0.1.0/PdfMason-0.1.0-win64.zip",
-          "sizeBytes": 31457280,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "PdfMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "effectmason",
-      "name": "EffectMason",
-      "descriptionBn": "মোশন গ্রাফিক্স ও ভিজ্যুয়াল ইফেক্ট",
-      "descriptionEn": "Motion graphics & VFX",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/effectmason-v0.1.0/EffectMason-0.1.0-win64.zip",
-          "sizeBytes": 60817408,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "EffectMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "animason",
-      "name": "AniMason",
-      "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
-      "descriptionEn": "2D animation studio",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/animason-v0.1.0/AniMason-0.1.0-win64.zip",
-          "sizeBytes": 41943040,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "AniMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "designmason",
-      "name": "DesignMason",
-      "descriptionBn": "পেজ লেআউট ও প্রকাশনা ডিজাইন",
-      "descriptionEn": "Page layout & publishing design",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/designmason-v0.1.0/DesignMason-0.1.0-win64.zip",
-          "sizeBytes": 48234496,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "DesignMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "uimason",
-      "name": "UiMason",
-      "descriptionBn": "UI/UX ইন্টারফেস ডিজাইন",
-      "descriptionEn": "UI/UX interface design",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/uimason-v0.1.0/UiMason-0.1.0-win64.zip",
-          "sizeBytes": 39845888,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "UiMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "texturemason",
-      "name": "TextureMason",
-      "descriptionBn": "3D মডেলের টেক্সচার আঁকা",
-      "descriptionEn": "3D texture painting",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/texturemason-v0.1.0/TextureMason-0.1.0-win64.zip",
-          "sizeBytes": 54525952,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "TextureMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "materialmason",
-      "name": "MaterialMason",
-      "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল তৈরি",
-      "descriptionEn": "Procedural material creation",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/materialmason-v0.1.0/MaterialMason-0.1.0-win64.zip",
-          "sizeBytes": 37748736,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "MaterialMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "soundmason",
-      "name": "SoundMason",
-      "descriptionBn": "অডিও রেকর্ডিং ও সম্পাদনা",
-      "descriptionEn": "Audio recording & editing",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/soundmason-v0.1.0/SoundMason-0.1.0-win64.zip",
-          "sizeBytes": 35651584,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "SoundMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "wordmason",
-      "name": "WordMason",
-      "descriptionBn": "লেখালেখি ও ডকুমেন্ট তৈরি",
-      "descriptionEn": "Word processor",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/wordmason-v0.1.0/WordMason-0.1.0-win64.zip",
-          "sizeBytes": 33554432,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "WordMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "deckmason",
-      "name": "DeckMason",
-      "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ",
-      "descriptionEn": "Presentation maker",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/deckmason-v0.1.0/DeckMason-0.1.0-win64.zip",
-          "sizeBytes": 34603008,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "DeckMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "cadmason",
-      "name": "CadMason",
-      "descriptionBn": "CAD ড্রাফটিং ও নকশা",
-      "descriptionEn": "CAD drafting",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/cadmason-v0.1.0/CadMason-0.1.0-win64.zip",
-          "sizeBytes": 52428800,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "CadMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "gridmason",
-      "name": "GridMason",
-      "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা",
-      "descriptionEn": "Spreadsheet",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/gridmason-v0.1.0/GridMason-0.1.0-win64.zip",
-          "sizeBytes": 32505856,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "GridMason.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "masonanything",
-      "name": "MasonAnything",
-      "descriptionBn": "সফটওয়্যার তৈরি ও পরীক্ষা-নিরীক্ষা",
-      "descriptionEn": "Software creation & exploration",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/masonanything-v0.1.0/MasonAnything-0.1.0-win64.zip",
-          "sizeBytes": 57671680,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "MasonAnything.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    },
-    {
-      "id": "masonstudio",
-      "name": "Mason Studio",
-      "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও",
-      "descriptionEn": "AI image and video studio",
-      "status": "available",
-      "version": "0.1.0",
-      "platforms": {
-        "win64": {
-          "url": "https://example.com/mason/releases/masonstudio-v0.1.0/MasonStudio-0.1.0-win64.zip",
-          "sizeBytes": 0,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "Mason Studio.exe"
-        }
-      },
-      "releaseNotesBn": "প্রথম প্রকাশ (placeholder)।",
-      "releaseNotesEn": "First release (placeholder).",
-      "category": "apps"
-    }
-  ],
-  "games": [
-    {
-      "id": "penfight",
-      "name": "PenFight",
-      "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন",
-      "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk",
-      "status": "available",
-      "version": "1.0.105",
-      "platforms": {
-        "android": {
-          "url": "https://example.com/mason/releases/penfight-v1.0.105/PenFight-1.0.105.apk",
-          "sizeBytes": 6983516,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "exe": "PenFight.apk"
-        }
-      },
-      "releaseNotesBn": "Games ট্যাবের প্রথম গেম (placeholder URL)।",
-      "releaseNotesEn": "First game in the Games tab (placeholder URL).",
-      "category": "games"
-    }
-  ],
   "categories": [
     {
       "id": "apps",
@@ -395,6 +29,680 @@
       "id": "studio",
       "label": "Studio",
       "header": true
+    }
+  ],
+  "apps": [
+    {
+      "id": "vectormason",
+      "name": "VectorMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/VectorMason-1.0.0-win64.zip",
+          "sizeBytes": 172382445,
+          "sha256": "08ee6e175ebfd663b92435eb9aeac79c25f93f62c4d7fa02ef1b90c00e50643c",
+          "exe": "VectorMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/VectorMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 475826537,
+          "sha256": "03cb8bf6f3ba23d3bfd4aab4fe7e260d4728cf73e2b3dc844306d38504f2af2a",
+          "exe": "VectorMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/VectorMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 211421688,
+          "sha256": "a678facf1d35304f1846ea83f3a23121f3be3bd27cc1d21138f205e413c5e2be",
+          "exe": "VectorMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/VectorMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 230832016,
+          "sha256": "877358a947416a54bbc6bf27f59020e2f7332192ba96bb630cd16c02523a6174",
+          "exe": "VectorMason"
+        }
+      },
+      "descriptionBn": "লোগো ও ভেক্টর ছবি আঁকার অ্যাপ",
+      "descriptionEn": "Vector illustration editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "photomason",
+      "name": "PhotoMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PhotoMason-1.0.0-win64.zip",
+          "sizeBytes": 140611787,
+          "sha256": "220e12d0f9680203ac057b7daf89d7712809fbb77b79e2175624e8f5762d2fbc",
+          "exe": "PhotoMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PhotoMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 369350366,
+          "sha256": "61e3fcec807221f4d539d62748509715c5842638a6a1c1a8f47867065a888f15",
+          "exe": "PhotoMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PhotoMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 156064248,
+          "sha256": "af3e45643e26946dcca45ffc1b12eb8819643a8f03da1fca5601569cc971ea0a",
+          "exe": "PhotoMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PhotoMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 173408434,
+          "sha256": "346d640eda8359b152c7802133cbd4a92796f43eadfc0733f63f443a358030bb",
+          "exe": "PhotoMason"
+        }
+      },
+      "descriptionBn": "ছবি সম্পাদনার অ্যাপ",
+      "descriptionEn": "Photo editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "filmmason",
+      "name": "FilmMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/FilmMason-1.0.0-win64.zip",
+          "sizeBytes": 88750251,
+          "sha256": "a7ec655f5f2a785a9a9b083b20fb88d0a509d74b2c36b800d43fea71c8f8a157",
+          "exe": "FilmMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/FilmMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 204261201,
+          "sha256": "6a41f697125d83bbbc3dc5ec5a009445ecde6dcb4c20f1f04a44f04d3b80c8f3",
+          "exe": "FilmMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/FilmMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 96475640,
+          "sha256": "4eab7a5ac7d6e8ab73cead922a9608c6184362438d2721f841703c2cd5f78fee",
+          "exe": "FilmMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/FilmMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 104241116,
+          "sha256": "6245dc968448335f3e915c885a3aa61c193c9e838c3bd6d36eea59836de5858b",
+          "exe": "FilmMason"
+        }
+      },
+      "descriptionBn": "ভিডিও সম্পাদনার অ্যাপ",
+      "descriptionEn": "Video editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "lightmason",
+      "name": "LightMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/LightMason-1.0.0-win64.zip",
+          "sizeBytes": 64417007,
+          "sha256": "6c6815e0050e3c70e1af916ac1518c66840b5f4b92adcc56c861ed14adef94bb",
+          "exe": "LightMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/LightMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 354921377,
+          "sha256": "8c4dba5caeb0208572b953dbe9c29a885fcb25461feba8a000e75fe9b2ca5044",
+          "exe": "LightMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/LightMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 159771128,
+          "sha256": "a9d92da474189fe6eb74d1f93724aadb816f937e19be3e9ac56fa12732fb611d",
+          "exe": "LightMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/LightMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 109558869,
+          "sha256": "919f0fabe63cdab6ac8224c524f49acb79a43970c7ea1d8bc8f85708cb8b1959",
+          "exe": "LightMason"
+        }
+      },
+      "descriptionBn": "ছবির লাইব্রেরি ও RAW সম্পাদনা",
+      "descriptionEn": "Photo library and RAW developer",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "pdfmason",
+      "name": "PdfMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PdfMason-1.0.0-win64.zip",
+          "sizeBytes": 94218687,
+          "sha256": "0f1812f3ef3942208137e527494019d87cce4abef8ad43a92382a162503f612b",
+          "exe": "PdfMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PdfMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 244233474,
+          "sha256": "a40a287ebd87c791cf7943df340244bc8c4d4a3e2476a9280ad953973c53e758",
+          "exe": "PdfMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PdfMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 114203128,
+          "sha256": "0dfa3d7eba00aabf4c39834d21147da89d26b7f1ce6746471a5dab36135c3525",
+          "exe": "PdfMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PdfMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 122991169,
+          "sha256": "36e84b942fd52ea8bc8710da149357b92aeb36b2bf8533390fd2d470c2d1952f",
+          "exe": "PdfMason"
+        }
+      },
+      "descriptionBn": "PDF পড়া ও সম্পাদনা",
+      "descriptionEn": "PDF tools",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "effectmason",
+      "name": "EffectMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/EffectMason-1.0.0-win64.zip",
+          "sizeBytes": 75478810,
+          "sha256": "7a9c096c66706f74f37bd55efeba2be20de934beb75ebe8547804c811dba06df",
+          "exe": "EffectMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/EffectMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 239693454,
+          "sha256": "25df3c5569c3eedfa8324d8657b039c82b49b9cd51659961d30b6182ae2aa385",
+          "exe": "EffectMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/EffectMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 110729720,
+          "sha256": "a01c00b929189505a8711984b4fa9e3afaae79f7237bcbd7351c4f0cb4060c7f",
+          "exe": "EffectMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/EffectMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 119297492,
+          "sha256": "0e050f5eef99210c1b7c593cdd6727d66821da32ab32dc27b67be2b6e46e1b64",
+          "exe": "EffectMason"
+        }
+      },
+      "descriptionBn": "মোশন গ্রাফিক্স ও ইফেক্ট",
+      "descriptionEn": "Motion graphics and VFX",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "animason",
+      "name": "AniMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/AniMason-1.0.0-win64.zip",
+          "sizeBytes": 33273637,
+          "sha256": "c79087db8f9b37b48ad416d6d38d8429c32cfc322240d6296e65aabac2c0a2d8",
+          "exe": "AniMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/AniMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 80890458,
+          "sha256": "bcd6be9a20050afa2b5146770867d1e8285df1eed6cb0a5579c63e9bb87ee14c",
+          "exe": "AniMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/AniMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 39389688,
+          "sha256": "c647fb0007d7b4ee9bd1c7bd0f844c15f89d5792815094ab58e317188630eaf6",
+          "exe": "AniMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/AniMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 41349559,
+          "sha256": "e98738eb2ab1f59c303eb110e527c4837b220288f3fffa0c8646383ebb303c93",
+          "exe": "AniMason"
+        }
+      },
+      "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
+      "descriptionEn": "2D animation editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "designmason",
+      "name": "DesignMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DesignMason-1.0.0-win64.zip",
+          "sizeBytes": 92802719,
+          "sha256": "06d799416fe8e65785ccdab24453ed176efff437b014a6fc0b4403377f6e53f9",
+          "exe": "DesignMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DesignMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 248362735,
+          "sha256": "c278e96d1a8a28851aa95e0d0b6a8a322fccaf9912afc8e30a51b513cbd43f24",
+          "exe": "DesignMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DesignMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 112318968,
+          "sha256": "b975ea698453167f760718ae2840abb81c15c3d3418c44162394b50c00e9a0d4",
+          "exe": "DesignMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DesignMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 122007363,
+          "sha256": "7449d13f33e4addbf8b8794ec890b4a85fd50bdd4271cb6d7d5161e382a399db",
+          "exe": "DesignMason"
+        }
+      },
+      "descriptionBn": "পেজ লেআউট ও ডিজাইন",
+      "descriptionEn": "Page layout design",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "uimason",
+      "name": "UiMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/UiMason-1.0.0-win64.zip",
+          "sizeBytes": 65421616,
+          "sha256": "56e6252a4e1b8c240749636079de097e1a32db7744ef7ba908aee53b6224e03b",
+          "exe": "UiMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/UiMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 182861487,
+          "sha256": "21bdf67a23017a0a1e50c5b10e8950af110e836577694b5dc4cf116c6d42f9d5",
+          "exe": "UiMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/UiMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 84875768,
+          "sha256": "dc6de96f75ad8422ff3a75f6d780fc212675a59d62f1315441f7680c538c688c",
+          "exe": "UiMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/UiMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 90650619,
+          "sha256": "8b7359af454c92caaedaca00bc980c222a765701e3ed0744356db87d04401aca",
+          "exe": "UiMason"
+        }
+      },
+      "descriptionBn": "UI ডিজাইনের অ্যাপ",
+      "descriptionEn": "UI design editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "texturemason",
+      "name": "TextureMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/TextureMason-1.0.0-win64.zip",
+          "sizeBytes": 75843965,
+          "sha256": "8c804b679de90eac280fefc1681356e52c2916d18e3db6351313724d96751ad8",
+          "exe": "TextureMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/TextureMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 148451160,
+          "sha256": "e2f6d5edc5bdf609f29708cea5ecc9182b55982e62411dcfb7c7d38c72df65a9",
+          "exe": "TextureMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/TextureMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 69437944,
+          "sha256": "f6c22579605a09d39639b0d69cc845ced45a3f6b46cfbfce6b53bd333672aeb2",
+          "exe": "TextureMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/TextureMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 75122055,
+          "sha256": "cbf3f0b220e7d23c844828bdfe618238d215e5335118ef9b05fd51e9eab8118a",
+          "exe": "TextureMason"
+        }
+      },
+      "descriptionBn": "3D টেক্সচার আঁকার অ্যাপ",
+      "descriptionEn": "3D texture painting",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "materialmason",
+      "name": "MaterialMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MaterialMason-1.0.0-win64.zip",
+          "sizeBytes": 128982827,
+          "sha256": "2715d560332937d617ec38f564122d391e5635cc359d24e55d1201ab703a4b12",
+          "exe": "MaterialMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MaterialMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 263656451,
+          "sha256": "bf553f02f26ecc50b0dbcc77a63ea735f2f2adb924c4f50a369de708d6799235",
+          "exe": "MaterialMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MaterialMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 128358904,
+          "sha256": "3a1135cad21030fc6776e02b3f3b7c999cac8a6c05ecc036dc55f51867bee2fd",
+          "exe": "MaterialMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MaterialMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 132788187,
+          "sha256": "ae6747e5f356cffbc80e5f57185eaa636215221ea6c6b9074c88fd6f883d9043",
+          "exe": "MaterialMason"
+        }
+      },
+      "descriptionBn": "প্রসিডিউরাল ম্যাটেরিয়াল বানানোর অ্যাপ",
+      "descriptionEn": "Procedural materials",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "soundmason",
+      "name": "SoundMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/SoundMason-1.0.0-win64.zip",
+          "sizeBytes": 42384325,
+          "sha256": "5e92c5fc7d8ec97a22bf299605b0cf14a37d36761442800c45ebf46d5049484f",
+          "exe": "SoundMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/SoundMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 86351560,
+          "sha256": "c4abbb05b861193e21207d5eaa709b0eea824d715efe8df54bccec271b64b50b",
+          "exe": "SoundMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/SoundMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 40372728,
+          "sha256": "39e3bd1617aeeba9beb4518ef2353688a2b0a0c9d2952a11922437fca44b7484",
+          "exe": "SoundMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/SoundMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 42828807,
+          "sha256": "968fc0f4d6582bba398336fa58f2575a55529f0998993e27175d684b5990a289",
+          "exe": "SoundMason"
+        }
+      },
+      "descriptionBn": "অডিও সম্পাদনার অ্যাপ",
+      "descriptionEn": "Audio editor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "wordmason",
+      "name": "WordMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/WordMason-1.0.0-win64.zip",
+          "sizeBytes": 93571665,
+          "sha256": "92c9b7c10d5b5ee1ed64fcdcba9b96efe890437589744a26a0e97f11ee550905",
+          "exe": "WordMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/WordMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 223025455,
+          "sha256": "ac22cbd269e53ff3148d3e8b19e963e71ffefef54b1f6cbc64eaa4c47601a98a",
+          "exe": "WordMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/WordMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 99047928,
+          "sha256": "58531efe7b760c2a2aa5e8ea2c67be89977c6298df8e04d91c05a908417e1e06",
+          "exe": "WordMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/WordMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 119250193,
+          "sha256": "a2c9479b1d9bfdfe04af47fbc13222c062929f47bf0431632f3e4750d1a454e3",
+          "exe": "WordMason"
+        }
+      },
+      "descriptionBn": "লেখালেখির অ্যাপ",
+      "descriptionEn": "Word processor",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "deckmason",
+      "name": "DeckMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DeckMason-1.0.0-win64.zip",
+          "sizeBytes": 61342168,
+          "sha256": "1cc0b7e5c887039e865aceca899896e5c268d9889e28a9964e50e56d9c749f05",
+          "exe": "DeckMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DeckMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 140950047,
+          "sha256": "48460959f64af02c2d25580f619ea2306e66b3dbc6d0657e75721f3203df9c97",
+          "exe": "DeckMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DeckMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 64571896,
+          "sha256": "c096bbeada1a4118196f7f33ee855181bd626d48cdec9f8ed6d32b3a6ede8dfb",
+          "exe": "DeckMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/DeckMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 78423296,
+          "sha256": "4dd7fee4bc876b71d735d084716e04da756241abac5881fd9902cd3e6ce05363",
+          "exe": "DeckMason"
+        }
+      },
+      "descriptionBn": "প্রেজেন্টেশন বানানোর অ্যাপ",
+      "descriptionEn": "Presentations",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "cadmason",
+      "name": "CadMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/CadMason-1.0.0-win64.zip",
+          "sizeBytes": 54223367,
+          "sha256": "9e59cb541e9997d43ca4fb3804f8a3e2463a09f4fe0ac565a6584a728808019f",
+          "exe": "CadMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/CadMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 135235402,
+          "sha256": "5016c0f441674fe127b7f2e306a633143ea940f4f612e4c0f4ef7a5abd457e8f",
+          "exe": "CadMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/CadMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 62351864,
+          "sha256": "a706b0801107aa8faf6cc0d01076d81ebb705ad66b5db2d9e1d4af815bd3b2ec",
+          "exe": "CadMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/CadMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 66956005,
+          "sha256": "3972f0eb6cea13f3c53b533056c754f30174858852ecf917730f446c3cbfa8d3",
+          "exe": "CadMason"
+        }
+      },
+      "descriptionBn": "CAD নকশা আঁকার অ্যাপ",
+      "descriptionEn": "CAD drafting",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "gridmason",
+      "name": "GridMason",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/GridMason-1.0.0-win64.zip",
+          "sizeBytes": 41747485,
+          "sha256": "209217917d84704b2739363c459b6dc560d19f7f2e7592f24937ebd572f1ec38",
+          "exe": "GridMason.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/GridMason-1.0.0-macos-universal.dmg",
+          "sizeBytes": 86610066,
+          "sha256": "5713420729ffac68035925d57940b5a71fff193683d96f172faca42f9cf2c52d",
+          "exe": "GridMason.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/GridMason-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 40770040,
+          "sha256": "89bb50d8e0ce1009b76f4bfae43e276c7019dbabdd55600241427fe3fb32b5db",
+          "exe": "GridMason"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/GridMason-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 43235446,
+          "sha256": "553c52cfb9d286ddd6f2c3ddd2151f90f0e6e8d48577c006edaa53d9a1f67263",
+          "exe": "GridMason"
+        }
+      },
+      "descriptionBn": "স্প্রেডশিট / হিসাবের খাতা",
+      "descriptionEn": "Spreadsheet",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "masonanything",
+      "name": "MasonAnything",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonAnything-1.0.0-win64.zip",
+          "sizeBytes": 29788338,
+          "sha256": "cb3332bdb921f982e29a3c959237c10b53b7a72f2bbf5554f516fcd7cb915e9a",
+          "exe": "MasonAnything.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonAnything-1.0.0-macos-universal.dmg",
+          "sizeBytes": 84581669,
+          "sha256": "2081f4cfa166ddabd1b8d8fd5b07c774549143435c5b99e8318b7d3538d9971d",
+          "exe": "MasonAnything.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonAnything-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 42424824,
+          "sha256": "bf7b98acf9338d689d563238e2295d720984e16bfe8e472ec17da5fbf333ae40",
+          "exe": "MasonAnything"
+        },
+        "freebsd": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonAnything-1.0.0-freebsd-x86_64.tar.gz",
+          "sizeBytes": 42722158,
+          "sha256": "c4a983c2d121af53e28e410728f73288d2ed5134af29d144fd101095d5a22d66",
+          "exe": "MasonAnything"
+        }
+      },
+      "descriptionBn": "নতুন সফটওয়্যার খোঁজা ও বানানো",
+      "descriptionEn": "Software exploration and creation",
+      "category": "apps",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    },
+    {
+      "id": "masonstudio",
+      "name": "Mason Studio",
+      "version": "1.0.0",
+      "status": "available",
+      "platforms": {
+        "win64": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonStudio-1.0.0-win64.zip",
+          "sizeBytes": 18564671,
+          "sha256": "8133bfd597a48449e3c15078c7b797b0a079f10429036cc4f3d7fa2aeed343eb",
+          "exe": "Mason Studio.exe"
+        },
+        "macos": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonStudio-1.0.0-macos-universal.dmg",
+          "sizeBytes": 33111718,
+          "sha256": "c07c4eea03c510242db0c1f8d3000ec44cb1b0a06ac7969f23fbad8b9c6c3c5c",
+          "exe": "MasonStudio.app"
+        },
+        "linux": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/MasonStudio-1.0.0-linux-x86_64.AppImage",
+          "sizeBytes": 128399864,
+          "sha256": "ebe7b57ea51c203b4632ce73b81f692be5e63c1e92495841ac7527a8ad749051",
+          "exe": "MasonStudio"
+        }
+      },
+      "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও",
+      "descriptionEn": "AI image and video studio",
+      "category": "studio",
+      "releaseNotesBn": "প্রথম প্রকাশ।",
+      "releaseNotesEn": "First release."
+    }
+  ],
+  "games": [
+    {
+      "id": "penfight",
+      "name": "PenFight",
+      "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন",
+      "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk",
+      "status": "coming-soon",
+      "version": "1.0.105",
+      "platforms": {},
+      "category": "games"
     }
   ]
 }
