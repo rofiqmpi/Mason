@@ -134,7 +134,7 @@ cp "$WORK/bin/deckcraft" "$APP/Contents/MacOS/DeckMason"
 # The CLI too, beside the app: the Mason Launcher finds `deckcraft-cli` next to the app's
 # executable and registers `deckcraft-cli mcp` for agents.
 cp "$WORK/bin/deckcraft-cli" "$APP/Contents/MacOS/deckcraft-cli"
-cp "$ROOT/assets/app-icon/deckmason.icns" "$APP/Contents/Resources/DeckMason.icns"
+cp "$ROOT/assets/app-icon/deckcraft.icns" "$APP/Contents/Resources/DeckMason.icns"
 # The licences and README, as in the CLI zip, plus the licences of the embedded craft-fonts
 # fonts when built with CRAFT_FONTS_DIR. Before signing, so the seal covers them.
 copy_docs "$APP/Contents/Resources"
