@@ -81,7 +81,7 @@ jobs:
           copyback: true
           cpu: 4
           mem: 12288
-          envs: 'APP_DIR'
+          envs: 'APP_DIR CARGO_BUILD_JOBS'
           prepare: |
             pkg install -y ca_root_nss bash git gmake cmake pkgconf python3 curl fontconfig freetype2 harfbuzz libxkbcommon wayland libX11 libXcursor libXi libXrandr libxcb mesa-libs vulkan-loader alsa-lib dbus libxml2 sqlite3 openssl
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
@@ -93,6 +93,7 @@ jobs:
             ls -lh dist/release/
         env:
           APP_DIR: ${{ matrix.dir }}
+          CARGO_BUILD_JOBS: '2'
       - name: Upload to release
         if: inputs.release_tag != ''
         env:
