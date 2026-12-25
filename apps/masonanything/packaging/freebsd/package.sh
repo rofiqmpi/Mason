@@ -4,7 +4,7 @@
 #   $DIST/mason.app.anything-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       mason.app.anything-<version>-freebsd-x86_64/{bin, share/applications, share/icons,
 #       share/metainfo, share/doc/mason.app.anything}
-#   bin/ holds mason.app.anything, plus mason.app.anything-cli once apps/mason.app.anything-cli exists, which also
+#   bin/ holds mason.app.anything, plus masonanything-cli once apps/masonanything-cli exists, which also
 #   brings share/man/man1 and the bash, zsh and fish completions.
 #
 # Install by copying the tree's contents into /usr/local:
@@ -70,7 +70,7 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ "$HAS_CLI" = 1 ]]; then
     # Host-built even in a cross build: the example runs here, on the build VM, so it must not
     # inherit CARGO_BUILD_TARGET (that would put an aarch64 executable under $CARGO_BUILD_TARGET/).
-    (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p mason.app.anything-cli --example man-and-completions)
+    (cd "$ROOT" && env -u CARGO_BUILD_TARGET cargo build --release --locked -p masonanything-cli --example man-and-completions)
   fi
 fi
 WORK="$CARGO_TARGET_DIR/freebsd-package"
@@ -95,38 +95,38 @@ fi
 # ---- stage a /usr/local-style tree --------------------------------------------------------------
 # FreeBSD's install(1) has no -D: create the directories first.
 mkdir -p "$STAGE/bin" "$STAGE/share/applications" \
-  "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/mason.app.anything.png"
+  "$STAGE/share/metainfo" "$STAGE/share/icons" "$STAGE/share/doc/mason.app.anything"
 for b in "${BINS[@]}"; do
   install -m 755 "$BIN/$b" "$STAGE/bin/"
   strip "$STAGE/bin/$b" 2>/dev/null || true
 done
-# mason.app.anything-cli's man pages and bash, zsh and fish completions (RFC-0018 rule 1.9), written from
+# masonanything-cli's man pages and bash, zsh and fish completions (RFC-0018 rule 1.9), written from
 # its clap definition by the man-and-completions example (built apart from the binaries, so its
 # dev-dependencies' features don't reach them; a dry run uses stub files).
 if [[ "$HAS_CLI" = 1 ]]; then
   CLI_DOCS="$WORK/cli-docs"
   mkdir -p "$CLI_DOCS"
   if [[ "$DRY_RUN" = 1 ]]; then
-    for f in mason.app.anything-cli.1 mason.app.anything-cli.bash _mason.app.anything-cli mason.app.anything-cli.fish; do : >"$CLI_DOCS/$f"; done
+    for f in masonanything-cli.1 masonanything-cli.bash _masonanything-cli masonanything-cli.fish; do : >"$CLI_DOCS/$f"; done
   else
     # Host-built (see the build above), so a cross build finds it in the host's release directory.
     GENERATOR="$CARGO_TARGET_DIR/release/examples/man-and-completions"
-    if [[ ! -x "$GENERATOR" ]]; then echo "error: $GENERATOR is not built (env -u CARGO_BUILD_TARGET cargo build --release -p mason.app.anything-cli --example man-and-completions)" >&2; exit 1; fi
+    if [[ ! -x "$GENERATOR" ]]; then echo "error: $GENERATOR is not built (env -u CARGO_BUILD_TARGET cargo build --release -p masonanything-cli --example man-and-completions)" >&2; exit 1; fi
     "$GENERATOR" "$CLI_DOCS"
   fi
   mkdir -p "$STAGE/share/man/man1" "$STAGE/share/bash-completion/completions" \
     "$STAGE/share/zsh/site-functions" "$STAGE/share/fish/vendor_completions.d"
   for page in "$CLI_DOCS"/*.1; do install -m 644 "$page" "$STAGE/share/man/man1/"; done
-  install -m 644 "$CLI_DOCS/mason.app.anything-cli.bash" "$STAGE/share/bash-completion/completions/mason.app.anything-cli"
-  install -m 644 "$CLI_DOCS/_mason.app.anything-cli" "$STAGE/share/zsh/site-functions/_mason.app.anything-cli"
-  install -m 644 "$CLI_DOCS/mason.app.anything-cli.fish" "$STAGE/share/fish/vendor_completions.d/mason.app.anything-cli.fish"
+  install -m 644 "$CLI_DOCS/masonanything-cli.bash" "$STAGE/share/bash-completion/completions/masonanything-cli"
+  install -m 644 "$CLI_DOCS/_masonanything-cli" "$STAGE/share/zsh/site-functions/_masonanything-cli"
+  install -m 644 "$CLI_DOCS/masonanything-cli.fish" "$STAGE/share/fish/vendor_completions.d/masonanything-cli.fish"
 fi
 # The desktop entry, metainfo and icons are the freedesktop files Linux ships.
 install -m 644 "$LINUX/$APP_ID.desktop" "$STAGE/share/applications/$APP_ID.desktop"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$CRAFT_ANYTHING_BUILD_DATE/g" \
   "$LINUX/$APP_ID.metainfo.xml.in" >"$STAGE/share/metainfo/$APP_ID.metainfo.xml"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/share/icons/"
-copy_docs "$STAGE/share/doc/mason.app.anything.png"
+copy_docs "$STAGE/share/doc/mason.app.anything"
 if [[ -f "$ROOT/ATTRIBUTION.md" ]]; then install -m 644 "$ROOT/ATTRIBUTION.md" "$STAGE/share/doc/mason.app.anything/"; fi
 
 for f in "${BINS[@]/#/bin/}" "share/applications/$APP_ID.desktop" \
