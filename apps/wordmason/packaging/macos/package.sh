@@ -135,7 +135,7 @@ cp "$WORK/bin/wordcraft" "$APP/Contents/MacOS/WordMason"
 # finds `wordcraft-cli` beside the app's executable, and `wordcraft-cli mcp` opens the app from
 # there (`open -a`). The CLI zip below still ships it on its own.
 cp "$WORK/bin/wordcraft-cli" "$APP/Contents/MacOS/wordcraft-cli"
-cp "$ROOT/assets/app-icon/wordmason.icns" "$APP/Contents/Resources/WordMason.icns"
+cp "$ROOT/assets/app-icon/wordcraft.icns" "$APP/Contents/Resources/WordMason.icns"
 # Licences of the embedded craft-fonts fonts (only when built with CRAFT_FONTS_DIR).
 copy_docs "$APP/Contents/Resources"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
