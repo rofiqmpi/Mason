@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/mason.app.anything-<version>-macos-<arch>.dmg          MasonAnything.app on a drag-to-Applications DMG
-#   $DIST/mason.app.anything-cli-<version>-macos-<arch>.zip      the headless CLI (when apps/mason.app.anything-cli exists)
+#   $DIST/MasonAnything-<version>-macos-<arch>.dmg          MasonAnything.app on a drag-to-Applications DMG
+#   $DIST/MasonAnything-cli-<version>-macos-<arch>.zip      the headless CLI (when apps/mason.app.anything-cli exists)
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,8 +40,8 @@ IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
 APP="$WORK/MasonAnything.app"
-DMG="$DIST/mason.app.anything-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/mason.app.anything-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/MasonAnything-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/MasonAnything-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then
