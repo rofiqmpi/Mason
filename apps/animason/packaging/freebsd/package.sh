@@ -74,8 +74,6 @@ copy_docs "$STAGE/share/doc/anicraft"
 for f in NOTICE ASSETS.md; do
   if [[ -f "$ROOT/$f" ]]; then cp "$ROOT/$f" "$STAGE/share/doc/anicraft/"; fi
 done
-# The fonts the programs read from ../share/anicraft/fonts beside bin.
-write_font_folder "$STAGE/share/anicraft/fonts" "$STAGE/bin/anicraft" "$STAGE/bin/anicraft-cli"
 
 # ---- .tar.gz -------------------------------------------------------------------------------------
 tar -C "$WORK" -czf "$DIST/$BASENAME.tar.gz" "$BASENAME"
