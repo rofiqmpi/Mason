@@ -1,0 +1,32 @@
+name: Setup AniMason FreeBSD packaging
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate AniMason freebsd packaging from VectorMason pattern
+        run: |
+          set -eux
+          echo '--- AniMason real files ---'
+          find apps/animason/packaging -type f | sort
+          grep -E 'APP_ID|APP_NAME|BINS|BIN=' apps/animason/packaging/env.sh || true
+          ls apps/animason/assets/app-icon/ 2>/dev/null || true
+          mkdir -p apps/animason/packaging/freebsd
+          sed -e 's/VectorMason/AniMason/g' -e 's/vectormason/animason/g' -e 's/vectorcraft/anicraft/g' -e 's/mason\.app\.vector/mason.app.ani/g' -e 's/VECTORCRAFT/ANICRAFT/g' apps/vectormason/packaging/freebsd/package.sh > apps/animason/packaging/freebsd/package.sh
+          chmod +x apps/animason/packaging/freebsd/package.sh
+          echo '--- generated ---'
+          cat apps/animason/packaging/freebsd/package.sh
+          echo '--- verify referenced linux paths exist (warn only) ---'
+          for p in $(grep -o 'packaging/linux/[A-Za-z0-9_./*-]*' apps/animason/packaging/freebsd/package.sh | sort -u); do ls apps/animason/$p 2>&1 | head -3; done
+      - name: Commit
+        run: |
+          git config user.name 'Mason'
+          git config user.email 'rofiqmpi@users.noreply.github.com'
+          git add apps/animason/packaging/freebsd/package.sh
+          git diff --cached --stat
+          git commit -m 'feat(freebsd): AniMason packaging/freebsd following other apps' || echo 'nothing to commit'
+          git push
