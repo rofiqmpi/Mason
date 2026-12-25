@@ -258,4 +258,4 @@ fi
 
 smoke_version "$WORK/bin/masonanything"
 echo "==> done (check the artifacts as shipped with packaging/macos/verify.sh --arch $ARCH)"
-ls -lh "$DIST"/mason.app.anything*-"$VERSION"-macos-"$ARCH".*
+ls -lh "$DIST"/MasonAnything*-"$VERSION"-macos-"$ARCH".*
