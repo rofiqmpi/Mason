@@ -64,13 +64,13 @@ echo "==> WordMason $VERSION for FreeBSD $ARCH"
 
 if [[ "$DRY_RUN" = 1 ]]; then
   echo "dry run: target=${CARGO_BUILD_TARGET:-native} arch=$ARCH"
-  echo "dry run: cargo build --release --locked ${CARGO_BUILD_TARGET:+--target $CARGO_BUILD_TARGET} -p wordmason -p wordcraft-cli"
+  echo "dry run: cargo build --release --locked ${CARGO_BUILD_TARGET:+--target $CARGO_BUILD_TARGET} -p wordcraft -p wordcraft-cli"
   echo "dry run: would write $DIST/$BASENAME.tar.gz"
   exit 0
 fi
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && cargo build --release --locked ${CARGO_BUILD_TARGET:+--target "$CARGO_BUILD_TARGET"} -p wordmason -p wordcraft-cli)
+  (cd "$ROOT" && cargo build --release --locked ${CARGO_BUILD_TARGET:+--target "$CARGO_BUILD_TARGET"} -p wordcraft -p wordcraft-cli)
   # The man-and-completions example writes wordcraft-cli's man pages and shell completions below. It is built in its own
   # cargo run: built with the binaries, its dev-dependencies' features would be unified into them. It runs on the build
   # host, so a cross build still builds it for the host (as the Linux script does): CARGO_BUILD_TARGET is unset for it,
