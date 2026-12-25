@@ -1,0 +1,25 @@
+name: Fix FreeBSD LICENSE-APACHE check (one-time)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib, re
+          for p in pathlib.Path('apps').glob('*/packaging/freebsd/package.sh'):
+              t = p.read_text()
+              n = re.sub(r'\s+share/doc/\S+/LICENSE-APACHE', '', t)
+              if n != t:
+                  p.write_text(n)
+                  print('fixed', p)
+          PY
+          if grep -rn LICENSE-APACHE apps/*/packaging/freebsd/package.sh; then exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/*/packaging/freebsd/package.sh
+          git commit -m "fix(freebsd): drop LICENSE-APACHE from package check (deleted in rebrand, MIT+NOTICE kept)"
+          git push
