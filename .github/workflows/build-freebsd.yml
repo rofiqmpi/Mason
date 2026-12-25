@@ -1,0 +1,103 @@
+name: Build apps (FreeBSD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id(s): all, one id, or comma/space-separated ids (17 apps, no Studio)"
+        required: false
+        default: all
+        type: string
+      release_tag:
+        description: "If set, upload tarballs to this release tag in this repo"
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-freebsd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      count: ${{ steps.m.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          APP_INPUT: ${{ inputs.app }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          apps=[a for a in json.load(open('.github/apps.json'))['apps'] if a['id']!='studiomason']
+          inp=(os.environ.get('APP_INPUT') or 'all').strip()
+          if inp=='all':
+              sel=apps
+          else:
+              ids=[x for x in re.split(r'[\s,]+', inp) if x]
+              by={a['id']:a for a in apps}
+              missing=[i for i in ids if i not in by]
+              if missing: raise SystemExit(f'unknown app id(s): {missing}')
+              sel=[by[i] for i in ids]
+          matrix={'include':[{'id':a['id'],'dir':a.get('dir') or ('apps/'+a['id'])} for a in sel]}
+          print('selected', [a['id'] for a in sel])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps(matrix)+'\n')
+              f.write(f"count={len(sel)}\n")
+          PY
+  build:
+    needs: detect
+    if: needs.detect.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    name: freebsd-${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: freebsd-cargo-${{ matrix.id }}-${{ hashFiles('apps/**/Cargo.lock') }}
+          restore-keys: freebsd-cargo-
+      - name: Build in FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: '14.2'
+          arch: x86_64
+          usesh: true
+          sync: rsync
+          copyback: true
+          cpu: 4
+          mem: 12288
+          envs: 'APP_DIR'
+          prepare: |
+            pkg install -y bash git gmake cmake pkgconf python3 curl fontconfig freetype2 harfbuzz libxkbcommon wayland libX11 libXcursor libXi libXrandr libxcb mesa-libs vulkan-loader alsa-lib dbus libxml2 sqlite3 openssl
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          run: |
+            export PATH="$HOME/.cargo/bin:/usr/local/bin:$PATH"
+            rustc --version; cargo --version; uname -a
+            cd "$APP_DIR"
+            bash packaging/freebsd/package.sh
+            ls -lh dist/release/
+        env:
+          APP_DIR: ${{ matrix.dir }}
+      - name: Upload to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          ls -lh ${{ matrix.dir }}/dist/release/*freebsd*.tar.gz
+          gh release upload "$TAG" ${{ matrix.dir }}/dist/release/*freebsd*.tar.gz --clobber
