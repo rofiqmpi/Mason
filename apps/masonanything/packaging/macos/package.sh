@@ -113,13 +113,13 @@ notarize() {
 
 # ---- icon --------------------------------------------------------------------------------------
 # No .icns is committed for this app; make it here from the committed 512px tile
-# (assets/app-icon/mason.app.anything-nightly.png, identical artwork to branding/masonanything.png)
+# (assets/app-icon/craft-anything-nightly.png, identical artwork to branding/masonanything.png)
 # with the system's own sips and iconutil, so no generated binary is committed for it.
 ICONSET="$WORK/mason.app.anything.iconset"
 mkdir -p "$ICONSET"
 for s in 16 32 128 256; do
-  sips -z "$s" "$s" "$ROOT/assets/app-icon/mason.app.anything-nightly.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s * 2)) $((s * 2)) "$ROOT/assets/app-icon/mason.app.anything-nightly.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+  sips -z "$s" "$s" "$ROOT/assets/app-icon/craft-anything-nightly.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s * 2)) $((s * 2)) "$ROOT/assets/app-icon/craft-anything-nightly.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns -o "$WORK/mason.app.anything.icns" "$ICONSET"
 ICNS="$WORK/mason.app.anything.icns"
