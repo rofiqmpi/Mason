@@ -122,7 +122,7 @@ install -m 644 "$WORK/cli-docs/materialcraft-cli.fish" "$STAGE/share/fish/vendor
 
 for f in bin/materialcraft bin/materialcraft-cli "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  share/doc/materialcraft/LICENSE-MIT share/doc/materialcraft/LICENSE-APACHE \
+  share/doc/materialcraft/LICENSE-MIT \
   man/man1/materialcraft-cli.1 share/bash-completion/completions/materialcraft-cli share/zsh/site-functions/_materialcraft-cli \
   share/fish/vendor_completions.d/materialcraft-cli.fish; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi

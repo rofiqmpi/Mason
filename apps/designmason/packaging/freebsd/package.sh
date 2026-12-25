@@ -136,7 +136,7 @@ done
 
 for f in bin/designcraft bin/designcraft-cli "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  share/doc/designcraft/LICENSE-MIT share/doc/designcraft/LICENSE-APACHE \
+  share/doc/designcraft/LICENSE-MIT \
   man/man1/designcraft-cli.1 share/bash-completion/completions/designcraft-cli share/zsh/site-functions/_designcraft-cli \
   share/fish/vendor_completions.d/designcraft-cli.fish; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi

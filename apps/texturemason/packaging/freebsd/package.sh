@@ -127,7 +127,7 @@ install -m 644 "$WORK/cli-docs/texturecraft-cli.fish" "$STAGE/share/fish/vendor_
 
 for f in bin/texturecraft bin/texturecraft-cli "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  share/doc/texturecraft/LICENSE-MIT share/doc/texturecraft/LICENSE-APACHE \
+  share/doc/texturecraft/LICENSE-MIT \
   man/man1/texturecraft-cli.1 share/bash-completion/completions/texturecraft-cli share/zsh/site-functions/_texturecraft-cli \
   share/fish/vendor_completions.d/texturecraft-cli.fish; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi

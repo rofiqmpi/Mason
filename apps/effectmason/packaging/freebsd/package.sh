@@ -103,7 +103,7 @@ done
 
 for f in bin/effectcraft bin/effectcraft-cli "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  share/doc/effectcraft/LICENSE-MIT share/doc/effectcraft/LICENSE-APACHE; do
+  share/doc/effectcraft/LICENSE-MIT; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi
 done
 

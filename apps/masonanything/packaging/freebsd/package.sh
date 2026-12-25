@@ -131,7 +131,7 @@ if [[ -f "$ROOT/ATTRIBUTION.md" ]]; then install -m 644 "$ROOT/ATTRIBUTION.md" "
 
 for f in "${BINS[@]/#/bin/}" "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" \
-  share/doc/mason.app.anything/LICENSE-MIT share/doc/mason.app.anything/LICENSE-APACHE; do
+  share/doc/mason.app.anything/LICENSE-MIT; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi
 done
 

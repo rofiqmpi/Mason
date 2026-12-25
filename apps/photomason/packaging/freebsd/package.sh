@@ -130,7 +130,7 @@ fi
 
 for f in bin/photocraft bin/photocraft-cli "share/applications/$APP_ID.desktop" \
   "share/icons/hicolor/256x256/apps/$APP_ID.png" "share/icons/hicolor/scalable/apps/$APP_ID.svg" \
-  share/doc/photocraft/LICENSE-MIT share/doc/photocraft/LICENSE-APACHE; do
+  share/doc/photocraft/LICENSE-MIT; do
   if [[ ! -e "$STAGE/$f" ]]; then echo "error: $f is missing from the package" >&2; exit 1; fi
 done
 
