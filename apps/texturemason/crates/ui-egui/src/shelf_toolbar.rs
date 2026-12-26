@@ -32,25 +32,33 @@ pub(crate) fn footer(app: &mut TextureCraftApp, ui: &mut Ui, query: &mut ShelfQu
     ];
     let out = FooterBar::actions(actions).at_start(2).show_footer(ui);
     let responses = &out.responses;
+    // A narrow footer (e.g. a phone-width window) collapses the end actions:
+    // `responses` then holds only the at_start actions (len 2), so indexing
+    // the end actions panics ("index out of bounds: the len is 2 but the
+    // index is 2" on first load at 390px wide). A collapsed action was not
+    // shown, so it cannot have been clicked; treat it as absent.
+    let clicked = |index: usize| responses.get(index).is_some_and(|r| r.clicked());
 
-    if responses[0].clicked() {
+    if clicked(0) {
         app.ui.shelf_panes.saved_searches = !app.ui.shelf_panes.saved_searches;
     }
-    if responses[1].clicked() {
+    if clicked(1) {
         app.ui.shelf_panes.filter_by_path = !app.ui.shelf_panes.filter_by_path;
     }
-    if responses[2].clicked() {
+    if clicked(2) {
         crate::menus::invoke(app, &ctx, "resource.import");
     }
-    if responses[3].clicked() {
+    if clicked(3) {
         app.ui.dock.focus(crate::docking::Panel::AssetsSecond);
     }
-    if responses[4].clicked() {
+    if clicked(4) {
         *query = ShelfQuery::default();
     }
-    if responses[REFRESH].clicked() {
+    if clicked(REFRESH) {
         open = !open;
     }
-    crate::shelf_updates::popover(app, ui, &responses[REFRESH], &mut open);
+    if let Some(refresh) = responses.get(REFRESH) {
+        crate::shelf_updates::popover(app, ui, refresh, &mut open);
+    }
     ui.data_mut(|data| data.insert_temp(open_id, open));
 }
