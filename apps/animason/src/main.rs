@@ -20,6 +20,8 @@
 
 // First, so its `tr!` macros are in scope in every module after it.
 #[macro_use]
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod i18n;
 mod a11y;
 mod actions_panel;
@@ -415,7 +417,7 @@ fn initialize_nightly_process_identity() -> Result<(), process_identity::Identit
 /// Whether a refusal may also open a native message box. Standard error always carries the reason;
 /// this only adds a box where one renders without the app's event loop. Never on macOS: rfd's alert
 /// there needs the AppKit run loop this start has not reached, so a refused nightly launch hung in
-/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26).
+/// an invisible modal instead of exiting (GridMason Mac smoke, 2026-11-26).
 #[cfg(not(target_arch = "wasm32"))]
 fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, macos: bool) -> bool {
     build_flavor::needs_native_error(flavor, desktop_session) && !macos
@@ -749,7 +751,7 @@ mod args_tests {
         assert!(fallback.path.is_none());
         // #226: and the window says why (a release build has no console to print it on).
         assert!(matches!(&said, Opened::Failed(name, why) if name == "missing.anicraft" && !why.is_empty()), "{said:?}");
-        // An Animate document double-clicked or opened with AniCraft imports, with its report.
+        // An Animate document double-clicked or opened with AniMason imports, with its report.
         let xfl = Path::new(env!("CARGO_MANIFEST_DIR")).join("crates/xfl/tests/corpus/shapes/shapes.xfl");
         let (imported, said) = open_session(Some(&xfl));
         assert!(matches!(said, Opened::Imported(_)), "{said:?}");
