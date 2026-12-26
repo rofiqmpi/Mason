@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png" width="128" height="128" alt="MaterialMason icon: an engraved rhino on a teal tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.material.png" width="128" height="128" alt="MaterialMason icon: an engraved rhino on a teal tile">
 </p>
 
 <h1 align="center">MaterialMason</h1>

@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <meta name="color-scheme" content="dark">
   <title>MaterialMason</title>
-  <link rel="icon" href="./ai.storyteller.materialcraft-910e9af7a33c370b.png" integrity="sha384-PAgM9hXWDg7/+29vA5/IjtPVlxanLeqIFgbATAqhbNmTY24fpH/Zm2uYNPM26Wob"/>
+  <link rel="icon" href="./mason.app.material-910e9af7a33c370b.png" integrity="sha384-PAgM9hXWDg7/+29vA5/IjtPVlxanLeqIFgbATAqhbNmTY24fpH/Zm2uYNPM26Wob"/>
   
 <script type="module">
-import init, * as bindings from './materialcraft-web-ce3c2b0cb41afa11.js';
+import init, * as bindings from './materialcraft-web-5499086ecdccbdb9.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: new Response(new Blob(await Promise.all(['./materialcraft-web-79fbd190a62ee378_bg.wasm.gz.0', './materialcraft-web-79fbd190a62ee378_bg.wasm.gz.1', './materialcraft-web-79fbd190a62ee378_bg.wasm.gz.2'].map(async (u) => await (await fetch(u)).arrayBuffer()))).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } }) });
+    wasm = await init({ module_or_path: new Response(new Blob(await Promise.all(['./materialcraft-web-e602b0d96e19897f_bg.wasm.gz.0', './materialcraft-web-e602b0d96e19897f_bg.wasm.gz.1', './materialcraft-web-e602b0d96e19897f_bg.wasm.gz.2'].map(async (u) => await (await fetch(u)).arrayBuffer()))).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } }) });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -55,7 +55,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     #materialcraft_stalled { color: #8c8c8c; visibility: hidden; animation: materialcraft-stalled 0s 30s forwards; }
     @keyframes materialcraft-stalled { to { visibility: visible; } }
   </style>
-<link rel="modulepreload" href="./materialcraft-web-ce3c2b0cb41afa11.js" crossorigin="anonymous" integrity="sha384-VZepWIa7FqcfVS7CoOVEKK9aGnFdGEO43OSafhIgMGTcUk+ZjOOxsY/matvSjexa"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"></head>
+<link rel="modulepreload" href="./materialcraft-web-5499086ecdccbdb9.js" crossorigin="anonymous" integrity="sha384-DQe1x6Sjw3y5yjTFbxuvS2E9eFmG2biOyUMHTnv9PjADTOspmHqaGPyMU0nBEypd"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"></head>
 <body>
   <canvas id="materialcraft_canvas"></canvas>
   <div id="materialcraft_loading" role="status" aria-live="polite">
@@ -66,5 +66,67 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       download or come from a different version of this page. <a href="">Reload</a> to try again; the browser
       console lists what failed.</p>
   </div>
+<style id="mason-splash-style">
+#mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#mason-splash.done{opacity:0;pointer-events:none}
+#mason-splash .card{position:relative;width:min(760px,94vw);aspect-ratio:3/2;max-height:92vh;overflow:hidden;border-radius:10px;box-shadow:0 24px 70px rgba(40,60,90,.28);background:#f4f7fa}
+#mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;display:block;transform:scale(1.16) translateX(5%)}
+#mason-splash .shade{position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(255,255,255,.88))}
+#mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#16233a}
+#mason-splash .brand img{width:56px;height:56px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(40,60,90,.25)}
+#mason-splash .brand b{font-size:24px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:12px;font-weight:700;color:#33415c}
+#mason-splash .brand span{display:block;font-size:11px;color:#5b6b82;font-weight:500;margin-top:1px}
+#mason-splash .desc{position:absolute;left:22px;top:104px;max-width:330px;font-size:18px;font-weight:600;line-height:1.5;color:#26344e}#mason-splash .desc small{display:block;margin-top:14px;font-size:14px;font-weight:500;color:#5b6b82;line-height:1.6}
+#mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#33415c}
+#mason-splash .loading{font-size:13px;opacity:.95}
+#mason-splash .copy{font-size:11px;color:#5b6b82;text-align:right;line-height:1.5}#mason-splash .copy a{color:#2f6fed;text-decoration:none;font-weight:600}
+#mason-splash .loadblock{flex:1;max-width:64%;margin-left:18px;transform:translateY(-10px)}#mason-splash .bar{margin-top:9px;height:9px;border-radius:99px;background:rgba(47,111,237,.16);box-shadow:inset 0 1px 3px rgba(38,52,78,.18);overflow:hidden}
+#mason-splash .fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
+@keyframes ms-shimmer{to{background-position:-200% 0}}
+@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .desc{position:absolute;left:22px;top:104px;max-width:330px;font-size:18px;font-weight:600;line-height:1.5;color:#26344e}#mason-splash .desc small{display:block;margin-top:14px;font-size:14px;font-weight:500;color:#5b6b82;line-height:1.6}
+#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
+@media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
+</style>
+<div id="mason-splash" role="status" aria-label="Loading MaterialMason"><div class="card">
+<img class="art" src="splash-art.webp" alt="">
+<div class="shade"></div>
+<div class="brand"><img src="./mason.app.material-910e9af7a33c370b.png" alt=""><div><b>MaterialMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="desc">Procedural materials<small>Nodes · Preview · Maps · Export</small></div>
+<div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://materialmason.pages.dev/" target="_blank" rel="noopener">materialmason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
+</div></div>
+<script>
+(() => {
+  // The app's own loading element stays in the DOM under the splash (the splash
+  // covers it): the app removes it when it starts and writes its startup error
+  // into it when it cannot, so hiding it would turn every failure into a silent
+  // black screen once the splash dismisses.
+  const loadingEl = () => document.querySelector('[id$="_loading"]');
+  const hadLoading = !!loadingEl();
+  const fill = document.getElementById("mason-splash-fill");
+  const pct = document.getElementById("mason-splash-pct");
+  let p = 8;
+  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading… " + Math.round(p) + "%"; }, 180);
+  const ready = () => {
+    // Canvas apps remove their loading element once the renderer starts; that
+    // (not the canvas size, which defaults to 300x150 before any wasm runs) is
+    // the ready signal. A loading element carrying a startup error also ends
+    // the splash, so the error itself becomes visible.
+    const loading = loadingEl();
+    if (hadLoading) {
+      if (!loading) return true;
+      return /failed|crashed|couldn/i.test(loading.textContent || "");
+    }
+    const c = document.querySelector("canvas");
+    if (c && c.width > 300 && c.height > 150) return true;
+    const root = document.getElementById("root");
+    return !!(root && root.children.length && root.textContent.trim().length > 20);
+  };
+  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  const started = Date.now();
+  const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
+  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+})();
+</script>
 </body>
 </html>
