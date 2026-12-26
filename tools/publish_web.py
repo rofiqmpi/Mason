@@ -483,7 +483,7 @@ def inject_splash(site: Path, app_id: str) -> None:
     splash = (SPLASH.replace("__NAME__", html_mod.escape(name))
               .replace("__LOGO__", logo_html)
               .replace("__VERSION__", "1.0.0")
-              .replace("__APPID__", app_id)
+              .replace("__APPID__", {"animason": "animasonweb", "masonstudio": "masonstudioweb"}.get(app_id, app_id))
               .replace("__DESC__", html_mod.escape(DESCRIPTIONS.get(app_id, "")) + "<small>" + html_mod.escape(FEATURES.get(app_id, "")) + "</small>")
               .replace("__ART__", html_mod.escape(art, quote=True)))
     html = html.replace("</body>", splash + "</body>", 1) if "</body>" in html else html + splash
