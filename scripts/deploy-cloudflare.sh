@@ -4,10 +4,10 @@
 # Usage: deploy-cloudflare.sh [all|<appid> ...]
 # Requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the env.
 set -u
-ALL_APPS='masonapps vectormason photomason filmmason lightmason pdfmason effectmason animason designmason uimason texturemason materialmason soundmason wordmason deckmason cadmason gridmason masonanything masonstudio'
+ALL_APPS='masonapps vectormason photomason filmmason lightmason pdfmason effectmason animason:animasonweb designmason uimason texturemason materialmason soundmason wordmason deckmason cadmason gridmason masonanything masonstudio:masonstudioweb'
 if [ "$#" -eq 0 ] || [ "$1" = 'all' ]; then APPS="$ALL_APPS"; else APPS="$*"; fi
 FAILED=''
-for app in $APPS; do
+for entry in $APPS; do app="${entry%%:*}"; project="${entry##*:}"; case "$app" in animason) project='animasonweb' ;; masonstudio) project='masonstudioweb' ;; esac
   echo "::group::$app"
   if [ "$app" = 'masonapps' ]; then SRC="docs"; else SRC="docs/apps/$app"; fi
   if [ ! -f "$SRC/index.html" ]; then
@@ -58,9 +58,9 @@ index.write_text(html)
 (stage / '_cf_large.txt').unlink()
 PYEOF
   fi
-  npx -y wrangler@latest pages project create "$app" --production-branch main || echo "Project create failed or already exists: $app"
-  if npx -y wrangler@latest pages deploy "$STAGE" --project-name "$app" --branch main --commit-dirty=true; then
-    echo "Deployed https://$app.pages.dev/"
+  npx -y wrangler@latest pages project create "$project" --production-branch main || echo "Project create failed or already exists: $app"
+  if npx -y wrangler@latest pages deploy "$STAGE" --project-name "$project" --branch main --commit-dirty=true; then
+    echo "Deployed https://$project.pages.dev/"
   else
     echo "Deploy failed: $app"
     FAILED="$FAILED $app"
