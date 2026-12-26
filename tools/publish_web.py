@@ -402,7 +402,7 @@ SPLASH = """<style id="mason-splash-style">
 #mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#33415c}
 #mason-splash .loading{font-size:13px;opacity:.95}
 #mason-splash .copy{font-size:11px;color:#5b6b82;text-align:right;line-height:1.5}#mason-splash .copy a{color:#2f6fed;text-decoration:none;font-weight:600}
-#mason-splash .loadblock{flex:1;max-width:58%}#mason-splash .bar{margin-top:8px;height:6px;border-radius:99px;background:rgba(47,111,237,.18);overflow:hidden}
+#mason-splash .loadblock{flex:1;max-width:64%;margin-left:18px;transform:translateY(-10px)}#mason-splash .bar{margin-top:9px;height:9px;border-radius:99px;background:rgba(47,111,237,.16);box-shadow:inset 0 1px 3px rgba(38,52,78,.18);overflow:hidden}
 #mason-splash .fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
 @keyframes ms-shimmer{to{background-position:-200% 0}}
 @media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .desc{position:absolute;left:22px;top:104px;max-width:330px;font-size:18px;font-weight:600;line-height:1.5;color:#26344e}#mason-splash .desc small{display:block;margin-top:14px;font-size:14px;font-weight:500;color:#5b6b82;line-height:1.6}
