@@ -15,6 +15,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(any(target_os = "macos", test))]
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod apple_events;
 #[cfg(test)]
 mod build_channel;
@@ -101,6 +103,8 @@ fn follow_desktop(raw: &mut egui::RawInput, desktop: Option<egui::Theme>) {
 impl eframe::App for App {
     /// eframe logic callback: syncs the OS animation setting and runs `CadApp::logic`; when the pass index is 0 (the first pass or a hidden tick) it also installs/polls the macOS native menu, polls the spacemouse and persists the workspace; a quit request closes the viewport.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.cad.system_animations = self.system_animations.current();
         // Files another launch handed over open as tabs here, and the window comes forward.
         if let Some(server) = &self.single_instance {
