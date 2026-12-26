@@ -1554,7 +1554,7 @@ document.querySelectorAll(".social-link").forEach((a) => {
     e.preventDefault();
     const href = a.getAttribute("href");
     if (href === "#") { toast(t().comingSoon); return; }
-    openExternal(url);
+    openExternal(href);
   });
 });
 setInterval(() => { const el = $("footer-info"); if (el && state) el.textContent = checkedText(); }, 30000);
