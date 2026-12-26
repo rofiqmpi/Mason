@@ -1818,7 +1818,7 @@ impl MasonApp {
                     let web = entry
                         .web_url
                         .clone()
-                        .unwrap_or_else(|| format!("https://rofiqmpi.github.io/Mason/apps/{}/", entry.id));
+                        .unwrap_or_else(|| format!("https://{}.pages.dev/", entry.id));
                     let btn = egui::Button::new(RichText::new(s.use_web).size(16.0).color(p.text))
                         .fill(p.surface)
                         .stroke(Stroke::new(1.0_f32, p.border))
@@ -2244,7 +2244,7 @@ impl MasonApp {
             let resp = ui.interact(btn, egui::Id::new(("orbital-btn", i)), Sense::click());
             if resp.clicked() {
                 if studio && i == 1 {
-                    manifest::open_external("https://rofiqmpi.github.io/Mason/apps/masonstudio/");
+                    manifest::open_external("https://masonstudio.pages.dev/");
                 } else if studio {
                     if let Some(entry) = self.apps().into_iter().find(|a| a.id == "masonstudio") {
                         self.detail = Some(entry);
