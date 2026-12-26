@@ -19,6 +19,7 @@ rawnind-model = ["denoise", "lightcraft-engine/rawnind-model"]
 heif = ["lightcraft-codecs/heif"]
 
 [dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 craft-nightly = { workspace = true }
 # Agents in the open window: the launcher's switch and the agent link (`agents` in main.rs).
 craft = { workspace = true, features = ["automation-agents"] }
