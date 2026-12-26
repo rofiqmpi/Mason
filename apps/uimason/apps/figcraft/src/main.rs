@@ -25,6 +25,8 @@
 #[cfg(all(target_os = "windows", target_env = "gnu", not(windows_slim_errors)))]
 compile_error!("Windows GNU builds must set windows_slim_errors to keep UI Automation responsive");
 
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod agents;
 #[cfg(target_os = "macos")]
 mod apple_events;
@@ -145,6 +147,8 @@ impl eframe::App for App {
     /// guarded background work, poll macOS open events, handle close requests and title
     /// changes, and schedule recovery repaints on the app clock.
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         {
             let mut slot = self.ctx_slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if slot.is_none() {
@@ -270,11 +274,11 @@ impl eframe::App for App {
 }
 
 /// The Windows taskbar identity of the Nightly: distinct from stable's, so both can be open.
-const NIGHTLY_WINDOW_ID: &str = "mason.app.ui";
+const NIGHTLY_WINDOW_ID: &str = "ai.storyteller.figcraft.nightly-v1";
 
 /// The window and Wayland/X11 app id: the Nightly's own, so its window is not the stable app's.
 fn window_app_id() -> &'static str {
-    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "mason.app.ui" }
+    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "ai.storyteller.figcraft" }
 }
 
 /// Whether a desktop session can show a dialog (a headless run has no one to ask).
