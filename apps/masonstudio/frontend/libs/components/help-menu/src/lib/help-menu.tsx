@@ -199,7 +199,7 @@ export function HelpMenuButton({
     {
       label: "Support",
       selected: false,
-      icon: <DiscordIcon  className="text-base" />,
+      icon: <SupportIcon  className="text-base" />,
       action: "discord",
     },
     {
