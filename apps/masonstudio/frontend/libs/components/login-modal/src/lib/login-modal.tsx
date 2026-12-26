@@ -118,7 +118,7 @@ export function LoginModal({
   // the sign-in form drops to guest mode so the canvas is usable and
   // the modal does not reopen on the next session probe.
   const handleGuest = () => {
-    if (showSupport || showSuccess || loggedInUsername !== null) {
+    if (showDiscord || showSuccess || loggedInUsername !== null) {
       handleClose();
       return;
     }
@@ -228,7 +228,7 @@ export function LoginModal({
           <Button
             variant="primary"
             onClick={handleDiscordJoin}
-            icon={DiscordIcon}
+            icon={SupportIcon}
             className="h-10 rounded-[3px] bg-[#5865F2] px-4 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-none hover:bg-[#6a76ff]"
           >
             Get support
@@ -238,7 +238,7 @@ export function LoginModal({
     );
   };
 
-  const inOnboarding = showSupport || showSuccess;
+  const inOnboarding = showDiscord || showSuccess;
 
   return (
     <Transition appear show={isOpen} afterLeave={() => setLoggedInUsername(null)}>
