@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 /// `filmcraft --help`.
 pub const USAGE: &str = "\
-Usage: filmcraft [options] [project.fcproj | media files...]
+Usage: filmcraft [options] [project.filmason | media files...]
 
 Options:
   --control <port>   start the localhost JSON-lines control server
@@ -150,7 +150,7 @@ fn resolve_control_with(launch: &mut Launch, token_var: &str, resolve: impl Fn(C
 /// Whether a launch file is a FilmCraft project. The extension's case does not matter: Windows file
 /// associations and the Linux MIME glob start the app for `CUT.FCPROJ` too (#850).
 pub fn is_project(path: &str) -> bool {
-    Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("fcproj") || e.eq_ignore_ascii_case("fcmod"))
+    Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("filmason") || e.eq_ignore_ascii_case("fcproj") || e.eq_ignore_ascii_case("fcmod"))
 }
 
 /// An experimental project must not prevent a normal launch from reopening a standard one.
