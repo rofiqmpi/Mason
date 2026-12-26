@@ -27,7 +27,17 @@
       // The Chinese font is a separate file: embedding it would exceed the host's WASM size limit.
       // Font-free development builds can still run, with the same missing-glyph warning as before.
       const chineseFont = fetch("./lightcraft_zh_hans.otf")
-        .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : new Uint8Array())
+        .then(async response => {
+          if (!response.ok) return new Uint8Array();
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          // SPA-fallback hosts answer a missing font with index.html (200):
+          // feeding HTML to the font parser panics the whole app. Only a
+          // real sfnt (OTTO/true/ttcf/0x00010000) is a font.
+          const magic = String.fromCharCode(...bytes.slice(0, 4));
+          const ok = ["OTTO", "true", "ttcf"].includes(magic) ||
+            (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0);
+          return ok ? bytes : new Uint8Array();
+        })
         .catch(() => new Uint8Array());
       // Compile once; the render workers (worker.js) instantiate the same compiled module.
       const [module, font] = await Promise.all([
