@@ -94,6 +94,68 @@ SHIM_JS = """// Mason: oversized .wasm shipped as gzip parts (see tools/publish_
     u.pathname = base + dir + name;
     return u.href;
   };
+
+  // A part fetch that stalls (no bytes for 30 s) or fails is retried, so one
+  // hung connection cannot leave the app on its Loading screen forever
+  // (DeckMason/PdfMason parts are 12-24 MB each). Slow-but-moving downloads
+  // are never aborted: the timer resets on every chunk.
+  const fetchBytes = async (url, signal) => {
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const ctrl = typeof AbortController !== "undefined"
+        ? new AbortController() : null;
+      const onAbort = () => { if (ctrl) ctrl.abort(); };
+      if (signal && ctrl) {
+        if (signal.aborted) ctrl.abort();
+        else signal.addEventListener("abort", onAbort, { once: true });
+      }
+      let timer = null;
+      const arm = () => {
+        if (!ctrl) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => ctrl.abort(), 30000);
+      };
+      try {
+        arm();
+        const res = await origFetch(url, {
+          signal: ctrl ? ctrl.signal : signal,
+          credentials: "same-origin",
+        });
+        if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+        if (!res.body || !res.body.getReader) {
+          const buf = await res.arrayBuffer();
+          clearTimeout(timer);
+          return buf;
+        }
+        const reader = res.body.getReader();
+        const chunks = [];
+        let total = 0;
+        for (;;) {
+          arm();
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          total += value.byteLength;
+        }
+        clearTimeout(timer);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.byteLength; }
+        return out.buffer;
+      } catch (e) {
+        clearTimeout(timer);
+        lastError = e;
+        if (signal && signal.aborted) throw e;
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        }
+      } finally {
+        if (signal && ctrl) signal.removeEventListener("abort", onAbort);
+      }
+    }
+    throw new Error("Mason split wasm: " + url + " failed after 3 attempts: " +
+      (lastError && lastError.message ? lastError.message : lastError));
+  };
   const loadBytes = (found, signal) => {
     const key = found.url.origin + found.pathname;
     let pending = cache.get(key);
@@ -104,23 +166,16 @@ SHIM_JS = """// Mason: oversized .wasm shipped as gzip parts (see tools/publish_
             "so " + found.rel + " cannot be reassembled");
         }
         const manifestUrl = sibling(found, found.rel.split("/").pop() + ".parts.txt");
-        const listRes = await origFetch(manifestUrl, { signal, credentials: "same-origin" });
-        if (!listRes.ok) {
-          throw new Error("Mason split wasm: " + manifestUrl + ": HTTP " + listRes.status);
-        }
-        const names = (await listRes.text()).trim().split(/\\s+/).filter(Boolean);
+        const listBytes = await fetchBytes(manifestUrl, signal);
+        const names = new TextDecoder().decode(listBytes).trim().split(/\\s+/).filter(Boolean);
         if (!names.length) throw new Error("Mason split wasm: empty " + manifestUrl);
         for (const name of names) {
           if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes("..")) {
             throw new Error("Mason split wasm: bad part name " + JSON.stringify(name));
           }
         }
-        const chunks = await Promise.all(names.map(async (name) => {
-          const partUrl = sibling(found, name);
-          const res = await origFetch(partUrl, { signal, credentials: "same-origin" });
-          if (!res.ok) throw new Error("Mason split wasm: " + partUrl + ": HTTP " + res.status);
-          return res.arrayBuffer();
-        }));
+        const chunks = await Promise.all(names.map((name) =>
+          fetchBytes(sibling(found, name), signal)));
         const stream = new Blob(chunks).stream()
           .pipeThrough(new DecompressionStream("gzip"));
         return new Response(stream).arrayBuffer();
@@ -427,16 +482,31 @@ __ARTIMG__
   const fill = document.getElementById("mason-splash-fill");
   const pct = document.getElementById("mason-splash-pct");
   let p = 8;
-  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading\u2026 " + Math.round(p) + "%"; }, 180);
+  let stalled = false;
+  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%";
+    if (!stalled) pct.textContent = "Loading\u2026 " + Math.round(p) + "%"; }, 180);
   const ready = () => {
     // Canvas apps remove their loading element once the renderer starts; that
     // (not the canvas size, which defaults to 300x150 before any wasm runs) is
     // the ready signal. A loading element carrying a startup error also ends
-    // the splash, so the error itself becomes visible.
+    // the splash, so the error itself becomes visible. Apps word that error
+    // differently ("failed to start", "could not start in this browser:
+    // WebGL isn't supported"), and LightMason also writes it to its status
+    // element, so check both elements and the wider wording: matching only
+    // "failed|crashed|couldn" left the splash up forever over a dead app.
+    const errRe = /failed|crashed|could ?n|error|not supported|isn.t supported|no canvas|missing/i;
+    const status = document.querySelector('[id$="_status"]');
+    if (status && errRe.test(status.textContent || "")) return true;
     const loading = loadingEl();
     if (hadLoading) {
       if (!loading) return true;
-      return /failed|crashed|couldn/i.test(loading.textContent || "");
+      // PhotoMason's loading element carries a hidden "taking longer than
+      // usual… may have failed to download" paragraph from the start; that
+      // boilerplate must not read as a startup error (it dismissed the
+      // splash after ~600 ms, long before the app was ready).
+      const clone = loading.cloneNode(true);
+      clone.querySelectorAll('[id$="_stalled"]').forEach((el) => el.remove());
+      return errRe.test(clone.textContent || "");
     }
     const c = document.querySelector("canvas");
     if (c && c.width > 300 && c.height > 150) return true;
@@ -453,7 +523,30 @@ __ARTIMG__
   // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
   // never dismiss into a plain Loading screen. After 45 s say so honestly and
   // keep waiting for the real ready signal (error text also ends the splash).
-  setTimeout(() => { if (!finished) pct.textContent = "Still loading\u2026 large download, please wait"; }, 45000);
+  // `stalled` stops the tick overwriting that message 180 ms later, which is
+  // what left every slow load showing a frozen "Loading… 90%" forever.
+  setTimeout(() => { if (!finished) { stalled = true;
+    pct.textContent = "Still loading\u2026 large download, please wait"; } }, 45000);
+  // A WebGL context lost after start (GPU process crash/reset, too many live
+  // contexts) leaves a black canvas with no text and no console error: the
+  // loading element is already gone, so nothing on the page says what
+  // happened. Say it, with a reload, instead of a silent black workspace.
+  const canvas = document.querySelector("canvas");
+  if (canvas) canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (document.getElementById("mason-context-lost")) return;
+    const box = document.createElement("div");
+    box.id = "mason-context-lost";
+    box.setAttribute("role", "alert");
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(19,19,22,.94);color:#e8e8ec;font:15px/1.5 system-ui,sans-serif;text-align:center;padding:2em";
+    box.innerHTML = "<div>The graphics context was lost, so this app can no longer draw.<br>Reload the page to start it again.</div>";
+    const btn = document.createElement("button");
+    btn.textContent = "Reload";
+    btn.style.cssText = "padding:8px 22px;border:0;border-radius:6px;background:#2f6fed;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer";
+    btn.onclick = () => location.reload();
+    box.appendChild(btn);
+    document.body.appendChild(box);
+  });
 })();
 </script>
 """
