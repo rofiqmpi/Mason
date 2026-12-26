@@ -699,9 +699,15 @@
       "name": "PenFight",
       "descriptionBn": "কলম যুদ্ধ — কলম ছুড়ে প্রতিপক্ষকে টেবিল থেকে ফেলে দিন",
       "descriptionEn": "Pen-flicking arcade game — knock rival pens off the desk",
-      "status": "coming-soon",
+      "status": "available",
       "version": "1.0.105",
-      "platforms": {},
+      "platforms": {
+        "android": {
+          "url": "https://github.com/rofiqmpi/Mason-Releases/releases/download/v1.0.0/PenFight-v1.0.105-release.apk",
+          "sizeBytes": 6980472,
+          "sha256": "7465cba265e06cdaec7f86d068cddfe4d114663cdad74bdf5a719fcb18fb1e89"
+        }
+      },
       "category": "games"
     }
   ]
