@@ -1066,6 +1066,16 @@ pub fn start(chinese_font: Vec<u8>) {
             Err(e) => {
                 log::error!("LightMason failed to start: {e:?}");
                 set_status(&format!("LightMason failed to start: {e:?}"));
+                // The status element is a 1px aria-live box: writing the error
+                // only there leaves "Loading LightMason…" (and the splash over
+                // it, which waits for the loading element to go or to carry an
+                // error) on screen forever. Put the error where the user can
+                // see it, as the other web shells do.
+                if let Some(el) = window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id("lightcraft_loading")) {
+                    el.set_text_content(Some(&format!(
+                        "LightMason could not start in this browser: {e:?}. A browser with WebGL2 is required; reload to try again."
+                    )));
+                }
                 if let Some(b) = &bridge {
                     b.post(&Outgoing::Failed(format!("{e:?}")));
                 }
