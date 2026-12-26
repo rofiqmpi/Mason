@@ -13,6 +13,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(target_os = "linux")]
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod appimage_env;
 #[cfg(test)]
 mod build_channel;
@@ -189,6 +191,8 @@ impl eframe::App for App {
         self.before_input(ctx);
     }
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.logic_pass(ctx, Some(frame));
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -427,7 +431,7 @@ fn app_icon() -> Option<egui::IconData> {
     #[cfg(target_os = "macos")]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/wordcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.word.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -550,7 +554,7 @@ fn initialize_nightly_process_identity() -> Result<(), process_identity::Identit
 /// Whether a refusal may also open a native message box. Standard error always carries the reason;
 /// this only adds a box where one renders without the app's event loop. Never on macOS: rfd's alert
 /// there needs the AppKit run loop this start has not reached, so a refused nightly launch hung in
-/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26).
+/// an invisible modal instead of exiting (GridMason Mac smoke, 2026-11-26).
 fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, macos: bool) -> bool {
     build_flavor::needs_native_error(flavor, desktop_session) && !macos
 }
@@ -1301,7 +1305,7 @@ mod smoke {
                     .build(),
             );
             let spec = InstallSpec::new(ShellInfo::current(), Arc::new(SystemWindows))
-                .app_id("mason.app.word")
+                .app_id("ai.storyteller.wordcraft")
                 .placement(Arc::new(Mutex::new(Store::in_memory())));
             embed::install(&ctx, spec, &wordcraft_ui_egui::ui_fonts(lang)).map_err(|e| e.to_string()).unwrap();
             let mut frames = Frames::over(ctx.clone());
