@@ -3,6 +3,8 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod annotation;
 mod app_icons;
 mod appearance;
@@ -90,7 +92,7 @@ mod view_lettering; // P3(views-w9): vw.A2
 /// update prompt shows
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.material.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png")),
     accent: Some([0x17, 0x8a, 0x9c]),
     ..craft_update::app::App::new("materialcraft", "MaterialMason", "Procedural material design", "storytold/materialcraft")
 };
