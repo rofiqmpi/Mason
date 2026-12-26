@@ -26,17 +26,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
   
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0e0e0f; }
-    #craft_anything_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    #craft_anything_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    #masonanything_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #masonanything_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #a9a9b2; font: 14px system-ui, sans-serif; pointer-events: none; }
-    #craft_anything_status { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    #masonanything_status { position: absolute; width: 1px; height: 1px; overflow: hidden;
       clip-path: inset(50%); white-space: nowrap; }
   </style>
 <link rel="modulepreload" href="./masonanything-web-6542bf4b2281ce4a.js" crossorigin="anonymous" integrity="sha384-LjOoO/j1cQ5yppo2KXxPbUoFRu2viuIuSDUtf1TOpZCfq6OZTVyL2KQJ6hJ3sr6c"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./masonanything-web-994d9e8bf69e7749_bg.wasm" crossorigin="anonymous" integrity="sha384-eXKa2Obo+fut40vJcIZRmYBqAncb4UzWnyBRj0kRf3y2VCURHYgBHbensj5IRbFY" as="fetch" type="application/wasm"></head>
 <body>
-  <canvas id="craft_anything_canvas" aria-label="MasonAnything file viewer"></canvas>
-  <div id="craft_anything_status" role="status"></div>
-  <div id="craft_anything_loading">Loading MasonAnything&hellip;</div>
+  <canvas id="masonanything_canvas" aria-label="MasonAnything file viewer"></canvas>
+  <div id="masonanything_status" role="status"></div>
+  <div id="masonanything_loading">Loading MasonAnything&hellip;</div>
 <style id="mason-splash-style">
 #mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
 #mason-splash.done{opacity:0;pointer-events:none}
@@ -61,7 +61,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 <div id="mason-splash" role="status" aria-label="Loading MasonAnything"><div class="card">
 <img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><div><b>MasonAnything</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="brand"><img src="splash-logo.webp" alt=""><div><b>MasonAnything</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
 <div class="desc">Software exploration and creation<small>Explore · Build · Test · Share</small></div>
 <div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://masonanything.pages.dev/" target="_blank" rel="noopener">masonanything.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
@@ -92,11 +92,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
 })();
 </script>
 </body>
