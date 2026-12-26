@@ -32,11 +32,11 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
                     ui.label(crate::localized_format!("Version {}", crate::build_version()));
                     if crate::os_window::identity() == crate::os_window::LaunchIdentity::NightlyV1 {
                         ui.label(crate::localization::text("Updated by Mason Launcher."));
-                        ui.hyperlink_to(crate::localization::text("Report a problem"), "https://github.com/storytold/soundcraft/issues");
+                        ui.hyperlink_to(crate::localization::text("Report a problem"), "https://github.com/rofiqmpi/Mason/issues");
                     }
                     ui.label(crate::localization::text("An open-source digital audio workstation from the Mason team."));
                     ui.label(crate::localization::text("Dual-licensed MIT OR Apache-2.0. Made with Rust and egui."));
-                    ui.hyperlink_to("getartcraft.com/apps/soundcraft", "https://getartcraft.com/apps/soundcraft");
+                    ui.hyperlink_to("soundmason.pages.dev", "https://soundmason.pages.dev");
                     ui.hyperlink_to(crate::localization::text("Join us on GitHub"), "https://github.com/rofiqmpi/Mason/issues");
                 }
             }
