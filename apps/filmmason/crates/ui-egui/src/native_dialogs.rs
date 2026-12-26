@@ -201,7 +201,7 @@ pub(crate) const EXPORT_SAVE_DIALOGS: [(&str, &str, &str); 7] = [
     ("file.exportFcpxml", "FCPXML", "fcpxml"),
     ("file.exportOtio", "OpenTimelineIO", "otio"),
     ("file.exportAle", "Avid Log Exchange", "ale"),
-    ("file.exportSelectionProject", "FilmMason Project", "fcproj"),
+    ("file.exportSelectionProject", "FilmMason Project", "filmason"),
 ];
 
 /// A native file dialog. Filters are a name and extensions without dots.
@@ -212,9 +212,9 @@ pub enum FileDialog {
     OpenFiles { exts: Vec<String> },
     /// Choose one file.
     OpenFile { filter: String, exts: Vec<String> },
-    /// Choose a FilmCraft project to open.
+    /// Choose a FilmMason project to open.
     OpenProject,
-    /// Save a FilmCraft project, suggesting `name`.
+    /// Save a FilmMason project, suggesting `name`.
     SaveProject { name: String },
     /// Save a file, suggesting `name`.
     SaveAs { filter: String, exts: Vec<String>, name: String, adds_ext: bool },
@@ -275,12 +275,12 @@ impl FileDialog {
             Self::OpenFiles { exts } => {
                 let request = with_filter(PickRequest::open_many("import"), tl!("Media"), &exts);
                 // a system without the FilmCraft type can still show projects for import
-                if exts.iter().any(|ext| ext == "fcproj") { request.filter(tl!("All files"), &["*"]) } else { request }
+                if exts.iter().any(|ext| ext == "filmason" || ext == "fcproj") { request.filter(tl!("All files"), &["*"]) } else { request }
             }
             Self::OpenFile { filter, exts } => with_filter(PickRequest::open("import"), &filter, &exts),
-            Self::OpenProject => PickRequest::open("project").filter(tl!("FilmMason Project"), &["fcproj"]),
+            Self::OpenProject => PickRequest::open("project").filter(tl!("FilmMason Project"), &["filmason", "fcproj"]),
             Self::SaveProject { name } => {
-                suggest_save_name(PickRequest::save("project").filter(tl!("FilmMason Project"), &["fcproj"]), &name).suggested_extension("fcproj").save_as(true)
+                suggest_save_name(PickRequest::save("project").filter(tl!("FilmMason Project"), &["filmason", "fcproj"]), &name).suggested_extension("filmason").save_as(true)
             }
             Self::SaveAs { filter, exts, name, adds_ext } => {
                 let first = exts.iter().find(|e| !e.is_empty() && e.as_str() != "*").cloned();
