@@ -10,20 +10,17 @@ use crate::DesignApp;
 
 /// Mason brand teal (DesignMason tile colour).
 pub const BRAND: Color32 = Color32::from_rgb(0x0d, 0x94, 0x88);
-/// Support's brand colour, used for the "Get support on GitHub" buttons (colour only; no Support artwork).
-pub const DISCORD: Color32 = Color32::from_rgb(0x58, 0x65, 0xf2);
-
 /// The Mason "M" mark outline (viewBox -10 -19.42 136.34 136.34).
 const MARK_PATH: &str = "M0,97L0,0h20l38,55L96,0h20v97H92V38L58,88L24,38v59Z";
 
-/// The other ArtCraft apps (app-page slug, name, what it is) — same list as the README.
+/// The other Mason apps (app id, name, what it is) — same list as the README.
 pub const SIBLINGS: &[(&str, &str, &str)] = &[
-    ("photocraft", "PhotoMason", "image editing"),
-    ("vectorcraft", "VectorMason", "vector illustration"),
-    ("filmcraft", "FilmMason", "video editing, color and sound"),
-    ("lightcraft", "LightMason", "photo library and raw development"),
-    ("pdfcraft", "PdfMason", "reading, organizing and protecting PDFs"),
-    ("effectcraft", "EffectMason", "motion graphics and visual effects"),
+    ("photomason", "PhotoMason", "image editing"),
+    ("vectormason", "VectorMason", "vector illustration"),
+    ("filmmason", "FilmMason", "video editing, color and sound"),
+    ("lightmason", "LightMason", "photo library and raw development"),
+    ("pdfmason", "PdfMason", "reading, organizing and protecting PDFs"),
+    ("effectmason", "EffectMason", "motion graphics and visual effects"),
 ];
 
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
@@ -59,20 +56,15 @@ pub fn paint_mark_in(ctx: &egui::Context, painter: &egui::Painter, rect: Rect, c
     painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
 }
 
-/// A speech-bubble glyph (drawn in code) for Support buttons.
+/// A lifebuoy glyph (drawn in code) for Support buttons.
 pub fn paint_chat_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32) {
-    let body = Rect::from_center_size(c - vec2(0.0, s * 0.06), vec2(s, s * 0.72));
-    p.rect_filled(body, s * 0.24, color);
-    let tail = vec![
-        pos2(body.left() + s * 0.22, body.bottom() - 1.0),
-        pos2(body.left() + s * 0.12, body.bottom() + s * 0.24),
-        pos2(body.left() + s * 0.44, body.bottom() - 1.0),
-    ];
-    p.add(egui::Shape::convex_polygon(tail, color, Stroke::NONE));
-    let eye = s * 0.09;
-    let bg = if color.r() as u32 + color.g() as u32 + color.b() as u32 > 380 { DISCORD } else { Color32::WHITE };
-    p.circle_filled(body.center() - vec2(s * 0.18, 0.0), eye, bg);
-    p.circle_filled(body.center() + vec2(s * 0.18, 0.0), eye, bg);
+    let stroke = Stroke::new((s * 0.11).max(1.2), color);
+    p.circle_stroke(c, s * 0.44, stroke);
+    p.circle_stroke(c, s * 0.18, stroke);
+    for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+        let dir = vec2(dx, dy).normalized();
+        p.line_segment([c + dir * (s * 0.18), c + dir * (s * 0.44)], stroke);
+    }
 }
 
 pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
@@ -98,7 +90,7 @@ mod framework {
     use craft_ui_widgets::style::{TypeRole, Variant};
     use craft_ui_widgets::text::SelectableText;
 
-    /// The speech bubble of the Support buttons.
+    /// The lifebuoy of the Support buttons.
     #[derive(craft_ui::contract::MemoProps)]
     struct Chat;
 
@@ -115,8 +107,8 @@ mod framework {
         }
     }
 
-    /// The Get support on GitHub button: the accent button with the speech bubble before its label; whether it was clicked.
-    pub fn discord_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
+    /// The Get support on GitHub button: the accent button with the lifebuoy before its label; whether it was clicked.
+    pub fn support_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
         let face = Chat;
         Button::new(label)
             .id_salt(salt.to_owned())
@@ -204,7 +196,7 @@ mod framework {
         }
         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
         Text::new(tr("Part of the Mason suite of open creative tools.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
-        if discord_button(ui, tr("Join the Mason Support"), "about_discord") {
+        if support_button(ui, tr("Join the Mason Support"), "about_support") {
             *open = Some("discord");
         }
         Text::new(tr("https://github.com/rofiqmpi/Mason/issues — help, feedback and show-and-tell"))
@@ -224,7 +216,7 @@ mod framework {
         Text::new(tr("More Mason apps")).role(TypeRole::BodyStrong).sizing(Sizing::FillWidth).show(ui);
         Row::new().id_salt("about_siblings").wrap(true).show(ui, |ui, _| {
             for (slug, name, what) in SIBLINGS {
-                let url = format!("{}/apps/{slug}", links::WEBSITE);
+                let url = format!("https://{slug}.pages.dev");
                 if Button::new((*name).to_owned()).id_salt(("about_sibling", *slug)).tooltip(format!("{} — {url}", tr(what))).show(ui).clicked() {
                     urls.push(url);
                 }
@@ -234,9 +226,9 @@ mod framework {
     }
 }
 
-/// The Get support on GitHub button as a framework component (see [`framework::discord_button`]).
-pub fn discord_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
-    framework::discord_button(ui, label, salt)
+/// The Get support on GitHub button as a framework component (see [`framework::support_button`]).
+pub fn support_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
+    framework::support_button(ui, label, salt)
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
