@@ -8,7 +8,7 @@
   const root = globalThis;
   if (root.__masonSplitWasm) return;
   root.__masonSplitWasm = true;
-  const split = ["designcraft-web-827a44c204464aef_bg.wasm"];
+  const split = ["designcraft-web-bdd0a856a10a853d_bg.wasm"];
   const origFetch = root.fetch.bind(root);
   const cache = new Map();
   const match = (raw) => {
@@ -227,7 +227,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: './designcraft-web-827a44c204464aef_bg.wasm' });
+    wasm = await init({ module_or_path: './designcraft-web-bdd0a856a10a853d_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -271,7 +271,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 <div id="mason-splash" role="status" aria-label="Loading DesignMason"><div class="card">
 <img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><div><b>DesignMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="brand"><img src="splash-logo.webp" alt=""><div><b>DesignMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
 <div class="desc">Page layout design<small>Pages · Type · Layout · Print</small></div>
 <div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://designmason.pages.dev/" target="_blank" rel="noopener">designmason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
@@ -302,11 +302,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
 })();
 </script>
 </body>
