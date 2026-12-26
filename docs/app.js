@@ -180,7 +180,7 @@ const DEFAULT_GAMES = [{
   sizeBytes: 6983516, platforms: ["android", "web"],
 }];
 const WEBSITES = [
-  { id: "mason-website", name: "Mason Website", isWebsite: true, url: "https://rofiqmpi.github.io/Mason/",
+  { id: "mason-website", name: "Mason Website", isWebsite: true, url: "https://masonapps.pages.dev/",
     icon: (window.MASON_LOGOS || {}).mason, source: "mason", status: "available", platforms: ["web"],
     descriptionBn: "Mason-এর অফিসিয়াল ওয়েবসাইট — সব অ্যাপ, Studio আর launcher download এক জায়গায়",
     descriptionEn: "The official Mason website — every app, Studio and launcher downloads in one place",
@@ -252,7 +252,7 @@ const launcherItems = () => {
     linux: mk("launcher-linux", "Linux", `Mason-Launcher-${dl}-linux-x86_64.AppImage`, provided.linux),
     android: mk("launcher-android", "Android", `Mason-Launcher-${dl}-android.apk`, provided.android),
     ios: mk("launcher-ios", "iOS", `Mason-Launcher-${dl}-ios.ipa`, provided.ios),
-    web: mk("launcher-web", "Web", "", "https://rofiqmpi.github.io/Mason/"),
+    web: mk("launcher-web", "Web", "", "https://masonapps.pages.dev/"),
     freebsd: mk("launcher-freebsd", "FreeBSD", `Mason-Launcher-${dl}-freebsd.tar.gz`, provided.freebsd),
   };
   const order=[ownPlatform(),"windows","macos","linux","android","ios","web","freebsd"]; const sorted=order.filter((k,i)=>all[k]&&order.indexOf(k)===i).map(k=>all[k]); return sorted;
@@ -408,7 +408,7 @@ function launcherDownloadItems() {
     ["linux", "Linux", provided.linux || `${releaseBase(v)}/Mason-Launcher-${v}-linux.AppImage`],
     ["android", "Android", provided.android || `${releaseBase(v)}/Mason-Launcher-${v}-android.apk`],
     ["ios", "iOS", provided.ios || `${releaseBase(v)}/Mason-Launcher-${v}-ios.ipa`],
-    ["web", "Web", "https://rofiqmpi.github.io/Mason/"],
+    ["web", "Web", "https://masonapps.pages.dev/"],
   ].map(([k, label, url]) => [k, label, url, k === "web" || k === ownPlatform()]);
 }
 /* Real platforms per product: 17 apps Windows/macOS/Linux/FreeBSD/Web
@@ -1615,7 +1615,7 @@ function mergeBundledApps(j){
   return {...j,apps,games,launcher};
 }
 async function fetchManifestAny(){
-  const urls=["manifest.json","https://rofiqmpi.github.io/Mason/manifest.json","../manifest.json"];
+  const urls=["manifest.json","https://masonapps.pages.dev/manifest.json","../manifest.json"];
   for(const u of urls){
     try{
       const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),4000);
