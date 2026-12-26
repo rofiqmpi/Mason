@@ -44,6 +44,9 @@ jobs:
         run: |
           find launcher/target/release/bundle -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -print -exec ls -lh {} \; -exec sha256sum {} \;
           for ext in AppImage deb rpm; do test -n "$(find launcher/target/release/bundle -name "*.$ext" -type f -print -quit)"; done
+          appimage="$(find launcher/target/release/bundle -name 'Mason*.AppImage' -type f | head -n1)"
+          test -n "$appimage" || { echo "error: no Mason*.AppImage (linuxdeploy plugin AppImages do not count)"; exit 1; }
+          echo "Mason AppImage: $appimage"
 
       - name: Upload packages to release
         if: inputs.release_tag != ''
