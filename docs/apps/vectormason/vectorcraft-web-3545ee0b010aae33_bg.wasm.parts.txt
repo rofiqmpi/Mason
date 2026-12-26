@@ -1,0 +1,4 @@
+vectorcraft-web-3545ee0b010aae33_bg.wasm.part-00
+vectorcraft-web-3545ee0b010aae33_bg.wasm.part-01
+vectorcraft-web-3545ee0b010aae33_bg.wasm.part-02
+vectorcraft-web-3545ee0b010aae33_bg.wasm.part-03

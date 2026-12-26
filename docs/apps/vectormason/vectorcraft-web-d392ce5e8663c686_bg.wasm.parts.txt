@@ -1,4 +1,0 @@
-vectorcraft-web-d392ce5e8663c686_bg.wasm.part-00
-vectorcraft-web-d392ce5e8663c686_bg.wasm.part-01
-vectorcraft-web-d392ce5e8663c686_bg.wasm.part-02
-vectorcraft-web-d392ce5e8663c686_bg.wasm.part-03
