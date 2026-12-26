@@ -4,12 +4,12 @@
 # Usage: deploy-cloudflare.sh [all|<appid> ...]
 # Requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the env.
 set -u
-ALL_APPS='vectormason photomason filmmason lightmason pdfmason effectmason animason designmason uimason texturemason materialmason soundmason wordmason deckmason cadmason gridmason masonanything masonstudio'
+ALL_APPS='masonapps vectormason photomason filmmason lightmason pdfmason effectmason animason designmason uimason texturemason materialmason soundmason wordmason deckmason cadmason gridmason masonanything masonstudio'
 if [ "$#" -eq 0 ] || [ "$1" = 'all' ]; then APPS="$ALL_APPS"; else APPS="$*"; fi
 FAILED=''
 for app in $APPS; do
   echo "::group::$app"
-  SRC="docs/apps/$app"
+  if [ "$app" = 'masonapps' ]; then SRC="docs"; else SRC="docs/apps/$app"; fi
   if [ ! -f "$SRC/index.html" ]; then
     echo "Missing $SRC/index.html"
     FAILED="$FAILED $app(missing)"
@@ -17,7 +17,7 @@ for app in $APPS; do
     continue
   fi
   STAGE="$(mktemp -d)"
-  cp -a "$SRC/." "$STAGE/"
+  if [ "$app" = 'masonapps' ]; then rsync -a --exclude '/apps/' --exclude '/LICENSE-MIT' --exclude '/NOTICE*' "$SRC/" "$STAGE/"; else cp -a "$SRC/." "$STAGE/"; fi
   # Cloudflare Pages rejects single files over 25 MiB (wasm binaries are
   # 40-85 MiB). Gzip large files, splitting the .gz into <24 MiB parts
   # when needed, and inject a fetch interceptor that reassembles and
