@@ -1,0 +1,2 @@
+wordcraft-web-48b6cba776938709_bg.wasm.part-00
+wordcraft-web-48b6cba776938709_bg.wasm.part-01

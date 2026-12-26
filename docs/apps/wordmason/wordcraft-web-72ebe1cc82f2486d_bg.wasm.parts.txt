@@ -1,2 +1,0 @@
-wordcraft-web-72ebe1cc82f2486d_bg.wasm.part-00
-wordcraft-web-72ebe1cc82f2486d_bg.wasm.part-01
