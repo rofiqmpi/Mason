@@ -16,7 +16,7 @@ use serde_json::Value;
 const EXIT_STATUS: &str = "Exit status:\n  0  success\n  1  the command failed\n  2  usage error\n\nA process ended by a signal exits 128 + the signal number (130 for Ctrl-C), as in the shell.";
 
 /// The top-level `--help` ends with the links (the engine's `links`; a test keeps them equal), the environment and the exit status.
-const TOP_NOTES: &str = "Community: https://github.com/rofiqmpi/Mason/issues  ·  https://getartcraft.com/apps/designcraft  ·  https://github.com/storytold/designcraft\n\nExit status:\n  0  success\n  1  the command failed\n  2  usage error\n\nA process ended by a signal exits 128 + the signal number (130 for Ctrl-C), as in the shell.";
+const TOP_NOTES: &str = "Support: https://github.com/rofiqmpi/Mason/issues  ·  https://designmason.pages.dev  ·  https://masonapps.pages.dev\n\nExit status:\n  0  success\n  1  the command failed\n  2  usage error\n\nA process ended by a signal exits 128 + the signal number (130 for Ctrl-C), as in the shell.";
 
 /// Headless DesignCraft: run commands, export, script, serve MCP, benchmark and validate
 #[derive(Parser, Debug)]
