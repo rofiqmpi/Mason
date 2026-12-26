@@ -563,6 +563,8 @@ impl eframe::App for FilmcraftApp {
 
     /// Eframe's hidden logic callback: run the logic pass. The root window's close path runs last.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.logic_inner(ctx);
         crate::framework::close_path(ctx, self);
     }
