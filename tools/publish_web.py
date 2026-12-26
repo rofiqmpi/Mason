@@ -395,23 +395,26 @@ SPLASH = """<style id="mason-splash-style">
 #mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #mason-splash .shade{position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(255,255,255,.88))}
 #mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#16233a}
-#mason-splash .brand img{width:34px;height:34px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(40,60,90,.25)}
-#mason-splash .brand b{font-size:20px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:11px;font-weight:600;color:#5b6b82;margin-left:2px}
+#mason-splash .brand img{width:56px;height:56px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(40,60,90,.25)}
+#mason-splash .brand b{font-size:24px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:11px;font-weight:600;color:#5b6b82;margin-left:2px}
 #mason-splash .brand span{display:block;font-size:11px;color:#5b6b82;font-weight:500;margin-top:1px}
+#mason-splash .desc{position:absolute;left:22px;top:96px;max-width:300px;font-size:15px;line-height:1.55;color:#33415c}
 #mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#33415c}
 #mason-splash .loading{font-size:13px;opacity:.95}
 #mason-splash .copy{font-size:11px;color:#5b6b82;text-align:right;line-height:1.5}#mason-splash .copy a{color:#2f6fed;text-decoration:none;font-weight:600}
 #mason-splash .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(47,111,237,.18)}
 #mason-splash .fill{height:100%;width:8%;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
 @keyframes ms-shimmer{to{background-position:-200% 0}}
-@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
+@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .desc{position:absolute;left:22px;top:96px;max-width:300px;font-size:15px;line-height:1.55;color:#33415c}
+#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
 @media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
 </style>
 <div id="mason-splash" role="status" aria-label="Loading __NAME__"><div class="card">
 <img class="art" src="__ART__" alt="">
 <div class="shade"></div>
 <div class="brand">__LOGO__<div><b>__NAME__</b> <span class="ver">v__VERSION__</span><span>by Mason</span></div></div>
-<div class="bottom"><div class="loading" id="mason-splash-pct">Loading\u2026</div><div class="copy">Support: <a href="https://rofiqmpi.github.io/Mason/" target="_blank" rel="noopener">rofiqmpi.github.io/Mason</a><br>\u00a9 2026 Mason. All rights reserved.</div></div>
+<div class="desc">__DESC__</div>
+<div class="bottom"><div class="loading" id="mason-splash-pct">Loading\u2026</div><div class="copy">Support: <a href="https://__APPID__.pages.dev/" target="_blank" rel="noopener">__APPID__.pages.dev</a><br>\u00a9 2026 Mason. All rights reserved.</div></div>
 <div class="bar"><div class="fill" id="mason-splash-fill"></div></div>
 </div></div>
 <script>
@@ -451,6 +454,9 @@ SPLASH = """<style id="mason-splash-style">
 """
 
 
+DESCRIPTIONS = {'vectormason': 'Vector illustration editor', 'photomason': 'Photo editor', 'filmmason': 'Video editor', 'lightmason': 'Photo library and RAW developer', 'pdfmason': 'PDF tools', 'effectmason': 'Motion graphics and VFX', 'animason': '2D animation editor', 'designmason': 'Page layout design', 'uimason': 'UI design editor', 'texturemason': '3D texture painting', 'materialmason': 'Procedural materials', 'soundmason': 'Audio editor', 'wordmason': 'Word processor', 'deckmason': 'Presentations', 'cadmason': 'CAD drafting', 'gridmason': 'Spreadsheet', 'masonanything': 'Software exploration and creation', 'masonstudio': 'AI image and video studio'}
+
+
 def inject_splash(site: Path, app_id: str) -> None:
     """Smart Mason loading splash instead of blank + plain 'Loading…' text."""
     index = site / "index.html"
@@ -477,6 +483,8 @@ def inject_splash(site: Path, app_id: str) -> None:
     splash = (SPLASH.replace("__NAME__", html_mod.escape(name))
               .replace("__LOGO__", logo_html)
               .replace("__VERSION__", "1.0.0")
+              .replace("__APPID__", app_id)
+              .replace("__DESC__", html_mod.escape(DESCRIPTIONS.get(app_id, "")))
               .replace("__ART__", html_mod.escape(art, quote=True)))
     html = html.replace("</body>", splash + "</body>", 1) if "</body>" in html else html + splash
     index.write_text(html, encoding="utf-8")
