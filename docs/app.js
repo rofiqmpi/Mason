@@ -162,7 +162,7 @@ const APP_PLATFORMS = ["windows", "macos", "linux", "web", "freebsd"];
    repo's Pages site. */
 const webUrlFor = (id) => id === "penfight"
   ? "https://rofiqmpi.github.io/PenFight/"
-  : `https://${id}.pages.dev/`;
+  : `https://${id==='animason'?'animasonweb':id==='masonstudio'?'masonstudioweb':id}.pages.dev/`;
 const ACCENTS = {
   vectormason: "#d66400", photomason: "#0983cc", filmmason: "#6d30a6",
   lightmason: "#d69700", pdfmason: "#be1a17", effectmason: "#b32273",
