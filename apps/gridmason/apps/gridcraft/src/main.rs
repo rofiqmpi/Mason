@@ -35,6 +35,7 @@ mod opener;
 mod print;
 mod process_identity;
 mod profile_root;
+mod splash;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -94,6 +95,7 @@ impl eframe::App for App {
         gridcraft_ui_egui::framework::before_ui(ui.ctx(), &*frame);
         let windows = &mut self.windows;
         self.app.with_agent_input(|app| windows.show(app, ui));
+        splash::show(ui.ctx());
     }
     fn on_exit(&mut self) {
         print::finish_pending_jobs();
@@ -338,7 +340,7 @@ fn icon() -> Option<egui::IconData> {
     #[cfg(target_os = "macos")]
     let bytes = include_bytes!("../../../assets/app-icon/gridcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.grid.png");
+    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png");
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
     Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
 }
