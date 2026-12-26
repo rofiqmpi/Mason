@@ -18,6 +18,20 @@ for entry in $APPS; do app="${entry%%:*}"; project="${entry##*:}"; case "$app" i
   fi
   STAGE="$(mktemp -d)"
   if [ "$app" = 'masonapps' ]; then rsync -a --exclude '/apps/' --exclude '/LICENSE-MIT' --exclude '/NOTICE*' "$SRC/" "$STAGE/"; else cp -a "$SRC/." "$STAGE/"; fi
+  # A real 404 page stops Cloudflare's SPA fallback serving index.html
+  # (HTTP 200, text/html) for missing assets: LightMason fetched its absent
+  # Chinese font, got HTML, and panicked parsing it as a font. Single-page
+  # egui apps have no client routes to fall back to; the Astro PDF site,
+  # Studio and AniMason keep the fallback.
+  case "$app" in
+    masonapps|pdfmason|masonstudio|animason) ;;
+    *) [ -f "$STAGE/404.html" ] || printf '<!doctype html><title>Not found</title><h1>Not found</h1>\n' > "$STAGE/404.html" ;;
+  esac
+  # Hashed/large payloads are immutable: cache them hard so repeat visits
+  # do not re-download tens of MB of wasm parts.
+  if [ ! -f "$STAGE/_headers" ]; then
+    printf '/*.wasm\n  Cache-Control: public, max-age=31536000, immutable\n/*.wasm.gz\n  Cache-Control: public, max-age=31536000, immutable\n/*.gz.part-*\n  Cache-Control: public, max-age=31536000, immutable\n/*.part-*\n  Cache-Control: public, max-age=31536000, immutable\n/splash-art.webp\n  Cache-Control: public, max-age=86400\n/splash-logo.webp\n  Cache-Control: public, max-age=86400\n' > "$STAGE/_headers"
+  fi
   # Cloudflare Pages rejects single files over 25 MiB (wasm binaries are
   # 40-85 MiB). Gzip large files, splitting the .gz into <24 MiB parts
   # when needed, and inject a fetch interceptor that reassembles and
@@ -46,7 +60,7 @@ for rel in large:
     parent = str(pathlib.Path(rel).parent)
     prefix = '' if parent == '.' else parent + '/'
     mapping['/' + rel] = ['/' + prefix + p for p in parts] if parts else ['/' + rel + '.gz']
-interceptor = """(function(){var orig=window.fetch.bind(window);window.fetch=function(input,init){var url=typeof input==='string'?input:((input&&input.url)||'');var path;try{path=new URL(url,location.href).pathname;}catch(e){path=url;}var parts=window.__cfLarge[path];if(parts){return Promise.all(parts.map(function(p){return orig(p,init).then(function(r){return r.arrayBuffer();});})).then(function(bufs){var type=path.slice(-5)==='.wasm'?'application/wasm':'application/octet-stream';var body=new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(body,{status:200,headers:{'Content-Type':type}});});}return orig(input,init);};})();"""
+interceptor = """(function(){var orig=window.fetch.bind(window);window.fetch=function(input,init){var url=typeof input==='string'?input:(input instanceof URL?input.href:((input&&input.url)||''));var path;try{path=decodeURIComponent(new URL(url,location.href).pathname);}catch(e){path=String(url).split(/[?#]/)[0];}var parts=window.__cfLarge[path];if(parts){return Promise.all(parts.map(function(p){return orig(p).then(function(r){if(!r.ok)throw new Error('Mason large file: '+p+' HTTP '+r.status);return r.arrayBuffer();});})).then(function(bufs){var type=path.slice(-5)==='.wasm'?'application/wasm':'application/octet-stream';var body=new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(body,{status:200,headers:{'Content-Type':type}});});}return orig(input,init);};})();"""
 (stage / '_cf_fetch.js').write_text('window.__cfLarge=' + json.dumps(mapping) + ';\n' + interceptor + '\n')
 index = stage / 'index.html'
 html = index.read_text()
