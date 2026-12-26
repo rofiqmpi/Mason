@@ -1,0 +1,48 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Space-separated app ids, or all'
+        required: true
+        default: 'gridmason'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create projects and deploy apps
+        env:
+          APPS_INPUT: ${{ inputs.apps }}
+        run: |
+          set -u
+          ALL_APPS='vectormason photomason filmmason lightmason pdfmason effectmason animason designmason uimason texturemason materialmason soundmason wordmason deckmason cadmason gridmason masonanything masonstudio'
+          if [ "$APPS_INPUT" = 'all' ]; then APPS="$ALL_APPS"; else APPS="$APPS_INPUT"; fi
+          FAILED=''
+          for app in $APPS; do
+            echo "::group::$app"
+            if [ ! -f "docs/apps/$app/index.html" ]; then
+              echo "Missing docs/apps/$app/index.html"
+              FAILED="$FAILED $app(missing)"
+              echo '::endgroup::'
+              continue
+            fi
+            npx -y wrangler@latest pages project create "$app" --production-branch main || echo "Project create failed or already exists: $app"
+            if npx -y wrangler@latest pages deploy "docs/apps/$app" --project-name "$app" --branch main --commit-dirty=true; then
+              echo "Deployed https://$app.pages.dev/"
+            else
+              echo "Deploy failed: $app"
+              FAILED="$FAILED $app"
+            fi
+            echo '::endgroup::'
+          done
+          echo "Failed:$FAILED"
+          [ -z "$FAILED" ]
