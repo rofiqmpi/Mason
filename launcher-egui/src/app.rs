@@ -2244,7 +2244,7 @@ impl MasonApp {
             let resp = ui.interact(btn, egui::Id::new(("orbital-btn", i)), Sense::click());
             if resp.clicked() {
                 if studio && i == 1 {
-                    manifest::open_external("https://masonstudio.pages.dev/");
+                    manifest::open_external("https://masonstudioweb.pages.dev/");
                 } else if studio {
                     if let Some(entry) = self.apps().into_iter().find(|a| a.id == "masonstudio") {
                         self.detail = Some(entry);
