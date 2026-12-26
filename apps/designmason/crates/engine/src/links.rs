@@ -10,10 +10,10 @@ pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
 pub const WEBSITE: &str = "https://masonapps.pages.dev";
 /// DesignMason's web app.
 pub const APP_PAGE: &str = "https://designmason.pages.dev";
-/// DesignCraft's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/designcraft";
+/// The Mason source repository.
+pub const GITHUB: &str = "https://github.com/rofiqmpi/Mason";
 /// Where to report bugs and request features.
-pub const ISSUES: &str = "https://github.com/storytold/designcraft/issues";
+pub const ISSUES: &str = "https://github.com/rofiqmpi/Mason/issues";
 
 /// All links as JSON (the `app.links` command).
 pub fn all() -> Value {
@@ -45,7 +45,7 @@ mod tests {
     #[test]
     fn links_follow_the_app_slug() {
         assert!(APP_PAGE.starts_with("https://designmason."));
-        assert!(GITHUB.ends_with(&format!("/storytold/{APP}")));
+        assert_eq!(GITHUB, "https://github.com/rofiqmpi/Mason");
         assert!(ISSUES.starts_with(GITHUB));
         for k in ["discord", "website", "appPage", "github", "issues"] {
             assert!(get(k).is_some_and(|u| u.starts_with("https://")), "{k}");
