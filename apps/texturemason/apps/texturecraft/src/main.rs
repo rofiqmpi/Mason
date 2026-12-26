@@ -6,6 +6,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(test)]
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod build_channel;
 mod build_flavor;
 mod gpu;
@@ -39,7 +41,7 @@ const DEFAULT_SIZE: [f32; 2] = [1600.0, 960.0];
 /// The smallest size the window can be resized to, in points.
 const MIN_SIZE: [f32; 2] = [960.0, 600.0];
 
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.texture.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png");
 /// The Nightly window icon: the same artwork on the deeper background the package icon uses.
 const NIGHTLY_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/texturecraft-nightly.png");
 
@@ -233,7 +235,7 @@ fn storage_dir() -> Option<std::path::PathBuf> {
 ///
 /// The last one is passed in rather than left to eframe. With `with_app_id` set (the Linux window
 /// class the Stable entry needs), eframe derives its folder from the app id, so Stable's `app.ron`
-/// — window state and the user's export presets — would move to `mason.app.texture` while
+/// — window state and the user's export presets — would move to `ai.storyteller.texturecraft` while
 /// `ui.json` and `errors.log` stayed behind. `persistence_path` therefore names the file explicitly.
 fn settings_folder(
     profile: Option<&std::path::Path>,
@@ -318,6 +320,8 @@ impl eframe::App for Shell {
     }
 
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.app.logic(ctx, frame);
         self.restart_after_gpu_reset();
     }
