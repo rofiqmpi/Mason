@@ -94,16 +94,31 @@
   const fill = document.getElementById("mason-splash-fill");
   const pct = document.getElementById("mason-splash-pct");
   let p = 8;
-  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%"; pct.textContent = "Loading… " + Math.round(p) + "%"; }, 180);
+  let stalled = false;
+  const tick = setInterval(() => { p += (90 - p) * 0.04; fill.style.width = p + "%";
+    if (!stalled) pct.textContent = "Loading… " + Math.round(p) + "%"; }, 180);
   const ready = () => {
     // Canvas apps remove their loading element once the renderer starts; that
     // (not the canvas size, which defaults to 300x150 before any wasm runs) is
     // the ready signal. A loading element carrying a startup error also ends
-    // the splash, so the error itself becomes visible.
+    // the splash, so the error itself becomes visible. Apps word that error
+    // differently ("failed to start", "could not start in this browser:
+    // WebGL isn't supported"), and LightMason also writes it to its status
+    // element, so check both elements and the wider wording: matching only
+    // "failed|crashed|couldn" left the splash up forever over a dead app.
+    const errRe = /failed|crashed|could ?n|error|not supported|isn.t supported|no canvas|missing/i;
+    const status = document.querySelector('[id$="_status"]');
+    if (status && errRe.test(status.textContent || "")) return true;
     const loading = loadingEl();
     if (hadLoading) {
       if (!loading) return true;
-      return /failed|crashed|couldn/i.test(loading.textContent || "");
+      // PhotoMason's loading element carries a hidden "taking longer than
+      // usual… may have failed to download" paragraph from the start; that
+      // boilerplate must not read as a startup error (it dismissed the
+      // splash after ~600 ms, long before the app was ready).
+      const clone = loading.cloneNode(true);
+      clone.querySelectorAll('[id$="_stalled"]').forEach((el) => el.remove());
+      return errRe.test(clone.textContent || "");
     }
     const c = document.querySelector("canvas");
     if (c && c.width > 300 && c.height > 150) return true;
@@ -120,7 +135,30 @@
   // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
   // never dismiss into a plain Loading screen. After 45 s say so honestly and
   // keep waiting for the real ready signal (error text also ends the splash).
-  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
+  // `stalled` stops the tick overwriting that message 180 ms later, which is
+  // what left every slow load showing a frozen "Loading… 90%" forever.
+  setTimeout(() => { if (!finished) { stalled = true;
+    pct.textContent = "Still loading… large download, please wait"; } }, 45000);
+  // A WebGL context lost after start (GPU process crash/reset, too many live
+  // contexts) leaves a black canvas with no text and no console error: the
+  // loading element is already gone, so nothing on the page says what
+  // happened. Say it, with a reload, instead of a silent black workspace.
+  const canvas = document.querySelector("canvas");
+  if (canvas) canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (document.getElementById("mason-context-lost")) return;
+    const box = document.createElement("div");
+    box.id = "mason-context-lost";
+    box.setAttribute("role", "alert");
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(19,19,22,.94);color:#e8e8ec;font:15px/1.5 system-ui,sans-serif;text-align:center;padding:2em";
+    box.innerHTML = "<div>The graphics context was lost, so this app can no longer draw.<br>Reload the page to start it again.</div>";
+    const btn = document.createElement("button");
+    btn.textContent = "Reload";
+    btn.style.cssText = "padding:8px 22px;border:0;border-radius:6px;background:#2f6fed;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer";
+    btn.onclick = () => location.reload();
+    box.appendChild(btn);
+    document.body.appendChild(box);
+  });
 })();
 </script>
 </body>
