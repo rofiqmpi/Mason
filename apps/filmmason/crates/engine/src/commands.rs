@@ -286,7 +286,7 @@ pub(crate) fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
 /// Settings dialog does ([`Session::set_agent_settings`]).
 fn refuse_agent_settings(cmd: &str, key: &str) -> Result<()> {
     if key == "integrations" || key.starts_with("integrations.") {
-        return Err(bad(cmd, "the agent settings (`integrations`) are changed only in Settings ▸ AI Integrations, by the person using FilmCraft"));
+        return Err(bad(cmd, "the agent settings (`integrations`) are changed only in Settings ▸ AI Integrations, by the person using FilmMason"));
     }
     // The saved suite theme selection is the theme store's own copy, which only the interface writes.
     if crate::settings::is_last_suite_key(key) {
@@ -5864,7 +5864,7 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
         if adopt && s.path.as_deref() == Some(path) {
             return s.save_folder(path);
         }
-        return Err(EngineError::Other("Save a standard copy as .fcproj, outside the project folder".into()));
+        return Err(EngineError::Other("Save a standard copy as .filmason, outside the project folder".into()));
     }
     // Save As renames the project after its new file (not an edit: no undo step, not dirty).
     let mut renamed_from = None;
@@ -5929,7 +5929,7 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
     let path = str_p(p, "path").map(str::to_string);
     #[cfg(not(target_arch = "wasm32"))]
     if path.as_deref().is_some_and(crate::folder_edit::is_manifest) {
-        return Err(bad("file.newProject", "create a standard .fcproj first"));
+        return Err(bad("file.newProject", "create a standard .filmason first"));
     }
     let name = match &path {
         Some(path) => project_name_for(path).ok_or_else(|| bad("file.newProject", "`path` needs a file name"))?,
@@ -5981,8 +5981,8 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn schema_backup_path(path: &str, schema: u32) -> String {
-    let stem = path.strip_suffix(".fcproj").unwrap_or(path);
-    format!("{stem} (schema v{schema} backup).fcproj")
+    let stem = path.strip_suffix(".filmason").or_else(|| path.strip_suffix(".fcproj")).unwrap_or(path);
+    format!("{stem} (schema v{schema} backup).filmason")
 }
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).
