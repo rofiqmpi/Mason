@@ -1,10 +1,11 @@
 name: Deploy to Cloudflare Pages
 
 on:
+  push: {branches: [main], paths: ['docs/**', '!docs/apps/**', 'scripts/deploy-cloudflare.sh', '.github/workflows/deploy-cloudflare.yml']}
   workflow_dispatch:
     inputs:
       apps:
-        description: 'Space-separated app ids, or all'
+        description: 'Space-separated app ids (masonapps = main website), or all'
         required: true
         default: 'gridmason'
 
@@ -21,5 +22,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Create projects and deploy apps
         env:
-          APPS_INPUT: ${{ inputs.apps }}
+          APPS_INPUT: ${{ github.event_name == 'push' && 'masonapps' || inputs.apps }}
         run: bash scripts/deploy-cloudflare.sh $APPS_INPUT
