@@ -8,7 +8,7 @@
   const root = globalThis;
   if (root.__masonSplitWasm) return;
   root.__masonSplitWasm = true;
-  const split = ["pdfcraft-web-1ff475037cdd8059_bg.wasm"];
+  const split = ["pdfcraft-web-941a1fcf91455866_bg.wasm"];
   const origFetch = root.fetch.bind(root);
   const cache = new Map();
   const match = (raw) => {
@@ -220,14 +220,14 @@
     <title>PdfMason</title>
     
 <script type="module">
-import init, * as bindings from './pdfcraft-web-f733a387c99af6d8.js';
+import init, * as bindings from './pdfcraft-web-e68db86b2da8efae.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: './pdfcraft-web-1ff475037cdd8059_bg.wasm' });
+    wasm = await init({ module_or_path: './pdfcraft-web-941a1fcf91455866_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -244,35 +244,37 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       canvas { width: 100%; height: 100%; display: block; outline: none; }
       @media (prefers-color-scheme: dark) { html, body { background: #19191c; } }
     </style>
-  <link rel="modulepreload" href="./pdfcraft-web-f733a387c99af6d8.js" crossorigin="anonymous" integrity="sha384-6VmHQejK9zj/7FZ1O2o1D8loQaSj9GzLgk3tjsoqDjUD8cDXm3HP4DGdmRN3lV4i"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs">  <meta name="pdfcraft-ocr-worker" content="./pdfcraft-ocr-worker-5f1a84667a0d9d8f_loader.js" />
+  <link rel="modulepreload" href="./pdfcraft-web-e68db86b2da8efae.js" crossorigin="anonymous" integrity="sha384-Tj8q6XfVyQKmiuWyehMFCMRfIEoTbq/6SZdr5aXnDgaQB8radpWMxj09N0Oh9eES"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs">  <meta name="pdfcraft-ocr-worker" content="./pdfcraft-ocr-worker-65c8b4e211a19bec_loader.js" />
   </head>
   <body>
     <canvas id="pdfcraft"></canvas>
   <style id="mason-splash-style">
-#mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#111318;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#mason-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
 #mason-splash.done{opacity:0;pointer-events:none}
-#mason-splash .card{position:relative;width:min(760px,94vw);aspect-ratio:3/2;max-height:92vh;overflow:hidden;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.65);background:#000}
-#mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#mason-splash .shade{position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(transparent,rgba(0,0,0,.82))}
-#mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7)}
-#mason-splash .brand img{width:34px;height:34px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-#mason-splash .brand b{font-size:19px;letter-spacing:.2px}
-#mason-splash .brand span{display:block;font-size:11px;opacity:.85;font-weight:400}
-#mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#fff}
+#mason-splash .card{position:relative;width:min(760px,94vw);aspect-ratio:3/2;max-height:92vh;overflow:hidden;border-radius:10px;box-shadow:0 24px 70px rgba(40,60,90,.28);background:#f4f7fa}
+#mason-splash .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;display:block;transform:scale(1.16) translateX(5%)}
+#mason-splash .shade{position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(255,255,255,.88))}
+#mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#16233a}
+#mason-splash .brand img{width:56px;height:56px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(40,60,90,.25)}
+#mason-splash .brand b{font-size:24px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:12px;font-weight:700;color:#33415c}
+#mason-splash .brand span{display:block;font-size:11px;color:#5b6b82;font-weight:500;margin-top:1px}
+#mason-splash .desc{position:absolute;left:22px;top:104px;max-width:330px;font-size:18px;font-weight:600;line-height:1.5;color:#26344e}#mason-splash .desc small{display:block;margin-top:14px;font-size:14px;font-weight:500;color:#5b6b82;line-height:1.6}
+#mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#33415c}
 #mason-splash .loading{font-size:13px;opacity:.95}
-#mason-splash .copy{font-size:11px;opacity:.75;text-align:right;white-space:nowrap}
-#mason-splash .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
-#mason-splash .fill{height:100%;width:8%;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
+#mason-splash .copy{font-size:11px;color:#5b6b82;text-align:right;line-height:1.5}#mason-splash .copy a{color:#2f6fed;text-decoration:none;font-weight:600}
+#mason-splash .loadblock{flex:1;max-width:64%;margin-left:18px;transform:translateY(-10px)}#mason-splash .bar{margin-top:9px;height:9px;border-radius:99px;background:rgba(47,111,237,.16);box-shadow:inset 0 1px 3px rgba(38,52,78,.18);overflow:hidden}
+#mason-splash .fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#2f6fed,#7db4ff,#2f6fed);background-size:200% 100%;animation:ms-shimmer 1.2s linear infinite;transition:width .3s ease}
 @keyframes ms-shimmer{to{background-position:-200% 0}}
-@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
+@media (max-width:560px){#mason-splash{padding:24px;box-sizing:border-box}#mason-splash .card{width:min(86vw,480px);max-height:86dvh;border-radius:14px}#mason-splash .brand{left:16px;top:14px}#mason-splash .brand b{font-size:16px}#mason-splash .desc{position:absolute;left:22px;top:104px;max-width:330px;font-size:18px;font-weight:600;line-height:1.5;color:#26344e}#mason-splash .desc small{display:block;margin-top:14px;font-size:14px;font-weight:500;color:#5b6b82;line-height:1.6}
+#mason-splash .bottom{left:16px;right:16px;bottom:14px}#mason-splash .copy{display:none}}
 @media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
 </style>
 <div id="mason-splash" role="status" aria-label="Loading PdfMason"><div class="card">
-<img class="art" src="" alt="">
+<img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><div><b>PdfMason</b><span>by Mason</span></div></div>
-<div class="bottom"><div class="loading" id="mason-splash-pct">Loading…</div><div class="copy">© 2026 Mason. All rights reserved.</div></div>
-<div class="bar"><div class="fill" id="mason-splash-fill"></div></div>
+<div class="brand"><div><b>PdfMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="desc">PDF tools<small>Bookmarks · Forms · Signatures · Search</small></div>
+<div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://pdfmason.pages.dev/" target="_blank" rel="noopener">pdfmason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
 <script>
 (() => {

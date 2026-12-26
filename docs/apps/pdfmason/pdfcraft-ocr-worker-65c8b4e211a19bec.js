@@ -91,8 +91,8 @@ function __wbg_get_imports() {
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("MessageEvent")], shim_idx: 228, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_26c9ee6bb2301752___convert__closures_____invoke___web_sys_69ef67afe15cf0e3___features__gen_MessageEvent__MessageEvent______true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("MessageEvent")], shim_idx: 235, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_8b8872a65fee95e4___convert__closures_____invoke___web_sys_27c65e226b3af612___features__gen_MessageEvent__MessageEvent______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
@@ -115,8 +115,8 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen_26c9ee6bb2301752___convert__closures_____invoke___web_sys_69ef67afe15cf0e3___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_26c9ee6bb2301752___convert__closures_____invoke___web_sys_69ef67afe15cf0e3___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2);
+function wasm_bindgen_8b8872a65fee95e4___convert__closures_____invoke___web_sys_27c65e226b3af612___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_8b8872a65fee95e4___convert__closures_____invoke___web_sys_27c65e226b3af612___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2);
 }
 
 function addToExternrefTable0(obj) {
@@ -353,7 +353,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('pdfcraft-ocr-worker-5f1a84667a0d9d8f_bg.wasm', import.meta.url);
+        module_or_path = new URL('pdfcraft-ocr-worker-65c8b4e211a19bec_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 
