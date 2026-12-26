@@ -213,7 +213,7 @@ mod framework {
             .sizing(Sizing::FillWidth)
             .show(ui);
         Row::new().id_salt("about_links").wrap(true).show(ui, |ui, _| {
-            for (text, key) in [("DesignMason page", "appPage"), ("GitHub", "github"), ("getartcraft.com", "website"), ("Report an issue", "issues")]
+            for (text, key) in [("DesignMason page", "appPage"), ("GitHub", "github"), ("masonapps.pages.dev", "website"), ("Report an issue", "issues")]
             {
                 if Link::new(tr(text)).url(links::get(key).unwrap_or_default().to_string()).id_salt(key).show(ui).clicked() {
                     *open = Some(key);
