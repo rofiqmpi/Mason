@@ -396,7 +396,7 @@ SPLASH = """<style id="mason-splash-style">
 #mason-splash .shade{position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(255,255,255,.88))}
 #mason-splash .brand{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;color:#16233a}
 #mason-splash .brand img{width:56px;height:56px;border-radius:22%;object-fit:cover;box-shadow:0 4px 14px rgba(40,60,90,.25)}
-#mason-splash .brand b{font-size:24px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:11px;font-weight:600;color:#5b6b82;margin-left:2px}
+#mason-splash .brand b{font-size:24px;letter-spacing:.2px}#mason-splash .brand .ver{font-size:12px;font-weight:700;color:#33415c}
 #mason-splash .brand span{display:block;font-size:11px;color:#5b6b82;font-weight:500;margin-top:1px}
 #mason-splash .desc{position:absolute;left:22px;top:96px;max-width:300px;font-size:15px;line-height:1.55;color:#33415c}
 #mason-splash .bottom{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#33415c}
@@ -412,7 +412,7 @@ SPLASH = """<style id="mason-splash-style">
 <div id="mason-splash" role="status" aria-label="Loading __NAME__"><div class="card">
 <img class="art" src="__ART__" alt="">
 <div class="shade"></div>
-<div class="brand">__LOGO__<div><b>__NAME__</b> <span class="ver">v__VERSION__</span><span>by Mason</span></div></div>
+<div class="brand">__LOGO__<div><b>__NAME__</b><span><span class="ver">v__VERSION__</span> &middot; by Mason</span></div></div>
 <div class="desc">__DESC__</div>
 <div class="bottom"><div class="loading" id="mason-splash-pct">Loading\u2026</div><div class="copy">Support: <a href="https://__APPID__.pages.dev/" target="_blank" rel="noopener">__APPID__.pages.dev</a><br>\u00a9 2026 Mason. All rights reserved.</div></div>
 <div class="bar"><div class="fill" id="mason-splash-fill"></div></div>
