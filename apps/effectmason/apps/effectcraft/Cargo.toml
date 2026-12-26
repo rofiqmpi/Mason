@@ -10,6 +10,7 @@ default-run = "effectcraft"
 workspace = true
 
 [dependencies]
+image = { workspace = true }
 craft-nightly = { workspace = true }
 effectcraft-engine = { workspace = true }
 effectcraft-host = { workspace = true }
@@ -20,7 +21,7 @@ craft-control = { workspace = true, features = ["agents"] }
 # The `--control` channel's handshake (#2122), the agents channel's.
 craft-automation = { workspace = true }
 egui = { workspace = true }
-# `links`: links (Help menu, Support, Settings) open in the system browser.
+# `links`: links (Help menu, Discord, Settings) open in the system browser.
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "clipboard", "links", "wayland", "x11"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
