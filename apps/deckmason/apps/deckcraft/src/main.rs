@@ -16,6 +16,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod agent_settings;
 mod app_dirs;
 mod audio;
@@ -56,7 +58,7 @@ use deckcraft_ui_egui::{Platform, SlideApp};
 
 const NAMES: LogNames = LogNames::new("deckcraft");
 const PREFIX: Prefix = Prefix::new("DECKCRAFT");
-const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.deck.png");
+const ICON_128: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png");
 
 struct App {
     app: SlideApp,
@@ -66,6 +68,8 @@ struct App {
 
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.app.logic(ctx);
     }
     /// Forward native raw input to the wrapped application once per frame, then hand the framework
@@ -221,7 +225,7 @@ fn app_icon() -> Option<egui::IconData> {
     #[cfg(deckcraft_nightly_v1)]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/deckcraft-nightly.png");
     #[cfg(not(deckcraft_nightly_v1))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.deck.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -277,7 +281,7 @@ fn initialize_nightly_process_identity() -> Result<(), process_identity::Identit
 /// Whether a refusal may also open a native message box. Standard error always carries the reason;
 /// this only adds a box where one renders without the app's event loop. Never on macOS: rfd's alert
 /// there needs the AppKit run loop this start has not reached, so a refused nightly launch hung in
-/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26).
+/// an invisible modal instead of exiting (GridMason Mac smoke, 2026-11-26).
 fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, macos: bool) -> bool {
     build_flavor::needs_native_error(flavor, desktop_session) && !macos
 }
@@ -328,7 +332,7 @@ fn main() -> eframe::Result {
     // The engine's first Session chains its panic hook to the platform crash hook.
     let logger = logs::install(NAMES);
     logs::crash::install("DeckMason", env!("CARGO_PKG_VERSION"), None);
-    // Nightly is managed by ArtCraft Launcher: no stable self-update helper runs in it.
+    // Nightly is managed by Mason Launcher: no stable self-update helper runs in it.
     if !nightly
         && let Some(done) = craft_update::self_update::finish(&deckcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
@@ -374,7 +378,7 @@ fn main() -> eframe::Result {
         display::Choice::X11 => Backend::X11,
         display::Choice::Default => Backend::from_env(),
         display::Choice::None => {
-            // winit's own error says little to someone who started DeckCraft from a console.
+            // winit's own error says little to someone who started DeckMason from a console.
             log::error!("no display: DISPLAY and WAYLAND_DISPLAY are not set");
             eprintln!("DeckMason needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
             Backend::from_env()
@@ -479,7 +483,7 @@ fn main() -> eframe::Result {
                 app.with_agents(agents_link(ctx, dir.clone(), control.port.is_some(), listening.as_ref()));
             }
             if !nightly {
-                // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
+                // Nightly is managed by Mason Launcher: no self-update prompt or stable feed.
                 app.enable_update_checks();
             }
             // Finder can't make an app the default for a file type while it runs from a disk image
@@ -615,7 +619,7 @@ mod tests {
     fn every_desktop_offers_the_same_file_types() {
         let plist = include_str!("../../../packaging/macos/Info.plist.in");
         let wxs = include_str!("../../../packaging/windows/deckcraft.wxs");
-        let desktop = include_str!("../../../packaging/linux/mason.app.deck.desktop");
+        let desktop = include_str!("../../../packaging/linux/ai.storyteller.deckcraft.desktop");
 
         let mut mac = plist_strings(plist, "CFBundleTypeExtensions");
         // The native type is declared by its UTI; its extension is in the exported type.
