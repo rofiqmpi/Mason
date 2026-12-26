@@ -1,7 +1,7 @@
 
 
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png" width="128" height="128" alt="LightMason icon: an engraved lynx on an amber tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/mason.app.light.png" width="128" height="128" alt="LightMason icon: an engraved lynx on an amber tile">
 </p>
 
 <h1 align="center">LightMason</h1>
