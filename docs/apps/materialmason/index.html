@@ -15,7 +15,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: new Response(new Blob(await Promise.all(['./materialcraft-web-e602b0d96e19897f_bg.wasm.gz.0', './materialcraft-web-e602b0d96e19897f_bg.wasm.gz.1', './materialcraft-web-e602b0d96e19897f_bg.wasm.gz.2'].map(async (u) => await (await fetch(u)).arrayBuffer()))).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } }) });
+    wasm = await init({ module_or_path: new Response(new Blob(await Promise.all(['./materialcraft-web-6ad166d0129e7977_bg.wasm.gz.0', './materialcraft-web-6ad166d0129e7977_bg.wasm.gz.1', './materialcraft-web-6ad166d0129e7977_bg.wasm.gz.2'].map(async (u) => await (await fetch(u)).arrayBuffer()))).stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } }) });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -90,7 +90,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 <div id="mason-splash" role="status" aria-label="Loading MaterialMason"><div class="card">
 <img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><img src="./mason.app.material-910e9af7a33c370b.png" alt=""><div><b>MaterialMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="brand"><img src="splash-logo.webp" alt=""><div><b>MaterialMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
 <div class="desc">Procedural materials<small>Nodes · Preview · Maps · Export</small></div>
 <div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://materialmason.pages.dev/" target="_blank" rel="noopener">materialmason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
@@ -121,11 +121,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
 })();
 </script>
 </body>
