@@ -13,7 +13,7 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.photo.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png")),
     accent: Some([0x2f, 0x7b, 0xf5]),
     ..craft::update::suite::PHOTOCRAFT
 };
@@ -24,6 +24,8 @@ macro_rules! tl {
         $crate::i18n::t($s)
     };
 }
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod brush_mode_menu;
 pub mod canvas;
 mod channel_titles;
