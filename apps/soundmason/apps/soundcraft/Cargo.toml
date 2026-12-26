@@ -15,6 +15,7 @@ workspace = true
 asio = ["soundcraft-playback/asio"]
 
 [dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 soundcraft-engine.workspace = true
 craft-audio.workspace = true
 craft-nightly.workspace = true
