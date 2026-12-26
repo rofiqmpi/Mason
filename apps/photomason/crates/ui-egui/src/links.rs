@@ -1,17 +1,16 @@
 //! Community and project links: the Help menu, the About dialog, the start screen and the title
-//! bar all open these. URLs follow the crafting-app pattern (`getartcraft.com/apps/<app>`,
-//! `github.com/storytold/<app>`).
+//! bar all open these.
 
 use serde_json::{Value, json};
 
 use crate::PhotocraftApp;
 
 pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
-pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";
-pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
-pub const GITHUB: &str = "https://github.com/storytold/photocraft";
-pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
+pub const ARTCRAFT_WEBSITE: &str = "https://masonapps.pages.dev";
+pub const APP_PAGE: &str = "https://photomason.pages.dev";
+pub const TUTORIALS: &str = "https://masonapps.pages.dev";
+pub const GITHUB: &str = "https://github.com/rofiqmpi/Mason";
+pub const ISSUES: &str = "https://github.com/rofiqmpi/Mason/issues";
 /// The user guide page about painting on a Smart Object (`docs/user/guides/paint-on-a-smart-object.md`), which the
 /// Classic gradient's Smart Object alert opens with Learn More (#12584).
 pub const SMART_OBJECT_HELP: &str = "https://getartcraft.com/docs/photocraft/guides/paint-on-a-smart-object";
