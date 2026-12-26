@@ -71,7 +71,15 @@ pub fn start() {
         }
         let mut options = eframe::WebOptions::default();
         photocraft_ui_egui::gpu_canvas::use_adapter_limits(&mut options.wgpu_options.wgpu_setup);
-        if q.contains("webgl")
+        // WebGL2 by default in the browser, WebGPU only on request (`?webgpu`):
+        // with the wgpu default the BrowserWebGpu backend is picked whenever an
+        // adapter exists, and on a software adapter (SwiftShader, the usual
+        // no-GPU desktop/VM browser) that device is destroyed moments after
+        // start ("wgpu device lost (Destroyed)") leaving a black, textless
+        // canvas with the loading element already removed. The GL backend on
+        // the same browser renders the full workspace, and it is already the
+        // fallback when no WebGPU adapter exists. `?webgl` stays accepted.
+        if !q.contains("webgpu")
             && let eframe::egui_wgpu::WgpuSetup::CreateNew(create) = &mut options.wgpu_options.wgpu_setup
         {
             create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
