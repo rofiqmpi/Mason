@@ -1,8 +1,8 @@
 //! Community and project links (shown in Help, About, the CLI and MCP).
 
 pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
-pub const WEBSITE: &str = "https://getartcraft.com/";
-pub const APPS: &str = "https://getartcraft.com/apps";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/deckcraft";
-pub const GITHUB: &str = "https://github.com/storytold/deckcraft";
-pub const ISSUES: &str = "https://github.com/storytold/deckcraft/issues";
+pub const WEBSITE: &str = "https://masonapps.pages.dev";
+pub const APPS: &str = "https://masonapps.pages.dev";
+pub const APP_PAGE: &str = "https://deckmason.pages.dev";
+pub const GITHUB: &str = "https://github.com/rofiqmpi/Mason";
+pub const ISSUES: &str = "https://github.com/rofiqmpi/Mason/issues";
