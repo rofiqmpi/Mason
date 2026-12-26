@@ -127,7 +127,7 @@
       "category": "apps"
     },
     {
-      "id": "animason",
+      "id": "animason", "web_url": "https://animasonweb.pages.dev", "webUrl": "https://animasonweb.pages.dev",
       "name": "AniMason",
       "descriptionBn": "2D অ্যানিমেশন বানানোর অ্যাপ",
       "descriptionEn": "2D animation studio",
@@ -336,7 +336,7 @@
       "category": "apps"
     },
     {
-      "id": "masonstudio",
+      "id": "masonstudio", "web_url": "https://masonstudioweb.pages.dev", "webUrl": "https://masonstudioweb.pages.dev",
       "name": "Mason Studio",
       "descriptionBn": "AI ছবি ও ভিডিও তৈরির স্টুডিও",
       "descriptionEn": "AI image and video studio",
