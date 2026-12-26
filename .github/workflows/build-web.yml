@@ -206,3 +206,10 @@ jobs:
           done
           echo "::error::Could not push docs/apps/$APP_ID after 5 attempts"
           exit 1
+
+      - name: Deploy to Cloudflare Pages
+        if: inputs.publish_pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/deploy-cloudflare.sh "${{ matrix.id }}"
