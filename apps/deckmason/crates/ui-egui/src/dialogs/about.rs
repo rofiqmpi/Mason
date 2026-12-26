@@ -18,7 +18,7 @@ fn about_info(show_community: bool) -> AboutInfo {
     )
     .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")));
     let info = if show_community { info.community(AboutLink::new(tl!("Join our community on GitHub"), links::DISCORD)) } else { info };
-    info.links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
+    info.links([AboutLink::new("deckmason.pages.dev", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
         .built_with(tl!("MIT OR Apache-2.0 · © 2026 Mason Team and the DeckMason contributors"))
 }
 
@@ -80,12 +80,12 @@ mod tests {
     fn embedded_about_hides_only_the_community_link() {
         let normal = about(false);
         assert!(normal.query_by_label("Join our community on GitHub").is_some());
-        assert!(normal.query_by_label("getartcraft.com/apps/deckcraft").is_some());
+        assert!(normal.query_by_label("deckmason.pages.dev").is_some());
         assert!(normal.query_by_label("Source on GitHub").is_some());
 
         let embedded = about(true);
         assert!(embedded.query_by_label("Join our community on GitHub").is_none());
-        assert!(embedded.query_by_label("getartcraft.com/apps/deckcraft").is_some());
+        assert!(embedded.query_by_label("deckmason.pages.dev").is_some());
         assert!(embedded.query_by_label("Source on GitHub").is_some());
     }
 }
