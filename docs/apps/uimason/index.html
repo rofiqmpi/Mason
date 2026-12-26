@@ -13,7 +13,7 @@ window.wasmBindings = bindings;
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: new Response((await fetch('./figcraft-web-6da4ac5e45d7a36b_bg.wasm.bin', {integrity: 'sha384-baSsXkXXo2uV1FCUkDU0iVghPaogI13FyIGPcsQImIPK9cWku4rRIF3FLt59i+2d'})).body.pipeThrough(new DecompressionStream('gzip')), {headers: {'Content-Type': 'application/wasm'}}) });
+    wasm = await init({ module_or_path: new Response((await fetch('./figcraft-web-a6bfade7fa8458f7_bg.wasm.bin', {integrity: 'sha384-pr+t5/qEWPfZItzXq5z7ZposApy/YU80KN6LEbjl/i4TgF4I+b+Q0jeY3yWgER0L'})).body.pipeThrough(new DecompressionStream('gzip')), {headers: {'Content-Type': 'application/wasm'}}) });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -37,7 +37,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
       #figcraft_stopped { color: #f0f0f0; background: rgba(44, 44, 44, 0.92); }
     }
   </style>
-<link rel="modulepreload" href="./figcraft-web-3946ac26b01f4536.js" crossorigin="anonymous" integrity="sha384-oPYx43Sb1fZsA0j0gntELKqq5LkHBs3SbmQnoECR4gc4M7xQvcF1NpUj3BvotLCn"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./figcraft-web-6da4ac5e45d7a36b_bg.wasm.bin" crossorigin="anonymous" integrity="sha384-baSsXkXXo2uV1FCUkDU0iVghPaogI13FyIGPcsQImIPK9cWku4rRIF3FLt59i+2d" as="fetch"></head>
+<link rel="modulepreload" href="./figcraft-web-3946ac26b01f4536.js" crossorigin="anonymous" integrity="sha384-oPYx43Sb1fZsA0j0gntELKqq5LkHBs3SbmQnoECR4gc4M7xQvcF1NpUj3BvotLCn"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./figcraft-web-a6bfade7fa8458f7_bg.wasm.bin" crossorigin="anonymous" integrity="sha384-pr+t5/qEWPfZItzXq5z7ZposApy/YU80KN6LEbjl/i4TgF4I+b+Q0jeY3yWgER0L" as="fetch"></head>
 <body>
   <canvas id="figcraft_canvas"></canvas>
   <div id="figcraft_loading">Loading UiMason&hellip;</div>
@@ -65,7 +65,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 <div id="mason-splash" role="status" aria-label="Loading UiMason"><div class="card">
 <img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><div><b>UiMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="brand"><img src="splash-logo.webp" alt=""><div><b>UiMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
 <div class="desc">UI design editor<small>Frames · Components · Prototype · Export</small></div>
 <div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://uimason.pages.dev/" target="_blank" rel="noopener">uimason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
@@ -96,11 +96,17 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
 })();
 </script>
 </body>
