@@ -15,6 +15,8 @@
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 
 // Built everywhere so its tests run on every platform; only Linux AppImages use it.
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod appearance;
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 mod appimage;
@@ -58,7 +60,7 @@ fn test_child_spawn_lock() -> std::sync::MutexGuard<'static, ()> {
 /// `packaging/icons.sh`). macOS gets the padded variant so it sits on Apple's icon grid in the Dock.
 /// The 256 px app icon (Windows, Linux; the AppImage's desktop integration installs it too).
 #[cfg(not(target_os = "macos"))]
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.effect.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png");
 
 fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
@@ -492,7 +494,7 @@ fn run_desktop(reporter: &crash_report::Shutdown, arguments: &[std::ffi::OsStrin
             .with_active(control_port.is_none())
             .with_icon(app_icon()),
         // `builder()` carries the channel's app id: Wayland matches the stable window to
-        // `mason.app.effect`; a Nightly window has its own id and channel.
+        // `ai.storyteller.effectcraft.desktop`; a Nightly window has its own id and channel.
         event_loop_builder: agent_event_loop(control_port.is_some()),
         wgpu_options: wgpu_options(launch.backends),
         ..Default::default()
@@ -815,6 +817,8 @@ impl eframe::App for Desktop {
     /// The desktop host's logic tick: update the macOS menu bar, run the shared app tick, close the IME pass, show the
     /// file dialogs asked for and, last, the root window's close path.
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         #[cfg(target_os = "macos")]
         self.menu_sync.before(&mut self.app, |app| self.menu.update(app, ctx));
         self.app.tick(ctx, frame);
