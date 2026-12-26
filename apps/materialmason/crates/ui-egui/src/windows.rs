@@ -79,7 +79,7 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
     };
 
     let mut links = vec![
-        AboutLink::new("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft"),
+        AboutLink::new("materialmason.pages.dev", "https://materialmason.pages.dev"),
         AboutLink::new("https://github.com/rofiqmpi/Mason/issues", "https://github.com/rofiqmpi/Mason/issues"),
     ];
     if nightly {

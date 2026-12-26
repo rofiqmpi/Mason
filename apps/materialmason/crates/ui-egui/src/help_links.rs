@@ -10,9 +10,9 @@ pub(crate) const HELP_LINKS: &[(&str, &str)] = &[
     ("ui.help.troubleshooting", "https://craft.wiki/apps/materialcraft/troubleshooting/"),
     ("ui.help.discord", "https://github.com/rofiqmpi/Mason/issues"),
     ("ui.help.bug", "https://github.com/storytold/materialcraft/issues/new"),
-    ("ui.help.feedback", "https://getartcraft.com/support"),
-    ("ui.help.apps", "https://getartcraft.com/apps"),
-    ("ui.help.website", "https://getartcraft.com/apps/materialcraft"),
+    ("ui.help.feedback", "https://github.com/rofiqmpi/Mason/issues"),
+    ("ui.help.apps", "https://masonapps.pages.dev"),
+    ("ui.help.website", "https://materialmason.pages.dev"),
     ("ui.help.news", "https://github.com/storytold/materialcraft/releases"),
 ];
 
@@ -29,8 +29,8 @@ mod tests {
     fn every_link_is_an_https_page_of_artcraft_or_this_repository() {
         for (id, url) in HELP_LINKS {
             let host = url.strip_prefix("https://").and_then(|rest| rest.split('/').next()).unwrap_or_default();
-            assert!(["getartcraft.com", "craft.wiki", "github.com", "discord.gg"].contains(&host), "{id}: {url}");
-            assert!(!url.contains("github.com") || url.contains("/storytold/materialcraft"), "{id}: {url}");
+            assert!(["masonapps.pages.dev", "materialmason.pages.dev", "craft.wiki", "github.com"].contains(&host), "{id}: {url}");
+            assert!(!url.contains("github.com") || url.contains("/storytold/materialcraft") || url.contains("/rofiqmpi/Mason"), "{id}: {url}");
         }
     }
 }

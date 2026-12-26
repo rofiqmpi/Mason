@@ -17,7 +17,7 @@ use crate::template_card::TemplateCard;
 /// The links down the left side, under their headings: (heading, [(label, Help menu id)])
 const LINKS: [(&str, &[(&str, &str)]); 2] = [
     ("Learn", &[("Tutorials", "ui.help.tutorials"), ("Documentation", "ui.help.docs"), ("What's new", "ui.help.news")]),
-    ("Community", &[("Community (Discord)", "ui.help.discord"), ("Report a bug", "ui.help.bug"), ("All Craft apps", "ui.help.apps")]),
+    ("Community", &[("Community support", "ui.help.discord"), ("Report a bug", "ui.help.bug"), ("All Mason apps", "ui.help.apps")]),
 ];
 
 /// Home as a tool window over the start screen: it leaves the app usable behind it, and closes on every action it runs
