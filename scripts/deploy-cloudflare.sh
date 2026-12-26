@@ -18,16 +18,21 @@ for app in $APPS; do
   fi
   STAGE="$(mktemp -d)"
   cp -a "$SRC/." "$STAGE/"
-  # Cloudflare Pages rejects single files over 25 MiB (the wasm binaries
-  # are ~40 MiB). Gzip large files to <name>.gz and inject a fetch
-  # interceptor that decompresses them in the browser, so the app still
-  # requests the original URL. Also strip SRI integrity attributes,
-  # which no longer match the staged files.
+  # Cloudflare Pages rejects single files over 25 MiB (wasm binaries are
+  # 40-85 MiB). Gzip large files, splitting the .gz into <24 MiB parts
+  # when needed, and inject a fetch interceptor that reassembles and
+  # decompresses them in the browser, so the app still requests the
+  # original URL. Also strip SRI integrity attributes, which no longer
+  # match the staged files.
   find "$STAGE" -type f -size +24M | while read -r f; do
     rel="${f#$STAGE/}"
     echo "Compressing large file: $rel ($(stat -c%s "$f") bytes)"
     gzip -9 -c "$f" > "$f.gz" && rm "$f"
     echo "Compressed size: $(stat -c%s "$f.gz") bytes"
+    if [ "$(stat -c%s "$f.gz")" -gt 25165824 ]; then
+      split -b 20M "$f.gz" "$f.gz.part-" && rm "$f.gz"
+      echo "Split into parts: $(ls "$f.gz.part-"* | wc -l)"
+    fi
     echo "$rel" >> "$STAGE/_cf_large.txt"
   done
   if [ -f "$STAGE/_cf_large.txt" ]; then
@@ -35,8 +40,14 @@ for app in $APPS; do
 import json, pathlib, re, sys
 stage = pathlib.Path(sys.argv[1])
 large = [l.strip() for l in (stage / '_cf_large.txt').read_text().splitlines() if l.strip()]
-interceptor = """(function(){var orig=window.fetch.bind(window);window.fetch=function(input,init){var url=typeof input==='string'?input:((input&&input.url)||'');var path;try{path=new URL(url,location.href).pathname;}catch(e){path=url;}if(window.__cfLarge.indexOf(path)>=0){return orig(path+'.gz',init).then(function(r){var type=path.slice(-5)==='.wasm'?'application/wasm':'application/octet-stream';var body=r.body.pipeThrough(new DecompressionStream('gzip'));return new Response(body,{status:200,headers:{'Content-Type':type}});});}return orig(input,init);};})();"""
-(stage / '_cf_fetch.js').write_text('window.__cfLarge=' + json.dumps(['/' + r for r in large]) + ';\n' + interceptor + '\n')
+mapping = {}
+for rel in large:
+    parts = sorted(p.name for p in (stage / rel).parent.glob(pathlib.Path(rel).name + '.gz.part-*'))
+    parent = str(pathlib.Path(rel).parent)
+    prefix = '' if parent == '.' else parent + '/'
+    mapping['/' + rel] = ['/' + prefix + p for p in parts] if parts else ['/' + rel + '.gz']
+interceptor = """(function(){var orig=window.fetch.bind(window);window.fetch=function(input,init){var url=typeof input==='string'?input:((input&&input.url)||'');var path;try{path=new URL(url,location.href).pathname;}catch(e){path=url;}var parts=window.__cfLarge[path];if(parts){return Promise.all(parts.map(function(p){return orig(p,init).then(function(r){return r.arrayBuffer();});})).then(function(bufs){var type=path.slice(-5)==='.wasm'?'application/wasm':'application/octet-stream';var body=new Blob(bufs).stream().pipeThrough(new DecompressionStream('gzip'));return new Response(body,{status:200,headers:{'Content-Type':type}});});}return orig(input,init);};})();"""
+(stage / '_cf_fetch.js').write_text('window.__cfLarge=' + json.dumps(mapping) + ';\n' + interceptor + '\n')
 index = stage / 'index.html'
 html = index.read_text()
 html = re.sub(r'\s+integrity="[^"]*"', '', html)
