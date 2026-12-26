@@ -5,7 +5,7 @@
 // the page stays cross-origin isolated: COOP/COEP), and old versions are dropped once the new
 // one activates. Anything else same-origin is fetched from the network and cached for next time,
 // except the config file, which must stay live.
-const VERSION = "6a0c10c0e3ca6c61";
+const VERSION = "98bfce20321da51f";
 const FILES = ["./", "./audio-worklet.js", "./effectcraft_web.js", "./effectcraft_web_bg.wasm.parts.txt", "./effectcraft_web_bg.wasm.part-00", "./effectcraft_web_bg.wasm.part-01", "./favicon.svg", "./icon-256.png", "./icon-512.png", "./index.html", "./manifest.webmanifest", "./snippets/effectcraft-web-bea5bc9e8d5ab4e0/js/host.js", "./snippets/eframe-d31a8450ea12dfc1/inline0.js", "./worker.js"];
 const CACHE = `effectcraft-${VERSION}`;
 

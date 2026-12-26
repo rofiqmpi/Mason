@@ -34,6 +34,68 @@
     u.pathname = base + dir + name;
     return u.href;
   };
+
+  // A part fetch that stalls (no bytes for 30 s) or fails is retried, so one
+  // hung connection cannot leave the app on its Loading screen forever
+  // (DeckMason/PdfMason parts are 12-24 MB each). Slow-but-moving downloads
+  // are never aborted: the timer resets on every chunk.
+  const fetchBytes = async (url, signal) => {
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const ctrl = typeof AbortController !== "undefined"
+        ? new AbortController() : null;
+      const onAbort = () => { if (ctrl) ctrl.abort(); };
+      if (signal && ctrl) {
+        if (signal.aborted) ctrl.abort();
+        else signal.addEventListener("abort", onAbort, { once: true });
+      }
+      let timer = null;
+      const arm = () => {
+        if (!ctrl) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => ctrl.abort(), 30000);
+      };
+      try {
+        arm();
+        const res = await origFetch(url, {
+          signal: ctrl ? ctrl.signal : signal,
+          credentials: "same-origin",
+        });
+        if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+        if (!res.body || !res.body.getReader) {
+          const buf = await res.arrayBuffer();
+          clearTimeout(timer);
+          return buf;
+        }
+        const reader = res.body.getReader();
+        const chunks = [];
+        let total = 0;
+        for (;;) {
+          arm();
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          total += value.byteLength;
+        }
+        clearTimeout(timer);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.byteLength; }
+        return out.buffer;
+      } catch (e) {
+        clearTimeout(timer);
+        lastError = e;
+        if (signal && signal.aborted) throw e;
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        }
+      } finally {
+        if (signal && ctrl) signal.removeEventListener("abort", onAbort);
+      }
+    }
+    throw new Error("Mason split wasm: " + url + " failed after 3 attempts: " +
+      (lastError && lastError.message ? lastError.message : lastError));
+  };
   const loadBytes = (found, signal) => {
     const key = found.url.origin + found.pathname;
     let pending = cache.get(key);
@@ -44,23 +106,16 @@
             "so " + found.rel + " cannot be reassembled");
         }
         const manifestUrl = sibling(found, found.rel.split("/").pop() + ".parts.txt");
-        const listRes = await origFetch(manifestUrl, { signal, credentials: "same-origin" });
-        if (!listRes.ok) {
-          throw new Error("Mason split wasm: " + manifestUrl + ": HTTP " + listRes.status);
-        }
-        const names = (await listRes.text()).trim().split(/\s+/).filter(Boolean);
+        const listBytes = await fetchBytes(manifestUrl, signal);
+        const names = new TextDecoder().decode(listBytes).trim().split(/\s+/).filter(Boolean);
         if (!names.length) throw new Error("Mason split wasm: empty " + manifestUrl);
         for (const name of names) {
           if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes("..")) {
             throw new Error("Mason split wasm: bad part name " + JSON.stringify(name));
           }
         }
-        const chunks = await Promise.all(names.map(async (name) => {
-          const partUrl = sibling(found, name);
-          const res = await origFetch(partUrl, { signal, credentials: "same-origin" });
-          if (!res.ok) throw new Error("Mason split wasm: " + partUrl + ": HTTP " + res.status);
-          return res.arrayBuffer();
-        }));
+        const chunks = await Promise.all(names.map((name) =>
+          fetchBytes(sibling(found, name), signal)));
         const stream = new Blob(chunks).stream()
           .pipeThrough(new DecompressionStream("gzip"));
         return new Response(stream).arrayBuffer();
