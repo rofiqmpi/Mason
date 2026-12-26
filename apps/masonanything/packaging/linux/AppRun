@@ -85,12 +85,12 @@ EOF
 # AppImage named `mason.app.anything-cli` (the runtime passes the name it was started by as $ARGV0).
 # It writes nothing to the desktop: a CLI or MCP run isn't a launch of the app.
 case "${ARGV0:-}" in
-  *mason.app.anything-cli) exec "$APPDIR/usr/bin/mason.app.anything-cli" "$@" ;;
+  *masonanything-cli) exec "$APPDIR/usr/bin/masonanything-cli" "$@" ;;
 esac
 if [ "${1:-}" = "--cli" ]; then
   shift
-  exec "$APPDIR/usr/bin/mason.app.anything-cli" "$@"
+  exec "$APPDIR/usr/bin/masonanything-cli" "$@"
 fi
 
 integrate
-exec "$APPDIR/usr/bin/mason.app.anything.png" "$@"
+exec "$APPDIR/usr/bin/masonanything" "$@"

@@ -109,8 +109,8 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$CRAFT_ANYTHING_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/mason.app.anything.png"
-copy_docs "$STAGE/usr/share/doc/mason.app.anything.png"
+mkdir -p "$STAGE/usr/share/doc/masonanything"
+copy_docs "$STAGE/usr/share/doc/masonanything"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -155,7 +155,7 @@ if has deb || has rpm; then
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    install -Dm755 "$NFPM_STAGE/usr/bin/masonanything.png" "$NFPM_STAGE/usr/lib/mason.app.anything-nightly/masonanything.png"
+    install -Dm755 "$NFPM_STAGE/usr/bin/masonanything" "$NFPM_STAGE/usr/lib/mason.app.anything-nightly/masonanything"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
 # Start the Nightly GUI with this channel's own launch profile, so an installed nightly never
@@ -164,14 +164,14 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec /usr/lib/mason.app.anything-nightly/mason.app.anything.png "$@" ;;
+  --launch-profile | --version | -V) exec /usr/lib/mason.app.anything-nightly/masonanything "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec /usr/lib/mason.app.anything-nightly/mason.app.anything.png \
+exec /usr/lib/mason.app.anything-nightly/masonanything \
   --launch-profile nightly-v1 --profile-root "$profile_base/mason.app.anything-nightly" -- "$@"
 WRAPPER
     chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/masonanything.png"
+    rm -f "$NFPM_STAGE/usr/bin/masonanything"
     if [[ "$HAS_CLI" = 1 ]]; then
       install -m755 "$NFPM_STAGE/usr/bin/masonanything-cli" "$NFPM_STAGE/usr/lib/mason.app.anything-nightly/masonanything-cli"
       cat >"$NFPM_STAGE/usr/bin/$NFPM_CLI" <<'CLI_WRAPPER'
@@ -250,10 +250,10 @@ APPDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/masonanything.png" "$@" ;;
+  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/masonanything" "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec "$APPDIR/usr/bin/masonanything.png" \
+exec "$APPDIR/usr/bin/masonanything" \
   --launch-profile nightly-v1 --profile-root "$profile_base/mason.app.anything-nightly" -- "$@"
 APPRUN
     chmod 755 "$APPDIR/AppRun"
