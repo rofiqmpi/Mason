@@ -27,7 +27,17 @@
       // The Chinese font is a separate file: embedding it would exceed the host's WASM size limit.
       // Font-free development builds can still run, with the same missing-glyph warning as before.
       const chineseFont = fetch("./lightcraft_zh_hans.otf")
-        .then(async response => response.ok ? new Uint8Array(await response.arrayBuffer()) : new Uint8Array())
+        .then(async response => {
+          if (!response.ok) return new Uint8Array();
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          // SPA-fallback hosts answer a missing font with index.html (200):
+          // feeding HTML to the font parser panics the whole app. Only a
+          // real sfnt (OTTO/true/ttcf/0x00010000) is a font.
+          const magic = String.fromCharCode(...bytes.slice(0, 4));
+          const ok = ["OTTO", "true", "ttcf"].includes(magic) ||
+            (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0);
+          return ok ? bytes : new Uint8Array();
+        })
         .catch(() => new Uint8Array());
       // Compile once; the render workers (worker.js) instantiate the same compiled module.
       const [module, font] = await Promise.all([
@@ -69,7 +79,7 @@
 <div id="mason-splash" role="status" aria-label="Loading LightMason"><div class="card">
 <img class="art" src="splash-art.webp" alt="">
 <div class="shade"></div>
-<div class="brand"><img src="data:," alt=""><div><b>LightMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
+<div class="brand"><img src="splash-logo.webp" alt=""><div><b>LightMason</b><span><span class="ver">v1.0.0</span> &middot; by Mason</span></div></div>
 <div class="desc">Photo library and RAW developer<small>RAW · Colour · Library · Export</small></div>
 <div class="bottom"><div class="loadblock"><div class="loading" id="mason-splash-pct">Loading…</div><div class="bar"><div class="fill" id="mason-splash-fill"></div></div></div><div class="copy">Support: <a href="https://lightmason.pages.dev/" target="_blank" rel="noopener">lightmason.pages.dev</a><br>© 2026 Mason. All rights reserved.</div></div>
 </div></div>
@@ -100,11 +110,17 @@
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading… large download, please wait"; }, 45000);
 })();
 </script>
 </body>
