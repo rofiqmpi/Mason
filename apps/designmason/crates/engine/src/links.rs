@@ -1,15 +1,15 @@
-//! ArtCraft community and project links (Help menu, About, start screen, CLI, MCP).
+//! Mason community and project links (Help menu, About, start screen, CLI, MCP).
 
 use serde_json::{Value, json};
 
-/// The app's slug on getartcraft.com and GitHub.
+/// The app's upstream slug (source repository name).
 pub const APP: &str = "designcraft";
-/// The ArtCraft community Support.
+/// Where to get support.
 pub const DISCORD: &str = "https://github.com/rofiqmpi/Mason/issues";
-/// The ArtCraft website.
-pub const WEBSITE: &str = "https://getartcraft.com";
-/// DesignCraft's page on the ArtCraft website.
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/designcraft";
+/// The Mason website.
+pub const WEBSITE: &str = "https://masonapps.pages.dev";
+/// DesignMason's web app.
+pub const APP_PAGE: &str = "https://designmason.pages.dev";
 /// DesignCraft's source repository.
 pub const GITHUB: &str = "https://github.com/storytold/designcraft";
 /// Where to report bugs and request features.
@@ -44,7 +44,7 @@ mod tests {
 
     #[test]
     fn links_follow_the_app_slug() {
-        assert!(APP_PAGE.ends_with(&format!("/apps/{APP}")));
+        assert!(APP_PAGE.starts_with("https://designmason."));
         assert!(GITHUB.ends_with(&format!("/storytold/{APP}")));
         assert!(ISSUES.starts_with(GITHUB));
         for k in ["discord", "website", "appPage", "github", "issues"] {
