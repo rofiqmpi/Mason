@@ -10,7 +10,7 @@
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/mason.app.film.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png")),
     accent: Some([0x8b, 0x5c, 0xf6]),
     ..craft::update::suite::FILMCRAFT
 };
@@ -53,6 +53,8 @@ pub mod automation;
 pub mod control;
 pub mod control_holds;
 pub mod dock;
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod dock_ui;
 mod drag;
 pub mod exit_hook;
