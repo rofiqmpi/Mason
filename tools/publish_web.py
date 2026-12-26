@@ -410,7 +410,7 @@ SPLASH = """<style id="mason-splash-style">
 @media (prefers-reduced-motion:reduce){#mason-splash .fill{animation:none}}
 </style>
 <div id="mason-splash" role="status" aria-label="Loading __NAME__"><div class="card">
-<img class="art" src="__ART__" alt="">
+__ARTIMG__
 <div class="shade"></div>
 <div class="brand">__LOGO__<div><b>__NAME__</b><span><span class="ver">v__VERSION__</span> &middot; by Mason</span></div></div>
 <div class="desc">__DESC__</div>
@@ -443,11 +443,17 @@ SPLASH = """<style id="mason-splash-style">
     const root = document.getElementById("root");
     return !!(root && root.children.length && root.textContent.trim().length > 20);
   };
-  const done = () => { clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
-    const s = document.getElementById("mason-splash"); s.classList.add("done"); setTimeout(() => s.remove(), 500); };
+  let finished = false;
+  const done = () => { if (finished) return; finished = true;
+    clearInterval(tick); fill.style.width = "100%"; pct.textContent = "Ready";
+    const s = document.getElementById("mason-splash");
+    if (s) { s.classList.add("done"); setTimeout(() => s.remove(), 500); } };
   const started = Date.now();
   const poll = setInterval(() => { if (ready() && Date.now() - started > 600) { clearInterval(poll); done(); } }, 200);
-  setTimeout(() => { clearInterval(poll); done(); }, 45000);
+  // Big wasm downloads (VectorMason 85 MB gz) can take minutes on slow links:
+  // never dismiss into a plain Loading screen. After 45 s say so honestly and
+  // keep waiting for the real ready signal (error text also ends the splash).
+  setTimeout(() => { if (!finished) pct.textContent = "Still loading\u2026 large download, please wait"; }, 45000);
 })();
 </script>
 """
@@ -461,18 +467,29 @@ def inject_splash(site: Path, app_id: str) -> None:
     """Smart Mason loading splash instead of blank + plain 'Loading…' text."""
     index = site / "index.html"
     html = index.read_text(encoding="utf-8")
-    if "mason-splash" in html:
-        return
+    # Replace any older splash instead of skipping: a stale splash (missing
+    # art/logo, old wording) otherwise survives every republish forever.
+    html = re.sub(r'<style id="mason-splash-style">.*?</style>\s*'
+                  r'<div id="mason-splash".*?</script>\s*', "", html,
+                  flags=re.S | re.I)
     m = re.search(r"<title>([^<]+)</title>", html, re.I)
     name = (m.group(1).strip() if m else app_id) or app_id
     icons = re.findall(r'<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]+href="([^"]+)"', html)
     icons += re.findall(r'<link[^>]+href="([^"]+)"[^>]+rel="(?:icon|apple-touch-icon)"', html)
+    # Real app logo first (tools/splash-logo), then a usable site icon.
+    # data: icons (LightMason href="data:,") and empty hrefs are broken logos.
     logo = ""
-    for href in icons:
-        if href.endswith(".png") and "256" in href:
-            logo = href; break
-    if not logo and icons:
-        logo = icons[0]
+    logo_file = ROOT / "tools" / "splash-logo" / f"{app_id}.webp"
+    if logo_file.exists():
+        shutil.copyfile(logo_file, site / "splash-logo.webp")
+        logo = "splash-logo.webp"
+    else:
+        usable = [h for h in icons if h and not h.startswith("data:")]
+        for href in usable:
+            if href.endswith(".png") and "256" in href:
+                logo = href; break
+        if not logo and usable:
+            logo = usable[0]
     logo_html = (f'<img src="{html_mod.escape(logo, quote=True)}" alt="">' if logo else "")
     art_file = ROOT / "tools" / "splash-art" / f"{app_id}.webp"
     if art_file.exists():
@@ -485,7 +502,7 @@ def inject_splash(site: Path, app_id: str) -> None:
               .replace("__VERSION__", "1.0.0")
               .replace("__APPID__", {"animason": "animasonweb", "masonstudio": "masonstudioweb"}.get(app_id, app_id))
               .replace("__DESC__", html_mod.escape(DESCRIPTIONS.get(app_id, "")) + "<small>" + html_mod.escape(FEATURES.get(app_id, "")) + "</small>")
-              .replace("__ART__", html_mod.escape(art, quote=True)))
+              .replace("__ARTIMG__", f'<img class="art" src="{html_mod.escape(art, quote=True)}" alt="">' if art else ""))
     html = html.replace("</body>", splash + "</body>", 1) if "</body>" in html else html + splash
     index.write_text(html, encoding="utf-8")
 
