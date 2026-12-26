@@ -69,14 +69,19 @@ impl Request {
 }
 
 fn file_name(project: &str) -> String {
-    format!("{project}.fcproj")
+    format!("{project}.filmason")
 }
 
-/// The project's name as typed, without the spaces around it or a `.fcproj` at its end.
+/// The project's name as typed, without the spaces around it or a `.filmason` (or legacy
+/// `.fcproj`) at its end.
 fn clean(name: &str) -> &str {
     let name = name.trim();
-    let stem = name.len().checked_sub(".fcproj".len()).filter(|at| name.get(*at..).is_some_and(|end| end.eq_ignore_ascii_case(".fcproj")));
-    stem.and_then(|at| name.get(..at)).unwrap_or(name).trim()
+    for ext in [".filmason", ".fcproj"] {
+        if let Some(at) = name.len().checked_sub(ext.len()).filter(|at| name.get(*at..).is_some_and(|end| end.eq_ignore_ascii_case(ext))) {
+            return name.get(..at).unwrap_or(name).trim();
+        }
+    }
+    name
 }
 
 /// The names in `folder`, in lower case: case makes no difference on most systems.
@@ -231,7 +236,7 @@ mod tests {
     #[test]
     fn a_typed_name_loses_its_spaces_and_extension() {
         for (typed, name) in
-            [(" Trailer ", "Trailer"), ("Trailer.fcproj", "Trailer"), ("Cut v1.2.FCPROJ", "Cut v1.2"), (".fcproj", ""), ("  ", ""), ("日本語", "日本語")]
+            [(" Trailer ", "Trailer"), ("Trailer.filmason", "Trailer"), ("Trailer.fcproj", "Trailer"), ("Cut v1.2.FILMASON", "Cut v1.2"), (".filmason", ""), ("  ", ""), ("日本語", "日本語")]
         {
             assert_eq!(clean(typed), name, "{typed}");
         }

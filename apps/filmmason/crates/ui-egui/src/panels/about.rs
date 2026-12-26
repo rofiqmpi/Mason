@@ -107,8 +107,8 @@ pub(crate) fn info() -> AboutInfo {
     .mark(wordmark())
     .community(AboutLink::new(tl!("Join the Mason Support").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
-        AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmMason on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
+        AboutLink::new("masonapps.pages.dev", links::WEBSITE).icon(globe()),
+        AboutLink::new(tl!("FilmMason page").to_owned(), links::APP_PAGE).icon(globe()),
         AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
         AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
     ])
