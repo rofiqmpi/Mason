@@ -27,6 +27,8 @@
 //! how the window's frames reach the display (`presentation`).
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod agent_settings;
 mod automation_args;
 #[cfg(test)]
@@ -206,12 +208,12 @@ fn home_monitor(window: &winit::window::Window, monitors: &[craft::behavior::Mon
 
 /// The window, Dock, taskbar and app-switcher icon (`assets/app-icon/`, see its README). macOS gets
 /// the version with Apple's transparent margin; elsewhere the full-bleed tile. The app ID matches
-/// `packaging/linux/mason.app.vector` so Wayland docks find the launcher icon.
+/// `packaging/linux/ai.storyteller.vectorcraft.desktop` so Wayland docks find the launcher icon.
 fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/vectorcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.vector.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.vectorcraft.png");
     eframe::icon_data::from_png_bytes(png).unwrap_or_default()
 }
 
@@ -652,7 +654,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
 }
 
 /// Agents in the open window (`vectorcraft_ui_egui::agents`): while the person lets agents use
-/// VectorCraft (“Let AI agents use this window”, or with the `AI-MCP` flag the ArtCraft Launcher's switch), the window serves agents on loopback and publishes the connection in its
+/// VectorMason (“Let AI agents use this window”, or with the `AI-MCP` flag the Mason Launcher's switch), the window serves agents on loopback and publishes the connection in its
 /// settings folder, where `vectorcraft-cli mcp` finds it. A connection file a crashed run left is
 /// removed first. With `--control` (`control_port`, served by `launched`) that channel serves the
 /// whole run and the link stays off. A nightly and a run without preferences have no link.
@@ -794,7 +796,7 @@ fn main() -> std::process::ExitCode {
     // Before desktop services, so every start-up warning is recorded (`logging`).
     let logger = logging::install();
     log_startup(nightly);
-    // Files opened from the file manager while VectorCraft runs open in its window (#4892). Before
+    // Files opened from the file manager while VectorMason runs open in its window (#4892). Before
     // the log file is attached: a launch that hands its files over leaves the running app's log be.
     #[cfg(not(target_os = "macos"))]
     // A launch that sets the presentation runs as its own app: a running app keeps its own surface.
@@ -806,7 +808,7 @@ fn main() -> std::process::ExitCode {
     }
     #[cfg(target_os = "macos")]
     let _ = new_instance;
-    // Before any clipboard: every system clipboard of the process names VectorCraft's own copy alike.
+    // Before any clipboard: every system clipboard of the process names VectorMason's own copy alike.
     vectorcraft_ui_egui::sysclip::register_formats();
     // Before the first render: the cores the process may run on.
     #[cfg(windows)]
@@ -816,7 +818,7 @@ fn main() -> std::process::ExitCode {
     system_fonts::install();
     #[cfg(target_os = "macos")]
     mac_fonts::install();
-    // VectorCraft's own Fonts folder, which text.addFontFiles copies fonts into.
+    // VectorMason's own Fonts folder, which text.addFontFiles copies fonts into.
     prefs_dir::install_fonts();
     // Language packs: installs and index fetches run on their own threads, so the window keeps
     // working while a pack downloads.

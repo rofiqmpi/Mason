@@ -19,6 +19,8 @@ impl eframe::App for App {
     // control channel asks for, and the frames carrying input it injected, to the automation roots
     // (`VectorcraftApp::with_automation_roots`), which are in force elsewhere in the process.
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         let _timed = BEACON.enter_timed(Stage::Logic);
         file_access::unconfined(|| {
             self.logic_frame(ctx, frame);
