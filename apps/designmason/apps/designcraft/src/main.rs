@@ -14,6 +14,8 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(target_os = "macos")]
+#[cfg(not(target_arch = "wasm32"))]
+mod splash;
 mod apple_events;
 // The build script includes this file by path; the crate needs it only for its tests.
 #[cfg(test)]
@@ -65,6 +67,8 @@ struct App {
 
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::splash::show(ctx);
         self.startup.enter();
         // Queue/deadline work only. A hidden `run_logic` tick also reports pass index zero, so
         // startup counters and native-menu polling must not live here.
@@ -382,7 +386,7 @@ fn app_icon() -> Option<egui::IconData> {
     let png: &[u8] = if designcraft_ui_egui::channel::is_nightly() {
         include_bytes!("../../../assets/app-icon/designcraft-nightly.png")
     } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/mason.app.design.png")
+        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.designcraft.png")
     };
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
