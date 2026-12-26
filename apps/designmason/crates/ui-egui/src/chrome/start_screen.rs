@@ -224,7 +224,7 @@ mod framework {
                                 .show(ui);
                             Row::new().id_salt("start_links").wrap(true).show(ui, |ui, _| {
                                 for (text, id) in
-                                    [("DesignMason page", "help.appPage"), ("GitHub", "help.github"), ("getartcraft.com", "help.website")]
+                                    [("DesignMason page", "help.appPage"), ("GitHub", "help.github"), ("masonapps.pages.dev", "help.website")]
                                 {
                                     let url = designcraft_engine::links::get(&id[5..]).unwrap_or_default();
                                     if Link::new(text).url(url.to_string()).id_salt(id).show(ui).clicked() {
